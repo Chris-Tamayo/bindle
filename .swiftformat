@@ -1,0 +1,7 @@
+--swiftversion 5.10
+--indent 4
+--maxwidth 140
+--wraparguments before-first
+--wrapcollections before-first
+--commas inline
+--exclude DerivedData,Backend

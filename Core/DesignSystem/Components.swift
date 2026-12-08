@@ -1,0 +1,75 @@
+import SwiftUI
+
+/// Pill-shaped primary button: accent fill, 44pt minimum height.
+struct PillButtonStyle: ButtonStyle {
+    enum Kind { case primary, secondary }
+    var kind: Kind = .primary
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(BindleFont.body.weight(.semibold))
+            .padding(.horizontal, BindleSpacing.sm)
+            .frame(minHeight: BindleMetrics.minTapTarget)
+            .foregroundStyle(kind == .primary ? BindleColor.background : BindleColor.ink)
+            .background(
+                Capsule().fill(kind == .primary ? BindleColor.accent : BindleColor.surface)
+            )
+            .overlay(
+                Capsule().strokeBorder(
+                    kind == .primary ? Color.clear : BindleColor.hairline,
+                    lineWidth: BindleMetrics.hairlineWidth
+                )
+            )
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// Empty state that always names the next action (PRD Q29).
+struct EmptyStateView: View {
+    let title: String
+    let message: String
+    var actionTitle: String?
+    var action: (() -> Void)?
+
+    var body: some View {
+        VStack(spacing: BindleSpacing.sm) {
+            Text(title)
+                .font(BindleFont.title)
+                .foregroundStyle(BindleColor.ink)
+            Text(message)
+                .font(BindleFont.body)
+                .foregroundStyle(BindleColor.secondaryInk)
+                .multilineTextAlignment(.center)
+            if let actionTitle, let action {
+                Button(actionTitle, action: action)
+                    .buttonStyle(PillButtonStyle())
+                    .padding(.top, BindleSpacing.xs)
+            }
+        }
+        .padding(BindleSpacing.pageMargin)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(BindleColor.background)
+    }
+}
+
+/// A preview of the abstract 3x3 grid used for the app icon and placeholders.
+struct GridMark: View {
+    var size: CGFloat = 64
+
+    var body: some View {
+        let gap = size * 0.06
+        let cell = (size - gap * 2) / 3
+        VStack(spacing: gap) {
+            ForEach(0..<3, id: \.self) { row in
+                HStack(spacing: gap) {
+                    ForEach(0..<3, id: \.self) { column in
+                        RoundedRectangle(cornerRadius: cell * 0.2)
+                            .fill(row == 1 && column == 1 ? BindleColor.accent : BindleColor.hairline)
+                            .frame(width: cell, height: cell)
+                    }
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}

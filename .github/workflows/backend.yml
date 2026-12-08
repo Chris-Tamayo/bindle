@@ -1,0 +1,35 @@
+name: Backend
+
+on:
+  pull_request:
+    paths: ["Backend/**", ".github/workflows/backend.yml"]
+  push:
+    branches: [main]
+    paths: ["Backend/**"]
+
+jobs:
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply migrations and seed
+        run: |
+          for f in Backend/supabase/migrations/*.sql Backend/supabase/seed.sql; do
+            echo "-> $f"
+            psql -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+      - name: Smoke test search normalization
+        run: |
+          test "$(psql -tAc "select public.normalize_search_text('Flabébé #069!')")" = "flabebe 069"

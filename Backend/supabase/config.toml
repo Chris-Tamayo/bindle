@@ -1,0 +1,40 @@
+# Supabase CLI config for local development.
+# Run from the Backend/ directory:  supabase start
+# Hosted environments (dev, staging, production) are separate Supabase
+# projects; see Backend/README.md. No secrets in this file.
+project_id = "bindle"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
+enable_signup = true
+
+# Sign in with Apple is the only MVP sign-in method (PRD: accounts and sync).
+# Wired up in Phase 3. Secrets come from env vars, never this file.
+[auth.external.apple]
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
+
+[edge_runtime]
+enabled = true
+policy = "per_worker"
