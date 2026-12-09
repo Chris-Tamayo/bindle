@@ -30,6 +30,27 @@ enum CardCatalogError: Error, Equatable {
 protocol CardCatalog: Sendable {
     func search(_ request: CardSearchRequest) async throws -> [CardRef]
     func sets(language: CardLanguage?) async throws -> [CardSetSummary]
+    /// Every card of a set in set order, for master sets (PRD: Master sets).
+    func cards(inSet set: CardSetSummary) async throws -> [CardRef]
+}
+
+extension CardCatalog {
+    func cards(inSet set: CardSetSummary) async throws -> [CardRef] {
+        try await search(CardSearchRequest(query: "", language: set.language, setID: set.id, limit: 1000))
+            .sorted(by: CardRef.setOrder)
+    }
+}
+
+extension CardRef {
+    /// Set order: plain numbers numerically, then subsets like TG01 by text.
+    static func setOrder(_ lhs: CardRef, _ rhs: CardRef) -> Bool {
+        switch (Int(lhs.number), Int(rhs.number)) {
+        case let (left?, right?): left == right ? lhs.id < rhs.id : left < right
+        case (.some, nil): true
+        case (nil, .some): false
+        case (nil, nil): lhs.number.localizedStandardCompare(rhs.number) == .orderedAscending
+        }
+    }
 }
 
 struct FixtureCardCatalog: CardCatalog {

@@ -8,6 +8,7 @@ struct BindleApp: App {
     private let isUITesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
     @State private var auth: AuthService
     @State private var sync = SyncEngine()
+    @State private var prices: PriceStore
 
     init() {
         // Card thumbnails are cached on disk so grids stay fast and work offline (PRD Q30).
@@ -17,6 +18,9 @@ struct BindleApp: App {
             http: uiTesting ? nil : AppConfiguration.current.supabaseHTTP,
             store: uiTesting ? MemorySessionStore() : KeychainSessionStore()
         ))
+        let http = uiTesting ? nil : AppConfiguration.current.supabaseHTTP
+        let priceService: any PriceService = if let http { SupabasePriceService(http: http) } else { NoPriceService() }
+        _prices = State(initialValue: PriceStore(service: priceService))
     }
 
     var body: some Scene {
@@ -30,9 +34,10 @@ struct BindleApp: App {
                 .environment(\.social, makeSocial())
                 .environment(auth)
                 .environment(sync)
+                .environment(prices)
                 .tint(BindleColor.accent)
         }
-        .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self], inMemory: isUITesting)
+        .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self], inMemory: isUITesting)
     }
 }
 

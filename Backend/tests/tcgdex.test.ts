@@ -1,7 +1,10 @@
 // Run with: node --experimental-strip-types --test Backend/tests/tcgdex.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SET_LIST_QUERY, ingestBatch, parseSetList, toSetPayload, type Fetch, type SetPayload } from "../supabase/functions/_shared/tcgdex.ts";
+import {
+  SET_LIST_QUERY, ingestBatch, ingestPriceBatch, mapLimit, parseCardPrices, parseSetList, toSetPayload,
+  type Fetch, type PricePayload, type SetPayload,
+} from "../supabase/functions/_shared/tcgdex.ts";
 
 const neo3 = {
   id: "neo3",
@@ -89,4 +92,69 @@ test("ingestBatch asks TCGdex for the set list in release order", async () => {
 
 test("ingestBatch surfaces a failed set list", async () => {
   await assert.rejects(ingestBatch({ language: "en", fetchImpl: fakeFetch({}), writeSet: async () => 0 }), /TCGdex 404/);
+});
+
+const enteiCard = {
+  id: "neo3-6",
+  name: "Entei",
+  rarity: "Rare Holo",
+  pricing: {
+    tcgplayer: {
+      updated: "2026-12-08T20:07:54.000Z",
+      unit: "USD",
+      holofoil: { lowPrice: 40, midPrice: 55.5, highPrice: 120, marketPrice: 52.349, directLowPrice: null },
+      "1stEditionHolofoil": { lowPrice: 300, midPrice: 410, marketPrice: null },
+      reverse: { lowPrice: null, midPrice: null, marketPrice: null },
+    },
+    cardmarket: { updated: "2026-12-08T00:42:15.000Z", unit: "EUR", avg: 30, low: 20, trend: 31.2, "trend-holo": 0, "avg-holo": null },
+  },
+};
+
+test("parseCardPrices reads TCGplayer variants and Cardmarket, skipping missing prices", () => {
+  const parsed = parseCardPrices(enteiCard)!;
+  assert.equal(parsed.tcgdexId, "neo3-6");
+  assert.equal(parsed.rarity, "Rare Holo");
+  const tcg = parsed.prices.filter((p) => p.source === "tcgplayer");
+  assert.deepEqual(tcg.map((p) => [p.variant, p.market]), [["holofoil", 52.35], ["1stEditionHolofoil", 410]],
+    "market price, falling back to mid; a variant with no prices is left out");
+  assert.equal(tcg[0].currency, "USD");
+  assert.equal(tcg[0].updated, "2026-12-08T20:07:54.000Z");
+  const cm = parsed.prices.filter((p) => p.source === "cardmarket");
+  assert.deepEqual(cm.map((p) => [p.variant, p.market, p.currency]), [["normal", 31.2, "EUR"]], "zero is not a price");
+});
+
+test("parseCardPrices handles cards without pricing", () => {
+  assert.deepEqual(parseCardPrices({ id: "sv1-1", name: "X" }), { tcgdexId: "sv1-1", prices: [] });
+  assert.equal(parseCardPrices({ name: "no id" }), null);
+});
+
+test("mapLimit keeps order and limits concurrency", async () => {
+  let inFlight = 0;
+  let peak = 0;
+  const out = await mapLimit([1, 2, 3, 4, 5], 2, async (n) => {
+    inFlight++;
+    peak = Math.max(peak, inFlight);
+    await new Promise((r) => setTimeout(r, 5));
+    inFlight--;
+    return n * 10;
+  });
+  assert.deepEqual(out, [10, 20, 30, 40, 50]);
+  assert.equal(peak, 2);
+});
+
+test("ingestPriceBatch fetches each card and skips ones that fail", async () => {
+  const written: PricePayload[] = [];
+  const fetchImpl = fakeFetch({
+    [`/en/sets${SET_LIST_QUERY}`]: [{ id: "neo2", name: "Neo Discovery" }, { id: "neo3", name: "Neo Revelation" }],
+    "/en/sets/neo3": neo3,
+    "/en/cards/neo3-6": enteiCard,
+    // neo3-7 is missing: 404
+  });
+  const result = await ingestPriceBatch({
+    language: "en", offset: 3, limit: 1, fetchImpl,
+    writePrices: async (payload) => { written.push(payload); return payload.cards.length; },
+  });
+  assert.deepEqual(result.processed, [{ set: "neo3", cards: 1 }], "offset wraps around the set list");
+  assert.equal(written[0].set, "neo3");
+  assert.deepEqual(written[0].cards.map((c) => c.tcgdexId), ["neo3-6"]);
 });

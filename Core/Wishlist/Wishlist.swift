@@ -1,0 +1,240 @@
+import Foundation
+import SwiftData
+
+/// A card wanted on its own, not attached to a page (PRD: Wishlist).
+/// Kept on this device in Phase 6.
+@Model
+final class WishlistItem {
+    @Attribute(.unique) var id: UUID
+    var cardData: Data
+    /// Stored for later price alerts (v2); no alerts yet.
+    var targetPriceCents: Int?
+    var createdAt: Date
+
+    init(card: CardRef, now: Date = .now) {
+        id = UUID()
+        cardData = (try? JSONEncoder().encode(card)) ?? Data()
+        createdAt = now
+    }
+
+    var card: CardRef? { try? JSONDecoder().decode(CardRef.self, from: cardData) }
+}
+
+/// One wanted card in the wishlist.
+struct WishlistEntry: Identifiable, Hashable, Sendable {
+    enum Source: Hashable, Sendable {
+        /// A wanted slot on a page.
+        case slot(pageID: UUID, index: Int)
+        case standalone(itemID: UUID)
+    }
+
+    let source: Source
+    let card: CardRef
+    let pageTitle: String?
+    let binderTitle: String?
+    let addedAt: Date
+
+    var id: String {
+        switch source {
+        case .slot(let page, let index): "\(page)-\(index)"
+        case .standalone(let item): item.uuidString
+        }
+    }
+}
+
+/// A standalone item as the wishlist needs it.
+struct WishlistStandalone: Sendable {
+    let id: UUID
+    let card: CardRef
+    let createdAt: Date
+}
+
+/// A page as the wishlist needs it, so the rules are testable without SwiftData.
+struct WishlistPage: Sendable {
+    let id: UUID
+    let title: String
+    let binderTitle: String
+    let grid: PageGrid
+    let updatedAt: Date
+}
+
+enum WishlistGrouping: String, CaseIterable, Identifiable, Sendable {
+    case page, binder, set
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .page: "Page"
+        case .binder: "Binder"
+        case .set: "Set"
+        }
+    }
+}
+
+enum WishlistSort: String, CaseIterable, Identifiable, Sendable {
+    case priceHigh, priceLow, set, page, recent
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .priceHigh: "Price: high to low"
+        case .priceLow: "Price: low to high"
+        case .set: "Set"
+        case .page: "Page"
+        case .recent: "Recently added"
+        }
+    }
+}
+
+struct WishlistGroup: Identifiable, Sendable {
+    let title: String
+    let entries: [WishlistEntry]
+    let total: Decimal
+    let priced: Int
+
+    var id: String { title }
+
+    /// "$42 to complete" plus "· based on 3 of 4 cards" when some are unpriced.
+    var totalLabel: String {
+        guard priced > 0 else { return "No price data" }
+        let base = "\(Money.format(total)) to complete"
+        return priced < entries.count ? "\(base) · based on \(priced) of \(entries.count) cards" : base
+    }
+}
+
+enum Wishlist {
+    /// Every wanted slot plus standalone items (PRD: every wanted slot appears automatically).
+    static func entries(pages: [WishlistPage], items: [WishlistStandalone]) -> [WishlistEntry] {
+        let slots = pages.flatMap { page in
+            page.grid.slots.enumerated().compactMap { index, slot -> WishlistEntry? in
+                guard slot.state == .wanted, let card = slot.card else { return nil }
+                return WishlistEntry(
+                    source: .slot(pageID: page.id, index: index), card: card,
+                    pageTitle: page.title, binderTitle: page.binderTitle, addedAt: page.updatedAt
+                )
+            }
+        }
+        let standalone = items.map {
+            WishlistEntry(source: .standalone(itemID: $0.id), card: $0.card, pageTitle: nil, binderTitle: nil, addedAt: $0.createdAt)
+        }
+        return slots + standalone
+    }
+
+    static func groups(
+        _ entries: [WishlistEntry], by grouping: WishlistGrouping, sort: WishlistSort, prices: [String: CardPrice]
+    ) -> [WishlistGroup] {
+        let keyed = Dictionary(grouping: entries) { entry -> String in
+            switch grouping {
+            case .page: entry.pageTitle.map { "\(entry.binderTitle ?? "") › \($0)" } ?? "Standalone cards"
+            case .binder: entry.binderTitle ?? "Standalone cards"
+            case .set: entry.card.setName
+            }
+        }
+        return keyed.map { title, members in
+            let priced = members.compactMap { prices[$0.card.id]?.marketPrice }
+            return WishlistGroup(
+                title: title, entries: sorted(members, by: sort, prices: prices),
+                total: priced.reduce(0, +), priced: priced.count
+            )
+        }
+        .sorted { lhs, rhs in
+            switch sort {
+            case .priceHigh: lhs.total == rhs.total ? lhs.title < rhs.title : lhs.total > rhs.total
+            case .priceLow: lhs.total == rhs.total ? lhs.title < rhs.title : lhs.total < rhs.total
+            default: lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
+            }
+        }
+    }
+
+    static func sorted(_ entries: [WishlistEntry], by sort: WishlistSort, prices: [String: CardPrice]) -> [WishlistEntry] {
+        entries.sorted { lhs, rhs in
+            switch sort {
+            case .priceHigh, .priceLow:
+                return priceOrder(prices[lhs.card.id]?.marketPrice, prices[rhs.card.id]?.marketPrice, descending: sort == .priceHigh)
+                    ?? (lhs.card.name < rhs.card.name)
+            case .set:
+                return lhs.card.setName == rhs.card.setName
+                    ? CardRef.setOrder(lhs.card, rhs.card)
+                    : lhs.card.setName < rhs.card.setName
+            case .page:
+                return (lhs.pageTitle ?? "~", lhs.id) < (rhs.pageTitle ?? "~", rhs.id)
+            case .recent:
+                return lhs.addedAt > rhs.addedAt
+            }
+        }
+    }
+
+    /// Price order with unpriced cards last either way; nil when tied.
+    private static func priceOrder(_ left: Decimal?, _ right: Decimal?, descending: Bool) -> Bool? {
+        switch (left, right) {
+        case let (left?, right?) where left != right: descending ? left > right : left < right
+        case (.some, nil): true
+        case (nil, .some): false
+        default: nil
+        }
+    }
+
+    /// Total cost to complete everything with a price, and how many were priced.
+    static func total(_ entries: [WishlistEntry], prices: [String: CardPrice]) -> (amount: Decimal, priced: Int) {
+        let priced = entries.compactMap { prices[$0.card.id]?.marketPrice }
+        return (priced.reduce(0, +), priced.count)
+    }
+
+    /// Plain-text checklist for the share sheet (PRD: MVP may share plain text).
+    static func checklist(_ groups: [WishlistGroup], prices: [String: CardPrice]) -> String {
+        groups.map { group in
+            let lines = group.entries.map { entry in
+                let price = prices[entry.card.id].map { " — \(Money.format($0.marketPrice))" } ?? ""
+                return "☐ \(entry.card.name) · \(entry.card.subtitle) · \(entry.card.language.shortLabel)\(price)"
+            }
+            return ([group.title] + lines).joined(separator: "\n")
+        }
+        .joined(separator: "\n\n")
+    }
+}
+
+/// Marking a wishlist card obtained (PRD: ask whether to mark every matching
+/// slot or only the selected one; default to the selected slot).
+@MainActor
+struct WishlistActions {
+    let context: ModelContext
+
+    /// Wanted slots across all pages holding this exact printing.
+    func matchingSlotCount(for card: CardRef) -> Int {
+        allPages().reduce(0) { count, page in
+            count + page.grid.slots.filter { $0.state == .wanted && $0.card?.id == card.id }.count
+        }
+    }
+
+    func markObtained(_ entry: WishlistEntry, everywhere: Bool) {
+        let pages = allPages()
+        switch entry.source {
+        case .slot(let pageID, let index):
+            if let page = pages.first(where: { $0.id == pageID }) {
+                var grid = page.grid
+                grid.markOwned(at: index)
+                page.grid = grid
+            }
+        case .standalone(let itemID):
+            let items = (try? context.fetch(FetchDescriptor<WishlistItem>())) ?? []
+            for item in items where item.id == itemID { context.delete(item) }
+        }
+        if everywhere {
+            for page in pages {
+                var grid = page.grid
+                let indexes = grid.slots.indices.filter { grid.slots[$0].state == .wanted && grid.slots[$0].card?.id == entry.card.id }
+                guard !indexes.isEmpty else { continue }
+                for index in indexes { grid.markOwned(at: index) }
+                page.grid = grid
+            }
+        }
+        BinderStore(context: context).persist()
+    }
+
+    func add(_ card: CardRef) {
+        context.insert(WishlistItem(card: card))
+        BinderStore(context: context).persist()
+    }
+
+    private func allPages() -> [Page] {
+        (try? context.fetch(FetchDescriptor<Page>())) ?? []
+    }
+}

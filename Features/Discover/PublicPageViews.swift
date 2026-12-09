@@ -11,10 +11,15 @@ struct PublicPageCell: View {
                 .font(BindleFont.body.weight(.semibold))
                 .foregroundStyle(BindleColor.ink)
                 .lineLimit(1)
-            Text("\(page.creatorLabel) · \(page.saveCount) saves · \(page.progress.label)")
+            Text("\(page.creatorLabel) · \(page.saveCount) save\(page.saveCount == 1 ? "" : "s")")
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
                 .lineLimit(1)
+            PageMoneyLabel(grid: page.grid)
+                .font(BindleFont.meta.monospacedDigit())
+                .foregroundStyle(BindleColor.secondaryInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .accessibilityElement(children: .combine)
     }
@@ -54,7 +59,10 @@ struct PublicPageView: View {
                             .foregroundStyle(BindleColor.secondaryInk)
                     }
                     PageMetaLine(page: page)
-                    Text("\(page.countsLabel) · \(page.progress.label)")
+                    Text(page.countsLabel)
+                        .font(BindleFont.meta.monospacedDigit())
+                        .foregroundStyle(BindleColor.secondaryInk)
+                    PageMoneyLabel(grid: page.grid)
                         .font(BindleFont.meta.monospacedDigit())
                         .foregroundStyle(BindleColor.secondaryInk)
                 }

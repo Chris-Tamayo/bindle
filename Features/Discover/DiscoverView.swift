@@ -37,6 +37,14 @@ struct DiscoverView: View {
             ) {
                 Task { await model.refresh() }
             }
+        case .ready where model.pages.isEmpty:
+            EmptyStateView(
+                title: "No pages yet",
+                message: "Published pages will show up here.",
+                actionTitle: "Refresh"
+            ) {
+                Task { await model.refresh() }
+            }
         default:
             feed(model)
         }
@@ -79,7 +87,7 @@ struct FeedItemView: View {
                 actions
             }
             .frame(maxHeight: .infinity)
-            Text("\(page.progress.label) · \(page.countsLabel)")
+            PageMoneyLabel(grid: page.grid)
                 .font(BindleFont.meta.monospacedDigit())
                 .foregroundStyle(BindleColor.ink)
                 .padding(.horizontal, BindleSpacing.sm)

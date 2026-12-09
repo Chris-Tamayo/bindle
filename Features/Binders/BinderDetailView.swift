@@ -23,6 +23,9 @@ struct BinderDetailView: View {
                 ) { store.addPage(to: binder) }
             } else {
                 List {
+                    if binder.completeSetID != nil {
+                        CompleteSetHeader(binder: binder)
+                    }
                     ForEach(pages) { page in
                         NavigationLink(value: page) {
                             PageRow(page: page)
@@ -104,5 +107,38 @@ private struct PageRow: View {
             }
         }
         .padding(.vertical, BindleSpacing.xxs)
+    }
+}
+
+/// Master-set progress: owned, total, percentage, missing, cost to complete
+/// with price coverage, and exactly what's included (PRD: Master sets).
+struct CompleteSetHeader: View {
+    let binder: Binder
+    @Environment(PriceStore.self) private var prices
+
+    var body: some View {
+        let grids = binder.pages.map(\.grid)
+        let progress = binder.progress
+        let value = PageValue(adding: grids.map { prices.value(of: $0) })
+        let total = progress.filled
+        let percent = total == 0 ? 0 : Int((Double(progress.owned) / Double(total) * 100).rounded(.down))
+        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+            Text("\(progress.owned) of \(total) · \(percent)%")
+                .font(BindleFont.title.monospacedDigit())
+                .foregroundStyle(BindleColor.ink)
+                .accessibilityIdentifier("masterSet.progress")
+            ProgressView(value: progress.fractionOwned).tint(BindleColor.accent)
+            Text("\(progress.wanted) missing · \(value.costLabel ?? (progress.wanted == 0 ? "complete" : "no price data"))")
+                .font(BindleFont.meta.monospacedDigit())
+                .foregroundStyle(BindleColor.secondaryInk)
+            if let note = value.coverageNote {
+                Text(note).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
+            }
+            Text("Main set: \(binder.completeSetCardCount ?? total) cards. Reverse holos and other variants aren't included.")
+                .font(BindleFont.meta)
+                .foregroundStyle(BindleColor.secondaryInk)
+        }
+        .padding(.vertical, BindleSpacing.xs)
+        .task(id: binder.id) { await prices.load(grids.flatMap(\.cards)) }
     }
 }

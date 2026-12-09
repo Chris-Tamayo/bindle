@@ -2,10 +2,12 @@
 //
 //   POST /functions/v1/ingest-tcgdex?lang=en&offset=0&limit=20   backfill a slice
 //   POST /functions/v1/ingest-tcgdex?lang=en&recent=3            daily: newest 3 sets
+//   POST ...?lang=en&prices=1&recent=3                           prices of the newest 3 sets
+//   POST ...?lang=en&prices=1&rotate=3                           prices of a different 3 sets each day
 //
 // Callers send the INGEST_TOKEN function secret as a bearer token. The
 // function itself writes with the project's secret key. See Backend/README.md.
-import { ingestBatch, isLanguage, type SetPayload } from "../_shared/tcgdex.ts";
+import { ingestBatch, ingestPriceBatch, isLanguage, type PricePayload, type SetPayload } from "../_shared/tcgdex.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const INGEST_TOKEN = Deno.env.get("INGEST_TOKEN") ?? "";
@@ -41,7 +43,15 @@ function json(body: unknown, status = 200): Response {
 }
 
 async function writeSet(payload: SetPayload): Promise<number> {
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/ingest_tcgdex_set`, {
+  return await rpc("ingest_tcgdex_set", payload);
+}
+
+async function writePrices(payload: PricePayload): Promise<number> {
+  return await rpc("ingest_card_prices", payload);
+}
+
+async function rpc(name: string, payload: unknown): Promise<number> {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: {
       ...headersFor(SERVER_KEY),
@@ -49,7 +59,7 @@ async function writeSet(payload: SetPayload): Promise<number> {
     },
     body: JSON.stringify({ payload }),
   });
-  if (!response.ok) throw new Error(`ingest_tcgdex_set ${response.status}: ${await response.text()}`);
+  if (!response.ok) throw new Error(`${name} ${response.status}: ${await response.text()}`);
   return Number(await response.json());
 }
 
@@ -68,12 +78,25 @@ Deno.serve(async (req: Request) => {
   };
 
   try {
+    const fetchImpl = (url: string) => fetch(url);
+    if (params.get("prices") === "1") {
+      const rotate = num("rotate");
+      const today = Math.floor(Date.now() / 86_400_000);
+      return json(await ingestPriceBatch({
+        language,
+        offset: rotate ? today * rotate : num("offset"),
+        limit: rotate ?? num("limit"),
+        recent: num("recent"),
+        fetchImpl,
+        writePrices,
+      }));
+    }
     const result = await ingestBatch({
       language,
       offset: num("offset"),
       limit: num("limit"),
       recent: num("recent"),
-      fetchImpl: (url) => fetch(url),
+      fetchImpl,
       writeSet,
     });
     return json(result);

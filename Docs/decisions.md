@@ -91,6 +91,20 @@ applied in code plus anything decided during implementation.
 | Leaderboard | `monthly_leaderboard()`: creators by counted saves received this calendar month (UTC), likes as tie-breaker, seed pages excluded | PRD: Creator incentives. Rewards (Pro month, badge) come with Phase 7. |
 | Sign-in prompts | Like and Save ask signed-out users to sign in, then resume the action | PRD: Copy flow step 2. |
 
+## Phase 6 (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Planning price | TCGplayer USD market price of the card's main printing (normal or holofoil), never a reverse holo or another language. EUR is shown on card detail only | PRD: exact printing, no silent substitution, no mixed currencies. |
+| Missing prices | Excluded from totals with a coverage note ("Based on 5 of 6 missing cards"); shown as "No price data", never $0 | PRD: Calculation rules. |
+| Price refresh | Daily cron, newest 3 sets + rotating 3 per language, history in `price_snapshots` | TCGdex has prices only per card; this stays polite to a free service. |
+| Wishlist | Derived live from wanted slots plus standalone `WishlistItem`s, on device in this phase. Group by page, binder or set; sort by price, set, page, recent; share as plain text | PRD: Wishlist. Server sync of standalone items can follow. |
+| Mark obtained | Asks; first choice is "Mark owned on <this page>", second "Mark all N matching pockets owned" | PRD: default to the selected slot. |
+| Master sets | Main set only, in set order (plain numbers, then subsets like TG01), every card wanted, labeled "Reverse holos and other variants aren't included" | TCGdex set lists don't carry variants; the label keeps progress honest. |
+| Buy Now | Server-built links (`buy_links`): TCGplayer search only when TCGplayer has a price, eBay search always (adds "Japanese" for ja). Tracking added from `affiliate_programs` only when enabled; disclosure shown only for affiliate links | PRD: never invent a listing, server-side partner IDs, degrade gracefully. |
+| Ranking neutrality | Ranking functions never read prices or affiliate data; SQL test checks identical order with affiliate on and off | PRD acceptance. |
+| Per-page "Buy missing cards" cart | Not in MVP | PRD: v1.1. |
+
 ## Open (owner)
 
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.

@@ -1,0 +1,45 @@
+import XCTest
+
+/// PRD: every wanted slot appears in the wishlist; marking it obtained asks
+/// first and defaults to the selected page's slot.
+final class WishlistUITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    func testWantedCardAppearsAndCanBeMarkedOwned() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+
+        app.tabBars.buttons["Binders"].tap()
+        app.buttons["binders.new"].tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("Beasts")
+        app.alerts.buttons["Create"].tap()
+
+        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
+        app.descendants(matching: .any)["slot.0"].firstMatch.tap()
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("Entei")
+        let result = app.buttons["card.neo3-6"]
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        result.tap()
+        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
+
+        app.tabBars.buttons["Wishlist"].tap()
+        let entry = app.descendants(matching: .any)["wishlist.entry.Entei"].firstMatch
+        XCTAssertTrue(entry.waitForExistence(timeout: 5), "the wanted slot is on the wishlist")
+        XCTAssertTrue(app.staticTexts["No price data yet"].exists, "no prices offline, and never $0")
+
+        entry.tap()
+        let markOnPage = app.buttons["Mark owned on Page 1"]
+        XCTAssertTrue(markOnPage.waitForExistence(timeout: 5))
+        markOnPage.tap()
+        XCTAssertTrue(app.staticTexts["Your wishlist is empty"].waitForExistence(timeout: 5), "owned cards leave the wishlist")
+    }
+}

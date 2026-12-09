@@ -1,0 +1,264 @@
+import SwiftData
+import XCTest
+@testable import Bindle
+
+private func card(_ id: String, _ name: String = "Card", set: String = "Neo Revelation", number: String = "1") -> CardRef {
+    CardRef(id: id, name: name, setName: set, number: number, language: .en)
+}
+
+private func price(_ key: String, _ amount: Decimal) -> CardPrice {
+    CardPrice(key: key, variant: "holofoil", currency: "USD", marketPrice: amount, updatedAt: .now)
+}
+
+final class PageValueTests: XCTestCase {
+    /// PRD: ownedValue, costToComplete, pageValue and coverage; unpriced cards excluded, never $0.
+    func testFormulaExcludesUnpricedCards() {
+        var grid = PageGrid(layout: .pocket4)
+        grid.setCard(card("a"), at: 0, state: .owned)
+        grid.setCard(card("b"), at: 1, state: .wanted)
+        grid.setCard(card("c"), at: 2, state: .wanted)
+        let prices = ["a": price("a", 10), "b": price("b", Decimal(string: "5.40")!)]
+
+        let value = PageValue(grid: grid, prices: prices)
+
+        XCTAssertEqual(value.ownedValue, 10)
+        XCTAssertEqual(value.costToComplete, Decimal(string: "5.40")!)
+        XCTAssertEqual(value.pageValue, Decimal(string: "15.40")!)
+        XCTAssertEqual(value.coverage, 2.0 / 3.0, accuracy: 0.0001)
+        XCTAssertEqual(value.costLabel, "$5.40 to complete")
+        XCTAssertEqual(value.totalLabel, "$15.40 total")
+        XCTAssertEqual(value.coverageNote, "Based on 1 of 2 missing cards")
+    }
+
+    func testNoPricesMeansNoLabelsNotZero() {
+        var grid = PageGrid(layout: .pocket4)
+        grid.setCard(card("a"), at: 0, state: .wanted)
+        let value = PageValue(grid: grid, prices: [:])
+        XCTAssertNil(value.costLabel)
+        XCTAssertNil(value.totalLabel)
+        XCTAssertNil(value.coverageNote)
+    }
+
+    func testCompletePageHasNoCostLabel() {
+        var grid = PageGrid(layout: .pocket4)
+        grid.setCard(card("a"), at: 0, state: .owned)
+        let value = PageValue(grid: grid, prices: ["a": price("a", 86)])
+        XCTAssertNil(value.costLabel)
+        XCTAssertEqual(value.totalLabel, "$86 total")
+    }
+
+    func testAddingValues() {
+        var first = PageGrid(layout: .pocket4)
+        first.setCard(card("a"), at: 0, state: .wanted)
+        var second = PageGrid(layout: .pocket4)
+        second.setCard(card("b"), at: 0, state: .wanted)
+        let prices = ["a": price("a", 20), "b": price("b", 22)]
+        let total = PageValue(adding: [PageValue(grid: first, prices: prices), PageValue(grid: second, prices: prices)])
+        XCTAssertEqual(total.costToComplete, 42)
+        XCTAssertEqual(total.wantedSlots, 2)
+    }
+
+    func testMoneyFormat() {
+        XCTAssertEqual(Money.format(86), "$86")
+        XCTAssertEqual(Money.format(Decimal(string: "5.4")!), "$5.40")
+        XCTAssertEqual(Money.format(Decimal(string: "142.5")!), "$142.50")
+        XCTAssertEqual(Money.format(3), "$3.00")
+    }
+
+    func testVariantLabels() {
+        let row = { (variant: String) in
+            PriceDetail(source: "tcgplayer", variant: variant, currency: "USD", marketPrice: 1, lowPrice: nil, updatedAt: .now)
+        }
+        XCTAssertEqual(row("reverse-holofoil").variantLabel, "Reverse holofoil")
+        XCTAssertEqual(row("1stEditionHolofoil").variantLabel, "1st edition holofoil")
+        XCTAssertEqual(row("normal").sourceLabel, "TCGplayer")
+    }
+
+    func testPriceDecodesFromServer() throws {
+        let json = """
+        [{"key":"neo3-6","cardId":"9a0a7f8e-1111-2222-3333-444455556666","variant":"holofoil",
+          "currency":"USD","marketPrice":52.35,"updatedAt":"2026-12-08T20:07:54+00:00"}]
+        """
+        let rows = try SupabaseDate.decoder.decode([CardPrice].self, from: Data(json.utf8))
+        XCTAssertEqual(rows.first?.key, "neo3-6")
+        XCTAssertEqual(Money.format(rows[0].marketPrice), "$52.35")
+    }
+}
+
+final class CountingPrices: PriceService, @unchecked Sendable {
+    var requests: [[String]] = []
+    var table: [String: Decimal] = [:]
+
+    func prices(for cards: [CardRef]) async throws -> [String: CardPrice] {
+        requests.append(cards.map(\.id))
+        return Dictionary(uniqueKeysWithValues: cards.compactMap { card in table[card.id].map { (card.id, price(card.id, $0)) } })
+    }
+    func detail(for card: CardRef) async throws -> [PriceDetail] { [] }
+    func buyLinks(for card: CardRef) async throws -> [BuyLink] { [] }
+    func recordClick(_ link: BuyLink, card: CardRef) async {}
+}
+
+@MainActor
+final class PriceStoreTests: XCTestCase {
+    func testLoadsEachCardOnce() async {
+        let service = CountingPrices()
+        service.table = ["a": 3]
+        let store = PriceStore(service: service)
+        await store.load([card("a"), card("b")])
+        await store.load([card("a"), card("b"), card("c")])
+        XCTAssertEqual(service.requests, [["a", "b"], ["c"]])
+        XCTAssertEqual(store.price(for: card("a"))?.marketPrice, 3)
+        XCTAssertNil(store.price(for: card("b")))
+    }
+}
+
+final class SupabasePriceTests: XCTestCase {
+    override func tearDown() {
+        StubURLProtocol.handler = nil
+    }
+
+    func testCardPricesSendsReferencesWithoutUserToken() async throws {
+        StubURLProtocol.handler = { request in
+            (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, Data("[]".utf8))
+        }
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubURLProtocol.self]
+        let http = SupabaseHTTP(baseURL: URL(string: "https://x.supabase.co")!, anonKey: "anon", session: URLSession(configuration: config))
+        var tcg = card("uuid-1", "Entei")
+        tcg.tcgdexId = "neo3-6"
+
+        _ = try await SupabasePriceService(http: http).prices(for: [tcg, tcg])
+
+        XCTAssertEqual(StubURLProtocol.lastRequest?.url?.path, "/rest/v1/rpc/card_prices")
+        XCTAssertNil(StubURLProtocol.lastRequest?.value(forHTTPHeaderField: "Authorization"))
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(StubURLProtocol.lastBody)) as? [String: Any])
+        let refs = try XCTUnwrap(body["refs"] as? [[String: String]])
+        XCTAssertEqual(refs.count, 1, "duplicates are sent once")
+        XCTAssertEqual(refs.first?["tcgdexId"], "neo3-6")
+        XCTAssertEqual(refs.first?["key"], "uuid-1")
+    }
+}
+
+final class WishlistTests: XCTestCase {
+    private let pageID = UUID()
+
+    private func entries() -> [WishlistEntry] {
+        var grid = PageGrid(layout: .pocket4)
+        grid.setCard(card("a", "Entei", number: "6"), at: 0, state: .wanted)
+        grid.setCard(card("b", "Raikou", number: "10"), at: 1, state: .owned)
+        grid.setCard(card("c", "Celebi", set: "Neo Discovery", number: "2"), at: 2, state: .wanted)
+        let page = WishlistPage(id: pageID, title: "Beasts", binderTitle: "Neo", grid: grid, updatedAt: Date(timeIntervalSince1970: 10))
+        let item = WishlistStandalone(id: UUID(), card: card("d", "Lugia", number: "9"), createdAt: Date(timeIntervalSince1970: 20))
+        return Wishlist.entries(pages: [page], items: [item])
+    }
+
+    func testEveryWantedSlotPlusStandalone() {
+        XCTAssertEqual(entries().map(\.card.name), ["Entei", "Celebi", "Lugia"], "owned cards aren't wanted")
+    }
+
+    func testGroupsAndTotalsWithCoverage() {
+        let prices = ["a": price("a", 50), "d": price("d", 30)]
+        let groups = Wishlist.groups(entries(), by: .page, sort: .priceHigh, prices: prices)
+        XCTAssertEqual(groups.map(\.title), ["Neo › Beasts", "Standalone cards"])
+        XCTAssertEqual(groups[0].entries.map(\.card.name), ["Entei", "Celebi"], "unpriced last")
+        XCTAssertEqual(groups[0].totalLabel, "$50 to complete · based on 1 of 2 cards")
+        let total = Wishlist.total(entries(), prices: prices)
+        XCTAssertEqual(total.amount, 80)
+        XCTAssertEqual(total.priced, 2)
+    }
+
+    func testSorts() {
+        let prices = ["a": price("a", 50), "c": price("c", 5), "d": price("d", 30)]
+        XCTAssertEqual(Wishlist.sorted(entries(), by: .priceLow, prices: prices).map(\.card.name), ["Celebi", "Lugia", "Entei"])
+        XCTAssertEqual(Wishlist.sorted(entries(), by: .recent, prices: [:]).first?.card.name, "Lugia")
+        XCTAssertEqual(Wishlist.sorted(entries(), by: .set, prices: [:]).map(\.card.name), ["Celebi", "Entei", "Lugia"])
+    }
+
+    func testGroupBySet() {
+        let groups = Wishlist.groups(entries(), by: .set, sort: .set, prices: [:])
+        XCTAssertEqual(groups.map(\.title), ["Neo Discovery", "Neo Revelation"])
+        XCTAssertEqual(groups[1].totalLabel, "No price data")
+    }
+
+    func testChecklistText() {
+        let prices = ["a": price("a", 50)]
+        let text = Wishlist.checklist(Wishlist.groups(entries(), by: .binder, sort: .set, prices: prices), prices: prices)
+        XCTAssertTrue(text.contains("☐ Entei · Neo Revelation #6 · EN — $50"))
+    }
+
+    func testSetOrder() {
+        let cards = [card("1", number: "TG01"), card("2", number: "10"), card("3", number: "2"), card("4", number: "SV-P")]
+        XCTAssertEqual(cards.sorted(by: CardRef.setOrder).map(\.number), ["2", "10", "SV-P", "TG01"])
+    }
+}
+
+@MainActor
+final class WishlistActionsTests: XCTestCase {
+    private var container: ModelContainer!
+    private var context: ModelContext { container.mainContext }
+
+    override func setUp() async throws {
+        container = try ModelContainer(
+            for: Binder.self, Page.self, SyncTombstone.self, WishlistItem.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+    }
+
+    private func makePages() -> (Page, Page) {
+        let store = BinderStore(context: context)
+        let binder = store.createBinder(title: "B")
+        let first = store.addPage(to: binder, title: "One")
+        let second = store.addPage(to: binder, title: "Two")
+        var grid = PageGrid(layout: .pocket4)
+        grid.setCard(card("entei", "Entei"), at: 0)
+        first.grid = grid
+        second.grid = grid
+        return (first, second)
+    }
+
+    func testMarkObtainedDefaultsToSelectedSlot() {
+        let (first, second) = makePages()
+        let actions = WishlistActions(context: context)
+        XCTAssertEqual(actions.matchingSlotCount(for: card("entei")), 2)
+        let entry = WishlistEntry(source: .slot(pageID: first.id, index: 0), card: card("entei", "Entei"),
+                                  pageTitle: "One", binderTitle: "B", addedAt: .now)
+        actions.markObtained(entry, everywhere: false)
+        XCTAssertEqual(first.grid.progress.owned, 1)
+        XCTAssertEqual(second.grid.progress.owned, 0, "other pages unchanged unless asked")
+    }
+
+    func testMarkObtainedEverywhere() {
+        let (first, second) = makePages()
+        let entry = WishlistEntry(source: .slot(pageID: first.id, index: 0), card: card("entei", "Entei"),
+                                  pageTitle: "One", binderTitle: "B", addedAt: .now)
+        WishlistActions(context: context).markObtained(entry, everywhere: true)
+        XCTAssertEqual(first.grid.progress.owned, 1)
+        XCTAssertEqual(second.grid.progress.owned, 1)
+    }
+
+    func testStandaloneObtainedIsRemoved() throws {
+        let actions = WishlistActions(context: context)
+        actions.add(card("lugia", "Lugia"))
+        let item = try XCTUnwrap(context.fetch(FetchDescriptor<WishlistItem>()).first)
+        XCTAssertEqual(item.card?.name, "Lugia")
+        actions.markObtained(WishlistEntry(source: .standalone(itemID: item.id), card: card("lugia"), pageTitle: nil,
+                                           binderTitle: nil, addedAt: .now), everywhere: false)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<WishlistItem>()), 0)
+    }
+
+    func testCompleteSetPagesInSetOrderAllWanted() throws {
+        let set = CardSetSummary(id: "neo3", name: "Neo Revelation", language: .ja)
+        let cards = (1...11).reversed().map { card("c\($0)", number: "\($0)") }
+        let binder = BinderStore(context: context).createCompleteSet(set, cards: cards, layout: .pocket9)
+
+        XCTAssertEqual(binder.title, "Neo Revelation master set")
+        XCTAssertEqual(binder.completeSetID, "neo3")
+        XCTAssertEqual(binder.completeSetCardCount, 11)
+        XCTAssertEqual(binder.languageFocusRaw, "ja")
+        let pages = binder.orderedPages
+        XCTAssertEqual(pages.map(\.title), ["#1–9", "#10–11"])
+        XCTAssertEqual(pages[0].grid.cards.map(\.number), (1...9).map(String.init))
+        XCTAssertEqual(binder.progress.wanted, 11)
+        XCTAssertEqual(binder.progress.owned, 0)
+    }
+}

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Card detail (PRD: Search entry points). The only screen that loads the
-/// high-res image (PRD Q30). Prices arrive in Phase 6, pages in Phase 4.
+/// high-res image (PRD Q30). Shows prices, Buy Now and pages with this card.
 struct CardDetailView: View {
     let card: CardRef
     /// Set when opened from the card picker.
@@ -32,8 +32,9 @@ struct CardDetailView: View {
                         .accessibilityIdentifier("cardDetail.add")
                 }
 
+                CardPriceSection(card: card)
+                BuyButtons(card: card)
                 PagesWithCardSection(card: card)
-                section(title: "Price", message: "No price data yet.")
             }
             .padding(BindleSpacing.pageMargin)
         }
@@ -81,17 +82,5 @@ struct CardDetailView: View {
         .font(BindleFont.body)
         .padding(.horizontal, BindleSpacing.sm)
         .frame(minHeight: BindleMetrics.minTapTarget)
-    }
-
-    private func section(title: String, message: String) -> some View {
-        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            Text(title)
-                .font(BindleFont.title)
-                .foregroundStyle(BindleColor.ink)
-            Text(message)
-                .font(BindleFont.meta)
-                .foregroundStyle(BindleColor.secondaryInk)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -49,8 +49,13 @@ final class FeedModel {
         guard !isFetching else { return }
         isFetching = true
         defer { isFetching = false }
+        // The fetch runs in its own task so a SwiftUI `.task` that is cancelled
+        // when the view re-renders at launch doesn't abort the request and
+        // leave the feed showing an error.
+        let discovery = discovery, seen = pages.map(\.id), interests = interests(), batch = batch
+        let fetch = Task { try await discovery.feed(seen: seen, interests: interests, limit: batch) }
         do {
-            let next = try await discovery.feed(seen: pages.map(\.id), interests: interests(), limit: batch)
+            let next = try await fetch.value
             let known = Set(pages.map(\.id))
             pages += next.filter { !known.contains($0.id) }
             phase = .ready
