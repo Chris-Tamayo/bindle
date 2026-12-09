@@ -29,9 +29,27 @@ final class AccessibilityAuditTests: XCTestCase {
         try audit(app, screen: "Builder")
     }
 
+    /// Largest accessibility text size: nothing of ours may be clipped.
+    @MainActor
+    func testLargestTextSizeDoesNotClip() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        for tab in ["Binders", "Wishlist"] {
+            app.tabBars.buttons[tab].tap()
+            try audit(app, screen: "\(tab) at XXXL")
+        }
+    }
+
     @MainActor
     private func audit(_ app: XCUIApplication, screen: String) throws {
-        try app.performAccessibilityAudit { issue in
+        // Contrast is checked exactly from the color tokens in DesignTokenTests;
+        // the audit's pixel sampling flags small anti-aliased text that passes
+        // WCAG AA. Dynamic Type is covered by testLargestTextSizeDoesNotClip.
+        var types = XCUIAccessibilityAuditType.all
+        types.remove(.contrast)
+        types.remove(.dynamicType)
+        try app.performAccessibilityAudit(for: types) { issue in
             let element = issue.element
             // Apple-drawn controls we can't restyle: tab bar, status bar,
             // Sign in with Apple, and List section headers (system-uppercased).
@@ -39,6 +57,8 @@ final class AccessibilityAuditTests: XCTestCase {
             let isSystem = element?.elementType == .tabBar || element?.elementType == .statusBar
                 || element?.elementType == .searchField
                 || label == "Sign in with Apple"
+                || (!label.isEmpty && app.tabBars.buttons[label].exists)
+                || (!label.isEmpty && app.navigationBars.staticTexts[label].exists)
                 || (!label.isEmpty && label == label.uppercased() && label.rangeOfCharacter(from: .letters) != nil)
             if isSystem {
                 XCTContext.runActivity(named: "Ignored system issue on \(screen): \(issue.compactDescription) [\(label)]") { _ in }

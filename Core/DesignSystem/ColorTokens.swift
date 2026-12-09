@@ -4,12 +4,27 @@ import UIKit
 /// Bindle color tokens (PRD: Design system). Feature views must use these,
 /// never hard-coded colors. One accent only; card art is the only saturated color.
 enum BindleColor {
-    static let background = Color(light: 0xFAFAF8, dark: 0x121212)
-    static let surface = Color(light: 0xFFFFFF, dark: 0x1C1C1E)
-    static let ink = Color(light: 0x111111, dark: 0xF5F5F2)
-    static let secondaryInk = Color(light: 0x575E6B, dark: 0x9CA3AF)
-    static let hairline = Color(light: 0xE5E5E0, dark: 0x262626)
-    static let accent = Color(light: 0x334155, dark: 0xCBD5E1)
+    static let background = Color(BindleHex.background)
+    static let surface = Color(BindleHex.surface)
+    static let ink = Color(BindleHex.ink)
+    static let secondaryInk = Color(BindleHex.secondaryInk)
+    static let hairline = Color(BindleHex.hairline)
+    static let accent = Color(BindleHex.accent)
+}
+
+/// The raw light/dark values behind `BindleColor`, so contrast can be unit tested.
+struct HexPair: Equatable {
+    let light: UInt32
+    let dark: UInt32
+}
+
+enum BindleHex {
+    static let background = HexPair(light: 0xFAFAF8, dark: 0x121212)
+    static let surface = HexPair(light: 0xFFFFFF, dark: 0x1C1C1E)
+    static let ink = HexPair(light: 0x111111, dark: 0xF5F5F2)
+    static let secondaryInk = HexPair(light: 0x575E6B, dark: 0x9CA3AF)
+    static let hairline = HexPair(light: 0xE5E5E0, dark: 0x262626)
+    static let accent = HexPair(light: 0x334155, dark: 0xCBD5E1)
 }
 
 /// An RGB color parsed from a 24-bit hex value such as `0xFAFAF8`.
@@ -24,12 +39,30 @@ struct RGB: Equatable {
         blue = Double(hex & 0xFF) / 255
     }
 
+    /// WCAG 2.x relative luminance.
+    var luminance: Double {
+        func linear(_ channel: Double) -> Double {
+            channel <= 0.03928 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+    }
+
+    /// WCAG contrast ratio, 1...21.
+    func contrast(with other: RGB) -> Double {
+        let (high, low) = (max(luminance, other.luminance), min(luminance, other.luminance))
+        return (high + 0.05) / (low + 0.05)
+    }
+
     var uiColor: UIColor {
         UIColor(red: red, green: green, blue: blue, alpha: 1)
     }
 }
 
 extension Color {
+    init(_ pair: HexPair) {
+        self.init(light: pair.light, dark: pair.dark)
+    }
+
     /// A color that follows the system light/dark appearance.
     init(light: UInt32, dark: UInt32) {
         let lightColor = RGB(hex: light).uiColor

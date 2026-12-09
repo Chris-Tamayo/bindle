@@ -15,6 +15,20 @@ final class DesignTokenTests: XCTestCase {
         }
     }
 
+    /// WCAG AA (4.5:1) for all text tokens on both backgrounds, light and dark.
+    /// The UI accessibility audit's pixel-sampled contrast check is excluded
+    /// in favor of this exact check.
+    func testTextContrastMeetsWCAGAA() {
+        for text in [BindleHex.ink, BindleHex.secondaryInk, BindleHex.accent] {
+            for back in [BindleHex.background, BindleHex.surface] {
+                let light = RGB(hex: text.light).contrast(with: RGB(hex: back.light))
+                let dark = RGB(hex: text.dark).contrast(with: RGB(hex: back.dark))
+                XCTAssertGreaterThanOrEqual(light, 4.5, String(format: "light %06X on %06X", text.light, back.light))
+                XCTAssertGreaterThanOrEqual(dark, 4.5, String(format: "dark %06X on %06X", text.dark, back.dark))
+            }
+        }
+    }
+
     func testMinimumTapTarget() {
         XCTAssertGreaterThanOrEqual(BindleMetrics.minTapTarget, 44)
     }
