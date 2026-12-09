@@ -71,16 +71,70 @@ enum WishlistGrouping: String, CaseIterable, Identifiable, Sendable {
 }
 
 enum WishlistSort: String, CaseIterable, Identifiable, Sendable {
-    case priceHigh, priceLow, set, page, recent
+    case priceHigh, priceLow, set, binder, page, recent
     var id: String { rawValue }
     var title: String {
         switch self {
         case .priceHigh: "Price: high to low"
         case .priceLow: "Price: low to high"
         case .set: "Set"
+        case .binder: "Binder"
         case .page: "Page"
         case .recent: "Recently added"
         }
+    }
+}
+
+/// Price bands for the wishlist filter. Cards without a price are left
+/// out of any band, never treated as $0.
+enum WishlistPriceRange: String, CaseIterable, Identifiable, Sendable {
+    case any, under5, from5to20, from20to50, over50
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .any: "Any price"
+        case .under5: "Under $5"
+        case .from5to20: "$5 to $20"
+        case .from20to50: "$20 to $50"
+        case .over50: "Over $50"
+        }
+    }
+
+    func contains(_ price: Decimal?) -> Bool {
+        guard self != .any else { return true }
+        guard let price else { return false }
+        switch self {
+        case .any: return true
+        case .under5: return price < 5
+        case .from5to20: return price >= 5 && price < 20
+        case .from20to50: return price >= 20 && price < 50
+        case .over50: return price >= 50
+        }
+    }
+}
+
+/// Wishlist filters (PRD v1.4 N): set, card language and price band.
+struct WishlistFilter: Equatable, Sendable {
+    var language: CardLanguage?
+    var setName: String?
+    var price: WishlistPriceRange = .any
+
+    var isActive: Bool { language != nil || setName != nil || price != .any }
+
+    func matches(_ entry: WishlistEntry, prices: [String: CardPrice]) -> Bool {
+        if let language, entry.card.language != language { return false }
+        if let setName, entry.card.setName != setName { return false }
+        return price.contains(prices[entry.card.id]?.marketPrice)
+    }
+
+    /// "JP · Base Set · Under $5"
+    var summary: String {
+        var parts: [String] = []
+        if let language { parts.append(language.shortLabel) }
+        if let setName { parts.append(setName) }
+        if price != .any { parts.append(price.title) }
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -154,6 +208,8 @@ enum Wishlist {
                 return lhs.card.setName == rhs.card.setName
                     ? CardRef.setOrder(lhs.card, rhs.card)
                     : lhs.card.setName < rhs.card.setName
+            case .binder:
+                return (lhs.binderTitle ?? "~", lhs.pageTitle ?? "~", lhs.id) < (rhs.binderTitle ?? "~", rhs.pageTitle ?? "~", rhs.id)
             case .page:
                 return (lhs.pageTitle ?? "~", lhs.id) < (rhs.pageTitle ?? "~", rhs.id)
             case .recent:

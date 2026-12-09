@@ -145,6 +145,14 @@ applied in code plus anything decided during implementation.
 | Master set in a binder | "Start a master set from this binder" appends the set's pages to the end of the binder. Progress counts only that set's cards (name + language); older master sets count the whole binder | Addendum M; one master set per binder for now. |
 | Tiers | Only Standard (one of every numbered card) is generated and labelled. Master and Grand Master need per-card variant data that isn't ingested yet | Addendum B: "label clearly what is included". Next step. |
 | Missing list | By set or by price; tap opens the page; Buy on every row. Buying never marks a card owned | Addendum M. |
+## v1.4 addendum: Binders / Pages and the Wishlist (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Tabs | Still five. Binders tab gets a [Binders, Pages] switch; no Page tab, no centre create button | Addendum N. |
+| Pages view | 3-across grid of every page (all binders plus drafts) with owned count and binder name or "Draft". Sort: most recent, by binder, most complete. Filter: EN/JP, set, and search by card name or title | Addendum N. Theme and species filters wait for page tags and card species data. |
+| Drafts | "New blank page" makes a page with no binder. Menu: Duplicate, Add to / Move to binder, Delete (confirmed). Drafts stay on this device until added to a binder, then sync with it | Addendum N; the sync API is binder-scoped. |
+| Wishlist | Adds a Binder sort and filters for language, set and price band (unpriced cards never fall in a band). Every row has Buy; tapping a wanted card opens its page, "Got it" is on swipe and long-press | Addendum N. Wanted cards on drafts are listed under "Drafts". |
 ## v1.4 addendum: guest-first onboarding and the name (2026-12-09)
 
 | Decision | Choice | Why |

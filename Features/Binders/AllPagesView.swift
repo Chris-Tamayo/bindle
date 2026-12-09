@@ -1,0 +1,168 @@
+import SwiftData
+import SwiftUI
+
+/// Binders tab › Pages (PRD v1.4 N): every page you have, across all
+/// binders plus drafts, in one grid. Tap to open in the builder; the menu
+/// duplicates, adds to or moves between binders, and deletes.
+struct AllPagesView: View {
+    let open: (Page) -> Void
+
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Page.updatedAt, order: .reverse) private var pages: [Page]
+    @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder)
+    private var binders: [Binder]
+
+    @AppStorage("pages.sort") private var sort: PageGallery.Sort = .recent
+    @State private var filter = PageGallery.Filter()
+    @State private var deleting: Page?
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Three across; one at accessibility text sizes, where a third of the
+    /// width cuts the page name and "1/9 · Binder" to a few letters.
+    private var columns: [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: BindleSpacing.sm, alignment: .top),
+            count: typeSize.isAccessibilitySize ? 1 : 3
+        )
+    }
+
+    var body: some View {
+        let items = pages.map(\.galleryItem)
+        let shown = PageGallery.apply(items, filter: filter, sort: sort)
+        let byID = Dictionary(uniqueKeysWithValues: pages.map { ($0.id, $0) })
+        Group {
+            if pages.isEmpty {
+                EmptyStateView(
+                    title: "No pages yet",
+                    message: "Pages from all your binders show up here, plus drafts that aren't in a binder yet.",
+                    actionTitle: "New blank page"
+                ) { newDraft() }
+            } else {
+                ScrollView {
+                    filterBar(items)
+                    if shown.isEmpty {
+                        Text("No pages match.")
+                            .font(BindleFont.body)
+                            .foregroundStyle(BindleColor.secondaryInk)
+                            .padding(.top, BindleSpacing.xl)
+                    }
+                    LazyVGrid(columns: columns, spacing: BindleSpacing.md) {
+                        ForEach(shown) { item in
+                            if let page = byID[item.id] { cell(item, page: page) }
+                        }
+                    }
+                    .padding(.horizontal, BindleSpacing.md)
+                    .padding(.bottom, BindleSpacing.lg)
+                }
+            }
+        }
+        .searchable(text: $filter.text, prompt: "Search your pages by card")
+        .confirmationDialog(
+            "Delete \u{201C}\(deleting?.title ?? "")\u{201D}?",
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            titleVisibility: .visible,
+            presenting: deleting
+        ) { page in
+            Button("Delete page", role: .destructive) { BinderStore(context: context).delete(page) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("This can't be undone.")
+        }
+    }
+
+    func newDraft() {
+        open(BinderStore(context: context).createDraftPage())
+    }
+
+    private func filterBar(_ items: [PageGallery.Item]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: BindleSpacing.xs) {
+                Menu {
+                    Picker("Sort", selection: $sort) {
+                        ForEach(PageGallery.Sort.allCases) { Text($0.title).tag($0) }
+                    }
+                } label: {
+                    Label(sort.title, systemImage: "arrow.up.arrow.down")
+                }
+                .buttonStyle(PillButtonStyle(kind: .secondary))
+                .accessibilityIdentifier("pages.sort")
+                chip("EN", selected: filter.language == .en) { filter.language = filter.language == .en ? nil : .en }
+                chip("JP", selected: filter.language == .ja) { filter.language = filter.language == .ja ? nil : .ja }
+                Menu {
+                    Button("All sets") { filter.setName = nil }
+                    ForEach(PageGallery.setNames(items), id: \.self) { name in
+                        Button(name) { filter.setName = name }
+                    }
+                } label: {
+                    Text(filter.setName ?? "Set").lineLimit(1)
+                }
+                .buttonStyle(PillButtonStyle(kind: filter.setName == nil ? .secondary : .primary))
+            }
+            .padding(.horizontal, BindleSpacing.md)
+            .padding(.vertical, BindleSpacing.xs)
+        }
+    }
+
+    private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .buttonStyle(PillButtonStyle(kind: selected ? .primary : .secondary))
+            .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func cell(_ item: PageGallery.Item, page: Page) -> some View {
+        let progress = item.grid.progress
+        return Button { open(page) } label: {
+            VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
+                PagePreview(grid: item.grid)
+                    .overlay(alignment: .topTrailing) {
+                        if progress.isComplete && progress.filled == progress.capacity {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundStyle(BindleColor.accent)
+                                .background(Circle().fill(BindleColor.surface))
+                                .padding(4)
+                        }
+                    }
+                Text(item.title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(BindleColor.ink)
+                    .lineLimit(1)
+                Text("\(progress.owned)/\(progress.capacity) · \(item.placeLabel)")
+                    .font(.caption2)
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .lineLimit(1)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(item.title), \(progress.owned) of \(progress.capacity) owned, \(item.placeLabel)")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("pages.item.\(item.title)")
+        .contextMenu { menu(page) }
+    }
+
+    @ViewBuilder
+    private func menu(_ page: Page) -> some View {
+        let store = BinderStore(context: context)
+        Button("Duplicate", systemImage: "plus.square.on.square") { store.duplicate(page) }
+        let others = binders.filter { $0.id != page.binder?.id }
+        if !others.isEmpty {
+            Menu(page.binder == nil ? "Add to binder" : "Move to binder", systemImage: "folder") {
+                ForEach(others) { binder in
+                    Button(binder.title) { store.move(page, to: binder) }
+                }
+            }
+        }
+        Button("Delete", systemImage: "trash", role: .destructive) { deleting = page }
+    }
+}
+
+extension Page {
+    var galleryItem: PageGallery.Item {
+        PageGallery.Item(
+            id: id, title: title, binderTitle: binder?.title,
+            binderOrder: binder?.sortOrder ?? 0, pageOrder: sortOrder,
+            grid: grid, updatedAt: updatedAt
+        )
+    }
+}
