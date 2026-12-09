@@ -100,7 +100,7 @@ struct PublicPageView: View {
 
     private var shareText: String {
         let cards = page.grid.cards.map(\.name).joined(separator: ", ")
-        return "\(page.title) by \(page.creatorLabel) on Bindle: \(cards)"
+        return "\(page.title) by \(page.creatorLabel) on \(AppBrand.name): \(cards)"
     }
 }
 

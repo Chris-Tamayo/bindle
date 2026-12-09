@@ -1,6 +1,6 @@
 // Shared build settings. No secrets here.
 // Working name is Bindle (PRD Q14). Final name and bundle ID are open decisions.
-APP_DISPLAY_NAME = Bindle
+APP_DISPLAY_NAME = MyBinder
 BINDLE_BUNDLE_ID = com.tamagostudio.bindle
 // Apple Developer Team ID, needed to run on a device and for Sign in with Apple.
 BINDLE_TEAM_ID = 5XZ89CDW5B

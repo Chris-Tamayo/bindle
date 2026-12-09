@@ -46,6 +46,7 @@ struct CardFilterBar: View {
 struct CardResultRow: View {
     let card: CardRef
     var badge: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: BindleSpacing.sm) {
@@ -58,21 +59,28 @@ struct CardResultRow: View {
                 Text("\(card.subtitle) · \(card.language.shortLabel)")
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
+                // At accessibility sizes a trailing badge leaves the name a
+                // sliver of width and breaks it letter by letter.
+                if typeSize.isAccessibilitySize { badgeView }
             }
             Spacer()
-            if let badge {
-                Text(badge)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(BindleColor.secondaryInk)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .overlay(Capsule().strokeBorder(BindleColor.hairline))
-                    .lineLimit(1)
-                    .fixedSize()
-            }
+            if !typeSize.isAccessibilitySize { badgeView }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var badgeView: some View {
+        if let badge {
+            Text(badge)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(BindleColor.secondaryInk)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .overlay(Capsule().strokeBorder(BindleColor.hairline))
+                .lineLimit(1)
+                .fixedSize()
+        }
     }
 }
 

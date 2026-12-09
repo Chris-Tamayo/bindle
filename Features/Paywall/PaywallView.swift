@@ -16,7 +16,7 @@ struct PaywallView: View {
                     Text("You've used your 3 free binders")
                         .font(BindleFont.largeTitle)
                         .foregroundStyle(BindleColor.ink)
-                    Text("Bindle Pro gives you unlimited binders and pages.")
+                    Text("\(AppBrand.pro) gives you unlimited binders and pages.")
                         .font(BindleFont.body)
                         .foregroundStyle(BindleColor.ink)
 
@@ -71,7 +71,7 @@ struct PaywallView: View {
                 .padding(BindleSpacing.pageMargin)
             }
             .background(BindleColor.background)
-            .navigationTitle("Bindle Pro")
+            .navigationTitle(AppBrand.pro)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

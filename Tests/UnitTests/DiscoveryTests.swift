@@ -26,7 +26,7 @@ final class DiscoveryDecodingTests: XCTestCase {
     func testSeedPagesAreLabeledHonestly() {
         let seed = FixtureDiscoveryService().pages.first!
         XCTAssertTrue(seed.isSeed)
-        XCTAssertEqual(seed.creatorLabel, "Bindle picks")
+        XCTAssertEqual(seed.creatorLabel, "MyBinder picks")
         XCTAssertEqual(seed.saveCount, 0, "no fake engagement on seed pages")
         XCTAssertEqual(seed.likeCount, 0)
     }

@@ -37,8 +37,9 @@ struct WishlistView: View {
             .navigationTitle("Wishlist")
             .toolbar { toolbar(groups) }
             .sheet(isPresented: $isAdding) {
-                CardPickerSheet(cardsOnPage: Set(items.compactMap(\.card?.id))) { card in
-                    WishlistActions(context: context).add(card)
+                MultiCardPicker(title: "Add to wishlist", cardsOnPage: Set(items.compactMap(\.card?.id))) { picks, _ in
+                    let actions = WishlistActions(context: context)
+                    for pick in picks { actions.add(pick.card) }
                 }
             }
             .sheet(item: $buying) { BuySheet(card: $0) }

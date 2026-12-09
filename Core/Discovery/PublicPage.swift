@@ -35,9 +35,9 @@ struct PublicPage: Decodable, Identifiable, Hashable, Sendable {
 
     var progress: PageProgress { PageProgress(owned: owned, wanted: filled - owned, capacity: capacity) }
 
-    /// "@ash", or "Bindle picks" for curated seed pages (labeled honestly, PRD Q8).
+    /// "@ash", or "MyBinder picks" for curated seed pages (labeled honestly, PRD Q8).
     var creatorLabel: String {
-        if isSeed { return "Bindle picks" }
+        if isSeed { return "\(AppBrand.name) picks" }
         return creatorUsername.map { "@\($0)" } ?? "Collector"
     }
 

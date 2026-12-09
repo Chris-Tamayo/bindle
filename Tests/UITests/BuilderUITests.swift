@@ -30,9 +30,11 @@ final class BuilderUITests: XCTestCase {
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
         searchField.tap()
         searchField.typeText("Entei")
-        let result = app.buttons["card.neo3-6"]
+        let result = app.buttons["pick.neo3-6"]
         XCTAssertTrue(result.waitForExistence(timeout: 5))
         result.tap()
+        app.buttons["picker.add"].tap()
+        app.buttons["picker.done"].tap()
 
         XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["builder.progress"].label, "0 of 9 owned")
@@ -52,5 +54,56 @@ final class BuilderUITests: XCTestCase {
         let fourPocket = NSPredicate(format: "label == %@", "1 of 4 owned")
         wait(for: [expectation(for: fourPocket, evaluatedWith: progress)], timeout: 5)
         XCTAssertTrue(app.buttons["builder.layout.4"].isSelected)
+    }
+
+    /// PRD v1.4 I: a blank page offers starting actions; the picker keeps a
+    /// multi-card selection across tabs and adds it in one tap, in order.
+    @MainActor
+    func testBlankPageMultiSelectAcrossTabs() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+
+        app.tabBars.buttons["Binders"].tap()
+        app.buttons["binders.new"].tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("Eeveelutions")
+        app.alerts.buttons["Create"].tap()
+
+        let start = app.buttons["blank.search"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5), "a blank page shows starting actions")
+        XCTAssertTrue(app.buttons["blank.owned"].exists)
+        XCTAssertTrue(app.buttons["blank.copy"].exists)
+        start.tap()
+
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("Eevee")
+        let eevee = app.buttons["pick.base2-51"]
+        XCTAssertTrue(eevee.waitForExistence(timeout: 5))
+        eevee.tap()
+        app.buttons["pick.sv03.5-133"].tap()
+        XCTAssertEqual(app.staticTexts["picker.count"].label, "2 selected")
+
+        // Switching tabs keeps the selection.
+        app.segmentedControls["picker.source"].buttons["Owned"].tap()
+        // The search text carries over and filters your owned cards (none yet).
+        XCTAssertTrue(app.staticTexts["No matches"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["picker.count"].label, "2 selected")
+        app.segmentedControls["picker.source"].buttons["Search"].tap()
+        XCTAssertEqual(app.buttons["pick.base2-51"].value as? String, "Selected, 1")
+
+        app.buttons["picker.add"].tap()
+        XCTAssertTrue(app.staticTexts["picker.added"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["picker.count"].label, "Tap cards to select", "the picker stays open, selection cleared")
+        app.buttons["picker.done"].tap()
+
+        let progress = app.staticTexts["builder.progress"]
+        XCTAssertTrue(progress.waitForExistence(timeout: 5))
+        XCTAssertEqual(progress.label, "0 of 9 owned")
+        XCTAssertTrue(app.staticTexts["2 needed · 7 open pockets"].exists)
+        XCTAssertFalse(app.buttons["blank.search"].exists, "starting actions leave once the page has cards")
     }
 }

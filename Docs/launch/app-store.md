@@ -1,15 +1,15 @@
 # TestFlight and App Store launch kit
 
-Everything needed to submit Bindle, in the order you'll need it. Items marked
+Everything needed to submit MyBinder, in the order you'll need it. Items marked
 **Owner** need Chris; the rest is in the repo already.
 
 ## 1. App Store Connect setup (Owner)
 
-- [x] App record: "Bindle: TCG Binder Pages", bundle ID `com.tamagostudio.bindle`.
-- [ ] Subscription group "Bindle Pro" with one auto-renewable subscription:
+- [ ] App record: rename to "MyBinder: TCG Binder Pages" (was "Bindle: TCG Binder Pages"), bundle ID `com.tamagostudio.bindle`.
+- [ ] Subscription group "MyBinder Pro" with one auto-renewable subscription:
   - Product ID `com.tamagostudio.bindle.pro.monthly` (must match exactly)
   - Duration 1 month, price $4.99 (Tier for USD 4.99), no introductory offer
-  - Display name "Bindle Pro", description "Unlimited binders and pages."
+  - Display name "MyBinder Pro", description "Unlimited binders and pages."
   - Review screenshot: the paywall sheet (see section 4)
 - [ ] Paid Applications agreement, tax and banking signed (subscriptions don't load without it).
 - [ ] Privacy policy URL, terms URL and support URL (also set `BINDLE_PRIVACY_URL`, `BINDLE_TERMS_URL`, `BINDLE_SUPPORT_EMAIL` in `Config/Release.xcconfig`).
@@ -17,9 +17,9 @@ Everything needed to submit Bindle, in the order you'll need it. Items marked
 
 ## 2. Metadata
 
-**Name:** Bindle: TCG Binder Pages (30 max)
+**Name:** MyBinder: TCG Binder Pages (26)
 
-**Subtitle:** Plan pages, track your cards (29)
+**Subtitle:** Discover & fill master sets (27)
 
 **Promotional text:** Browse binder pages from other collectors, save the ones you love, and fill them in card by card.
 
@@ -27,7 +27,7 @@ Everything needed to submit Bindle, in the order you'll need it. Items marked
 
 **Description:**
 
-> Bindle is a binder-page planner for trading card collectors.
+> MyBinder is a binder-page planner for trading card collectors.
 >
 > PLAN PAGES
 > Lay out 4, 9 or 12-pocket pages with real card art. Mark each pocket owned or wanted, and watch the page fill in.
@@ -42,9 +42,9 @@ Everything needed to submit Bindle, in the order you'll need it. Items marked
 > Generate a binder for a whole set in set order, English or Japanese.
 >
 > FREE AND PRO
-> Make up to 3 binders free, forever. Bindle Pro ($4.99/month) unlocks unlimited binders. Discover, search, likes and saves are always free.
+> Make up to 3 binders free, forever. MyBinder Pro ($4.99/month) unlocks unlimited binders. Discover, search, likes and saves are always free.
 >
-> Bindle is an unofficial fan app. It is not affiliated with, endorsed by, or sponsored by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.
+> MyBinder is an unofficial fan app. It is not affiliated with, endorsed by, or sponsored by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.
 
 **Category:** Reference (primary), Lifestyle (secondary). Age rating: 4+ with "Infrequent/Mild" none; user-generated content is moderated (report, block, auto-hold, admin queue).
 
@@ -79,11 +79,11 @@ Capture from the simulator with sample data after signing in to a seeded account
 
 ## 5. App Review notes
 
-> Bindle is a planner for physical trading card binders. Accounts are optional; everything except publishing, likes, saves and sync works signed out.
+> MyBinder is a planner for physical trading card binders. Accounts are optional; everything except publishing, likes, saves and sync works signed out.
 >
 > Sign in: use Sign in with Apple with any Apple ID, or the demo account below (Owner: create one and fill in).
 >
-> Subscription: Bindle Pro ($4.99/month) is offered only when the user creates a 4th binder (Binders › + three times, then + again). The paywall shows price, renewal terms, Restore and Close, and links to Terms and Privacy.
+> Subscription: MyBinder Pro ($4.99/month) is offered only when the user creates a 4th binder (Binders › + three times, then + again). The paywall shows price, renewal terms, Restore and Close, and links to Terms and Privacy.
 >
 > User-generated content: published pages can be reported (… menu on any page or profile), users can be blocked, pages with 3 reports are hidden automatically, and moderators review a queue within 24 hours. Community rules are in Profile › Community rules. Publishing rejects profanity in titles, descriptions and tags.
 >
