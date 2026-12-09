@@ -74,7 +74,7 @@ private struct PageEditor: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         .safeAreaInset(edge: .bottom) {
-            if !isReadOnly { bottomBar(grid) }
+            if !isReadOnly { bottomBar(grid).dynamicTypeSize(...DynamicTypeSize.xxxLarge) } // one row, like the tab bar
         }
         .sheet(item: $pickerTarget) { target in
             CardPickerSheet(cardsOnPage: Set(grid.cards.map(\.id))) { card in
@@ -110,15 +110,18 @@ extension PageEditor {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
+            let heading = BuilderTitle(binderTitle: page.binder?.title, pageTitle: page.title,
+                                       index: pageIndex, count: pages.count)
             VStack(spacing: 0) {
-                Text(page.title)
+                Text(heading.title)
                     .font(.headline)
                     .foregroundStyle(BindleColor.ink)
                     .lineLimit(1)
-                if pages.count > 1 {
-                    Text("Page \(pageIndex + 1) of \(pages.count)")
+                if let subtitle = heading.subtitle {
+                    Text(subtitle)
                         .font(.caption)
                         .foregroundStyle(BindleColor.secondaryInk)
+                        .lineLimit(1)
                 }
             }
             .accessibilityElement(children: .combine)

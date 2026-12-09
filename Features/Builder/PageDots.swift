@@ -47,3 +47,32 @@ struct PageDots: View {
         return start..<(start + Self.maxDots)
     }
 }
+
+/// The builder's two-line title, as in the mock: the binder's name over
+/// "Page 3 of 12". A page the user renamed keeps its name in the second line.
+struct BuilderTitle: Equatable {
+    let title: String
+    let subtitle: String?
+
+    init(binderTitle: String?, pageTitle: String, index: Int, count: Int) {
+        let position = count > 1 ? "Page \(index + 1) of \(count)" : nil
+        guard let binderTitle, !binderTitle.isEmpty else {
+            title = pageTitle
+            subtitle = position
+            return
+        }
+        title = binderTitle
+        if Self.isDefaultTitle(pageTitle) {
+            subtitle = position
+        } else {
+            subtitle = count > 1 ? "\(pageTitle) · \(index + 1) of \(count)" : pageTitle
+        }
+    }
+
+    /// "Page 2" and the like, which new pages get automatically.
+    static func isDefaultTitle(_ title: String) -> Bool {
+        guard title.hasPrefix("Page ") else { return false }
+        let number = title.dropFirst(5)
+        return !number.isEmpty && number.allSatisfy(\.isNumber)
+    }
+}

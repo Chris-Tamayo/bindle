@@ -39,6 +39,9 @@ struct SlotView: View {
                 CardThumbnail(card: slot.card, cornerRadius: radius)
             }
         }
+        // The tag and "+" sit inside a card-sized pocket, and VoiceOver reads the
+        // pocket's label, so they stop growing before they burst the grid.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .aspectRatio(CardThumbnail.aspectRatio, contentMode: .fit)
         .overlay(border)
         .contentShape(Rectangle())

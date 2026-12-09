@@ -149,3 +149,27 @@ final class PageProgressLabelTests: XCTestCase {
         XCTAssertEqual(PageProgress(owned: 0, wanted: 0, capacity: 4).remainingLabel, "4 open pockets")
     }
 }
+
+final class BuilderTitleTests: XCTestCase {
+    func testBinderNameOverPagePosition() {
+        let heading = BuilderTitle(binderTitle: "Kanto", pageTitle: "Page 3", index: 2, count: 12)
+        XCTAssertEqual(heading, BuilderTitle(binderTitle: "Kanto", pageTitle: "Page 3", index: 2, count: 12))
+        XCTAssertEqual(heading.title, "Kanto")
+        XCTAssertEqual(heading.subtitle, "Page 3 of 12")
+    }
+
+    func testRenamedPageKeepsItsName() {
+        let heading = BuilderTitle(binderTitle: "Kanto", pageTitle: "Starters", index: 0, count: 3)
+        XCTAssertEqual(heading.subtitle, "Starters · 1 of 3")
+        XCTAssertEqual(BuilderTitle(binderTitle: "Kanto", pageTitle: "Starters", index: 0, count: 1).subtitle, "Starters")
+    }
+
+    func testSinglePageAndNoBinder() {
+        XCTAssertNil(BuilderTitle(binderTitle: "Kanto", pageTitle: "Page 1", index: 0, count: 1).subtitle)
+        let loose = BuilderTitle(binderTitle: nil, pageTitle: "Page 1", index: 0, count: 2)
+        XCTAssertEqual(loose.title, "Page 1")
+        XCTAssertEqual(loose.subtitle, "Page 1 of 2")
+        XCTAssertFalse(BuilderTitle.isDefaultTitle("Page"))
+        XCTAssertFalse(BuilderTitle.isDefaultTitle("Page two"))
+    }
+}
