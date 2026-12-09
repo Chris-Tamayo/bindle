@@ -27,6 +27,7 @@ struct BindleApp: App {
                 .environment(\.appConfiguration, configuration)
                 .environment(\.cardCatalog, configuration.makeCardCatalog(isUITesting: isUITesting))
                 .environment(\.discovery, makeDiscovery())
+                .environment(\.social, makeSocial())
                 .environment(auth)
                 .environment(sync)
                 .tint(BindleColor.accent)
@@ -43,6 +44,14 @@ extension BindleApp {
             let signedIn = await auth.session != nil
             return signedIn ? try? await auth.validAccessToken() : nil
         }
+    }
+}
+
+extension BindleApp {
+    /// Likes and saves go to the backend when configured; offline stand-in otherwise.
+    private func makeSocial() -> any SocialService {
+        guard !isUITesting, let http = configuration.supabaseHTTP else { return FixtureSocialService() }
+        return SupabaseSocialService(http: http) { [auth] in try await auth.validAccessToken() }
     }
 }
 

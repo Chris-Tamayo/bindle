@@ -12,10 +12,12 @@ it is built one phase at a time.
 
 ## Status
 
-**Phase 4 — publishing and discovery.** Everything from Phases 1-3, plus
-publishing pages, search by card ("Entei" shows the most saved public pages
-with any Entei), a full-screen shuffle feed, public page and creator profile
-screens. Without a backend, five labeled sample pages stand in.
+**Phase 5 — likes, saves and credit.** Everything from Phases 1-4
+(binders, page builder, card catalog, accounts and sync, publishing, search by
+card, shuffle feed), plus likes, saving a public page into your own binder
+with every card wanted and "Inspired by @creator" credit, an in-app
+notifications inbox, and a monthly creator leaderboard. Without a backend,
+five labeled sample pages stand in.
 
 ## Stack
 

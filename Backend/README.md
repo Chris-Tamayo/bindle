@@ -53,18 +53,14 @@ supabase functions deploy health
 SUPABASE_URL=https://<ref>.supabase.co scripts/ingest-all.sh
 ```
 
-Daily refresh of the newest sets: schedule with `pg_cron` + `pg_net` in the
-SQL editor of each hosted project (the token is stored in Vault, not in git):
+Daily refresh of the newest sets: the `daily_ingest_schedule` migration sets
+up a `pg_cron` job (06:00 UTC) that calls the function for `en` and `ja`. It
+reads the project URL and token from Vault, so create those once per hosted
+project in the SQL editor (nothing secret goes in git):
 
 ```sql
+select vault.create_secret('https://<ref>.supabase.co', 'project_url');
 select vault.create_secret('<INGEST_TOKEN value>', 'ingest_token');
-select cron.schedule('ingest-tcgdex-daily', '0 6 * * *', $$
-  select net.http_post(
-    url := 'https://<ref>.supabase.co/functions/v1/ingest-tcgdex?lang=' || lang || '&recent=3',
-    headers := jsonb_build_object('Authorization', 'Bearer ' ||
-      (select decrypted_secret from vault.decrypted_secrets where name = 'ingest_token'))
-  ) from unnest(array['en', 'ja']) as lang;
-$$);
 ```
 
 Check runs with `select * from ingestion_runs order by created_at desc limit 20;`.

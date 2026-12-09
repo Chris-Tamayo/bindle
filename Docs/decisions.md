@@ -74,12 +74,27 @@ applied in code plus anything decided during implementation.
 | Seed pages | `pages.is_seed`, shown as "Bindle picks" with real (zero) counts | PRD Q8: honest labeling, no fake engagement or accounts. |
 | Moderation hooks | `moderation_status` (visible/held/removed) and `report_count` on pages; non-visible pages are excluded everywhere | Phase 7 builds the queue on these. |
 | No-backend builds | Five sample seed pages from the bundled cards so Discover and page search work in development and UI tests | Never a blank feed. |
-| Like / Save buttons | Not shown yet | They arrive in Phase 5; no dead buttons. |
+| Like / Save buttons | Not shown yet | They arrive in Phase 5; no dead buttons. (Shipped in Phase 5.) |
+
+## Phase 5 (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Likes | `page_likes` one row per user per page; `like_page(target, liked)` recounts `like_count` in the same transaction | PRD: distinct users, counts maintained transactionally. |
+| Saves | `save_page(source, copy_id, binder)` copies the page server-side into a binder the saver owns (the device makes the id), every card wanted, `source_page_id` + `source_creator_id` set. `page_saves` holds one row per distinct saver | PRD: Copy flow. The app pushes the binder first, then inserts the returned copy locally. |
+| Save count on delete | Deleting a copy does **not** decrement `save_count` | PRD asks for a documented rule: a save records that someone found the page worth copying. Only moderation or account deletion removes it. |
+| Self-actions | Liking your own page is refused; saving it is a local Duplicate (keeps owned states, no count). Saving someone's copy of your page makes a copy but doesn't count (self-copy loop) | PRD: Anti-gaming. |
+| Credit | Copy of a copy credits the original creator; attribution survives later syncs because `sync_page` never writes it | "Inspired by @creator" stays on derived pages. |
+| Rate limits | 300 likes/hour, 100 saves/hour per user (`action_log`); publishing already 20/day | Generous for real collectors, stops scripts. |
+| Notifications | In-app inbox (`my_notifications`). Saves fold into one unread "@user and N others saved your page" per page per day; likes/saves milestones at 10, 50, 100, 250, 500, then every 1,000, once each | PRD: Notifications, aggregated, no engagement bait. |
+| Push notifications | Not yet | Needs an APNs key from the owner's Apple account and a sender function; the inbox is the source of truth, push will mirror it. |
+| Leaderboard | `monthly_leaderboard()`: creators by counted saves received this calendar month (UTC), likes as tie-breaker, seed pages excluded | PRD: Creator incentives. Rewards (Pro month, badge) come with Phase 7. |
+| Sign-in prompts | Like and Save ask signed-out users to sign in, then resume the action | PRD: Copy flow step 2. |
 
 ## Open (owner)
 
-- Final app name and bundle ID (and Apple Developer team ID).
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.
 - Support email, privacy policy URL, terms URL, DMCA contact (needed before TestFlight).
+- APNs key for push notifications.
 - Avatar upload in MVP or deferred.
 - The 50 seed pages (PRD Q8).

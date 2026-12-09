@@ -110,9 +110,9 @@ struct FeedItemView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Like and Save arrive in Phase 5; Share works now.
     private var actions: some View {
         VStack(spacing: BindleSpacing.md) {
+            PageSocialActions(page: page, style: .feed)
             ShareLink(item: "\(page.title) by \(page.creatorLabel) on Bindle") {
                 Image(systemName: "square.and.arrow.up")
                     .font(.title3)

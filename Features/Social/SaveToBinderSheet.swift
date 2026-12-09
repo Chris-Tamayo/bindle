@@ -1,0 +1,141 @@
+import SwiftData
+import SwiftUI
+
+/// Choose a binder (or make one), save the copy, then offer "Mark cards you
+/// own" as the next step (PRD: Copy flow, steps 3-7).
+struct SaveToBinderSheet: View {
+    let model: PageSocialModel
+    let isOwnPage: Bool
+
+    @Environment(AuthService.self) private var auth
+    @Environment(\.social) private var social
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Query(sort: \Binder.sortOrder) private var binders: [Binder]
+
+    @State private var newBinderTitle = ""
+    @State private var isWorking = false
+    @State private var errorText: String?
+    @State private var outcome: PageSaver.Outcome?
+    @State private var showUsername = false
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let outcome {
+                    SavedCopyView(outcome: outcome, isOwnPage: isOwnPage) { dismiss() }
+                } else {
+                    chooser
+                }
+            }
+            .background(BindleColor.background)
+            .navigationTitle(isOwnPage ? "Duplicate page" : "Save page")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(outcome == nil ? "Cancel" : "Done") { dismiss() } }
+            }
+            .sheet(isPresented: $showUsername) { UsernameView() }
+            .task {
+                if auth.session != nil, auth.profile == nil { try? await auth.loadProfile() }
+            }
+        }
+    }
+
+    private var chooser: some View {
+        List {
+            Section {
+                PagePreview(grid: isOwnPage ? model.page.grid : model.page.grid.savedCopy())
+                    .frame(maxWidth: 220)
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                Text(isOwnPage
+                     ? "This is your page, so this makes a duplicate. Duplicates don't count as saves."
+                     : "Every card starts as wanted. Mark the ones you own after saving.")
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+            }
+            if !isOwnPage, auth.needsUsername {
+                Section {
+                    Button("Choose a username to save pages") { showUsername = true }
+                }
+            }
+            Section("Choose a binder") {
+                ForEach(binders) { binder in
+                    Button { save(into: binder) } label: {
+                        LabeledContent(binder.title, value: "\(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s")")
+                    }
+                    .foregroundStyle(BindleColor.ink)
+                    .accessibilityIdentifier("save.binder.\(binder.title)")
+                }
+                HStack {
+                    TextField("New binder", text: $newBinderTitle)
+                        .accessibilityIdentifier("save.newBinder")
+                    Button("Create") {
+                        let binder = BinderStore(context: context).createBinder(title: newBinderTitle, layout: model.page.grid.layout)
+                        newBinderTitle = ""
+                        save(into: binder)
+                    }
+                    .disabled(newBinderTitle.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .disabled(isWorking || (!isOwnPage && auth.needsUsername))
+            if isWorking {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+            if let errorText {
+                Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.ink)
+            }
+        }
+        .scrollContentBackground(.hidden)
+    }
+
+    private func save(into binder: Binder) {
+        isWorking = true
+        errorText = nil
+        Task {
+            defer { isWorking = false }
+            do {
+                let saved = try await PageSaver(context: context, social: social)
+                    .save(model.page, into: binder, isOwnPage: isOwnPage)
+                if let result = saved.result { model.recordSave(result) }
+                outcome = saved
+            } catch {
+                errorText = PageSocialModel.message(for: error, doing: "save this page")
+            }
+        }
+    }
+}
+
+/// Success state: where it went, the credit line, and the next action.
+private struct SavedCopyView: View {
+    let outcome: PageSaver.Outcome
+    let isOwnPage: Bool
+    let done: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: BindleSpacing.md) {
+                PagePreview(grid: outcome.page.grid)
+                    .frame(maxWidth: 260)
+                    .frame(maxWidth: .infinity)
+                Text("Saved to \(outcome.page.binder?.title ?? "your binder")")
+                    .font(BindleFont.title)
+                    .foregroundStyle(BindleColor.ink)
+                    .accessibilityIdentifier("save.success")
+                if let creator = outcome.page.sourceCreatorUsername {
+                    Text("Inspired by @\(creator)")
+                        .font(BindleFont.meta)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                }
+                NavigationLink {
+                    PageBuilderView(page: outcome.page)
+                } label: {
+                    Text(isOwnPage ? "Open the duplicate" : "Mark cards you own")
+                }
+                .buttonStyle(PillButtonStyle())
+                .accessibilityIdentifier("save.markOwned")
+            }
+            .padding(BindleSpacing.pageMargin)
+        }
+    }
+}

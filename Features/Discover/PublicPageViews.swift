@@ -58,6 +58,7 @@ struct PublicPageView: View {
                         .font(BindleFont.meta.monospacedDigit())
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
+                PageSocialActions(page: page)
                 ShareLink(item: shareText) {
                     Label("Share", systemImage: "square.and.arrow.up")
                 }
@@ -108,6 +109,11 @@ struct CreatorProfileView: View {
                         stat(profile.savesReceived, "saves")
                         stat(profile.likesReceived, "likes")
                         stat(profile.pageCount, "pages")
+                    }
+                    if let best = profile.bestPageTitle {
+                        Text("Most saved: \(best)")
+                            .font(BindleFont.meta)
+                            .foregroundStyle(BindleColor.secondaryInk)
                     }
                     Text("Joined \(profile.joinedAt.formatted(.dateTime.month(.wide).year()))")
                         .font(BindleFont.meta)

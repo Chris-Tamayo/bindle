@@ -24,3 +24,14 @@ struct PublishingService: Sendable {
         _ = try await http.rpc("unpublish_page", ["target": pageID.uuidString], bearer: try await accessToken())
     }
 }
+
+private struct SocialKey: EnvironmentKey {
+    static let defaultValue: any SocialService = FixtureSocialService()
+}
+
+extension EnvironmentValues {
+    var social: any SocialService {
+        get { self[SocialKey.self] }
+        set { self[SocialKey.self] = newValue }
+    }
+}
