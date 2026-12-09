@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import StoreKit
 
-/// Bindle Pro: $4.99/month, no trial at launch (PRD: Monetization, Q13/Q21).
+/// MyBinder Pro: $4.99/month, no trial at launch (PRD: Monetization, Q13/Q21).
 enum ProProductID {
     static let monthly = "com.tamagostudio.bindle.pro.monthly"
 }
@@ -105,7 +105,7 @@ final class ProStore {
         do {
             try await backend.restore()
             await refresh()
-            errorText = isSubscribed ? nil : "No active Bindle Pro subscription was found for this Apple ID."
+            errorText = isSubscribed ? nil : "No active \(AppBrand.pro) subscription was found for this Apple ID."
         } catch {
             errorText = "Couldn't reach the App Store. Try again in a moment."
         }

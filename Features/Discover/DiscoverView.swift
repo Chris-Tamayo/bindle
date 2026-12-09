@@ -128,7 +128,7 @@ struct FeedItemView: View {
     private var actions: some View {
         VStack(spacing: BindleSpacing.md) {
             PageSocialActions(page: page, style: .feed)
-            ShareLink(item: "\(page.title) by \(page.creatorLabel) on Bindle") {
+            ShareLink(item: "\(page.title) by \(page.creatorLabel) on \(AppBrand.name)") {
                 Image(systemName: "square.and.arrow.up")
                     .font(.title3)
                     .frame(width: BindleMetrics.minTapTarget, height: BindleMetrics.minTapTarget)

@@ -136,6 +136,15 @@ applied in code plus anything decided during implementation.
 | Feed images | Low-res thumbnails (already), plus prefetch of the next two feed pages' thumbnails into the shared URL cache | PRD: feed performance. |
 | Launch kit | `Docs/launch/app-store.md`: App Store Connect steps, metadata, privacy labels, screenshots, review notes, beta checklist | PRD Phase 8. |
 
+## v1.4 addendum: guest-first onboarding and the name (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Name | MyBinder on the home screen, paywall, Pro, share text and seed-page label, from one constant (`AppBrand`). Bundle ID unchanged | Owner decision in the addendum. Bundle IDs aren't shown to users. |
+| Onboarding | First launch only: value proposition with an example page and a "Continue as guest" button; optional language and interests; then Build a page / Search a card / Browse the feed. Skip on every screen | Addendum L: max 3 screens, all skippable, no login. |
+| Preferences | Language focus sets the card search's starting filter (English, Japanese or both). Interests are stored for later feed personalisation | Addendum L: a filter, not a lock-in. |
+| Sign-in prompts | Name the action ("Sign in to save this page.") and say local binders are kept and the upload is the user's choice | Addendum L. Matches how sync already works. |
+
 ## Open (owner)
 
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.

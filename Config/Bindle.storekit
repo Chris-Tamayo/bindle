@@ -14,7 +14,7 @@
     {
       "id" : "B1ND1E00-0000-4000-8000-000000000002",
       "localizations" : [],
-      "name" : "Bindle Pro",
+      "name" : "MyBinder Pro",
       "subscriptions" : [
         {
           "adHocOffers" : [],
@@ -27,13 +27,13 @@
           "localizations" : [
             {
               "description" : "Unlimited binders and pages.",
-              "displayName" : "Bindle Pro",
+              "displayName" : "MyBinder Pro",
               "locale" : "en_US"
             }
           ],
           "productID" : "com.tamagostudio.bindle.pro.monthly",
           "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "Bindle Pro Monthly",
+          "referenceName" : "MyBinder Pro Monthly",
           "subscriptionGroupID" : "B1ND1E00-0000-4000-8000-000000000002",
           "type" : "RecurringSubscription"
         }

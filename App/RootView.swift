@@ -29,6 +29,15 @@ enum AppTab: String, CaseIterable, Identifiable {
 
 struct RootView: View {
     @State private var selection: AppTab = .discover
+    @State private var showsOnboarding = RootView.needsOnboarding
+    @Environment(\.analytics) private var analytics
+
+    /// First launch only. UI tests skip it unless launched with `-onboarding`.
+    private static var needsOnboarding: Bool {
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-ui-testing") { return arguments.contains("-onboarding") }
+        return !UserDefaults.standard.bool(forKey: CollectingPreferences.onboardedKey)
+    }
 
     var body: some View {
         TabView(selection: $selection) {
@@ -37,6 +46,14 @@ struct RootView: View {
                     .tabItem { Label(tab.title, systemImage: tab.systemImage) }
                     .tag(tab)
                     .accessibilityIdentifier("tab.\(tab.rawValue)")
+            }
+        }
+        .fullScreenCover(isPresented: $showsOnboarding) {
+            OnboardingView { tab in
+                UserDefaults.standard.set(true, forKey: CollectingPreferences.onboardedKey)
+                selection = tab
+                showsOnboarding = false
+                analytics.track(.onboardingCompleted, ["start": tab.rawValue])
             }
         }
     }
