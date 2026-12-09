@@ -67,8 +67,8 @@ final class AuthServiceTests: XCTestCase {
         route { _ in (200, token) }
         let expired = AuthSession(accessToken: "old", refreshToken: "r", expiresAt: Date().addingTimeInterval(10), userID: userID)
         let auth = AuthService(http: http, store: MemorySessionStore(expired))
-        let token = try await auth.validAccessToken()
-        XCTAssertEqual(token, "access-2")
+        let accessToken = try await auth.validAccessToken()
+        XCTAssertEqual(accessToken, "access-2")
         XCTAssertEqual(StubURLProtocol.lastRequest?.url?.query, "grant_type=refresh_token")
     }
 
