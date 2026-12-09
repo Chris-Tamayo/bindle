@@ -9,7 +9,7 @@ final class BinderStoreTests: XCTestCase {
 
     override func setUp() async throws {
         container = try ModelContainer(
-            for: Binder.self, Page.self,
+            for: Binder.self, Page.self, SyncTombstone.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         store = BinderStore(context: container.mainContext)
@@ -74,5 +74,13 @@ final class BinderStoreTests: XCTestCase {
 
         let fetched = try container.mainContext.fetch(FetchDescriptor<Page>())
         XCTAssertEqual(fetched.first?.grid, grid)
+    }
+
+    func testEditsAreSavedImmediately() {
+        let binder = store.createBinder(title: "Saved now")
+        store.addPage(to: binder)
+        XCTAssertFalse(container.mainContext.hasChanges, "store operations write to disk without waiting for autosave")
+        store.rename(binder, to: "Renamed")
+        XCTAssertFalse(container.mainContext.hasChanges)
     }
 }

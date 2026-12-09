@@ -6,20 +6,31 @@ struct BindleApp: App {
     private let configuration = AppConfiguration.current
     /// UI tests launch with `-ui-testing` to get a fresh in-memory store.
     private let isUITesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
+    @State private var auth: AuthService
+    @State private var sync = SyncEngine()
 
     init() {
         // Card thumbnails are cached on disk so grids stay fast and work offline (PRD Q30).
         URLCache.shared = URLCache(memoryCapacity: 32 * 1024 * 1024, diskCapacity: 256 * 1024 * 1024)
+        let uiTesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
+        _auth = State(initialValue: AuthService(
+            http: uiTesting ? nil : AppConfiguration.current.supabaseHTTP,
+            store: uiTesting ? MemorySessionStore() : KeychainSessionStore()
+        ))
     }
 
     var body: some Scene {
         WindowGroup {
+            // Environment values flow down, so the sync modifier sits inside them.
             RootView()
+                .syncsWhileSignedIn()
                 .environment(\.appConfiguration, configuration)
                 .environment(\.cardCatalog, configuration.makeCardCatalog(isUITesting: isUITesting))
+                .environment(auth)
+                .environment(sync)
                 .tint(BindleColor.accent)
         }
-        .modelContainer(for: [Binder.self, Page.self], inMemory: isUITesting)
+        .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self], inMemory: isUITesting)
     }
 }
 

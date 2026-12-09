@@ -35,7 +35,7 @@ struct BinderDetailView: View {
                         }
                     }
                     .onMove { source, destination in
-                        BinderStore.reorder(pages, from: source, to: destination) { $0.sortOrder = $1 }
+                        store.reorder(pages, from: source, to: destination)
                     }
                 }
                 .listStyle(.plain)

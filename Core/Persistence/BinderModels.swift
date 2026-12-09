@@ -14,6 +14,8 @@ final class Binder {
     var createdAt: Date
     var updatedAt: Date
     var archivedAt: Date?
+    /// True when this binder has local changes the server hasn't seen (Phase 3 sync).
+    var needsSync: Bool = true
 
     @Relationship(deleteRule: .cascade, inverse: \Page.binder)
     var pages: [Page] = []
@@ -39,6 +41,12 @@ final class Binder {
     var defaultLayout: PageLayout {
         get { PageLayout(rawValue: defaultLayoutRaw) ?? .default }
         set { defaultLayoutRaw = newValue.rawValue }
+    }
+
+    /// Marks a local edit.
+    func touch(_ now: Date = .now) {
+        updatedAt = now
+        needsSync = true
     }
 
     var orderedPages: [Page] {
@@ -70,6 +78,8 @@ final class Page {
     var createdAt: Date
     var updatedAt: Date
     var gridData: Data
+    /// True when this page has local changes the server hasn't seen (Phase 3 sync).
+    var needsSync: Bool = true
     var binder: Binder?
 
     init(title: String, layout: PageLayout = .default, sortOrder: Int = 0, now: Date = .now) {
@@ -84,16 +94,40 @@ final class Page {
         gridData = Self.encode(PageGrid(layout: layout))
     }
 
-    /// The page's grid. Setting it saves and bumps `updatedAt`.
+    /// The page's grid. Setting it saves, bumps `updatedAt` and queues a sync.
     var grid: PageGrid {
         get { (try? JSONDecoder().decode(PageGrid.self, from: gridData)) ?? PageGrid() }
         set {
             gridData = Self.encode(newValue)
-            updatedAt = .now
+            touch()
         }
+    }
+
+    /// Marks a local edit.
+    func touch(_ now: Date = .now) {
+        updatedAt = now
+        needsSync = true
     }
 
     private static func encode(_ grid: PageGrid) -> Data {
         (try? JSONEncoder().encode(grid)) ?? Data()
     }
+}
+
+/// A local delete the server hasn't seen yet. Removed once synced.
+@Model
+final class SyncTombstone {
+    enum Kind: String { case binder, page }
+
+    var kindRaw: String
+    var targetID: UUID
+    var deletedAt: Date
+
+    init(kind: Kind, targetID: UUID, deletedAt: Date = .now) {
+        kindRaw = kind.rawValue
+        self.targetID = targetID
+        self.deletedAt = deletedAt
+    }
+
+    var kind: Kind { Kind(rawValue: kindRaw) ?? .page }
 }
