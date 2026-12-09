@@ -45,4 +45,12 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
 
     /// "Base Set #4"
     var subtitle: String { "\(setName) #\(number)" }
+
+    /// Rarity to show, or nil. TCGdex sends the word "None" for cards
+    /// without a rarity, which shouldn't appear on screen.
+    var displayRarity: String? {
+        guard let value = rarity?.trimmingCharacters(in: .whitespaces),
+              !value.isEmpty, value.caseInsensitiveCompare("None") != .orderedSame else { return nil }
+        return value
+    }
 }

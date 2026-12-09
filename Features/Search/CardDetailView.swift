@@ -84,10 +84,10 @@ struct CardDetailView: View {
             Text("\(card.setName) · \(card.number) · \(card.language == .en ? "English" : "Japanese")")
                 .font(.subheadline)
                 .foregroundStyle(BindleColor.secondaryInk)
-            if card.rarity != nil || binderCount > 0 {
-                (Text(card.rarity.map { "\($0)\(binderCount > 0 ? " · " : "")" } ?? "")
+            if rarity != nil || binderCount > 0 {
+                (Text(rarity.map { "\($0)\(binderCount > 0 ? " · " : "")" } ?? "")
                     .foregroundStyle(BindleColor.secondaryInk)
-                 + Text(binderCount > 0 ? "In \(binderCount) of your binder\(binderCount == 1 ? "" : "s")" : "")
+                 + Text(binderCount > 0 ? "In \(binderCount) of your binders" : "")
                     .foregroundStyle(BindleColor.ink)
                     .fontWeight(.semibold))
                     .font(BindleFont.meta)
@@ -171,11 +171,16 @@ struct CardDetailView: View {
         .padding(.horizontal, BindleSpacing.md)
         .padding(.top, BindleSpacing.sm)
         .padding(.bottom, BindleSpacing.xs)
+        // A sticky bar, like the tab bar under it: capped so it stays one
+        // compact row and the bookmark fits its circle at accessibility sizes.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(.bar)
         .overlay(alignment: .top) { Rectangle().fill(BindleColor.hairline).frame(height: BindleMetrics.hairlineWidth) }
     }
 
     // MARK: State
+
+    private var rarity: String? { card.displayRarity }
 
     /// Binders with this exact printing on any page.
     private var binderCount: Int {
