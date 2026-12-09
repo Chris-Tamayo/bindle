@@ -3,7 +3,7 @@
 APP_DISPLAY_NAME = Bindle
 BINDLE_BUNDLE_ID = com.example.bindle
 // Apple Developer Team ID, needed to run on a device and for Sign in with Apple.
-BINDLE_TEAM_ID =
+BINDLE_TEAM_ID = 5XZ89CDW5B
 
 // Supabase project for this environment. The anon key is a public client key,
 // but keep real values in Config/Secrets.xcconfig (git-ignored).
