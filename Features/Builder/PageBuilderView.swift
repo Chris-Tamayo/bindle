@@ -244,25 +244,29 @@ extension PageEditor {
             }
     }
 
+    private func layoutPicker(_ grid: PageGrid) -> some View {
+        HStack(spacing: 2) {
+            ForEach(PageLayout.allCases) { layout in
+                Button { requestLayout(layout, grid: grid) } label: {
+                    Text("\(layout.capacity)")
+                        .font(.footnote.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(grid.layout == layout ? BindleColor.ink : BindleColor.secondaryInk)
+                        .frame(width: 44, height: 44)
+                        .background(Capsule().fill(grid.layout == layout ? BindleColor.ink.opacity(0.07) : .clear).frame(height: 40))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(layout.capacity) pockets per page")
+                .accessibilityAddTraits(grid.layout == layout ? .isSelected : [])
+                .accessibilityIdentifier("builder.layout.\(layout.capacity)")
+            }
+        }
+    }
+
     /// Floating capsule: pockets per page, rearrange, Add card.
     private func bottomBar(_ grid: PageGrid) -> some View {
         HStack(spacing: 0) {
-            HStack(spacing: 2) {
-                ForEach(PageLayout.allCases) { layout in
-                    Button { requestLayout(layout, grid: grid) } label: {
-                        Text("\(layout.capacity)")
-                            .font(.footnote.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(grid.layout == layout ? BindleColor.ink : BindleColor.secondaryInk)
-                            .frame(width: 44, height: 44)
-                            .background(Capsule().fill(grid.layout == layout ? BindleColor.ink.opacity(0.07) : .clear).frame(height: 40))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(layout.capacity) pockets per page")
-                    .accessibilityAddTraits(grid.layout == layout ? .isSelected : [])
-                    .accessibilityIdentifier("builder.layout.\(layout.capacity)")
-                }
-            }
+            layoutPicker(grid)
             Spacer(minLength: BindleSpacing.xs)
             Button {
                 moveSource = nil
