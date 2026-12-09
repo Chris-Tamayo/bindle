@@ -34,6 +34,19 @@ applied in code plus anything decided during implementation.
 | Fixture catalog | 37 bundled cards (`Resources/Fixtures/cards.json`), EN + JP, TCGdex image URLs | Replaced by the ingested catalog in Phase 2. Missing images fall back to the card name. |
 | Search normalization | Case, accents and punctuation dropped, matching the backend function | Same results on device and server. |
 
+## Phase 2 (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Catalog tables | `card_sets` and `cards` with UUID keys, `(language, tcgdex_id)` unique mapping, generated `normalized_name` | PRD: internal IDs with a provider mapping; normalized text for search. Japanese sets are separate rows, never translations. |
+| Ingestion | Edge function `ingest-tcgdex` fetches TCGdex set by set and calls `ingest_tcgdex_set(jsonb)`; batch backfill script; daily cron for the newest 10 sets per language | Edge functions have time limits, so the full load is batched. One bad set is logged and skipped. |
+| Card fields from ingestion | Name, number, image, set; rarity and species left empty for now | TCGdex's set endpoint gives card briefs. Filling rarity/species needs one request per card (~20k); add as a slower background pass when a feature needs it. |
+| Search ranking | Exact name, then name prefix, then fuzzy (trigram) score; ties by newest set | Typos like "entie" still find Entei. Every query word must prefix a word of name, set or number. |
+| Catalog access | Public read-only through RLS; writes only via the service role; ingestion function refuses any other key | Catalog is public data; secrets never reach the app. |
+| App client | Plain `URLSession` calls to PostgREST RPCs, no Supabase SDK yet | Three read-only calls don't justify a dependency. `supabase-swift` comes with auth in Phase 3. |
+| Card IDs in the app | Catalog cards use the backend UUID as `id` and carry `tcgdexId`; fixtures keep TCGdex IDs | Matches the PRD's internal-ID rule while older local pages stay valid. |
+| Offline | Search shows "You're offline" with Retry; binders keep working; thumbnails cached in a 256 MB URL cache | PRD Q28. |
+
 ## Open (owner)
 
 - Final app name and bundle ID (and Apple Developer team ID).

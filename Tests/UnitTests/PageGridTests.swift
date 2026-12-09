@@ -114,6 +114,13 @@ final class PageGridTests: XCTestCase {
         XCTAssertEqual(grid.cards.map(\.id), ["0", "1", "2", "3"])
     }
 
+    func testCardsRemovedNamesTheDroppedCards() {
+        var grid = filled(.pocket9, count: 6)
+        grid.clear(at: 1)
+        XCTAssertEqual(grid.cardsRemoved(changingTo: .pocket4).map(\.id), ["5"])
+        XCTAssertEqual(grid.cardsRemoved(changingTo: .pocket12), [])
+    }
+
     func testCodableRoundTrip() throws {
         var grid = filled(.pocket12, count: 5)
         grid.markOwned(at: 2)

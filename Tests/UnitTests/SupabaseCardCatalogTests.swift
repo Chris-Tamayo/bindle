@@ -1,0 +1,166 @@
+import XCTest
+@testable import Bindle
+
+/// Stubs URLSession responses so the catalog client is tested without a network.
+final class StubURLProtocol: URLProtocol {
+    nonisolated(unsafe) static var handler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
+    nonisolated(unsafe) static var lastRequest: URLRequest?
+    nonisolated(unsafe) static var lastBody: Data?
+
+    override static func canInit(with request: URLRequest) -> Bool { true }
+    override static func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        Self.lastRequest = request
+        Self.lastBody = request.httpBody ?? request.httpBodyStream.map(Self.read)
+        do {
+            guard let handler = Self.handler else { throw URLError(.unknown) }
+            let (response, data) = try handler(request)
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: data)
+            client?.urlProtocolDidFinishLoading(self)
+        } catch {
+            client?.urlProtocol(self, didFailWithError: error)
+        }
+    }
+
+    override func stopLoading() {}
+
+    private static func read(_ stream: InputStream) -> Data {
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        while stream.hasBytesAvailable {
+            let count = stream.read(&buffer, maxLength: buffer.count)
+            guard count > 0 else { break }
+            data.append(buffer, count: count)
+        }
+        return data
+    }
+}
+
+final class SupabaseCardCatalogTests: XCTestCase {
+    private var catalog: SupabaseCardCatalog!
+
+    override func setUp() {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubURLProtocol.self]
+        catalog = SupabaseCardCatalog(
+            baseURL: URL(string: "https://example.supabase.co")!,
+            anonKey: "anon-key",
+            session: URLSession(configuration: config)
+        )
+    }
+
+    override func tearDown() {
+        StubURLProtocol.handler = nil
+    }
+
+    private func respond(status: Int = 200, json: String) {
+        StubURLProtocol.handler = { request in
+            let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
+            return (response, Data(json.utf8))
+        }
+    }
+
+    func testSearchSendsRPCAndDecodesRows() async throws {
+        respond(json: """
+        [{"id":"7f1c","tcgdex_id":"swsh9-022","name":"Entei V","number":"022","language":"en",
+          "rarity":null,"image_base":"https://assets.tcgdex.net/en/swsh/swsh9/022","set_id":"s1",
+          "set_name":"Brilliant Stars","release_date":"2022-02-25","score":2}]
+        """)
+        let cards = try await catalog.search(CardSearchRequest(query: "entei", language: .en, setID: nil, limit: 30, offset: 0))
+
+        let request = try XCTUnwrap(StubURLProtocol.lastRequest)
+        XCTAssertEqual(request.url?.absoluteString, "https://example.supabase.co/rest/v1/rpc/search_cards")
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "apikey"), "anon-key")
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(StubURLProtocol.lastBody)) as? [String: Any])
+        XCTAssertEqual(body["query"] as? String, "entei")
+        XCTAssertEqual(body["lang"] as? String, "en")
+        XCTAssertTrue(body["set_filter"] is NSNull)
+
+        XCTAssertEqual(cards, [CardRef(
+            id: "7f1c", tcgdexId: "swsh9-022", name: "Entei V", setName: "Brilliant Stars", number: "022",
+            language: .en, rarity: nil, imageBase: "https://assets.tcgdex.net/en/swsh/swsh9/022"
+        )])
+        XCTAssertEqual(cards.first?.providerId, "swsh9-022")
+    }
+
+    func testServerErrorIsReported() async {
+        respond(status: 500, json: "{}")
+        do {
+            _ = try await catalog.search(CardSearchRequest())
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual(error as? CardCatalogError, .server(status: 500))
+        }
+    }
+
+    func testOfflineIsReported() async {
+        StubURLProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
+        do {
+            _ = try await catalog.search(CardSearchRequest())
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual(error as? CardCatalogError, .offline)
+        }
+    }
+
+    func testMalformedResponseIsReported() async {
+        respond(json: "{\"not\":\"a list\"}")
+        do {
+            _ = try await catalog.search(CardSearchRequest())
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual(error as? CardCatalogError, .invalidResponse)
+        }
+    }
+
+    func testSetsDecodeAndSkipUnknownLanguages() async throws {
+        respond(json: """
+        [{"id":"a","tcgdex_id":"swsh9","name":"Brilliant Stars","language":"en","release_date":"2022-02-25","total_cards":186},
+         {"id":"b","tcgdex_id":"x","name":"Other","language":"fr","release_date":null,"total_cards":null}]
+        """)
+        let sets = try await catalog.sets(language: nil)
+        XCTAssertEqual(sets.map(\.name), ["Brilliant Stars"])
+    }
+
+    func testBackendUsedOnlyWhenConfigured() {
+        let configured = AppConfiguration(
+            environment: .development, supabaseURL: URL(string: "https://x.supabase.co"), supabaseAnonKey: "k"
+        )
+        XCTAssertTrue(configured.makeCardCatalog(isUITesting: false) is SupabaseCardCatalog)
+        XCTAssertTrue(configured.makeCardCatalog(isUITesting: true) is FixtureCardCatalog)
+        let unconfigured = AppConfiguration(environment: .development, supabaseURL: nil, supabaseAnonKey: nil)
+        XCTAssertTrue(unconfigured.makeCardCatalog(isUITesting: false) is FixtureCardCatalog)
+    }
+}
+
+@MainActor
+final class CardSearchModelTests: XCTestCase {
+    func testLoadsResultsAndClearsFilters() async {
+        let model = CardSearchModel(catalog: FixtureCardCatalog.shared, debounce: .zero)
+        model.query = "entei"
+        await model.run(debounced: false)
+        guard case .loaded(let cards) = model.phase else { return XCTFail("expected results") }
+        XCTAssertFalse(cards.isEmpty)
+
+        model.query = "zzzz-no-such-card"
+        await model.run(debounced: false)
+        XCTAssertEqual(model.phase, .loaded([]))
+        XCTAssertTrue(model.hasActiveFilters)
+        XCTAssertEqual(model.filterDescription, "EN cards")
+
+        model.clearFilters()
+        XCTAssertFalse(model.hasActiveFilters)
+    }
+
+    func testChangingLanguageDropsSetFromOtherLanguage() {
+        let model = CardSearchModel(catalog: FixtureCardCatalog.shared)
+        model.selectedSet = CardSetSummary(id: "Base Set", name: "Base Set", language: .en)
+        model.setLanguage(.ja)
+        XCTAssertNil(model.selectedSet)
+    }
+}

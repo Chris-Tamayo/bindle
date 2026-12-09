@@ -5,7 +5,6 @@ import SwiftUI
 /// tap-to-move always available.
 struct PageBuilderView: View {
     @Bindable var page: Page
-    var catalog: any CardCatalog = FixtureCardCatalog.shared
 
     @State private var pickerTarget: PickerTarget?
     @State private var actionSlot: Int?
@@ -36,17 +35,9 @@ struct PageBuilderView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar(grid) }
         .sheet(item: $pickerTarget) { target in
-            CardPickerSheet(catalog: catalog) { card in
+            CardPickerSheet(cardsOnPage: Set(grid.cards.map(\.id))) { card in
                 update { $0.setCard(card, at: target.index) }
             }
-        }
-        .confirmationDialog(
-            actionTitle(grid),
-            isPresented: Binding(get: { actionSlot != nil }, set: { if !$0 { actionSlot = nil } }),
-            titleVisibility: .visible,
-            presenting: actionSlot
-        ) { index in
-            slotActions(index, slot: grid.slots[index])
         }
         .confirmationDialog(
             layoutWarning(grid),
@@ -113,6 +104,14 @@ struct PageBuilderView: View {
     private func slotCell(_ index: Int, slot: Slot) -> some View {
         SlotView(slot: slot, position: index, isMoveSource: moveSource == index)
             .onTapGesture { tapped(index, slot: slot) }
+            // Attached per slot so the action sheet points at the tapped card.
+            .confirmationDialog(
+                slot.card.map { "\($0.name) · \($0.subtitle)" } ?? "",
+                isPresented: Binding(get: { actionSlot == index }, set: { if !$0 { actionSlot = nil } }),
+                titleVisibility: .visible
+            ) {
+                slotActions(index, slot: slot)
+            }
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { tapped(index, slot: slot) }
             .draggable("\(index)") {
@@ -188,20 +187,11 @@ struct PageBuilderView: View {
         page.grid = grid
     }
 
-    private func actionTitle(_ grid: PageGrid) -> String {
-        guard let actionSlot, let card = grid.slots[safe: actionSlot]?.card else { return "" }
-        return "\(card.name) · \(card.subtitle)"
-    }
-
     private func layoutWarning(_ grid: PageGrid) -> String {
         guard let pendingLayout else { return "" }
-        let lost = grid.cardsLost(changingTo: pendingLayout)
-        return "\(lost) card\(lost == 1 ? "" : "s") won't fit on a \(pendingLayout.title) page and will be removed."
-    }
-}
-
-extension Array {
-    subscript(safe index: Int) -> Element? {
-        indices.contains(index) ? self[index] : nil
+        let removed = grid.cardsRemoved(changingTo: pendingLayout).map(\.name)
+        let names = ListFormatter.localizedString(byJoining: removed)
+        let verb = removed.count == 1 ? "doesn't" : "don't"
+        return "\(names) \(verb) fit on a \(pendingLayout.title) page and will be removed."
     }
 }

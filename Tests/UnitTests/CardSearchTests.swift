@@ -15,19 +15,51 @@ final class CardSearchTests: XCTestCase {
         XCTAssertFalse(SearchNormalizer.matches("lugia", in: "Entei V"))
     }
 
-    func testFixtureCatalogLoadsAndFiltersByLanguage() {
+    func testTrigramsMatchPostgres() {
+        // pg_trgm: show_trgm('entei') = {"  e"," en","ei ",ent,nte,tei}
+        XCTAssertEqual(SearchNormalizer.trigrams("entei"), ["  e", " en", "ent", "nte", "tei", "ei "])
+    }
+
+    func testFuzzyMatchForgivesTyposLikeTheBackend() {
+        XCTAssertTrue(SearchNormalizer.isFuzzyMatch("entie", name: "Entei"))
+        XCTAssertTrue(SearchNormalizer.isFuzzyMatch("entie v", name: "Entei V"))
+        XCTAssertTrue(SearchNormalizer.isFuzzyMatch("entie", name: "Entei V"))
+        XCTAssertTrue(SearchNormalizer.isFuzzyMatch("charzard", name: "Charizard"))
+        XCTAssertFalse(SearchNormalizer.isFuzzyMatch("lugia", name: "Entei V"))
+        XCTAssertFalse(SearchNormalizer.isFuzzyMatch("en", name: "Entei"), "too short to judge")
+    }
+
+    func testFixtureCatalogFindsTypos() async throws {
+        let results = try await FixtureCardCatalog.shared.search(CardSearchRequest(query: "entie", language: nil))
+        XCTAssertEqual(Set(results.map(\.name)), ["Entei", "Entei V"])
+    }
+
+    func testFixtureCatalogLoadsAndFiltersByLanguage() async throws {
         let catalog = FixtureCardCatalog.shared
         XCTAssertFalse(catalog.cards.isEmpty, "cards.json should be bundled")
-        let entei = catalog.search("entei", language: .en)
+        let entei = try await catalog.search(CardSearchRequest(query: "entei", language: .en))
         XCTAssertFalse(entei.isEmpty)
         XCTAssertTrue(entei.allSatisfy { $0.language == .en && $0.name.contains("Entei") })
-        let japanese = catalog.search("", language: .ja)
+        let japanese = try await catalog.search(CardSearchRequest(query: "", language: .ja))
         XCTAssertFalse(japanese.isEmpty)
         XCTAssertTrue(japanese.allSatisfy { $0.language == .ja })
     }
 
-    func testMissingFixtureFileGivesEmptyCatalog() {
+    func testFixtureCatalogSetFilterAndPaging() async throws {
+        let catalog = FixtureCardCatalog.shared
+        let sets = try await catalog.sets(language: .en)
+        let baseSet = try XCTUnwrap(sets.first { $0.name == "Base Set" })
+        let inBase = try await catalog.search(CardSearchRequest(query: "", language: .en, setID: baseSet.id, limit: 100))
+        XCTAssertFalse(inBase.isEmpty)
+        XCTAssertTrue(inBase.allSatisfy { $0.setName == "Base Set" })
+        let page = try await catalog.search(CardSearchRequest(query: "", language: nil, limit: 5, offset: 5))
+        XCTAssertEqual(page.count, 5)
+        XCTAssertEqual(page.first?.id, catalog.cards[5].id)
+    }
+
+    func testMissingFixtureFileGivesEmptyCatalog() async throws {
         let catalog = FixtureCardCatalog(bundle: Bundle(for: CardSearchTests.self))
-        XCTAssertTrue(catalog.search("", language: nil).isEmpty)
+        let results = try await catalog.search(CardSearchRequest(query: "", language: nil))
+        XCTAssertTrue(results.isEmpty)
     }
 }

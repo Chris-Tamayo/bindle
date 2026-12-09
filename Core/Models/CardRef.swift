@@ -16,9 +16,12 @@ enum CardLanguage: String, Codable, CaseIterable, Sendable, Identifiable {
 /// A snapshot of the card a slot points at. Stored with the slot so a page
 /// still renders offline and if the catalog changes (PRD Q28).
 struct CardRef: Codable, Hashable, Identifiable, Sendable {
-    /// Catalog card ID. Phase 1 uses TCGdex-style fixture IDs; Phase 2 maps
-    /// these to internal IDs.
+    /// Catalog card ID: the backend's internal UUID for catalog cards, or the
+    /// TCGdex ID for bundled fixtures.
     let id: String
+    /// TCGdex ID, kept as a mapping (PRD: Card data). Nil in pages saved
+    /// before Phase 2, where `id` is the TCGdex ID.
+    var tcgdexId: String?
     let name: String
     let setName: String
     let number: String
@@ -37,6 +40,9 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
         return URL(string: "\(imageBase)/\(quality).webp")
     }
 
-    /// "Charizard · Base Set #4"
+    /// TCGdex ID whether or not this card came from the backend.
+    var providerId: String { tcgdexId ?? id }
+
+    /// "Base Set #4"
     var subtitle: String { "\(setName) #\(number)" }
 }
