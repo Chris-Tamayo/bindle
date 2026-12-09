@@ -67,7 +67,9 @@ struct RecommendedStrip: View {
 
     var body: some View {
         let seeds = Recommendations.seeds(selected: selected, onPage: onPage)
-        Group {
+        // Not a Group: an empty Group never appears, so its task would never run.
+        VStack(spacing: 0) {
+            Color.clear.frame(height: 0)
             if !suggestions.isEmpty {
                 VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
                     Text("Recommended for this page")
