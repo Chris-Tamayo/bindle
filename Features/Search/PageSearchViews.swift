@@ -17,8 +17,8 @@ struct PageFilterBar: View {
                 }
                 .buttonStyle(PillButtonStyle(kind: .primary))
 
-                toggle("EN", on: model.language == .en) { model.language = model.language == .en ? nil : .en }
-                toggle("JP", on: model.language == .ja) { model.language = model.language == .ja ? nil : .ja }
+                toggle("EN", isOn: model.language == .en) { model.language = model.language == .en ? nil : .en }
+                toggle("JP", isOn: model.language == .ja) { model.language = model.language == .ja ? nil : .ja }
                 Menu {
                     Button("Any size") { model.layout = nil }
                     ForEach(PageLayout.allCases) { layout in
@@ -28,17 +28,17 @@ struct PageFilterBar: View {
                     Text(model.layout?.title ?? "Size")
                 }
                 .buttonStyle(PillButtonStyle(kind: model.layout == nil ? .secondary : .primary))
-                toggle("Complete", on: model.completeOnly) { model.completeOnly.toggle() }
+                toggle("Complete", isOn: model.completeOnly) { model.completeOnly.toggle() }
             }
             .padding(.horizontal, BindleSpacing.sm)
             .padding(.vertical, BindleSpacing.xs)
         }
     }
 
-    private func toggle(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+    private func toggle(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
-            .buttonStyle(PillButtonStyle(kind: on ? .primary : .secondary))
-            .accessibilityAddTraits(on ? .isSelected : [])
+            .buttonStyle(PillButtonStyle(kind: isOn ? .primary : .secondary))
+            .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 

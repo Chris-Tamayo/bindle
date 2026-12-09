@@ -69,7 +69,11 @@ final class SupabaseDiscoveryTests: XCTestCase {
         ))
 
         XCTAssertEqual(StubURLProtocol.lastRequest?.url?.path, "/rest/v1/rpc/pages_with_card")
-        XCTAssertEqual(StubURLProtocol.lastRequest?.value(forHTTPHeaderField: "Authorization"), "Bearer anon")
+        XCTAssertEqual(StubURLProtocol.lastRequest?.value(forHTTPHeaderField: "apikey"), "anon")
+        XCTAssertNil(
+            StubURLProtocol.lastRequest?.value(forHTTPHeaderField: "Authorization"),
+            "publishable keys are not JWTs and never go in Authorization"
+        )
         let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(StubURLProtocol.lastBody)) as? [String: Any])
         XCTAssertEqual(body["species"] as? String, "Entei")
         XCTAssertEqual(body["sort"] as? String, "likes")

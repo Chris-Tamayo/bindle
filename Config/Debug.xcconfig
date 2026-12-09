@@ -1,2 +1,8 @@
 #include "Base.xcconfig"
 BINDLE_ENVIRONMENT = development
+
+// Development Supabase project (bindle-dev). The publishable key is a public
+// client key, safe to ship in the app; row-level security protects the data.
+// Config/Secrets.xcconfig, if present, overrides these.
+SUPABASE_URL = https:/$()/hzaoaxicbgthpyuxmmsh.supabase.co
+SUPABASE_ANON_KEY = sb_publishable_P1JbgBFbm65QnLDOVrcZyA_ElODXzWt
