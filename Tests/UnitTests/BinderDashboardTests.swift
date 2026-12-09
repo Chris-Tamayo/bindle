@@ -25,7 +25,7 @@ final class BinderDashboardTests: XCTestCase {
         let dashboard = BinderDashboard(pages: pages, prices: prices)
         XCTAssertEqual(dashboard.overall.label, "2 of 4 · 50%")
         XCTAssertEqual(dashboard.overall.value.ownedValue, 10)
-        XCTAssertEqual(dashboard.overall.costLabel, "$4 to complete")
+        XCTAssertEqual(dashboard.overall.costLabel, "$4.00 to complete")
         XCTAssertEqual(dashboard.overall.value.coverageNote, "Based on 1 of 2 missing cards")
         XCTAssertEqual(dashboard.missing.map(\.card.id), ["b", "c"])
         XCTAssertNil(dashboard.completeSetInfo)
