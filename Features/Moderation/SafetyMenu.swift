@@ -9,6 +9,7 @@ struct SafetyMenu: View {
 
     @Environment(AuthService.self) private var auth
     @Environment(\.moderation) private var moderation
+    @Environment(\.analytics) private var analytics
 
     @State private var reporting: ReportTarget?
     @State private var confirmBlock = false
@@ -54,6 +55,7 @@ struct SafetyMenu: View {
         Task {
             do {
                 try await moderation.block(creatorID)
+                analytics.track(.userBlocked)
                 resultText = "Blocked \(handle). You can unblock in Profile › Blocked collectors."
             } catch {
                 resultText = PageSocialModel.message(for: error, doing: "block")
@@ -71,6 +73,7 @@ struct ReportSheet: View {
 
     @Environment(\.moderation) private var moderation
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.analytics) private var analytics
 
     @State private var reason: ReportReason?
     @State private var details = ""
@@ -135,6 +138,7 @@ struct ReportSheet: View {
             do {
                 try await moderation.report(target, reason: reason, details: String(details.prefix(500)))
                 sent = true
+                analytics.track(.reportSubmitted, ["kind": target.kind, "reason": reason.rawValue])
             } catch {
                 errorText = PageSocialModel.message(for: error, doing: "send this report")
             }

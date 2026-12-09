@@ -3,6 +3,7 @@ import SwiftUI
 /// Pro status with manage and restore (PRD: Monetization).
 struct ProSection: View {
     @Environment(ProStore.self) private var pro
+    @Environment(\.analytics) private var analytics
     @State private var showPaywall = false
 
     var body: some View {
@@ -18,7 +19,12 @@ struct ProSection: View {
                     .accessibilityIdentifier("profile.proStatus")
                 Button("Get Bindle Pro") { showPaywall = true }
             }
-            Button("Restore purchases") { Task { await pro.restore() } }
+            Button("Restore purchases") {
+                Task {
+                    await pro.restore()
+                    if pro.isSubscribed { analytics.track(.subscriptionRestored) }
+                }
+            }
                 .disabled(pro.isWorking)
             if let error = pro.errorText {
                 Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
@@ -41,6 +47,37 @@ struct LegalSection: View {
             if let terms = legal.terms { Link("Terms of Use", destination: terms) }
             if let privacy = legal.privacy { Link("Privacy Policy", destination: privacy) }
             if let support = legal.supportURL { Link("Contact support", destination: support) }
+        }
+    }
+}
+
+/// Opt out of first-party usage analytics and crash reports.
+struct UsageDataSection: View {
+    @Environment(\.analytics) private var analytics
+    @State private var isOn: Bool?
+    @State private var isAvailable = true
+
+    var body: some View {
+        if !isAvailable {
+            EmptyView()
+        } else if let isOn {
+            Section {
+                Toggle("Share usage data", isOn: Binding(get: { isOn }, set: { value in
+                    self.isOn = value
+                    Task { await analytics.setEnabled(value) }
+                }))
+                .accessibilityIdentifier("profile.usageData")
+            } footer: {
+                Text("Anonymous app events and crash reports help us fix bugs and decide what to build. "
+                     + "Never sold, never used for ads.")
+            }
+        } else {
+            Color.clear.frame(height: 0)
+                .task {
+                    isAvailable = await analytics.isAvailable
+                    isOn = await analytics.isEnabled
+                }
+                .listRowBackground(Color.clear)
         }
     }
 }

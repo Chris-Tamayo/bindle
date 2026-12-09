@@ -6,6 +6,7 @@ import SwiftUI
 struct PaywallView: View {
     @Environment(ProStore.self) private var pro
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.analytics) private var analytics
     private let legal = LegalLinks.current
 
     var body: some View {
@@ -34,7 +35,12 @@ struct PaywallView: View {
                     .foregroundStyle(BindleColor.secondaryInk)
 
                     Button(pro.isWorking ? "Working…" : "Subscribe for \(price)/month") {
-                        Task { if await pro.purchase() { dismiss() } }
+                        Task {
+                            if await pro.purchase() {
+                                analytics.track(.subscriptionStarted)
+                                dismiss()
+                            }
+                        }
                     }
                     .buttonStyle(PillButtonStyle())
                     .disabled(pro.isWorking)
@@ -43,7 +49,10 @@ struct PaywallView: View {
                     Button("Restore purchases") {
                         Task {
                             await pro.restore()
-                            if pro.isPro { dismiss() }
+                            if pro.isPro {
+                                analytics.track(.subscriptionRestored)
+                                dismiss()
+                            }
                         }
                     }
                     .buttonStyle(PillButtonStyle(kind: .secondary))
@@ -69,7 +78,10 @@ struct PaywallView: View {
                     Button("Close") { dismiss() }.accessibilityIdentifier("paywall.close")
                 }
             }
-            .task { await pro.start() }
+            .task {
+                analytics.track(.paywallViewed)
+                await pro.start()
+            }
         }
     }
 

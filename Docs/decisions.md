@@ -122,6 +122,20 @@ applied in code plus anything decided during implementation.
 | Content check | `publish_page` rejects titles, descriptions and tags with listed slurs or profanity; suspended accounts can't publish, like or save | PRD: Moderation. The term list is short and lives in the migration. |
 | Legal links | `BINDLE_TERMS_URL`, `BINDLE_PRIVACY_URL`, `BINDLE_SUPPORT_EMAIL` in xcconfig; a missing link is hidden | Owner hasn't provided them yet. |
 
+## Phase 8 (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Analytics | First-party: the app batches the PRD events (20 at a time, and on background) to `track_events` in our Supabase project. No third-party SDK | PRD: no ad trackers, minimal data. Nothing new for the owner to sign up for. |
+| Identity | Random per-install ID, plus the user ID when signed in. A new install ID is made after account deletion, and the account's events are deleted with it | PRD: identifiers reset or deleted with the account. |
+| Opt-out | Profile › Share usage data (on by default). Off clears the queue and stops events and crash reports | Privacy; not tracking under ATT, so no prompt. |
+| Crash reporting | Apple MetricKit crash and hang diagnostics, sent to `report_crash` (20/day, 256 KB cap). No Crashlytics or Sentry | No SDK or account needed; symbolicate with the dSYMs from the archive. Revisit if we need real-time alerts. |
+| Metrics | `product_metrics(since)` for admins: installs, save rate (installs that saved / installs that viewed the feed), event counts, crashes, reports per published page | PRD Success metrics and the 90-day gate (Q5, Q27). |
+| Retention | Events 13 months, crash reports 90 days, purged daily by cron | Long enough for D30 and year-over-year; no longer. |
+| Accessibility | Xcode accessibility audit runs as a UI test on all 5 tabs and the builder | PRD Phase 8; catches missing labels, clipping, contrast, small targets. |
+| Feed images | Low-res thumbnails (already), plus prefetch of the next two feed pages' thumbnails into the shared URL cache | PRD: feed performance. |
+| Launch kit | `Docs/launch/app-store.md`: App Store Connect steps, metadata, privacy labels, screenshots, review notes, beta checklist | PRD Phase 8. |
+
 ## Open (owner)
 
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.
@@ -129,3 +143,5 @@ applied in code plus anything decided during implementation.
 - APNs key for push notifications.
 - Avatar upload in MVP or deferred.
 - The 50 seed pages (PRD Q8).
+- Create the Bindle Pro subscription in App Store Connect and sign the Paid Applications agreement (see `Docs/launch/app-store.md`).
+- A demo account for App Review.

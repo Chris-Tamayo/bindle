@@ -10,16 +10,26 @@ struct BindleApp: App {
     @State private var sync = SyncEngine()
     @State private var prices: PriceStore
     @State private var pro: ProStore
+    @State private var analytics: Analytics
+    @State private var crashReporter: CrashReporter?
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         // Card thumbnails are cached on disk so grids stay fast and work offline (PRD Q30).
         URLCache.shared = URLCache(memoryCapacity: 32 * 1024 * 1024, diskCapacity: 256 * 1024 * 1024)
         let uiTesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
-        _auth = State(initialValue: AuthService(
-            http: uiTesting ? nil : AppConfiguration.current.supabaseHTTP,
-            store: uiTesting ? MemorySessionStore() : KeychainSessionStore()
-        ))
         let http = uiTesting ? nil : AppConfiguration.current.supabaseHTTP
+        let authService = AuthService(http: http, store: uiTesting ? MemorySessionStore() : KeychainSessionStore())
+        _auth = State(initialValue: authService)
+        let tracker: Analytics = if let http {
+            Analytics(uploader: SupabaseAnalyticsUploader(http: http) { @MainActor in
+                authService.session == nil ? nil : try? await authService.validAccessToken()
+            })
+        } else {
+            Analytics.disabled
+        }
+        _analytics = State(initialValue: tracker)
+        _crashReporter = State(initialValue: http == nil ? nil : CrashReporter(analytics: tracker))
         let priceService: any PriceService = if let http { SupabasePriceService(http: http) } else { NoPriceService() }
         _prices = State(initialValue: PriceStore(service: priceService))
         let arguments = ProcessInfo.processInfo.arguments
@@ -43,7 +53,15 @@ struct BindleApp: App {
                 .environment(sync)
                 .environment(prices)
                 .environment(pro)
-                .task { await pro.start() }
+                .environment(\.analytics, analytics)
+                .task {
+                    analytics.track(.appOpened)
+                    await analytics.flush()
+                    await pro.start()
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .background { Task { await analytics.flush() } }
+                }
                 .onChange(of: auth.profile?.isPro, initial: true) { _, granted in pro.grantedByServer = granted ?? false }
                 .tint(BindleColor.accent)
         }

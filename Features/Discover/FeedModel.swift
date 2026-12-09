@@ -39,6 +39,12 @@ final class FeedModel {
         await loadMore()
     }
 
+    /// Thumbnails for the next two pages, to prefetch while this one is on screen.
+    func upcomingThumbnails(after page: PublicPage) -> [URL] {
+        guard let index = pages.firstIndex(of: page) else { return [] }
+        return pages.dropFirst(index + 1).prefix(2).flatMap { $0.grid.cards.compactMap(\.thumbnailURL) }
+    }
+
     func refresh() async {
         pages = []
         phase = .loading
