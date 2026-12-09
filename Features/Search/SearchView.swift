@@ -19,6 +19,7 @@ struct SearchView: View {
     @State private var pageModel: PageSearchModel?
     @AppStorage("search.cardLayout") private var cardLayout: CardSearchLayout = .three
     @Environment(PriceStore.self) private var prices
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var pages: [Page]
 
     var body: some View {
@@ -36,8 +37,11 @@ struct SearchView: View {
                     if let cardModel {
                         HStack(spacing: 0) {
                             CardFilterBar(model: cardModel)
-                            CardLayoutToggle(layout: $cardLayout)
-                                .padding(.trailing, BindleSpacing.xs)
+                            // Accessibility sizes always show the list (see effective(accessibilitySize:)).
+                            if !typeSize.isAccessibilitySize {
+                                CardLayoutToggle(layout: $cardLayout)
+                                    .padding(.trailing, BindleSpacing.xs)
+                            }
                         }
                         cardResults(cardModel)
                     }
@@ -74,7 +78,8 @@ struct SearchView: View {
 extension SearchView {
     private func cardResults(_ model: CardSearchModel) -> some View {
         let owned = ownedCardIDs
-        return CardSearchResults(model: model, layout: cardLayout) { card in
+        let layout = cardLayout.effective(accessibilitySize: typeSize.isAccessibilitySize)
+        return CardSearchResults(model: model, layout: layout) { card in
             NavigationLink(value: card) { CardResultRow(card: card) }
                 .accessibilityIdentifier("search.card.\(card.providerId)")
         } cell: { card in

@@ -73,4 +73,24 @@ final class SearchUITests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         app.buttons["search.layout.three"].tap()
     }
+
+    /// At the largest text size, card results are a readable list and the
+    /// 2 / 3 / list toggle steps aside instead of covering the filter chips.
+    @MainActor
+    func testCardResultsAtLargestTextSizeUseTheList() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+
+        app.tabBars.buttons["Search"].tap()
+        app.buttons["Cards"].tap()
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("Entei")
+
+        XCTAssertTrue(app.buttons["search.card.neo3-6"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["search.grid"].exists, "grid falls back to the list")
+        XCTAssertFalse(app.buttons["search.layout.three"].exists, "layout toggle is hidden")
+    }
 }

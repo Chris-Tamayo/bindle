@@ -71,4 +71,11 @@ final class CardSearchLayoutTests: XCTestCase {
         XCTAssertNil(CardSearchLayout.list.columns)
         XCTAssertEqual(CardSearchLayout(rawValue: "three"), .three, "stored choice round-trips")
     }
+
+    func testAccessibilityTextSizesShowTheList() {
+        for layout in CardSearchLayout.allCases {
+            XCTAssertEqual(layout.effective(accessibilitySize: true), .list)
+            XCTAssertEqual(layout.effective(accessibilitySize: false), layout, "the saved choice holds otherwise")
+        }
+    }
 }

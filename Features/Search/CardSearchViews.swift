@@ -171,6 +171,13 @@ enum CardSearchLayout: String, CaseIterable, Identifiable {
 
     var spacing: CGFloat { self == .two ? 12 : 10 }
 
+    /// The layout actually shown. At accessibility text sizes a grid cell is too
+    /// narrow for its name, set and price, so results fall back to the list;
+    /// the saved choice comes back when the text size does.
+    func effective(accessibilitySize: Bool) -> CardSearchLayout {
+        accessibilitySize ? .list : self
+    }
+
     var label: String {
         switch self {
         case .two: "Two columns"
