@@ -35,24 +35,34 @@ which calls the `ingest_tcgdex_set` database function once per set. The app
 reads the catalog through `search_cards` and `list_card_sets`; it never calls
 TCGdex directly.
 
+The function only accepts callers that send its `INGEST_TOKEN` secret as a
+bearer token. It writes to the database with the project's own secret key,
+which Supabase provides to edge functions automatically. Generate the token on
+your machine; it never needs to leave it or go into git.
+
 First load (all English and Japanese sets, in batches):
 
 ```sh
+cd Backend
+supabase link --project-ref <ref>
+supabase db push
+export INGEST_TOKEN=$(openssl rand -hex 32)
+supabase secrets set INGEST_TOKEN="$INGEST_TOKEN"
 supabase functions deploy ingest-tcgdex
-SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<service role key> \
-  Backend/scripts/ingest-all.sh
+supabase functions deploy health
+SUPABASE_URL=https://<ref>.supabase.co scripts/ingest-all.sh
 ```
 
 Daily refresh of the newest sets: schedule with `pg_cron` + `pg_net` in the
-SQL editor of each hosted project (the key is stored in Vault, not in git):
+SQL editor of each hosted project (the token is stored in Vault, not in git):
 
 ```sql
-select vault.create_secret('<service role key>', 'service_role_key');
+select vault.create_secret('<INGEST_TOKEN value>', 'ingest_token');
 select cron.schedule('ingest-tcgdex-daily', '0 6 * * *', $$
   select net.http_post(
-    url := 'https://<ref>.supabase.co/functions/v1/ingest-tcgdex?lang=' || lang || '&recent=10',
+    url := 'https://<ref>.supabase.co/functions/v1/ingest-tcgdex?lang=' || lang || '&recent=3',
     headers := jsonb_build_object('Authorization', 'Bearer ' ||
-      (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key'))
+      (select decrypted_secret from vault.decrypted_secrets where name = 'ingest_token'))
   ) from unnest(array['en', 'ja']) as lang;
 $$);
 ```
