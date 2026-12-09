@@ -58,6 +58,8 @@ struct DiscoverSearchView: View {
     @State private var text = ""
     @State private var model: PageSearchModel?
     @State private var creator: CreatorProfile?
+    /// The field takes focus on first open: the user tapped a search bar.
+    @State private var searching = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -71,9 +73,15 @@ struct DiscoverSearchView: View {
         .background(BindleColor.background)
         .navigationTitle("Search pages")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Pokémon or @creator")
+        .searchable(
+            text: $text, isPresented: $searching,
+            placement: .navigationBarDrawer(displayMode: .always), prompt: "Pokémon or @creator"
+        )
         .onAppear {
-            if model == nil { model = PageSearchModel(discovery: discovery) }
+            // Only the first time, so coming back from a page keeps the keyboard down.
+            guard model == nil else { return }
+            model = PageSearchModel(discovery: discovery)
+            searching = true
         }
         .onChange(of: text) { _, newValue in
             model?.species = DiscoverQuery(newValue).species

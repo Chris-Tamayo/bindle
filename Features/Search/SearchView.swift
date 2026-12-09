@@ -30,6 +30,10 @@ struct SearchView: View {
             }
             .background(BindleColor.background)
             .navigationTitle("Search")
+            // Inline, as it settles anyway: with the filter row (a horizontal
+            // scroll view) first under the bar, a large title briefly drew on
+            // top of the EN/JP chips and pushed the search field below them.
+            .navigationBarTitleDisplayMode(.inline)
             .searchable(
                 text: $text,
                 placement: .navigationBarDrawer(displayMode: .always),
