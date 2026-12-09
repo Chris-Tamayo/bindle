@@ -249,14 +249,18 @@ extension PageEditor {
         HStack(spacing: 0) {
             HStack(spacing: 2) {
                 ForEach(PageLayout.allCases) { layout in
-                    Button("\(layout.capacity)") { requestLayout(layout, grid: grid) }
-                        .font(.footnote.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(grid.layout == layout ? BindleColor.ink : BindleColor.secondaryInk)
-                        .frame(minWidth: 36, minHeight: 40)
-                        .background(Capsule().fill(grid.layout == layout ? BindleColor.ink.opacity(0.07) : .clear))
-                        .accessibilityLabel("\(layout.capacity) pockets per page")
-                        .accessibilityAddTraits(grid.layout == layout ? .isSelected : [])
-                        .accessibilityIdentifier("builder.layout.\(layout.capacity)")
+                    Button { requestLayout(layout, grid: grid) } label: {
+                        Text("\(layout.capacity)")
+                            .font(.footnote.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(grid.layout == layout ? BindleColor.ink : BindleColor.secondaryInk)
+                            .frame(width: 44, height: 44)
+                            .background(Capsule().fill(grid.layout == layout ? BindleColor.ink.opacity(0.07) : .clear).frame(height: 40))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(layout.capacity) pockets per page")
+                    .accessibilityAddTraits(grid.layout == layout ? .isSelected : [])
+                    .accessibilityIdentifier("builder.layout.\(layout.capacity)")
                 }
             }
             Spacer(minLength: BindleSpacing.xs)
@@ -269,6 +273,7 @@ extension PageEditor {
                     .foregroundStyle(isRearranging ? BindleColor.background : BindleColor.ink)
                     .frame(width: 44, height: 44)
                     .background(Circle().fill(isRearranging ? BindleColor.accent : .clear))
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Rearrange pockets")
@@ -279,6 +284,7 @@ extension PageEditor {
             } label: {
                 Label("Add card", systemImage: "plus")
                     .font(.subheadline.weight(.semibold))
+                    .fixedSize()
                     .foregroundStyle(BindleColor.background)
                     .padding(.horizontal, 18)
                     .frame(height: 48)
@@ -287,6 +293,7 @@ extension PageEditor {
             .buttonStyle(.plain)
             .disabled(!grid.slots.contains(where: \.isEmpty))
             .opacity(grid.slots.contains(where: \.isEmpty) ? 1 : 0.5)
+            .layoutPriority(1)
             .accessibilityIdentifier("builder.addCard")
         }
         .padding(.leading, 8)
