@@ -56,7 +56,7 @@ enum PageGallery {
     }
 
     static func sorted(_ items: [Item], by sort: Sort) -> [Item] {
-        items.sorted { lhs, rhs in
+        items.sorted { (lhs: Item, rhs: Item) -> Bool in
             switch sort {
             case .recent:
                 return lhs.updatedAt > rhs.updatedAt
