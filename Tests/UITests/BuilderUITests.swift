@@ -21,8 +21,10 @@ final class BuilderUITests: XCTestCase {
 
         // Lands in the builder for the binder's first (3x3) page.
         XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["builder.progress"].label, "0/0 owned")
+        XCTAssertEqual(app.staticTexts["builder.progress"].label, "0 of 9 owned")
 
+        // "Add card" fills the first empty pocket; tapping a pocket picks that one.
+        XCTAssertTrue(app.buttons["builder.addCard"].exists)
         app.descendants(matching: .any)["slot.4"].firstMatch.tap()
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
@@ -33,16 +35,22 @@ final class BuilderUITests: XCTestCase {
         result.tap()
 
         XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["builder.progress"].label, "0/1 owned")
+        XCTAssertEqual(app.staticTexts["builder.progress"].label, "0 of 9 owned")
 
         app.descendants(matching: .any)["slot.4"].firstMatch.tap()
         let markOwned = app.buttons["Mark owned"]
         XCTAssertTrue(markOwned.waitForExistence(timeout: 5))
         markOwned.tap()
         // The label updates after the menu closes, so wait for it instead of reading it at once.
-        let owned = NSPredicate(format: "label == %@", "1/1 owned")
+        let owned = NSPredicate(format: "label == %@", "1 of 9 owned")
         let progress = app.staticTexts["builder.progress"]
         wait(for: [expectation(for: owned, evaluatedWith: progress)], timeout: 5)
-        XCTAssertEqual(progress.label, "1/1 owned")
+        XCTAssertEqual(progress.label, "1 of 9 owned")
+
+        // Pockets per page: the one card moves into a free pocket, so no warning is needed.
+        app.buttons["builder.layout.4"].tap()
+        let fourPocket = NSPredicate(format: "label == %@", "1 of 4 owned")
+        wait(for: [expectation(for: fourPocket, evaluatedWith: progress)], timeout: 5)
+        XCTAssertTrue(app.buttons["builder.layout.4"].isSelected)
     }
 }

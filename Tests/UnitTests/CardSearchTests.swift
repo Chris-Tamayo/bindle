@@ -64,6 +64,19 @@ final class CardSearchTests: XCTestCase {
     }
 }
 
+final class CardRefDisplayTests: XCTestCase {
+    func testDisplayRarityHidesNoneAndBlank() {
+        func card(_ rarity: String?) -> CardRef {
+            CardRef(id: "x", name: "Charizard", setName: "30th Classic Collection", number: "001", language: .en, rarity: rarity)
+        }
+        XCTAssertEqual(card("Rare Holo").displayRarity, "Rare Holo")
+        XCTAssertNil(card("None").displayRarity, "TCGdex's literal None is hidden")
+        XCTAssertNil(card("none").displayRarity)
+        XCTAssertNil(card(" ").displayRarity)
+        XCTAssertNil(card(nil).displayRarity)
+    }
+}
+
 final class CardSearchLayoutTests: XCTestCase {
     func testColumns() {
         XCTAssertEqual(CardSearchLayout.two.columns, 2)

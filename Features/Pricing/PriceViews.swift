@@ -61,12 +61,10 @@ struct BuyButtons: View {
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
             if !links.isEmpty {
-                HStack(spacing: BindleSpacing.sm) {
-                    ForEach(links) { link in
-                        Button(link.label) { open(link) }
-                            .buttonStyle(PillButtonStyle(kind: link.provider == "tcgplayer" ? .primary : .secondary))
-                            .accessibilityIdentifier("buy.\(link.provider)")
-                    }
+                // Side by side when they fit, stacked at large text sizes.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: BindleSpacing.sm) { buyButtons }
+                    VStack(alignment: .leading, spacing: BindleSpacing.sm) { buyButtons }
                 }
                 Text(links.contains(where: \.isAffiliate)
                      ? "Affiliate link — price to you does not change. Opens the marketplace in Safari."
@@ -78,6 +76,14 @@ struct BuyButtons: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: card.id) {
             links = (try? await store.buyService.buyLinks(for: card)) ?? []
+        }
+    }
+
+    private var buyButtons: some View {
+        ForEach(links) { link in
+            Button(link.label) { open(link) }
+                .buttonStyle(PillButtonStyle(kind: link.provider == "tcgplayer" ? .primary : .secondary))
+                .accessibilityIdentifier("buy.\(link.provider)")
         }
     }
 
