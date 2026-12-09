@@ -4,6 +4,7 @@ import SwiftUI
 /// picker as a bottom sheet, one thin progress line, drag to move with
 /// tap-to-move always available.
 struct PageBuilderView: View {
+    @Environment(\.modelContext) private var context
     @Bindable var page: Page
 
     @State private var pickerTarget: PickerTarget?
@@ -52,7 +53,7 @@ struct PageBuilderView: View {
         }
         .alert("Rename page", isPresented: $isRenaming) {
             TextField("Title", text: $draftTitle)
-            Button("Save") { page.title = BinderStore.cleanTitle(draftTitle, fallback: page.title) }
+            Button("Save") { BinderStore(context: context).rename(page, to: draftTitle) }
             Button("Cancel", role: .cancel) {}
         }
     }

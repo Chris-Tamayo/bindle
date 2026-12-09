@@ -40,3 +40,11 @@ struct AppConfiguration: Equatable, Sendable {
 
     static let current = AppConfiguration(infoDictionary: Bundle.main.infoDictionary ?? [:])
 }
+
+extension AppConfiguration {
+    /// REST client for this build's Supabase project, or nil without one.
+    var supabaseHTTP: SupabaseHTTP? {
+        guard isBackendConfigured, let supabaseURL, let supabaseAnonKey else { return nil }
+        return SupabaseHTTP(baseURL: supabaseURL, anonKey: supabaseAnonKey)
+    }
+}

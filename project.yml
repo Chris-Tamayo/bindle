@@ -37,9 +37,12 @@ targets:
         BindleSupabaseURL: $(SUPABASE_URL)
         BindleSupabaseAnonKey: $(SUPABASE_ANON_KEY)
         BindleEnvironment: $(BINDLE_ENVIRONMENT)
+    entitlements:
+      path: App/Bindle.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BINDLE_BUNDLE_ID)
+        DEVELOPMENT_TEAM: $(BINDLE_TEAM_ID)
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO

@@ -9,7 +9,7 @@ final class BinderStoreTests: XCTestCase {
 
     override func setUp() async throws {
         container = try ModelContainer(
-            for: Binder.self, Page.self,
+            for: Binder.self, Page.self, SyncTombstone.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         store = BinderStore(context: container.mainContext)

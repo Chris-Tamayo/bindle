@@ -22,11 +22,13 @@ struct BinderStore {
 
     func rename(_ binder: Binder, to title: String) {
         binder.title = Self.cleanTitle(title, fallback: binder.title)
-        binder.updatedAt = .now
+        binder.touch()
     }
 
     /// Deletes a binder and, by cascade, all its pages. Callers must confirm first.
+    /// Leaves a tombstone so signed-in devices delete it too.
     func delete(_ binder: Binder) {
+        context.insert(SyncTombstone(kind: .binder, targetID: binder.id))
         context.delete(binder)
     }
 
@@ -40,7 +42,6 @@ struct BinderStore {
         )
         context.insert(page)
         page.binder = binder
-        binder.updatedAt = .now
         return page
     }
 
@@ -50,6 +51,7 @@ struct BinderStore {
         guard let binder = page.binder else { return nil }
         for other in binder.pages where other.sortOrder > page.sortOrder {
             other.sortOrder += 1
+            other.touch()
         }
         let copy = Page(title: "\(page.title) copy", layout: page.grid.layout, sortOrder: page.sortOrder + 1)
         copy.pageDescription = page.pageDescription
@@ -62,15 +64,31 @@ struct BinderStore {
 
     func rename(_ page: Page, to title: String) {
         page.title = Self.cleanTitle(title, fallback: page.title)
-        page.updatedAt = .now
+        page.touch()
     }
 
     func delete(_ page: Page) {
-        page.binder?.updatedAt = .now
+        context.insert(SyncTombstone(kind: .page, targetID: page.id))
         context.delete(page)
     }
 
-    /// Applies a List `.onMove` to an ordered array and rewrites sortOrder.
+    /// Applies a List `.onMove` and rewrites sortOrder, marking moved items for sync.
+    func reorder(_ binders: [Binder], from source: IndexSet, to destination: Int) {
+        Self.reorder(binders, from: source, to: destination) { binder, order in
+            guard binder.sortOrder != order else { return }
+            binder.sortOrder = order
+            binder.touch()
+        }
+    }
+
+    func reorder(_ pages: [Page], from source: IndexSet, to destination: Int) {
+        Self.reorder(pages, from: source, to: destination) { page, order in
+            guard page.sortOrder != order else { return }
+            page.sortOrder = order
+            page.touch()
+        }
+    }
+
     static func reorder<Item>(_ items: [Item], from source: IndexSet, to destination: Int, setOrder: (Item, Int) -> Void) {
         var reordered = items
         reordered.move(fromOffsets: source, toOffset: destination)

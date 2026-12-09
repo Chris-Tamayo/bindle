@@ -99,7 +99,7 @@ struct BindersView: View {
                 }
             }
             .onMove { source, destination in
-                BinderStore.reorder(binders, from: source, to: destination) { $0.sortOrder = $1 }
+                store.reorder(binders, from: source, to: destination)
             }
         }
         .listStyle(.plain)
@@ -144,5 +144,5 @@ private struct BinderRow: View {
 
 #Preview {
     BindersView()
-        .modelContainer(for: [Binder.self, Page.self], inMemory: true)
+        .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self], inMemory: true)
 }

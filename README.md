@@ -12,10 +12,10 @@ it is built one phase at a time.
 
 ## Status
 
-**Phase 2 — card catalog and search.** The local builder from Phase 1, plus
-card search backed by a TCGdex-ingested catalog in Supabase (EN/JP and set
-filters, forgiving matching, offline state) and a card detail screen. Without
-a configured Supabase project the app falls back to 37 bundled sample cards.
+**Phase 3 — accounts and sync.** Everything from Phases 1-2, plus Sign in
+with Apple (optional), usernames, two-way sync of binders and pages with a
+Supabase backend, and in-app account deletion. Sign-in needs a Supabase
+project and an Apple Developer team (see `Config/Secrets.example.xcconfig`).
 
 ## Stack
 

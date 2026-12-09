@@ -47,6 +47,22 @@ applied in code plus anything decided during implementation.
 | Card IDs in the app | Catalog cards use the backend UUID as `id` and carry `tcgdexId`; fixtures keep TCGdex IDs | Matches the PRD's internal-ID rule while older local pages stay valid. |
 | Offline | Search shows "You're offline" with Retry; binders keep working; thumbnails cached in a 256 MB URL cache | PRD Q28. |
 
+## Phase 3 (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Sign-in | Sign in with Apple only, exchanged for a Supabase session (`/auth/v1/token?grant_type=id_token`) with a hashed nonce | PRD MVP account method. No SDK: four auth calls. |
+| Session storage | Keychain, this device only, after first unlock; refreshed 60 s before expiry; a revoked refresh token signs out | Standard for tokens; never in UserDefaults. |
+| When sign-in is asked | Only from Profile for now; publish/like/save prompts arrive with those features | PRD Q22: no account needed to build. |
+| Usernames | `claim_username()` on the server: 3-20 `[a-z0-9_]`, unique, blocked impersonation/profanity terms, change once per 30 days | PRD: unique, moderated, rate-limited changes. Moderators can extend `blocked_username_terms`. |
+| Profiles | Public columns only (username, display name, avatar, join date); `is_pro` and language preference readable only by the owner | Public endpoints never expose private fields. |
+| Cloud tables | `binders`, `pages`, `slots`, `blocks` with RLS: owners see their own; others see only live public pages from creators they haven't blocked | PRD acceptance: private data inaccessible to other users. Tested in `20_accounts_sync_test.sql`. |
+| Client-writable page columns | Title, layout, tags, order, binder, timestamps. Not visibility, counters or attribution | Publishing and save counts go through server functions in Phases 4-5. |
+| Sync model | Device-made UUIDs; push dirty rows then pull changes since the last pull; newer `updatedAt` wins; unpushed local edits are never overwritten; deletes as tombstones | A first sign-in can only add rows, so it never silently overwrites cloud data. |
+| First sign-in | Profile asks "Upload the N binders on this iPhone?"; nothing syncs until the user says yes | PRD: offer to upload local binders, merge carefully. |
+| Slots on the server | One row per pocket with a `card_snapshot` and a `card_id` link when the card is in the catalog | Search by card (Phase 4) needs `card_id`; snapshots keep fixture cards and missing cards rendering. |
+| Account deletion | `delete_my_account()` deletes the auth user; profile, binders, pages, slots and blocks cascade; other users' copies keep existing but lose attribution | PRD + App Store requirement. Local binders stay on the device. |
+
 ## Open (owner)
 
 - Final app name and bundle ID (and Apple Developer team ID).
