@@ -1,0 +1,207 @@
+import SwiftUI
+
+/// The page builder (PRD: Builder). Grid centered with generous gaps, card
+/// picker as a bottom sheet, one thin progress line, drag to move with
+/// tap-to-move always available.
+struct PageBuilderView: View {
+    @Bindable var page: Page
+    var catalog: any CardCatalog = FixtureCardCatalog.shared
+
+    @State private var pickerTarget: PickerTarget?
+    @State private var actionSlot: Int?
+    @State private var moveSource: Int?
+    @State private var pendingLayout: PageLayout?
+    @State private var isRenaming = false
+    @State private var draftTitle = ""
+
+    private struct PickerTarget: Identifiable {
+        let index: Int
+        var id: Int { index }
+    }
+
+    var body: some View {
+        let grid = page.grid
+        ScrollView {
+            VStack(spacing: BindleSpacing.md) {
+                progressLine(grid.progress)
+                if let moveSource {
+                    moveBanner(from: moveSource)
+                }
+                gridView(grid)
+            }
+            .padding(BindleSpacing.pageMargin)
+        }
+        .background(BindleColor.background)
+        .navigationTitle(page.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { toolbar(grid) }
+        .sheet(item: $pickerTarget) { target in
+            CardPickerSheet(catalog: catalog) { card in
+                update { $0.setCard(card, at: target.index) }
+            }
+        }
+        .confirmationDialog(
+            actionTitle(grid),
+            isPresented: Binding(get: { actionSlot != nil }, set: { if !$0 { actionSlot = nil } }),
+            titleVisibility: .visible,
+            presenting: actionSlot
+        ) { index in
+            slotActions(index, slot: grid.slots[index])
+        }
+        .confirmationDialog(
+            layoutWarning(grid),
+            isPresented: Binding(get: { pendingLayout != nil }, set: { if !$0 { pendingLayout = nil } }),
+            titleVisibility: .visible,
+            presenting: pendingLayout
+        ) { layout in
+            Button("Switch to \(layout.title)", role: .destructive) {
+                update { $0.changeLayout(to: layout) }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+        .alert("Rename page", isPresented: $isRenaming) {
+            TextField("Title", text: $draftTitle)
+            Button("Save") { page.title = BinderStore.cleanTitle(draftTitle, fallback: page.title) }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    // MARK: Pieces
+
+    private func progressLine(_ progress: PageProgress) -> some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+            Text(progress.label)
+                .font(BindleFont.meta.monospacedDigit())
+                .foregroundStyle(BindleColor.secondaryInk)
+                .accessibilityIdentifier("builder.progress")
+            ProgressView(value: progress.fractionOwned)
+                .tint(BindleColor.accent)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func moveBanner(from index: Int) -> some View {
+        HStack {
+            Text("Tap a pocket to move pocket \(index + 1) there")
+                .font(BindleFont.meta)
+                .foregroundStyle(BindleColor.ink)
+            Spacer()
+            Button("Cancel") { moveSource = nil }
+                .font(BindleFont.meta.weight(.semibold))
+                .frame(minHeight: BindleMetrics.minTapTarget)
+        }
+        .padding(.horizontal, BindleSpacing.sm)
+        .background(Capsule().fill(BindleColor.surface))
+        .overlay(Capsule().strokeBorder(BindleColor.hairline))
+    }
+
+    private func gridView(_ grid: PageGrid) -> some View {
+        Grid(horizontalSpacing: BindleSpacing.xs, verticalSpacing: BindleSpacing.xs) {
+            ForEach(0..<grid.layout.rows, id: \.self) { row in
+                GridRow {
+                    ForEach(0..<grid.layout.columns, id: \.self) { column in
+                        let index = row * grid.layout.columns + column
+                        slotCell(index, slot: grid.slots[index])
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: 520)
+        .animation(.easeInOut(duration: 0.2), value: grid)
+    }
+
+    private func slotCell(_ index: Int, slot: Slot) -> some View {
+        SlotView(slot: slot, position: index, isMoveSource: moveSource == index)
+            .onTapGesture { tapped(index, slot: slot) }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { tapped(index, slot: slot) }
+            .draggable("\(index)") {
+                SlotView(slot: slot, position: index).frame(width: 80)
+            }
+            .dropDestination(for: String.self) { items, _ in
+                guard let source = items.first.flatMap(Int.init) else { return false }
+                update { $0.move(from: source, to: index) }
+                return true
+            }
+    }
+
+    @ToolbarContentBuilder
+    private func toolbar(_ grid: PageGrid) -> some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            Menu {
+                Picker("Layout", selection: Binding(get: { grid.layout }, set: { requestLayout($0, grid: grid) })) {
+                    ForEach(PageLayout.allCases) { layout in
+                        Text(layout.title).tag(layout)
+                    }
+                }
+                Button("Rename page", systemImage: "pencil") {
+                    draftTitle = page.title
+                    isRenaming = true
+                }
+            } label: {
+                Label("Page options", systemImage: "ellipsis.circle")
+            }
+            .accessibilityIdentifier("builder.options")
+        }
+    }
+
+    @ViewBuilder
+    private func slotActions(_ index: Int, slot: Slot) -> some View {
+        switch slot.state {
+        case .wanted:
+            Button("Mark owned") { update { $0.markOwned(at: index) } }
+        case .owned:
+            Button("Mark wanted") { update { $0.markWanted(at: index) } }
+        case .empty:
+            EmptyView()
+        }
+        Button("Replace card") { pickerTarget = PickerTarget(index: index) }
+        Button("Move") { moveSource = index }
+        Button("Clear pocket", role: .destructive) { update { $0.clear(at: index) } }
+        Button("Cancel", role: .cancel) {}
+    }
+
+    // MARK: Behavior
+
+    private func tapped(_ index: Int, slot: Slot) {
+        if let source = moveSource {
+            update { $0.move(from: source, to: index) }
+            moveSource = nil
+        } else if slot.isEmpty {
+            pickerTarget = PickerTarget(index: index)
+        } else {
+            actionSlot = index
+        }
+    }
+
+    private func requestLayout(_ layout: PageLayout, grid: PageGrid) {
+        if grid.cardsLost(changingTo: layout) > 0 {
+            pendingLayout = layout
+        } else {
+            update { $0.changeLayout(to: layout) }
+        }
+    }
+
+    private func update(_ change: (inout PageGrid) -> Void) {
+        var grid = page.grid
+        change(&grid)
+        page.grid = grid
+    }
+
+    private func actionTitle(_ grid: PageGrid) -> String {
+        guard let actionSlot, let card = grid.slots[safe: actionSlot]?.card else { return "" }
+        return "\(card.name) · \(card.subtitle)"
+    }
+
+    private func layoutWarning(_ grid: PageGrid) -> String {
+        guard let pendingLayout else { return "" }
+        let lost = grid.cardsLost(changingTo: pendingLayout)
+        return "\(lost) card\(lost == 1 ? "" : "s") won't fit on a \(pendingLayout.title) page and will be removed."
+    }
+}
+
+extension Array {
+    subscript(safe index: Int) -> Element? {
+        indices.contains(index) ? self[index] : nil
+    }
+}

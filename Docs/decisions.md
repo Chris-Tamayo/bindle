@@ -23,6 +23,17 @@ applied in code plus anything decided during implementation.
 | Lint / format | SwiftLint + SwiftFormat configs, custom rule blocking hard-coded colors in `Features/` | Enforces design-token rule from the PRD. |
 | App icon | Abstract 3x3 grid, slate center slot, light and dark variants | PRD icon spec. Placeholder until final brand. |
 
+## Phase 1 (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Slot storage | Page stores its grid as one Codable `PageGrid` value | Layout changes, moves and swaps stay in a pure, unit-tested type. The backend still gets a `slots` table with unique (page, position) in Phase 3. |
+| Card snapshot in slots | Each slot stores a `CardRef` (id, name, set, number, language, image base) | Pages render offline and survive catalog changes (PRD Q28). |
+| Layout shrink | Cards keep their pocket if it still exists; overflow moves to free pockets; only what still doesn't fit is dropped, after a confirmation | PRD: preserve cards where possible, warn before removing. |
+| Move onto a filled pocket | Swaps the two cards and keeps their owned/wanted states | Drag, and tap-to-move as the accessible alternative, share the same rule. |
+| Fixture catalog | 37 bundled cards (`Resources/Fixtures/cards.json`), EN + JP, TCGdex image URLs | Replaced by the ingested catalog in Phase 2. Missing images fall back to the card name. |
+| Search normalization | Case, accents and punctuation dropped, matching the backend function | Same results on device and server. |
+
 ## Open (owner)
 
 - Final app name and bundle ID (and Apple Developer team ID).

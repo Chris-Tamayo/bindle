@@ -12,8 +12,10 @@ it is built one phase at a time.
 
 ## Status
 
-**Phase 0 — setup.** Empty SwiftUI app with the design system and five tabs,
-plus the Supabase backend skeleton. No features yet.
+**Phase 1 — local builder.** Create binders and 4/9/12-pocket pages offline,
+add cards from a fixture catalog, mark them owned or wanted, move cards by drag
+or tap, change layout, duplicate and delete. Everything persists on device.
+Other tabs are still placeholders.
 
 ## Stack
 
