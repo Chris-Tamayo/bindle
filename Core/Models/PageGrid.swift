@@ -162,4 +162,14 @@ struct PageGrid: Codable, Hashable, Sendable {
 
     /// A duplicate of this page's grid with the same cards and states.
     func duplicated() -> PageGrid { self }
+
+    /// Someone else's page saved into your binder: same cards, all wanted,
+    /// even the ones the creator owned (PRD: Save/copy).
+    func savedCopy() -> PageGrid {
+        var copy = self
+        for index in slots.indices where slots[index].state == .owned {
+            copy.markWanted(at: index)
+        }
+        return copy
+    }
 }

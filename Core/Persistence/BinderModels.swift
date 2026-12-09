@@ -80,6 +80,10 @@ final class Page {
     var gridData: Data
     /// True when this page has local changes the server hasn't seen (Phase 3 sync).
     var needsSync: Bool = true
+    /// Set when this page is a saved copy of someone's public page (Phase 5).
+    var sourcePageID: UUID?
+    /// Shown as "Inspired by @creator" on the copy.
+    var sourceCreatorUsername: String?
     var binder: Binder?
 
     init(title: String, layout: PageLayout = .default, sortOrder: Int = 0, now: Date = .now) {

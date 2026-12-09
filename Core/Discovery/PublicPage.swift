@@ -62,6 +62,7 @@ struct CreatorProfile: Decodable, Equatable, Sendable {
     let pageCount: Int
     let savesReceived: Int
     let likesReceived: Int
+    var bestPageTitle: String?
 }
 
 enum PageSort: String, CaseIterable, Identifiable, Sendable {

@@ -24,6 +24,10 @@ struct PagePayload: Codable, Equatable, Sendable {
     var sortOrder: Int
     var updatedAt: Date
     var deletedAt: Date?
+    /// Attribution, set by the server when the page is a saved copy. The
+    /// server ignores these on upload; only `save_page` sets them.
+    var sourcePageId: UUID?
+    var sourceCreatorUsername: String?
     var grid: PageGrid
 }
 
@@ -84,6 +88,8 @@ extension Page {
         sortOrder = remote.sortOrder
         gridData = (try? JSONEncoder().encode(remote.grid)) ?? gridData
         self.binder = binder
+        if let source = remote.sourcePageId { sourcePageID = source }
+        if let creator = remote.sourceCreatorUsername { sourceCreatorUsername = creator }
         updatedAt = remote.updatedAt
         needsSync = false
     }

@@ -23,6 +23,14 @@ struct ProfileView: View {
                 } else {
                     signedOut
                 }
+                Section("Community") {
+                    if auth.session != nil {
+                        NavigationLink("Notifications") { NotificationsView() }
+                            .accessibilityIdentifier("profile.notifications")
+                    }
+                    NavigationLink("This month's top creators") { LeaderboardView() }
+                        .accessibilityIdentifier("profile.leaderboard")
+                }
                 Section {
                     LabeledContent("Environment", value: configuration.environment.rawValue)
                 }
@@ -35,6 +43,8 @@ struct ProfileView: View {
             .scrollContentBackground(.hidden)
             .background(BindleColor.background)
             .navigationTitle("Profile")
+            .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
+            .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .sheet(isPresented: $showUsername) { UsernameView() }
             .task(id: auth.session?.userID) {
                 guard auth.session != nil else { return }

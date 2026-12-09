@@ -24,6 +24,14 @@ struct PageBuilderView: View {
         let grid = page.grid
         ScrollView {
             VStack(spacing: BindleSpacing.md) {
+                if let creator = page.sourceCreatorUsername {
+                    // Attribution stays while the page is derived from the source (PRD: Copy flow).
+                    Text("Inspired by @\(creator)")
+                        .font(BindleFont.meta)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("builder.credit")
+                }
                 progressLine(grid.progress)
                 if let moveSource {
                     moveBanner(from: moveSource)
