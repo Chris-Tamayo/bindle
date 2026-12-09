@@ -48,9 +48,8 @@ struct PageSocialActions: View {
         .sheet(item: $signInPrompt, onDismiss: resume) { action in
             // The action comes in with the sheet: reading `pending` here would
             // see a stale value, because body never reads it.
-            SignInPromptSheet(message: action == .save
-                ? "Sign in to save pages to your binders. Your binders on this iPhone stay here either way."
-                : "Sign in to like pages.")
+            SignInPromptSheet(message: (action == .save ? "Sign in to save this page." : "Sign in to like this page.")
+                + SignInPromptSheet.localDataNote)
         }
         .sheet(isPresented: $showSave) {
             if let model { SaveToBinderSheet(model: model, isOwnPage: isOwnPage) }
@@ -91,7 +90,7 @@ struct PageSocialActions: View {
         iconButton(model.saved ? "bookmark.fill" : "bookmark", count: model.saveCount,
                    label: isOwnPage ? "Duplicate" : "Save") { request(.save) }
             .accessibilityIdentifier("page.saveCount")
-        ShareLink(item: "\(page.title) by \(page.creatorLabel) on Bindle") {
+        ShareLink(item: "\(page.title) by \(page.creatorLabel) on \(AppBrand.name)") {
             Image(systemName: "square.and.arrow.up")
                 .font(.title3)
                 .frame(width: BindleMetrics.minTapTarget, height: BindleMetrics.minTapTarget)
@@ -196,6 +195,8 @@ struct PageSocialActions: View {
 
 /// Sign in with Apple, asked only when an action needs an account.
 struct SignInPromptSheet: View {
+    /// What happens to guest data (PRD v1.4 L), said at every sign-in prompt.
+    static let localDataNote = " Your binders on this iPhone are kept, and you choose whether to upload them. Nothing is overwritten."
     let message: String
     @Environment(AuthService.self) private var auth
     @Environment(\.dismiss) private var dismiss

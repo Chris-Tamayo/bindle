@@ -60,7 +60,7 @@ final class ProStoreTests: XCTestCase {
         let store = ProStore(backend: FakePurchaseBackend())
         await store.restore()
         XCTAssertFalse(store.isPro)
-        XCTAssertEqual(store.errorText, "No active Bindle Pro subscription was found for this Apple ID.")
+        XCTAssertEqual(store.errorText, "No active MyBinder Pro subscription was found for this Apple ID.")
     }
 }
 

@@ -40,7 +40,7 @@ struct CardDetailView: View {
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                ShareLink(item: "\(card.name) · \(card.subtitle) on Bindle") {
+                ShareLink(item: "\(card.name) · \(card.subtitle) on \(AppBrand.name)") {
                     Label("Share card", systemImage: "square.and.arrow.up")
                 }
             }
