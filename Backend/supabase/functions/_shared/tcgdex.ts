@@ -7,6 +7,13 @@ export const TCGDEX_BASE = "https://api.tcgdex.net/v2";
 export const LANGUAGES = ["en", "ja"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
+/**
+ * TCGdex's plain /sets list is not in release order for every language (the
+ * Japanese list ends with 2021-22 sets), so ask for it sorted oldest first.
+ * Offsets then stay stable and `recent` really takes the newest sets.
+ */
+export const SET_LIST_QUERY = "?sort:field=releaseDate&sort:order=ASC";
+
 export interface SetBrief {
   id: string;
   name: string;
@@ -115,7 +122,7 @@ export interface BatchResult {
  */
 export async function ingestBatch(options: BatchOptions): Promise<BatchResult> {
   const base = options.base ?? TCGDEX_BASE;
-  const sets = parseSetList(await getJSON(options.fetchImpl, `${base}/${options.language}/sets`));
+  const sets = parseSetList(await getJSON(options.fetchImpl, `${base}/${options.language}/sets${SET_LIST_QUERY}`));
   const limit = Math.max(1, Math.min(options.limit ?? 20, 100));
   const start = options.recent ? Math.max(0, sets.length - options.recent) : Math.max(0, options.offset ?? 0);
   const end = options.recent ? sets.length : Math.min(sets.length, start + limit);

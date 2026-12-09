@@ -1,7 +1,7 @@
 // Run with: node --experimental-strip-types --test Backend/tests/tcgdex.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ingestBatch, parseSetList, toSetPayload, type Fetch, type SetPayload } from "../supabase/functions/_shared/tcgdex.ts";
+import { SET_LIST_QUERY, ingestBatch, parseSetList, toSetPayload, type Fetch, type SetPayload } from "../supabase/functions/_shared/tcgdex.ts";
 
 const neo3 = {
   id: "neo3",
@@ -48,7 +48,7 @@ test("toSetPayload rejects sets without id or name and bad dates", () => {
 test("ingestBatch pages through sets and isolates failures", async () => {
   const written: SetPayload[] = [];
   const fetchImpl = fakeFetch({
-    "/en/sets": [{ id: "neo3", name: "Neo Revelation" }, { id: "broken", name: "Broken" }, { id: "neo4", name: "Neo Destiny" }],
+    [`/en/sets${SET_LIST_QUERY}`]: [{ id: "neo3", name: "Neo Revelation" }, { id: "broken", name: "Broken" }, { id: "neo4", name: "Neo Destiny" }],
     "/en/sets/neo3": neo3,
     "/en/sets/neo4": { id: "neo4", name: "Neo Destiny", cards: [{ id: "neo4-1", localId: "1", name: "Dark Gengar" }] },
   });
@@ -69,12 +69,22 @@ test("ingestBatch pages through sets and isolates failures", async () => {
 
 test("ingestBatch recent mode takes the newest sets", async () => {
   const fetchImpl = fakeFetch({
-    "/ja/sets": [{ id: "old", name: "Old" }, { id: "SV2a", name: "151" }],
+    [`/ja/sets${SET_LIST_QUERY}`]: [{ id: "old", name: "Old" }, { id: "SV2a", name: "151" }],
     "/ja/sets/SV2a": { id: "SV2a", name: "ポケモンカード151", cards: [{ id: "SV2a-025", localId: "025", name: "ピカチュウ" }] },
   });
   const result = await ingestBatch({ language: "ja", recent: 1, fetchImpl, writeSet: async (p) => p.cards.length });
   assert.deepEqual(result.processed, [{ set: "SV2a", cards: 1 }]);
   assert.equal(result.nextOffset, null);
+});
+
+test("ingestBatch asks TCGdex for the set list in release order", async () => {
+  const requested: string[] = [];
+  const fetchImpl: Fetch = async (url) => {
+    requested.push(url);
+    return { ok: true, status: 200, json: async () => [] };
+  };
+  await ingestBatch({ language: "ja", recent: 5, fetchImpl, writeSet: async () => 0 });
+  assert.deepEqual(requested, ["https://api.tcgdex.net/v2/ja/sets?sort:field=releaseDate&sort:order=ASC"]);
 });
 
 test("ingestBatch surfaces a failed set list", async () => {
