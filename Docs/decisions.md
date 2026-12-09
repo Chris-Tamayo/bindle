@@ -63,6 +63,19 @@ applied in code plus anything decided during implementation.
 | Slots on the server | One row per pocket with a `card_snapshot` and a `card_id` link when the card is in the catalog | Search by card (Phase 4) needs `card_id`; snapshots keep fixture cards and missing cards rendering. |
 | Account deletion | `delete_my_account()` deletes the auth user; profile, binders, pages, slots and blocks cascade; other users' copies keep existing but lose attribution | PRD + App Store requirement. Local binders stay on the device. |
 
+## Phase 4 (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Publishing | `publish_page()` requires sign-in, username, a title and one card; 20 publishes/day; sets `published_at` once. `unpublish_page()` keeps counts | PRD: Publishing, anti-gaming. Publishing turns on sync for the account because the server needs the page. |
+| Ranking | `page_score()` = 5·ln(1+saves) + 2·ln(1+likes) + recency (3, halving weekly) + quality (≤1) − 2·ln(1+reports) | PRD formula; tested that saves beat likes and recency never beats real saves. |
+| Search by card | "Any Entei" matches card names containing the whole word ("Entei V", "Entei & Raikou-GX"); "this exact printing" matches the catalog card ID. Sort by saves (default), likes or newest; filter language, size, complete | PRD: Search by card. Species comes from stripping printing suffixes (V, VMAX, ex, GX...). |
+| Feed | `shuffle_feed(seen, interests)`: up to 40% personalized (cards the viewer owns/wants or named), 20% new (14 days, <5 saves), rest trending; creators interleaved; seen pages never repeat; falls back to seed pages when nothing new is left | PRD Q17, Q29. |
+| Seed pages | `pages.is_seed`, shown as "Bindle picks" with real (zero) counts | PRD Q8: honest labeling, no fake engagement or accounts. |
+| Moderation hooks | `moderation_status` (visible/held/removed) and `report_count` on pages; non-visible pages are excluded everywhere | Phase 7 builds the queue on these. |
+| No-backend builds | Five sample seed pages from the bundled cards so Discover and page search work in development and UI tests | Never a blank feed. |
+| Like / Save buttons | Not shown yet | They arrive in Phase 5; no dead buttons. |
+
 ## Open (owner)
 
 - Final app name and bundle ID (and Apple Developer team ID).

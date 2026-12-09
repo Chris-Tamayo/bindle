@@ -82,7 +82,8 @@ struct CardSearchResults<Row: View>: View {
     @ViewBuilder let row: (CardRef) -> Row
 
     var body: some View {
-        Group {
+        // ZStack, not Group: a Group would copy .task onto every branch.
+        ZStack {
             switch model.phase {
             case .idle, .loading:
                 ProgressView()

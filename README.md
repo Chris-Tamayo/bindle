@@ -12,10 +12,10 @@ it is built one phase at a time.
 
 ## Status
 
-**Phase 3 — accounts and sync.** Everything from Phases 1-2, plus Sign in
-with Apple (optional), usernames, two-way sync of binders and pages with a
-Supabase backend, and in-app account deletion. Sign-in needs a Supabase
-project and an Apple Developer team (see `Config/Secrets.example.xcconfig`).
+**Phase 4 — publishing and discovery.** Everything from Phases 1-3, plus
+publishing pages, search by card ("Entei" shows the most saved public pages
+with any Entei), a full-screen shuffle feed, public page and creator profile
+screens. Without a backend, five labeled sample pages stand in.
 
 ## Stack
 
