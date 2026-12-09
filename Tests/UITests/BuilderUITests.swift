@@ -47,9 +47,10 @@ final class BuilderUITests: XCTestCase {
         wait(for: [expectation(for: owned, evaluatedWith: progress)], timeout: 5)
         XCTAssertEqual(progress.label, "1 of 9 owned")
 
-        // Pockets per page: 4 pockets drops pocket 5, so it asks first.
+        // Pockets per page: the one card moves into a free pocket, so no warning is needed.
         app.buttons["builder.layout.4"].tap()
-        XCTAssertTrue(app.buttons["Switch to 4-pocket"].waitForExistence(timeout: 5))
-        app.buttons["Cancel"].firstMatch.tap()
+        let fourPocket = NSPredicate(format: "label == %@", "1 of 4 owned")
+        wait(for: [expectation(for: fourPocket, evaluatedWith: progress)], timeout: 5)
+        XCTAssertTrue(app.buttons["builder.layout.4"].isSelected)
     }
 }
