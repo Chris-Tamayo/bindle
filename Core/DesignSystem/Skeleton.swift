@@ -13,7 +13,7 @@ struct SkeletonShimmer: ViewModifier {
                 if !reduceMotion {
                     GeometryReader { proxy in
                         LinearGradient(
-                            colors: [.clear, Color.white.opacity(0.35), .clear],
+                            colors: [.clear, Color.white.opacity(0.22), .clear],
                             startPoint: .leading,
                             endPoint: .trailing
                         )
