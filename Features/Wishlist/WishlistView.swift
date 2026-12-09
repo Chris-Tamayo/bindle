@@ -62,9 +62,10 @@ struct WishlistView: View {
                         .font(BindleFont.title.monospacedDigit())
                         .foregroundStyle(BindleColor.ink)
                         .accessibilityIdentifier("wishlist.total")
-                    Text(total.priced < entries.count
-                         ? "\(entries.count) cards · based on \(total.priced) with prices"
-                         : "\(entries.count) card\(entries.count == 1 ? "" : "s")")
+                    let cards = "\(entries.count) card\(entries.count == 1 ? "" : "s")"
+                    Text(total.priced > 0 && total.priced < entries.count
+                         ? "\(cards) · based on \(total.priced) with prices"
+                         : cards)
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
