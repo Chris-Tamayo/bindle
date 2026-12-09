@@ -25,6 +25,11 @@ struct SupabaseCardCatalog: CardCatalog {
         return rows.compactMap(\.summary)
     }
 
+    func cards(inSet set: CardSetSummary) async throws -> [CardRef] {
+        let rows: [CardRow] = try await call("set_cards", body: ["target_set": set.id])
+        return rows.map(\.cardRef)
+    }
+
     private func call<T: Decodable>(_ function: String, body: [String: Any]) async throws -> T {
         var urlRequest = URLRequest(url: baseURL.appending(path: "rest/v1/rpc/\(function)"))
         urlRequest.httpMethod = "POST"

@@ -146,3 +146,156 @@ export async function ingestBatch(options: BatchOptions): Promise<BatchResult> {
     nextOffset: options.recent || end >= sets.length ? null : end,
   };
 }
+
+// Prices (PRD: Prices, MVP = TCGdex embedded snapshot) ----------------------
+// TCGdex only embeds pricing in single-card responses, so price ingestion
+// fetches each card of a set. TCGplayer (USD) has one object per printing
+// variant ("normal", "holofoil", "reverse-holofoil", ...); Cardmarket (EUR)
+// has flat fields with "-holo" twins.
+
+export interface PriceRow {
+  source: "tcgplayer" | "cardmarket";
+  currency: string;
+  variant: string;
+  market: number;
+  low?: number;
+  mid?: number;
+  high?: number;
+  updated?: string;
+}
+
+export interface CardPrices {
+  tcgdexId: string;
+  rarity?: string;
+  prices: PriceRow[];
+}
+
+export interface PricePayload {
+  language: Language;
+  set: string;
+  cards: CardPrices[];
+}
+
+export type WritePrices = (payload: PricePayload) => Promise<number>;
+
+function price(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : undefined;
+}
+
+function isoDate(value: unknown): string | undefined {
+  const text = str(value);
+  return text && !Number.isNaN(Date.parse(text)) ? text : undefined;
+}
+
+/** Reads the pricing block of a TCGdex /cards/{id} response. Missing prices are left out, never zero. */
+export function parseCardPrices(json: unknown): CardPrices | null {
+  const raw = (json ?? {}) as Record<string, unknown>;
+  const tcgdexId = str(raw.id);
+  if (!tcgdexId) return null;
+  const pricing = (raw.pricing ?? {}) as Record<string, unknown>;
+  const prices: PriceRow[] = [];
+
+  const tcgplayer = pricing.tcgplayer as Record<string, unknown> | undefined;
+  if (tcgplayer && typeof tcgplayer === "object") {
+    const currency = str(tcgplayer.unit) ?? "USD";
+    const updated = isoDate(tcgplayer.updated);
+    for (const [variant, value] of Object.entries(tcgplayer)) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+      const v = value as Record<string, unknown>;
+      const market = price(v.marketPrice) ?? price(v.midPrice);
+      if (market === undefined) continue;
+      prices.push({
+        source: "tcgplayer", currency, variant, market,
+        ...(price(v.lowPrice) !== undefined ? { low: price(v.lowPrice) } : {}),
+        ...(price(v.midPrice) !== undefined ? { mid: price(v.midPrice) } : {}),
+        ...(price(v.highPrice) !== undefined ? { high: price(v.highPrice) } : {}),
+        ...(updated ? { updated } : {}),
+      });
+    }
+  }
+
+  const cardmarket = pricing.cardmarket as Record<string, unknown> | undefined;
+  if (cardmarket && typeof cardmarket === "object") {
+    const currency = str(cardmarket.unit) ?? "EUR";
+    const updated = isoDate(cardmarket.updated);
+    for (const [variant, suffix] of [["normal", ""], ["holo", "-holo"]] as const) {
+      const market = price(cardmarket[`trend${suffix}`]) ?? price(cardmarket[`avg${suffix}`]);
+      if (market === undefined) continue;
+      const low = price(cardmarket[`low${suffix}`]);
+      prices.push({
+        source: "cardmarket", currency, variant, market,
+        ...(low !== undefined ? { low } : {}),
+        ...(updated ? { updated } : {}),
+      });
+    }
+  }
+
+  const rarity = str(raw.rarity);
+  return { tcgdexId, ...(rarity ? { rarity } : {}), prices };
+}
+
+/** Runs `work` over `items` with at most `limit` in flight. */
+export async function mapLimit<T, R>(items: T[], limit: number, work: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await work(items[index]);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
+export interface PriceBatchOptions extends Omit<BatchOptions, "writeSet"> {
+  writePrices: WritePrices;
+  /** Parallel card requests to TCGdex. Kept low out of respect for a free service. */
+  concurrency?: number;
+}
+
+/**
+ * Refreshes prices for a slice of a language's sets. A card that fails to
+ * load is skipped (its old price stays); a set that fails is recorded.
+ */
+export async function ingestPriceBatch(options: PriceBatchOptions): Promise<BatchResult> {
+  const base = options.base ?? TCGDEX_BASE;
+  const sets = parseSetList(await getJSON(options.fetchImpl, `${base}/${options.language}/sets${SET_LIST_QUERY}`));
+  const limit = Math.max(1, Math.min(options.limit ?? 3, 20));
+  const start = options.recent ? Math.max(0, sets.length - options.recent) : Math.max(0, options.offset ?? 0) % Math.max(sets.length, 1);
+  const end = options.recent ? sets.length : Math.min(sets.length, start + limit);
+
+  const processed: BatchResult["processed"] = [];
+  for (const brief of sets.slice(start, end)) {
+    try {
+      const set = toSetPayload(
+        options.language,
+        await getJSON(options.fetchImpl, `${base}/${options.language}/sets/${encodeURIComponent(brief.id)}`),
+      );
+      if (!set) throw new Error("malformed set response");
+      const cards = await mapLimit(set.cards, options.concurrency ?? 6, async (card) => {
+        try {
+          return parseCardPrices(
+            await getJSON(options.fetchImpl, `${base}/${options.language}/cards/${encodeURIComponent(card.id)}`),
+          );
+        } catch {
+          return null;
+        }
+      });
+      const found = cards.filter((card): card is CardPrices => card !== null);
+      processed.push({
+        set: brief.id,
+        cards: await options.writePrices({ language: options.language, set: brief.id, cards: found }),
+      });
+    } catch (error) {
+      processed.push({ set: brief.id, cards: 0, error: error instanceof Error ? error.message : String(error) });
+    }
+  }
+
+  return {
+    language: options.language,
+    totalSets: sets.length,
+    processed,
+    nextOffset: options.recent || end >= sets.length ? null : end,
+  };
+}

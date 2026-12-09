@@ -23,6 +23,10 @@ provider's current documentation and filled in before launch.
 
 TCGplayer USD and Cardmarket EUR values inside TCGdex card responses.
 USD by default, EUR only as a labeled fallback, never mixed in one total.
+Only single-card responses carry prices, so the job fetches each card of a
+set (6 in parallel): the newest 3 sets per language daily plus a rotating
+slice of 3 older sets, so every set refreshes every few weeks. Every refresh
+is kept in `price_snapshots` with source and timestamp.
 Paid aggregator (JustTCG, Pokemon Price Tracker) only if history,
 per-condition or graded prices are needed later.
 
@@ -33,7 +37,20 @@ per-condition or graded prices are needed later.
 | TCGplayer via Impact | **not applied** | **verify in Impact** | 48h first click (per PRD) | 45 days after month end | "Affiliate link — price to you does not change" |
 | eBay Partner Network | **not applied** | 3% collectibles (per PRD, verify) | 24h Buy It Now | Monthly, $10 min | same |
 
-Partner IDs live only in backend secrets (`Backend/.env.example`).
+Partner IDs never go in the app or this repository. Once approved, set them
+per environment in the `affiliate_programs` table with the service role, e.g.
+
+```sql
+insert into affiliate_programs (provider, enabled, link_template) values
+  ('tcgplayer', true, 'https://tcgplayer.pxf.io/c/<id>/<ad>/<campaign>?u={url_encoded}'),
+  ('ebay', true, '{url}&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=<campaign>&toolid=10001&mkevt=1');
+```
+
+Until then Buy Now opens plain marketplace links with no affiliate label.
+Setting `enabled = false` hides tracking immediately, with no app release.
+TCGdex doesn't provide TCGplayer product IDs, so TCGplayer links are a search
+for name + set + number; the button only shows when TCGplayer has a price
+for the card.
 
 ## Not used
 

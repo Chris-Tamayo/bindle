@@ -12,12 +12,13 @@ it is built one phase at a time.
 
 ## Status
 
-**Phase 5 — likes, saves and credit.** Everything from Phases 1-4
-(binders, page builder, card catalog, accounts and sync, publishing, search by
-card, shuffle feed), plus likes, saving a public page into your own binder
-with every card wanted and "Inspired by @creator" credit, an in-app
-notifications inbox, and a monthly creator leaderboard. Without a backend,
-five labeled sample pages stand in.
+**Phase 6 — wishlist, master sets, prices and Buy Now.** Everything from
+Phases 1-5 (binders, page builder, card catalog, accounts and sync,
+publishing, search by card, shuffle feed, likes, saves with credit,
+notifications, leaderboard), plus TCGplayer market prices with page totals
+and cost to complete, a wishlist of every wanted card, master-set binders,
+and Buy on TCGplayer / eBay links. Without a backend, five labeled sample
+pages stand in and prices show as "No price data".
 
 ## Stack
 

@@ -49,6 +49,31 @@ struct BinderStore {
         return page
     }
 
+    /// A master set: one binder, pages in set order, every card wanted
+    /// (PRD: Master sets). Japanese sets are their own sets, never translations.
+    @discardableResult
+    func createMasterSet(_ set: CardSetSummary, cards: [CardRef], layout: PageLayout = .pocket9) -> Binder {
+        let binder = createBinder(title: "\(set.name) master set", layout: layout)
+        binder.languageFocusRaw = set.language.rawValue
+        binder.masterSetID = set.id
+        binder.masterSetCardCount = cards.count
+        let ordered = cards.sorted(by: CardRef.setOrder)
+        for (pageIndex, start) in stride(from: 0, to: ordered.count, by: layout.capacity).enumerated() {
+            let chunk = ordered[start..<min(start + layout.capacity, ordered.count)]
+            let title = chunk.count == 1
+                ? "#\(chunk.first!.number)"
+                : "#\(chunk.first!.number)–\(chunk.last!.number)"
+            let page = Page(title: title, layout: layout, sortOrder: pageIndex)
+            var grid = PageGrid(layout: layout)
+            for (slot, card) in chunk.enumerated() { grid.setCard(card, at: slot) }
+            page.grid = grid
+            context.insert(page)
+            page.binder = binder
+        }
+        persist()
+        return binder
+    }
+
     /// Duplicates a page right after the original, with the same cards and states.
     @discardableResult
     func duplicate(_ page: Page) -> Page? {

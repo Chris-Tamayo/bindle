@@ -5,6 +5,7 @@ import SwiftUI
 /// tap-to-move always available.
 struct PageBuilderView: View {
     @Environment(\.modelContext) private var context
+    @Environment(PriceStore.self) private var prices
     @Bindable var page: Page
 
     @State private var pickerTarget: PickerTarget?
@@ -14,6 +15,7 @@ struct PageBuilderView: View {
     @State private var isRenaming = false
     @State private var isPublishing = false
     @State private var draftTitle = ""
+    @State private var buyCard: CardRef?
 
     private struct PickerTarget: Identifiable {
         let index: Int
@@ -61,6 +63,8 @@ struct PageBuilderView: View {
             Button("Cancel", role: .cancel) {}
         }
         .sheet(isPresented: $isPublishing) { PublishSheet(page: page) }
+        .sheet(item: $buyCard) { BuySheet(card: $0) }
+        .task(id: grid.cards.map(\.id)) { await prices.load(grid.cards) }
         .alert("Rename page", isPresented: $isRenaming) {
             TextField("Title", text: $draftTitle)
             Button("Save") { BinderStore(context: context).rename(page, to: draftTitle) }
@@ -71,11 +75,26 @@ struct PageBuilderView: View {
     // MARK: Pieces
 
     private func progressLine(_ progress: PageProgress) -> some View {
-        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            Text(progress.label)
-                .font(BindleFont.meta.monospacedDigit())
-                .foregroundStyle(BindleColor.secondaryInk)
-                .accessibilityIdentifier("builder.progress")
+        let value = prices.value(of: page.grid)
+        return VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+            HStack {
+                Text(progress.label)
+                    .accessibilityIdentifier("builder.progress")
+                if let total = value.totalLabel {
+                    Text("· \(total)")
+                }
+                Spacer()
+                if let cost = value.costLabel {
+                    Text(cost).accessibilityIdentifier("builder.cost")
+                }
+            }
+            .font(BindleFont.meta.monospacedDigit())
+            .foregroundStyle(BindleColor.secondaryInk)
+            if let note = value.coverageNote {
+                Text(note)
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+            }
             ProgressView(value: progress.fractionOwned)
                 .tint(BindleColor.accent)
                 .accessibilityHidden(true)
@@ -162,6 +181,9 @@ struct PageBuilderView: View {
         switch slot.state {
         case .wanted:
             Button("Mark owned") { update { $0.markOwned(at: index) } }
+            if let card = slot.card {
+                Button("Buy this card") { buyCard = card }
+            }
         case .owned:
             Button("Mark wanted") { update { $0.markWanted(at: index) } }
         case .empty:

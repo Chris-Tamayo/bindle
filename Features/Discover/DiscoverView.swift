@@ -79,7 +79,7 @@ struct FeedItemView: View {
                 actions
             }
             .frame(maxHeight: .infinity)
-            Text("\(page.progress.label) · \(page.countsLabel)")
+            PageMoneyLabel(grid: page.grid)
                 .font(BindleFont.meta.monospacedDigit())
                 .foregroundStyle(BindleColor.ink)
                 .padding(.horizontal, BindleSpacing.sm)

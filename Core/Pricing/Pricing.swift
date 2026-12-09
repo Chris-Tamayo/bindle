@@ -1,0 +1,190 @@
+import Foundation
+
+/// A card's planning price: TCGplayer USD market price of its main printing
+/// (PRD: Prices). Estimates for planning, not offers.
+struct CardPrice: Decodable, Equatable, Sendable {
+    let key: String
+    let variant: String
+    let currency: String
+    let marketPrice: Decimal
+    let updatedAt: Date
+}
+
+/// One latest price row for the card detail screen.
+struct PriceDetail: Decodable, Equatable, Identifiable, Sendable {
+    let source: String
+    let variant: String
+    let currency: String
+    let marketPrice: Decimal
+    let lowPrice: Decimal?
+    let updatedAt: Date
+
+    var id: String { "\(source)-\(variant)" }
+
+    var sourceLabel: String { source == "tcgplayer" ? "TCGplayer" : "Cardmarket" }
+
+    /// "holofoil" -> "Holofoil", "reverse-holofoil" -> "Reverse holofoil".
+    var variantLabel: String {
+        let spaced = variant.replacingOccurrences(of: "-", with: " ")
+            .replacingOccurrences(of: "([a-z])([A-Z0-9])", with: "$1 $2", options: .regularExpression)
+            .lowercased()
+        return spaced.prefix(1).uppercased() + spaced.dropFirst()
+    }
+}
+
+struct BuyLink: Decodable, Equatable, Identifiable, Sendable {
+    let provider: String
+    let label: String
+    let url: URL
+    let isAffiliate: Bool
+
+    var id: String { provider }
+}
+
+enum Money {
+    /// "$86" for whole amounts, "$5.40" otherwise. USD only in the MVP.
+    static func format(_ amount: Decimal, currency: String = "USD") -> String {
+        let style = Decimal.FormatStyle.Currency(code: currency, locale: Locale(identifier: "en_US"))
+        let whole = amount.rounded(scale: 0) == amount && amount >= 10
+        return amount.formatted(whole ? style.precision(.fractionLength(0)) : style.precision(.fractionLength(2)))
+    }
+}
+
+extension Decimal {
+    func rounded(scale: Int) -> Decimal {
+        var value = self
+        var result = Decimal()
+        NSDecimalRound(&result, &value, scale, .plain)
+        return result
+    }
+}
+
+/// Page money math, straight from the PRD (Calculation rules):
+///   ownedValue = sum(price of owned slots with price data)
+///   costToComplete = sum(price of wanted slots with price data)
+///   pageValue = ownedValue + costToComplete
+///   priceCoverage = priced slots / non-empty slots
+/// Unpriced cards are excluded, never counted as $0.
+struct PageValue: Equatable, Sendable {
+    var ownedValue: Decimal = 0
+    var costToComplete: Decimal = 0
+    var pricedSlots = 0
+    var filledSlots = 0
+    var pricedWanted = 0
+    var wantedSlots = 0
+
+    init(grid: PageGrid, prices: [String: CardPrice]) {
+        for slot in grid.slots {
+            guard let card = slot.card else { continue }
+            filledSlots += 1
+            if slot.state == .wanted { wantedSlots += 1 }
+            guard let price = prices[card.id] else { continue }
+            pricedSlots += 1
+            switch slot.state {
+            case .owned: ownedValue += price.marketPrice
+            case .wanted:
+                costToComplete += price.marketPrice
+                pricedWanted += 1
+            case .empty: break
+            }
+        }
+    }
+
+    init(adding values: [PageValue]) {
+        for value in values {
+            ownedValue += value.ownedValue
+            costToComplete += value.costToComplete
+            pricedSlots += value.pricedSlots
+            filledSlots += value.filledSlots
+            pricedWanted += value.pricedWanted
+            wantedSlots += value.wantedSlots
+        }
+    }
+
+    var pageValue: Decimal { ownedValue + costToComplete }
+    var coverage: Double { filledSlots == 0 ? 0 : Double(pricedSlots) / Double(filledSlots) }
+    var hasPrices: Bool { pricedSlots > 0 }
+
+    /// "$86 to complete", or nil when no wanted card has a price.
+    var costLabel: String? {
+        guard wantedSlots > 0, pricedWanted > 0 else { return nil }
+        return "\(Money.format(costToComplete)) to complete"
+    }
+
+    /// "$142 total", or nil when nothing is priced.
+    var totalLabel: String? {
+        hasPrices ? "\(Money.format(pageValue)) total" : nil
+    }
+
+    /// "Based on 5 of 6 missing cards", only when some wanted cards are unpriced.
+    var coverageNote: String? {
+        guard pricedWanted < wantedSlots, pricedWanted > 0 else { return nil }
+        return "Based on \(pricedWanted) of \(wantedSlots) missing cards"
+    }
+}
+
+/// The server side of prices and Buy Now.
+protocol PriceService: Sendable {
+    func prices(for cards: [CardRef]) async throws -> [String: CardPrice]
+    func detail(for card: CardRef) async throws -> [PriceDetail]
+    func buyLinks(for card: CardRef) async throws -> [BuyLink]
+    func recordClick(_ link: BuyLink, card: CardRef) async
+}
+
+extension CardRef {
+    /// How the server finds this card: catalog id, or TCGdex id + language.
+    var priceReference: [String: String] {
+        var ref = ["key": id, "id": id, "language": language.rawValue]
+        if let tcgdexId { ref["tcgdexId"] = tcgdexId }
+        return ref
+    }
+}
+
+struct SupabasePriceService: PriceService {
+    let http: SupabaseHTTP
+
+    func prices(for cards: [CardRef]) async throws -> [String: CardPrice] {
+        var result: [String: CardPrice] = [:]
+        let unique = Array(Dictionary(cards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }).values)
+        for start in stride(from: 0, to: unique.count, by: 200) {
+            let chunk = unique[start..<min(start + 200, unique.count)]
+            let data = try await http.rpc("card_prices", ["refs": chunk.map(\.priceReference)], bearer: nil)
+            let rows: [CardPrice] = try decode(data)
+            for row in rows { result[row.key] = row }
+        }
+        return result
+    }
+
+    func detail(for card: CardRef) async throws -> [PriceDetail] {
+        try decode(try await http.rpc("card_price_detail", ["ref": card.priceReference], bearer: nil))
+    }
+
+    func buyLinks(for card: CardRef) async throws -> [BuyLink] {
+        try decode(try await http.rpc("buy_links", ["ref": card.priceReference], bearer: nil))
+    }
+
+    func recordClick(_ link: BuyLink, card: CardRef) async {
+        _ = try? await http.rpc(
+            "record_buy_click",
+            ["provider_name": link.provider, "ref": card.priceReference, "affiliate": link.isAffiliate],
+            bearer: nil
+        )
+    }
+
+    private func decode<T: Decodable>(_ data: Data) throws -> T {
+        do {
+            return try SupabaseDate.decoder.decode(T.self, from: data)
+        } catch {
+            throw SupabaseError.invalidResponse
+        }
+    }
+}
+
+/// No backend: no prices and no links. The app shows "No price data" rather
+/// than inventing numbers (PRD: never $0, never invent a listing).
+struct NoPriceService: PriceService {
+    func prices(for cards: [CardRef]) async throws -> [String: CardPrice] { [:] }
+    func detail(for card: CardRef) async throws -> [PriceDetail] { [] }
+    func buyLinks(for card: CardRef) async throws -> [BuyLink] { [] }
+    func recordClick(_ link: BuyLink, card: CardRef) async {}
+}
