@@ -27,6 +27,7 @@ final class DiscoverUITests: XCTestCase {
         app.tabBars.buttons["Discover"].tap()
         let save = app.buttons["page.save"].firstMatch
         XCTAssertTrue(save.waitForExistence(timeout: 5), "feed pages have a Save button")
+        XCTAssertEqual(save.label, "Copy to my binder")
         save.tap()
         XCTAssertTrue(
             app.staticTexts["Sign in to save pages to your binders. Your binders on this iPhone stay here either way."]

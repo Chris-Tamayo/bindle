@@ -27,6 +27,24 @@ enum AppTab: String, CaseIterable, Identifiable {
     }
 }
 
+/// Switches the main tab from deep inside a screen, e.g. the blank page's
+/// "Copy a page" opening Discover. Only ever called on the main actor.
+struct OpenTabAction: @unchecked Sendable {
+    var run: @MainActor (AppTab) -> Void = { _ in }
+    @MainActor func callAsFunction(_ tab: AppTab) { run(tab) }
+}
+
+private struct OpenTabKey: EnvironmentKey {
+    static let defaultValue = OpenTabAction()
+}
+
+extension EnvironmentValues {
+    var openTab: OpenTabAction {
+        get { self[OpenTabKey.self] }
+        set { self[OpenTabKey.self] = newValue }
+    }
+}
+
 struct RootView: View {
     @State private var selection: AppTab = .discover
 
@@ -39,6 +57,7 @@ struct RootView: View {
                     .accessibilityIdentifier("tab.\(tab.rawValue)")
             }
         }
+        .environment(\.openTab, OpenTabAction { selection = $0 })
     }
 
     @ViewBuilder
