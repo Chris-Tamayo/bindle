@@ -35,8 +35,8 @@ struct DiscoverSearchBar: View {
         NavigationLink(value: DiscoverSearchRoute()) {
             HStack(spacing: BindleSpacing.xs) {
                 Image(systemName: "magnifyingglass")
-                Text("Search pages by Pokémon or creator")
-                    .lineLimit(1)
+                // Short so it never truncates; the full hint is spoken.
+                Text("Search pages")
                 Spacer(minLength: 0)
             }
             .font(BindleFont.body)
