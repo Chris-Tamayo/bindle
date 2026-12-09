@@ -19,6 +19,9 @@ final class Binder {
     /// Set when the binder was generated as a master set (Phase 6).
     var completeSetID: String?
     var completeSetCardCount: Int?
+    /// The master set's name, so its progress can be told apart from other
+    /// pages in the same binder. Nil on master sets made before v1.4.
+    var completeSetName: String?
 
     @Relationship(deleteRule: .cascade, inverse: \Page.binder)
     var pages: [Page] = []
