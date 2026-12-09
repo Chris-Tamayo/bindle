@@ -67,6 +67,8 @@ struct CardResultRow: View {
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .overlay(Capsule().strokeBorder(BindleColor.hairline))
+                    .lineLimit(1)
+                    .fixedSize()
             }
         }
         .contentShape(Rectangle())

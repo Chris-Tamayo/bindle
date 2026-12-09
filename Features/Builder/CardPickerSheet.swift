@@ -9,6 +9,9 @@ struct CardPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.cardCatalog) private var catalog
     @State private var model: CardSearchModel?
+    /// Card whose details are shown. A Button, not a NavigationLink, opens it:
+    /// in a List row a NavigationLink adds a chevron and takes half the row.
+    @State private var detailCard: CardRef?
 
     var body: some View {
         NavigationStack {
@@ -27,7 +30,7 @@ struct CardPickerSheet: View {
                     Button("Cancel") { dismiss() }
                 }
             }
-            .navigationDestination(for: CardRef.self) { card in
+            .navigationDestination(item: $detailCard) { card in
                 CardDetailView(card: card) {
                     onPick(card)
                     dismiss()
@@ -55,7 +58,9 @@ struct CardPickerSheet: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("card.\(card.providerId)")
-                    NavigationLink(value: card) {
+                    Button {
+                        detailCard = card
+                    } label: {
                         Image(systemName: "info.circle")
                             .foregroundStyle(BindleColor.secondaryInk)
                             .frame(width: BindleMetrics.minTapTarget, height: BindleMetrics.minTapTarget)
