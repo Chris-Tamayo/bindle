@@ -15,16 +15,9 @@ struct AuthSession: Codable, Equatable, Sendable {
 
     /// Parses GoTrue's token response.
     static func from(tokenResponse data: Data, now: Date = .now) throws -> AuthSession {
-        struct Response: Decodable {
-            struct User: Decodable { let id: UUID }
-            let accessToken: String
-            let refreshToken: String
-            let expiresIn: Double
-            let user: User
-        }
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        guard let response = try? decoder.decode(Response.self, from: data) else {
+        guard let response = try? decoder.decode(TokenResponse.self, from: data) else {
             throw SupabaseError.invalidResponse
         }
         return AuthSession(
@@ -34,6 +27,15 @@ struct AuthSession: Codable, Equatable, Sendable {
             userID: response.user.id
         )
     }
+}
+
+/// GoTrue's token response.
+private struct TokenResponse: Decodable {
+    struct User: Decodable { let id: UUID }
+    let accessToken: String
+    let refreshToken: String
+    let expiresIn: Double
+    let user: User
 }
 
 /// Where the session is kept between launches.

@@ -94,43 +94,49 @@ final class SyncEngine {
         let pagesByID = Dictionary(
             uniqueKeysWithValues: try context.fetch(FetchDescriptor<Page>()).map { ($0.id, $0) }
         )
-
         for remote in changes.binders {
-            let local = bindersByID[remote.id]
-            if remote.deletedAt != nil {
-                if let local, !local.needsSync { context.delete(local) }
-                bindersByID[remote.id] = nil
-                continue
-            }
-            if let local {
-                if !local.needsSync, remote.updatedAt > local.updatedAt { local.apply(remote) }
-            } else {
-                let binder = Binder(title: remote.title)
-                binder.id = remote.id
-                binder.createdAt = remote.updatedAt
-                binder.apply(remote)
-                context.insert(binder)
-                bindersByID[remote.id] = binder
-            }
+            bindersByID[remote.id] = apply(remote, local: bindersByID[remote.id], context: context)
         }
-
         for remote in changes.pages {
-            let local = pagesByID[remote.id]
-            if remote.deletedAt != nil {
-                if let local, !local.needsSync { context.delete(local) }
-                continue
-            }
-            guard let binder = bindersByID[remote.binderId] else { continue }
-            if let local {
-                if !local.needsSync, remote.updatedAt > local.updatedAt { local.apply(remote, binder: binder) }
-            } else {
-                let page = Page(title: remote.title)
-                page.id = remote.id
-                page.createdAt = remote.updatedAt
-                context.insert(page)
-                page.apply(remote, binder: binder)
-            }
+            apply(remote, local: pagesByID[remote.id], binder: bindersByID[remote.binderId], context: context)
         }
+    }
+
+    /// Applies one remote binder. Returns the local binder that now exists, if any.
+    private func apply(_ remote: BinderPayload, local: Binder?, context: ModelContext) -> Binder? {
+        if remote.deletedAt != nil {
+            guard let local else { return nil }
+            if local.needsSync { return local }
+            context.delete(local)
+            return nil
+        }
+        if let local {
+            if !local.needsSync, remote.updatedAt > local.updatedAt { local.apply(remote) }
+            return local
+        }
+        let binder = Binder(title: remote.title)
+        binder.id = remote.id
+        binder.createdAt = remote.updatedAt
+        binder.apply(remote)
+        context.insert(binder)
+        return binder
+    }
+
+    private func apply(_ remote: PagePayload, local: Page?, binder: Binder?, context: ModelContext) {
+        if remote.deletedAt != nil {
+            if let local, !local.needsSync { context.delete(local) }
+            return
+        }
+        guard let binder else { return }
+        if let local {
+            if !local.needsSync, remote.updatedAt > local.updatedAt { local.apply(remote, binder: binder) }
+            return
+        }
+        let page = Page(title: remote.title)
+        page.id = remote.id
+        page.createdAt = remote.updatedAt
+        context.insert(page)
+        page.apply(remote, binder: binder)
     }
 }
 
