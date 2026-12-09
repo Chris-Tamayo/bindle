@@ -39,6 +39,8 @@ targets:
         BindleEnvironment: $(BINDLE_ENVIRONMENT)
     entitlements:
       path: App/Bindle.entitlements
+      properties:
+        com.apple.developer.applesignin: [Default]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BINDLE_BUNDLE_ID)
