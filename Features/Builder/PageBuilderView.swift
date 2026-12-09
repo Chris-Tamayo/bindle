@@ -290,6 +290,7 @@ extension PageEditor {
             MultiCardPicker(
                 openPockets: grid.openPocketCount,
                 cardsOnPage: Set(grid.cards.map(\.id)),
+                pageCards: grid.cards,
                 initialSource: source,
                 canAddPageForRest: page.binder != nil
             ) { picks, newPageForRest in

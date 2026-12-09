@@ -173,7 +173,7 @@ applied in code plus anything decided during implementation.
 | After adding | The picker stays open with the selection cleared; Done closes it | Addendum I. |
 | Replace card | Stays a single-card picker | Replacing is one card by definition. |
 | Blank page | Search cards, Pick from my Owned, Copy a page (opens Discover). Master set stays in Binders, since it makes a whole binder | Addendum I; master set is optional there. |
-| Recommended in the picker | Next step, its own PR | Keeps this change reviewable. |
+| Recommended in the picker | A strip above the Add bar: up to 6 cards, same Pokémon first (printing suffixes like ex and V ignored), then same set, each with its reason. Based on the last two picks, or the page. Hidden with nothing to go on | Addendum I and J. Evolution lines and "often saved together" need data we don't have yet. |
 
 ## Page search moves to Discover (2026-12-09)
 
