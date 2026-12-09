@@ -59,16 +59,42 @@ struct PageSocialActions: View {
 
     // MARK: Layouts
 
+    /// Feed row: like, save, share, then the "Copy to my binder" pill (redesign).
     private func feedButtons(_ model: PageSocialModel) -> some View {
-        VStack(spacing: BindleSpacing.md) {
-            if !isOwnPage {
-                iconButton(model.liked ? "heart.fill" : "heart", count: model.likeCount,
-                           label: model.liked ? "Unlike" : "Like") { request(.like) }
-                    .accessibilityIdentifier("page.like")
-            }
-            iconButton(model.saved ? "bookmark.fill" : "bookmark", count: model.saveCount,
-                       label: isOwnPage ? "Duplicate" : "Save") { request(.save) }
+        VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
+            HStack(spacing: 4) {
+                if !isOwnPage {
+                    iconButton(model.liked ? "heart.fill" : "heart", count: model.likeCount,
+                               label: model.liked ? "Unlike" : "Like") { request(.like) }
+                        .accessibilityIdentifier("page.like")
+                }
+                iconButton(model.saved ? "bookmark.fill" : "bookmark", count: model.saveCount,
+                           label: isOwnPage ? "Duplicate" : "Save") { request(.save) }
+                    .accessibilityIdentifier("page.saveCount")
+                ShareLink(item: "\(page.title) by \(page.creatorLabel) on Bindle") {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.title3)
+                        .frame(width: BindleMetrics.minTapTarget, height: BindleMetrics.minTapTarget)
+                }
+                .foregroundStyle(BindleColor.ink)
+                .accessibilityLabel("Share page")
+                Spacer(minLength: BindleSpacing.xs)
+                Button { request(.save) } label: {
+                    Text(isOwnPage ? "Duplicate" : "Copy to my binder")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(BindleColor.background)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 36)
+                        .background(Capsule().fill(BindleColor.ink))
+                        .frame(minHeight: BindleMetrics.minTapTarget)
+                }
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("page.save")
+            }
+            .padding(.leading, -10)
+            if let error = model.errorText {
+                Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.ink)
+            }
         }
     }
 
@@ -99,14 +125,22 @@ struct PageSocialActions: View {
 
     private func iconButton(_ symbol: String, count: Int, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 2) {
+            HStack(spacing: 6) {
                 Image(systemName: symbol).font(.title3)
-                Text("\(count)").font(BindleFont.meta.monospacedDigit())
+                Text(Self.compact(count)).font(BindleFont.meta.weight(.medium).monospacedDigit())
             }
-            .frame(minWidth: BindleMetrics.minTapTarget, minHeight: BindleMetrics.minTapTarget)
+            .padding(.horizontal, 10)
+            .frame(minHeight: BindleMetrics.minTapTarget)
         }
         .foregroundStyle(BindleColor.ink)
         .accessibilityLabel("\(label), \(count)")
+    }
+
+    /// "340", "2.1k", "12k".
+    static func compact(_ count: Int) -> String {
+        guard count >= 1000 else { return "\(count)" }
+        let thousands = Double(count) / 1000
+        return thousands < 10 ? String(format: "%.1fk", (thousands * 10).rounded(.down) / 10) : "\(Int(thousands))k"
     }
 
     // MARK: Actions

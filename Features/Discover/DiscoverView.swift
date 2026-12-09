@@ -14,6 +14,10 @@ struct DiscoverView: View {
                 if let model { content(model) }
             }
             .toolbar(.hidden, for: .navigationBar)
+            // Dark-first feed so card art pops (redesign); pushed screens follow the system.
+            .environment(\.colorScheme, .dark)
+            .toolbarColorScheme(.dark, for: .tabBar)
+            .toolbarBackground(.visible, for: .tabBar)
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
         }
@@ -76,65 +80,73 @@ struct DiscoverView: View {
     }
 }
 
-/// One feed page: the page fills the screen, title and creator small at the
-/// top, actions on the right edge, one pill at the bottom. Nothing covers cards.
+/// One feed page, redesigned to the minimalist mock: creator row on top, the
+/// page on a dark sheet, then like, save, share and "Copy to my binder".
+/// Nothing covers the cards.
 struct FeedItemView: View {
     let page: PublicPage
 
     var body: some View {
-        VStack(spacing: BindleSpacing.sm) {
+        VStack(alignment: .leading, spacing: BindleSpacing.sm) {
+            Spacer(minLength: 0)
             header
-            HStack(alignment: .bottom, spacing: BindleSpacing.sm) {
-                NavigationLink(value: page) {
-                    PagePreview(grid: page.grid)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(page.title), \(page.progress.label). Opens the page.")
-                actions
+            NavigationLink(value: page) {
+                PagePreview(grid: page.grid)
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(BindleColor.surface))
             }
-            .frame(maxHeight: .infinity)
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(page.title), \(page.progress.label). Opens the page.")
+            PageSocialActions(page: page, style: .feed)
             PageMoneyLabel(grid: page.grid)
                 .font(BindleFont.meta.monospacedDigit())
-                .foregroundStyle(BindleColor.ink)
-                .padding(.horizontal, BindleSpacing.sm)
-                .padding(.vertical, BindleSpacing.xs)
-                .background(Capsule().fill(BindleColor.surface))
-                .overlay(Capsule().strokeBorder(BindleColor.hairline))
+                .foregroundStyle(BindleColor.secondaryInk)
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, BindleSpacing.sm)
-        .padding(.vertical, BindleSpacing.md)
+        .padding(.horizontal, BindleSpacing.md)
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(page.title)
-                .font(BindleFont.body.weight(.semibold))
+        HStack(alignment: .center, spacing: 10) {
+            Text(initial)
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(BindleColor.ink)
-            // Stacked, not side by side, so nothing truncates at larger text sizes.
-            VStack(alignment: .leading, spacing: 2) {
-                if let username = page.creatorUsername, !page.isSeed {
-                    NavigationLink(value: CreatorRoute(username: username)) {
-                        Text("@\(username)").font(BindleFont.meta)
-                    }
-                } else {
-                    Text(page.creatorLabel).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(BindleColor.hairline))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(page.title)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(BindleColor.ink)
+                // Side by side when it fits, stacked at large text sizes.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 4) { creator; ownedText }
+                    VStack(alignment: .leading, spacing: 1) { creator; ownedText }
                 }
+                .font(BindleFont.meta)
                 PageMetaLine(page: page)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var actions: some View {
-        VStack(spacing: BindleSpacing.md) {
-            PageSocialActions(page: page, style: .feed)
-            ShareLink(item: "\(page.title) by \(page.creatorLabel) on Bindle") {
-                Image(systemName: "square.and.arrow.up")
-                    .font(.title3)
-                    .frame(width: BindleMetrics.minTapTarget, height: BindleMetrics.minTapTarget)
+    @ViewBuilder
+    private var creator: some View {
+        if let username = page.creatorUsername, !page.isSeed {
+            NavigationLink(value: CreatorRoute(username: username)) {
+                Text("@\(username)").foregroundStyle(BindleColor.ink)
             }
-            .accessibilityLabel("Share page")
+        } else {
+            Text(page.creatorLabel).foregroundStyle(BindleColor.secondaryInk)
         }
-        .foregroundStyle(BindleColor.ink)
+    }
+
+    private var ownedText: some View {
+        Text("· \(page.progress.owned) of \(page.capacity) owned")
+            .foregroundStyle(BindleColor.secondaryInk)
+    }
+
+    private var initial: String {
+        String((page.creatorUsername ?? page.creatorLabel).prefix(1)).uppercased()
     }
 }
