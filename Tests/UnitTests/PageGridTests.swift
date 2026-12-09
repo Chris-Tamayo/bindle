@@ -138,3 +138,14 @@ final class PageGridTests: XCTestCase {
         XCTAssertNil(CardRef(id: "y", name: "No image", setName: "S", number: "2", language: .ja).thumbnailURL)
     }
 }
+
+final class PageProgressLabelTests: XCTestCase {
+    func testBuilderLabelsCountEveryPocket() {
+        let progress = PageProgress(owned: 6, wanted: 2, capacity: 9)
+        XCTAssertEqual(progress.pageLabel, "6 of 9 owned")
+        XCTAssertEqual(progress.remainingLabel, "2 needed · 1 open pocket")
+        XCTAssertEqual(progress.fractionOfPage, 6.0 / 9.0, accuracy: 0.0001)
+        XCTAssertEqual(PageProgress(owned: 9, wanted: 0, capacity: 9).remainingLabel, "Complete")
+        XCTAssertEqual(PageProgress(owned: 0, wanted: 0, capacity: 4).remainingLabel, "4 open pockets")
+    }
+}

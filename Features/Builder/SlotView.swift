@@ -10,8 +10,8 @@ struct SlotView: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: BindleRadius.slot, style: .continuous)
-                .fill(BindleColor.surface)
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(isCompact ? BindleColor.hairline : BindleColor.background)
 
             switch slot.state {
             case .empty:
@@ -21,30 +21,22 @@ struct SlotView: View {
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
             case .wanted:
-                CardThumbnail(card: slot.card, cornerRadius: BindleRadius.slot - 2)
-                    .saturation(0)
+                // Planned but not owned: faded art and a "Need" tag (redesign).
+                CardThumbnail(card: slot.card, cornerRadius: radius)
                     .opacity(0.4)
-                    .padding(isCompact ? 1 : 3)
                 if !isCompact {
-                    Text("Wanted")
+                    Text("Need")
                         .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 6)
+                        .padding(.horizontal, 7)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(BindleColor.surface))
+                        .overlay(Capsule().strokeBorder(BindleColor.hairline))
                         .foregroundStyle(BindleColor.ink)
-                        .frame(maxHeight: .infinity, alignment: .bottom)
-                        .padding(.bottom, BindleSpacing.xs)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                        .padding(6)
                 }
             case .owned:
-                CardThumbnail(card: slot.card, cornerRadius: BindleRadius.slot - 2)
-                    .padding(isCompact ? 1 : 3)
-                if !isCompact {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.footnote)
-                        .foregroundStyle(BindleColor.accent, BindleColor.surface)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                        .padding(BindleSpacing.xxs + 2)
-                }
+                CardThumbnail(card: slot.card, cornerRadius: radius)
             }
         }
         .aspectRatio(CardThumbnail.aspectRatio, contentMode: .fit)
@@ -55,22 +47,24 @@ struct SlotView: View {
         .accessibilityIdentifier("slot.\(position)")
     }
 
+    private var radius: CGFloat { isCompact ? 2 : 7 }
+
     @ViewBuilder
     private var border: some View {
-        let shape = RoundedRectangle(cornerRadius: BindleRadius.slot, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         if isMoveSource {
             shape.strokeBorder(BindleColor.accent, lineWidth: 2)
-        } else if slot.state == .wanted {
-            shape.strokeBorder(BindleColor.secondaryInk, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+        } else if slot.state == .empty {
+            shape.strokeBorder(BindleColor.secondaryInk.opacity(0.35), style: StrokeStyle(lineWidth: isCompact ? 0.5 : 1.5, dash: [4, 3]))
         } else {
-            shape.strokeBorder(BindleColor.hairline, lineWidth: BindleMetrics.hairlineWidth)
+            EmptyView()
         }
     }
 
     private var accessibilityText: String {
         let place = "Pocket \(position + 1)"
         guard let card = slot.card else { return "\(place), empty" }
-        let state = slot.state == .owned ? "owned" : "wanted"
+        let state = slot.state == .owned ? "owned" : "needed, not owned yet"
         return "\(place), \(card.name), \(card.subtitle), \(state)"
     }
 }
