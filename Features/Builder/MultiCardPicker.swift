@@ -10,6 +10,8 @@ struct MultiCardPicker: View {
     /// Empty pockets left on the page; nil when there is no limit (wishlist).
     var openPockets: Int?
     var cardsOnPage: Set<String> = []
+    /// The page's cards, so recommendations can fit the page.
+    var pageCards: [CardRef] = []
     var initialSource: PickerSource = .search
     /// Shows "put the rest on a new page" when the selection doesn't fit.
     var canAddPageForRest = false
@@ -51,7 +53,7 @@ struct MultiCardPicker: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: prompt)
-            .safeAreaInset(edge: .bottom) { bottomBar }
+            .safeAreaInset(edge: .bottom) { bottomArea }
             .navigationDestination(item: $detailCard) { CardDetailView(card: $0) }
             .confirmationDialog(
                 CardSelection.overflowMessage(selected: selection.count, openPockets: openPockets ?? 0) ?? "",
@@ -163,6 +165,16 @@ struct MultiCardPicker: View {
         .modifier(PickAccessibility(card: card, number: number))
     }
 
+    private var bottomArea: some View {
+        VStack(spacing: 0) {
+            RecommendedStrip(
+                selected: selection.picks.map(\.card), onPage: pageCards,
+                number: { selection.number(of: $0) }, toggle: { toggle($0, from: .search) }
+            )
+            bottomBar
+        }
+    }
+
     private var bottomBar: some View {
         // Done lives here, not in the navigation bar, which hides its buttons
         // while the search field is active.
@@ -228,8 +240,8 @@ struct MultiCardPicker: View {
         Set(PickerLibrary.owned(pages: pages.compactMap(\.wishlistPage)).map(\.id))
     }
 
-    private func toggle(_ card: CardRef) {
-        selection.toggle(card, state: current.defaultState(for: card, ownedIDs: ownedIDs))
+    private func toggle(_ card: CardRef, from source: PickerSource? = nil) {
+        selection.toggle(card, state: (source ?? current).defaultState(for: card, ownedIDs: ownedIDs))
         addedNote = nil
     }
 
