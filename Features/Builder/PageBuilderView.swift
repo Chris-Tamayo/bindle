@@ -186,6 +186,7 @@ struct PageBuilderView: View {
         var grid = page.grid
         change(&grid)
         page.grid = grid
+        BinderStore(context: context).persist()
     }
 
     private func layoutWarning(_ grid: PageGrid) -> String {

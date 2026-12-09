@@ -17,12 +17,14 @@ struct BinderStore {
             sortOrder: (existing.map(\.sortOrder).max() ?? -1) + 1
         )
         context.insert(binder)
+        persist()
         return binder
     }
 
     func rename(_ binder: Binder, to title: String) {
         binder.title = Self.cleanTitle(title, fallback: binder.title)
         binder.touch()
+        persist()
     }
 
     /// Deletes a binder and, by cascade, all its pages. Callers must confirm first.
@@ -30,6 +32,7 @@ struct BinderStore {
     func delete(_ binder: Binder) {
         context.insert(SyncTombstone(kind: .binder, targetID: binder.id))
         context.delete(binder)
+        persist()
     }
 
     @discardableResult
@@ -42,6 +45,7 @@ struct BinderStore {
         )
         context.insert(page)
         page.binder = binder
+        persist()
         return page
     }
 
@@ -59,17 +63,20 @@ struct BinderStore {
         copy.grid = page.grid.duplicated()
         context.insert(copy)
         copy.binder = binder
+        persist()
         return copy
     }
 
     func rename(_ page: Page, to title: String) {
         page.title = Self.cleanTitle(title, fallback: page.title)
         page.touch()
+        persist()
     }
 
     func delete(_ page: Page) {
         context.insert(SyncTombstone(kind: .page, targetID: page.id))
         context.delete(page)
+        persist()
     }
 
     /// Applies a List `.onMove` and rewrites sortOrder, marking moved items for sync.
@@ -79,6 +86,7 @@ struct BinderStore {
             binder.sortOrder = order
             binder.touch()
         }
+        persist()
     }
 
     func reorder(_ pages: [Page], from source: IndexSet, to destination: Int) {
@@ -87,6 +95,7 @@ struct BinderStore {
             page.sortOrder = order
             page.touch()
         }
+        persist()
     }
 
     static func reorder<Item>(_ items: [Item], from source: IndexSet, to destination: Int, setOrder: (Item, Int) -> Void) {
@@ -95,6 +104,12 @@ struct BinderStore {
         for (index, item) in reordered.enumerated() {
             setOrder(item, index)
         }
+    }
+
+    /// Writes changes now instead of waiting for autosave, so an edit (and its
+    /// sync flag) survives the app being killed right after.
+    func persist() {
+        try? context.save()
     }
 
     static func cleanTitle(_ title: String, fallback: String) -> String {
