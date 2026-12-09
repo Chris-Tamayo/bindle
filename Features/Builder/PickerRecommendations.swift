@@ -87,6 +87,10 @@ struct RecommendedStrip: View {
                     }
                 }
                 .padding(.vertical, BindleSpacing.xs)
+                // Same cap as the picker's bottom bar: at accessibility sizes the
+                // strip took half the sheet and cut every reason to "Sa…". The
+                // full card name and reason stay in the VoiceOver label.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .background(.regularMaterial)
                 .accessibilityIdentifier("picker.recommended")
             }
