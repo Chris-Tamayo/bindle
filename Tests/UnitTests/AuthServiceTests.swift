@@ -132,4 +132,11 @@ final class AuthServiceTests: XCTestCase {
         XCTAssertNotNil(SupabaseDate.parse("2026-12-09T10:00:00.5Z"))
         XCTAssertNil(SupabaseDate.parse("yesterday"))
     }
+
+    func testDisclaimerReadsAsOneSentence() {
+        let text = ProfileView.disclaimer
+        XCTAssertFalse(text.contains("\\"), "A doubled line-continuation shows a stray backslash")
+        XCTAssertFalse(text.contains("\n"))
+        XCTAssertTrue(text.contains("sponsored by Nintendo"))
+    }
 }

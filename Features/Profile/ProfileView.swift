@@ -142,7 +142,7 @@ struct ProfileView: View {
 
     /// Required unofficial-app notice (PRD: Intellectual property).
     static let disclaimer = """
-        Bindle is an unofficial fan app. It is not affiliated with, endorsed by, or sponsored by \\
+        Bindle is an unofficial fan app. It is not affiliated with, endorsed by, or sponsored by \
         Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.
         """
 }
