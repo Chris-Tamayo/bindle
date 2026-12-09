@@ -132,11 +132,13 @@ struct BuySheet: View {
 /// "$86 to complete · 6/9 owned", falling back to the owned count alone.
 struct PageMoneyLabel: View {
     let grid: PageGrid
+    /// Off where the ownership count is already shown (the feed's creator row).
+    var showsProgress = true
     @Environment(PriceStore.self) private var store
 
     var body: some View {
         let value = store.value(of: grid)
-        Text([value.costLabel, grid.progress.label].compactMap { $0 }.joined(separator: " · "))
+        Text([value.costLabel, showsProgress ? grid.progress.label : nil].compactMap { $0 }.joined(separator: " · "))
             .task(id: grid.cards.map(\.id)) { await store.load(grid.cards) }
     }
 }

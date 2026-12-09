@@ -256,3 +256,11 @@ final class PathLog: @unchecked Sendable {
         return paths
     }
 }
+
+final class FeedCountFormatTests: XCTestCase {
+    func testCompactCounts() {
+        XCTAssertEqual(PageSocialActions.compact(340), "340")
+        XCTAssertEqual(PageSocialActions.compact(2_150), "2.1k")
+        XCTAssertEqual(PageSocialActions.compact(12_900), "12k")
+    }
+}
