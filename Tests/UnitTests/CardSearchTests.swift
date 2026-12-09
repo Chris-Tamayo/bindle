@@ -76,3 +76,19 @@ final class CardRefDisplayTests: XCTestCase {
         XCTAssertNil(card(nil).displayRarity)
     }
 }
+
+final class CardSearchLayoutTests: XCTestCase {
+    func testColumns() {
+        XCTAssertEqual(CardSearchLayout.two.columns, 2)
+        XCTAssertEqual(CardSearchLayout.three.columns, 3)
+        XCTAssertNil(CardSearchLayout.list.columns)
+        XCTAssertEqual(CardSearchLayout(rawValue: "three"), .three, "stored choice round-trips")
+    }
+
+    func testAccessibilityTextSizesShowTheList() {
+        for layout in CardSearchLayout.allCases {
+            XCTAssertEqual(layout.effective(accessibilitySize: true), .list)
+            XCTAssertEqual(layout.effective(accessibilitySize: false), layout, "the saved choice holds otherwise")
+        }
+    }
+}

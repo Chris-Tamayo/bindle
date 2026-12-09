@@ -17,6 +17,11 @@ final class CardSearchModel {
     var language: CardLanguage? = .en
     var selectedSet: CardSetSummary?
     private(set) var phase: Phase = .idle
+
+    /// The current results, or none while loading or failed.
+    var loadedCards: [CardRef] {
+        if case .loaded(let cards) = phase { cards } else { [] }
+    }
     private(set) var sets: [CardSetSummary] = []
 
     private let catalog: any CardCatalog
