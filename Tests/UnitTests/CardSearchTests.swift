@@ -15,6 +15,25 @@ final class CardSearchTests: XCTestCase {
         XCTAssertFalse(SearchNormalizer.matches("lugia", in: "Entei V"))
     }
 
+    func testTrigramsMatchPostgres() {
+        // pg_trgm: show_trgm('entei') = {"  e"," en","ei ",ent,nte,tei}
+        XCTAssertEqual(SearchNormalizer.trigrams("entei"), ["  e", " en", "ent", "nte", "tei", "ei "])
+    }
+
+    func testFuzzyMatchForgivesTyposLikeTheBackend() {
+        XCTAssertTrue(SearchNormalizer.isFuzzyMatch("entie", name: "Entei"))
+        XCTAssertTrue(SearchNormalizer.isFuzzyMatch("entie v", name: "Entei V"))
+        XCTAssertTrue(SearchNormalizer.isFuzzyMatch("entie", name: "Entei V"))
+        XCTAssertTrue(SearchNormalizer.isFuzzyMatch("charzard", name: "Charizard"))
+        XCTAssertFalse(SearchNormalizer.isFuzzyMatch("lugia", name: "Entei V"))
+        XCTAssertFalse(SearchNormalizer.isFuzzyMatch("en", name: "Entei"), "too short to judge")
+    }
+
+    func testFixtureCatalogFindsTypos() async throws {
+        let results = try await FixtureCardCatalog.shared.search(CardSearchRequest(query: "entie", language: nil))
+        XCTAssertEqual(Set(results.map(\.name)), ["Entei", "Entei V"])
+    }
+
     func testFixtureCatalogLoadsAndFiltersByLanguage() async throws {
         let catalog = FixtureCardCatalog.shared
         XCTAssertFalse(catalog.cards.isEmpty, "cards.json should be bundled")

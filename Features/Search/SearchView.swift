@@ -35,7 +35,7 @@ struct SearchView: View {
                 .accessibilityIdentifier("search.card.\(card.providerId)")
             }
         }
-        .searchable(text: $model.query, prompt: "Search a card, like Entei")
+        .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search a card, like Entei")
     }
 }
 

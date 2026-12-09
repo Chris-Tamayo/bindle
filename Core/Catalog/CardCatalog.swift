@@ -61,7 +61,8 @@ struct FixtureCardCatalog: CardCatalog {
         let matches = cards.filter { card in
             (request.language == nil || card.language == request.language)
                 && (request.setID == nil || card.setName == request.setID)
-                && SearchNormalizer.matches(request.query, in: "\(card.name) \(card.setName) \(card.number)")
+                && (SearchNormalizer.matches(request.query, in: "\(card.name) \(card.setName) \(card.number)")
+                    || SearchNormalizer.isFuzzyMatch(request.query, name: card.name))
         }
         return Array(matches.dropFirst(request.offset).prefix(request.limit))
     }
