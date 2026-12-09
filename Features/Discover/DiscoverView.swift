@@ -6,9 +6,10 @@ struct DiscoverView: View {
     @Environment(\.discovery) private var discovery
     @Environment(\.analytics) private var analytics
     @State private var model: FeedModel?
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ZStack {
                 BindleColor.background.ignoresSafeArea()
                 if let model { content(model) }
@@ -16,11 +17,12 @@ struct DiscoverView: View {
             .toolbar(.hidden, for: .navigationBar)
             // Dark-first feed so card art pops (redesign); pushed screens follow the system.
             .environment(\.colorScheme, .dark)
-            .toolbarColorScheme(.dark, for: .tabBar)
-            .toolbarBackground(.visible, for: .tabBar)
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
         }
+        // Dark tab bar only over the feed itself; pushed screens get the normal one back.
+        .toolbarColorScheme(path.isEmpty ? .dark : nil, for: .tabBar)
+        .toolbarBackground(path.isEmpty ? .visible : .automatic, for: .tabBar)
         .onAppear {
             if model == nil { model = FeedModel(discovery: discovery) }
             analytics.track(.feedViewed)
@@ -76,6 +78,7 @@ struct DiscoverView: View {
             .scrollIndicators(.hidden)
             .refreshable { await model.refresh() }
         }
+        .clipped() // the next page must not show through below the tab bar
         .accessibilityIdentifier("feed")
     }
 }
@@ -98,12 +101,14 @@ struct FeedItemView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("\(page.title), \(page.progress.label). Opens the page.")
             PageSocialActions(page: page, style: .feed)
-            PageMoneyLabel(grid: page.grid)
+            PageMoneyLabel(grid: page.grid, showsProgress: false)
                 .font(BindleFont.meta.monospacedDigit())
                 .foregroundStyle(BindleColor.secondaryInk)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, BindleSpacing.md)
+        // Each item is one screen tall, so past this size the text crowds the page itself out.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private var header: some View {
@@ -111,6 +116,7 @@ struct FeedItemView: View {
             Text(initial)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(BindleColor.ink)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge) // must stay inside its 36pt circle
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(BindleColor.hairline))
                 .accessibilityHidden(true)
