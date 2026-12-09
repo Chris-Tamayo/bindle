@@ -28,7 +28,7 @@ final class BuilderUITests: XCTestCase {
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
         searchField.tap()
         searchField.typeText("Entei")
-        let result = app.buttons["card.neo4-6"]
+        let result = app.buttons["card.neo3-6"]
         XCTAssertTrue(result.waitForExistence(timeout: 5))
         result.tap()
 
