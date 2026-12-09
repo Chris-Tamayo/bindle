@@ -118,6 +118,7 @@ struct FeedItemView: View {
                 Text(page.title)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(BindleColor.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 // Side by side when it fits, stacked at large text sizes.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 4) { creator; ownedText }
