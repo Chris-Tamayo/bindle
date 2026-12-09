@@ -63,3 +63,12 @@ final class CardSearchTests: XCTestCase {
         XCTAssertTrue(results.isEmpty)
     }
 }
+
+final class CardSearchLayoutTests: XCTestCase {
+    func testColumns() {
+        XCTAssertEqual(CardSearchLayout.two.columns, 2)
+        XCTAssertEqual(CardSearchLayout.three.columns, 3)
+        XCTAssertNil(CardSearchLayout.list.columns)
+        XCTAssertEqual(CardSearchLayout(rawValue: "three"), .three, "stored choice round-trips")
+    }
+}

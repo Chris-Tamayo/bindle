@@ -40,4 +40,37 @@ final class SearchUITests: XCTestCase {
         result.tap()
         XCTAssertTrue(app.staticTexts["Legendary beasts"].waitForExistence(timeout: 5))
     }
+
+    /// Redesign: the toggle switches results between 3 across, 2 across and a list.
+    @MainActor
+    func testCardResultsLayoutToggle() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+
+        app.tabBars.buttons["Search"].tap()
+        app.buttons["Cards"].tap()
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("Entei")
+
+        XCTAssertTrue(app.buttons["search.card.neo3-6"].waitForExistence(timeout: 5))
+        // The choice persists between launches, so start from 3 across explicitly.
+        app.buttons["search.layout.three"].tap()
+        XCTAssertTrue(app.buttons["search.layout.three"].isSelected)
+        XCTAssertTrue(app.descendants(matching: .any)["search.grid"].exists)
+
+        app.buttons["search.layout.list"].tap()
+        XCTAssertTrue(app.buttons["search.layout.list"].isSelected)
+        XCTAssertFalse(app.descendants(matching: .any)["search.grid"].exists, "list layout drops the grid")
+        XCTAssertTrue(app.buttons["search.card.neo3-6"].exists)
+
+        app.buttons["search.layout.two"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["search.grid"].waitForExistence(timeout: 3))
+        app.buttons["search.card.neo3-6"].tap()
+        XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 5), "a grid cell opens card detail")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["search.layout.three"].tap()
+    }
 }
