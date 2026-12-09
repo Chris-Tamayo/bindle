@@ -9,7 +9,7 @@ applied in code plus anything decided during implementation.
 | Decision | Choice | Why |
 |---|---|---|
 | Working name | **Bindle** in code, TestFlight and display name (PRD Q14) | Locked as working name. Final name still needs App Store, trademark, domain and handle checks. Changing it is one line in `Config/Base.xcconfig`. |
-| Bundle ID | `com.example.bindle` **placeholder** | Open decision. Needs the owner's Apple Developer team and final name. Set `BINDLE_BUNDLE_ID` in `Config/Base.xcconfig` or `Config/Secrets.xcconfig`. |
+| Bundle ID | `com.tamagostudio.bindle`, team `5XZ89CDW5B` | Decided by the owner. App Store Connect name "Bindle: TCG Binder Pages". Set in `Config/Base.xcconfig`. |
 | Minimum iOS | **iOS 17.0** | Oldest version with SwiftData and the Observation framework, which the local-first builder (Phase 1) relies on. StoreKit 2 and Sign in with Apple are available well before 17. iOS 17+ covers the large majority of active iPhones. |
 | UI framework | SwiftUI, Swift 5.10 language mode, strict concurrency | PRD baseline. |
 | Local persistence | SwiftData (Phase 1) | PRD allows SwiftData or Core Data; SwiftData is less code at iOS 17+. |

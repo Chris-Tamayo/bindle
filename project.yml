@@ -2,7 +2,7 @@
 # The generated Bindle.xcodeproj is not committed (see .gitignore).
 name: Bindle
 options:
-  bundleIdPrefix: com.example   # placeholder, see Docs/decisions.md (open decision: bundle ID)
+  bundleIdPrefix: com.tamagostudio
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
