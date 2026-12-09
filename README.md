@@ -12,10 +12,10 @@ it is built one phase at a time.
 
 ## Status
 
-**Phase 1 — local builder.** Create binders and 4/9/12-pocket pages offline,
-add cards from a fixture catalog, mark them owned or wanted, move cards by drag
-or tap, change layout, duplicate and delete. Everything persists on device.
-Other tabs are still placeholders.
+**Phase 2 — card catalog and search.** The local builder from Phase 1, plus
+card search backed by a TCGdex-ingested catalog in Supabase (EN/JP and set
+filters, forgiving matching, offline state) and a card detail screen. Without
+a configured Supabase project the app falls back to 37 bundled sample cards.
 
 ## Stack
 

@@ -1,9 +1,35 @@
 import Foundation
 
-/// Card search. Phase 1 uses bundled fixtures; Phase 2 replaces this with
-/// the Supabase-backed catalog ingested from TCGdex.
+struct CardSearchRequest: Equatable, Hashable, Sendable {
+    var query: String = ""
+    var language: CardLanguage? = .en
+    var setID: String?
+    var limit: Int = 30
+    var offset: Int = 0
+}
+
+struct CardSetSummary: Identifiable, Hashable, Sendable, Decodable {
+    let id: String
+    let name: String
+    let language: CardLanguage
+    var releaseDate: String?
+    var totalCards: Int?
+}
+
+enum CardCatalogError: Error, Equatable {
+    /// No connection. The UI shows an offline state with retry (PRD Q28).
+    case offline
+    /// The server answered with an error status.
+    case server(status: Int)
+    /// The response could not be decoded.
+    case invalidResponse
+}
+
+/// Card search. The backend catalog (ingested from TCGdex) when configured,
+/// bundled fixtures otherwise and in UI tests.
 protocol CardCatalog: Sendable {
-    func search(_ query: String, language: CardLanguage?) -> [CardRef]
+    func search(_ request: CardSearchRequest) async throws -> [CardRef]
+    func sets(language: CardLanguage?) async throws -> [CardSetSummary]
 }
 
 struct FixtureCardCatalog: CardCatalog {
@@ -13,8 +39,8 @@ struct FixtureCardCatalog: CardCatalog {
         self.cards = cards
     }
 
-    /// Loads `Fixtures/cards.json` from the app bundle. Returns an empty
-    /// catalog rather than crashing if the file is missing or malformed.
+    /// Loads `cards.json` from the bundle. Returns an empty catalog rather
+    /// than crashing if the file is missing or malformed.
     init(bundle: Bundle = .main) {
         guard
             let url = bundle.url(forResource: "cards", withExtension: "json"),
@@ -27,11 +53,27 @@ struct FixtureCardCatalog: CardCatalog {
         self.init(cards: decoded)
     }
 
-    func search(_ query: String, language: CardLanguage?) -> [CardRef] {
-        cards.filter { card in
-            (language == nil || card.language == language)
-                && SearchNormalizer.matches(query, in: "\(card.name) \(card.setName) \(card.number)")
+    func search(_ request: CardSearchRequest) async throws -> [CardRef] {
+        searchSync(request)
+    }
+
+    func searchSync(_ request: CardSearchRequest) -> [CardRef] {
+        let matches = cards.filter { card in
+            (request.language == nil || card.language == request.language)
+                && (request.setID == nil || card.setName == request.setID)
+                && SearchNormalizer.matches(request.query, in: "\(card.name) \(card.setName) \(card.number)")
         }
+        return Array(matches.dropFirst(request.offset).prefix(request.limit))
+    }
+
+    func sets(language: CardLanguage?) async throws -> [CardSetSummary] {
+        var seen = Set<String>()
+        return cards
+            .filter { language == nil || $0.language == language }
+            .compactMap { card in
+                guard seen.insert(card.setName).inserted else { return nil }
+                return CardSetSummary(id: card.setName, name: card.setName, language: card.language)
+            }
     }
 }
 

@@ -1,38 +1,25 @@
 import SwiftUI
 
-/// Bottom-sheet card picker (PRD: Builder, Card picker). Fixture search in
-/// Phase 1; real catalog in Phase 2.
+/// Bottom-sheet card picker (PRD: Builder, Card picker).
 struct CardPickerSheet: View {
-    let catalog: any CardCatalog
+    /// Cards already on the page, marked so duplicates are a choice, not an accident.
+    var cardsOnPage: Set<String> = []
     let onPick: (CardRef) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var query = ""
-    @State private var language: CardLanguage? = .en
-
-    private var results: [CardRef] { catalog.search(query, language: language) }
+    @Environment(\.cardCatalog) private var catalog
+    @State private var model: CardSearchModel?
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                languageFilter
-                if results.isEmpty {
-                    noResults
+            Group {
+                if let model {
+                    content(model)
                 } else {
-                    List(results) { card in
-                        Button {
-                            onPick(card)
-                            dismiss()
-                        } label: {
-                            row(for: card)
-                        }
-                        .accessibilityIdentifier("card.\(card.id)")
-                    }
-                    .listStyle(.plain)
+                    Color.clear
                 }
             }
             .background(BindleColor.background)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Card name, set or number")
             .navigationTitle("Add card")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -40,56 +27,44 @@ struct CardPickerSheet: View {
                     Button("Cancel") { dismiss() }
                 }
             }
+            .navigationDestination(for: CardRef.self) { card in
+                CardDetailView(card: card) {
+                    onPick(card)
+                    dismiss()
+                }
+            }
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-    }
-
-    private var languageFilter: some View {
-        HStack(spacing: BindleSpacing.xs) {
-            chip("EN", selected: language == .en) { language = .en }
-            chip("JP", selected: language == .ja) { language = .ja }
-            chip("All", selected: language == nil) { language = nil }
-            Spacer()
+        .onAppear {
+            if model == nil { model = CardSearchModel(catalog: catalog) }
         }
-        .padding(.horizontal, BindleSpacing.sm)
-        .padding(.vertical, BindleSpacing.xs)
     }
 
-    private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
-            .buttonStyle(PillButtonStyle(kind: selected ? .primary : .secondary))
-            .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    private func row(for card: CardRef) -> some View {
-        HStack(spacing: BindleSpacing.sm) {
-            CardThumbnail(card: card, cornerRadius: 4)
-                .frame(width: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(card.name)
-                    .font(BindleFont.body)
-                    .foregroundStyle(BindleColor.ink)
-                Text("\(card.subtitle) · \(card.language.shortLabel)")
-                    .font(BindleFont.meta)
-                    .foregroundStyle(BindleColor.secondaryInk)
+    private func content(_ model: CardSearchModel) -> some View {
+        @Bindable var model = model
+        return VStack(spacing: 0) {
+            CardFilterBar(model: model)
+            CardSearchResults(model: model) { card in
+                HStack(spacing: 0) {
+                    Button {
+                        onPick(card)
+                        dismiss()
+                    } label: {
+                        CardResultRow(card: card, badge: cardsOnPage.contains(card.id) ? "On this page" : nil)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("card.\(card.providerId)")
+                    NavigationLink(value: card) {
+                        Image(systemName: "info.circle")
+                            .foregroundStyle(BindleColor.secondaryInk)
+                            .frame(width: BindleMetrics.minTapTarget, height: BindleMetrics.minTapTarget)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Details for \(card.name)")
+                }
             }
-            Spacer()
         }
-        .contentShape(Rectangle())
-    }
-
-    /// Never a blank result: explain the filters and offer to clear them (PRD Q29).
-    private var noResults: some View {
-        let filterText = language.map { " in \($0.shortLabel) cards" } ?? ""
-        let message = query.isEmpty ? "No cards\(filterText) yet." : "Nothing matches \u{201C}\(query)\u{201D}\(filterText)."
-        return EmptyStateView(
-            title: "No cards found",
-            message: message,
-            actionTitle: "Clear filters"
-        ) {
-            query = ""
-            language = nil
-        }
+        .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Card name, set or number")
     }
 }

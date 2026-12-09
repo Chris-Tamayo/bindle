@@ -1,0 +1,109 @@
+import Foundation
+
+/// Card catalog backed by the Supabase `search_cards` and `list_card_sets`
+/// functions. Talks to PostgREST directly with the public anon key; the
+/// catalog is read-only public data protected by row-level security.
+struct SupabaseCardCatalog: CardCatalog {
+    let baseURL: URL
+    let anonKey: String
+    var session: URLSession = .shared
+
+    func search(_ request: CardSearchRequest) async throws -> [CardRef] {
+        var body: [String: Any] = [
+            "query": request.query,
+            "page_size": request.limit,
+            "page_offset": request.offset,
+        ]
+        body["lang"] = request.language?.rawValue ?? NSNull()
+        body["set_filter"] = request.setID ?? NSNull()
+        let rows: [CardRow] = try await call("search_cards", body: body)
+        return rows.map(\.cardRef)
+    }
+
+    func sets(language: CardLanguage?) async throws -> [CardSetSummary] {
+        let rows: [SetRow] = try await call("list_card_sets", body: ["lang": language?.rawValue ?? NSNull()])
+        return rows.compactMap(\.summary)
+    }
+
+    private func call<T: Decodable>(_ function: String, body: [String: Any]) async throws -> T {
+        var urlRequest = URLRequest(url: baseURL.appending(path: "rest/v1/rpc/\(function)"))
+        urlRequest.httpMethod = "POST"
+        urlRequest.timeoutInterval = 15
+        urlRequest.setValue(anonKey, forHTTPHeaderField: "apikey")
+        urlRequest.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.httpBody = try JSONSerialization.data(withJSONObject: body)
+
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: urlRequest)
+        } catch let error as URLError where Self.offlineCodes.contains(error.code) {
+            throw CardCatalogError.offline
+        }
+        guard let http = response as? HTTPURLResponse else { throw CardCatalogError.invalidResponse }
+        guard (200..<300).contains(http.statusCode) else { throw CardCatalogError.server(status: http.statusCode) }
+        do {
+            return try JSONDecoder().decode(T.self, from: data)
+        } catch {
+            throw CardCatalogError.invalidResponse
+        }
+    }
+
+    private static let offlineCodes: Set<URLError.Code> = [
+        .notConnectedToInternet, .networkConnectionLost, .timedOut,
+        .cannotFindHost, .cannotConnectToHost, .dataNotAllowed, .internationalRoamingOff,
+    ]
+}
+
+/// One row of `search_cards`.
+struct CardRow: Decodable {
+    let id: String
+    let tcgdexId: String
+    let name: String
+    let number: String
+    let language: String
+    let rarity: String?
+    let imageBase: String?
+    let setName: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, number, language, rarity
+        case tcgdexId = "tcgdex_id"
+        case imageBase = "image_base"
+        case setName = "set_name"
+    }
+
+    var cardRef: CardRef {
+        CardRef(
+            id: id,
+            tcgdexId: tcgdexId,
+            name: name,
+            setName: setName,
+            number: number,
+            language: CardLanguage(rawValue: language) ?? .en,
+            rarity: rarity,
+            imageBase: imageBase
+        )
+    }
+}
+
+/// One row of `list_card_sets`.
+struct SetRow: Decodable {
+    let id: String
+    let name: String
+    let language: String
+    let releaseDate: String?
+    let totalCards: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, language
+        case releaseDate = "release_date"
+        case totalCards = "total_cards"
+    }
+
+    var summary: CardSetSummary? {
+        guard let language = CardLanguage(rawValue: language) else { return nil }
+        return CardSetSummary(id: id, name: name, language: language, releaseDate: releaseDate, totalCards: totalCards)
+    }
+}

@@ -119,7 +119,21 @@ struct PageGrid: Codable, Hashable, Sendable {
     /// Number of cards that would be removed by switching to `newLayout`.
     /// The UI must warn and confirm when this is above zero (PRD: Pages).
     func cardsLost(changingTo newLayout: PageLayout) -> Int {
-        max(0, cards.count - newLayout.capacity)
+        cardsRemoved(changingTo: newLayout).count
+    }
+
+    /// The cards that `changeLayout(to:)` would drop, so the warning can name them.
+    func cardsRemoved(changingTo newLayout: PageLayout) -> [CardRef] {
+        var copy = self
+        copy.changeLayout(to: newLayout)
+        var remaining = copy.cards.map(\.id)
+        return cards.filter { card in
+            if let index = remaining.firstIndex(of: card.id) {
+                remaining.remove(at: index)
+                return false
+            }
+            return true
+        }
     }
 
     /// Changes layout, preserving cards where possible: cards keep their

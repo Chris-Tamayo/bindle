@@ -8,7 +8,7 @@ on:
     paths: ["Backend/**"]
 
 jobs:
-  migrations:
+  database:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -24,12 +24,19 @@ jobs:
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
-      - name: Apply migrations and seed
+      - name: Apply migrations, seed and SQL tests
         run: |
-          for f in Backend/supabase/migrations/*.sql Backend/supabase/seed.sql; do
+          for f in Backend/tests/00_supabase_stub.sql Backend/supabase/migrations/*.sql Backend/supabase/seed.sql Backend/tests/[1-9]*.sql; do
             echo "-> $f"
             psql -v ON_ERROR_STOP=1 -q -f "$f"
           done
-      - name: Smoke test search normalization
-        run: |
-          test "$(psql -tAc "select public.normalize_search_text('Flabébé #069!')")" = "flabebe 069"
+
+  ingestion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ingestion unit tests
+        run: node --experimental-strip-types --test Backend/tests/*.test.ts
