@@ -5,7 +5,8 @@ extension AppConfiguration {
     /// the bundled fixtures. UI tests always use fixtures.
     func makeCardCatalog(isUITesting: Bool) -> any CardCatalog {
         guard !isUITesting, let url = supabaseURL, let key = supabaseAnonKey, isBackendConfigured else {
-            return FixtureCardCatalog.shared
+            let fixtures = FixtureCardCatalog.shared
+            return ProcessInfo.processInfo.arguments.contains("-slow-catalog") ? SlowCardCatalog(base: fixtures) : fixtures
         }
         return SupabaseCardCatalog(baseURL: url, anonKey: key)
     }

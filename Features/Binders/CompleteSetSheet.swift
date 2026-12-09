@@ -55,6 +55,7 @@ struct CompleteSetSheet: View {
                 Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
             }
             Section("Sets") {
+                if sets.isEmpty, errorText == nil { SkeletonTextRows(count: 6) }
                 ForEach(filteredSets) { set in
                     Button {
                         choose(set)
@@ -95,7 +96,7 @@ struct CompleteSetSheet: View {
                 } else if let errorText {
                     Text(errorText)
                 } else {
-                    ProgressView()
+                    SkeletonTextRows(count: 2)
                 }
             }
         }

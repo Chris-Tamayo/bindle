@@ -166,6 +166,14 @@ applied in code plus anything decided during implementation.
 | Blank page | Search cards, Pick from my Owned, Copy a page (opens Discover). Master set stays in Binders, since it makes a whole binder | Addendum I; master set is optional there. |
 | Recommended in the picker | Next step, its own PR | Keeps this change reviewable. |
 
+## Skeleton loading (2026-12-09)
+
+- Loading states that fill a screen or section show grey skeletons in the shape of the real content instead of a spinner: card search results (grid or list, matching the chosen layout, also in the picker), page search results, the Discover feed, "On public pages" on card detail, a creator profile, the card price block, notifications, the leaderboard, and the master-set sheet.
+- Card thumbnails show a shimmering grey card while the image loads.
+- The shimmer stops under Reduce Motion. VoiceOver hears one "Loading" element per skeleton, not the shapes.
+- Short action spinners (saving to a binder) and the moderation tools keep a spinner.
+- UI tests can pass `-slow-catalog` to delay card search by three seconds and see the skeleton.
+
 ## Open (owner)
 
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.

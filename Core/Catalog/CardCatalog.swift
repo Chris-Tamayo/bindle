@@ -103,3 +103,18 @@ extension FixtureCardCatalog {
     /// Bundled fixtures, loaded once.
     static let shared = FixtureCardCatalog()
 }
+
+/// Delays every search, so UI tests can see loading states (`-slow-catalog`).
+struct SlowCardCatalog: CardCatalog {
+    let base: any CardCatalog
+    var delay: Duration = .seconds(3)
+
+    func search(_ request: CardSearchRequest) async throws -> [CardRef] {
+        try await Task.sleep(for: delay)
+        return try await base.search(request)
+    }
+
+    func sets(language: CardLanguage?) async throws -> [CardSetSummary] {
+        try await base.sets(language: language)
+    }
+}

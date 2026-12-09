@@ -19,7 +19,7 @@ struct CardThumbnail: View {
                     case .failure:
                         fallback
                     default:
-                        ProgressView().controlSize(.small)
+                        BindleColor.hairline.modifier(SkeletonShimmer())
                     }
                 }
             } else if card != nil {

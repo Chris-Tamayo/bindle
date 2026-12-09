@@ -143,7 +143,10 @@ struct CreatorProfileView: View {
                 } else if failed {
                     EmptyStateView(title: "Profile unavailable", message: "This collector's profile can't be shown.")
                 } else {
-                    ProgressView().frame(maxWidth: .infinity)
+                    VStack(alignment: .leading, spacing: BindleSpacing.sm) {
+                        SkeletonBlock(width: 140, height: 14)
+                        SkeletonPageGrid()
+                    }
                 }
             }
             .padding(BindleSpacing.pageMargin)
