@@ -38,3 +38,8 @@ secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
 [edge_runtime]
 enabled = true
 policy = "per_worker"
+
+# The ingest job authenticates callers with its own INGEST_TOKEN secret,
+# which is not a JWT, so the gateway's JWT check is off for it.
+[functions.ingest-tcgdex]
+verify_jwt = false

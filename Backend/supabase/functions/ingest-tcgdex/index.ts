@@ -3,11 +3,38 @@
 //   POST /functions/v1/ingest-tcgdex?lang=en&offset=0&limit=20   backfill a slice
 //   POST /functions/v1/ingest-tcgdex?lang=en&recent=10           daily: newest 10 sets
 //
-// Only callable with the service role key. See Backend/README.md.
+// Callers send the INGEST_TOKEN function secret as a bearer token. The
+// function itself writes with the project's secret key. See Backend/README.md.
 import { ingestBatch, isLanguage, type SetPayload } from "../_shared/tcgdex.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const INGEST_TOKEN = Deno.env.get("INGEST_TOKEN") ?? "";
+
+/** New projects expose secret keys as a JSON dictionary; older ones only have the legacy JWT. */
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}") as Record<string, string>;
+    if (keys.default) return keys.default;
+  } catch {
+    // fall through to the legacy key
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+
+const SERVER_KEY = serverKey();
+
+function headersFor(key: string): Record<string, string> {
+  // Secret keys (sb_secret_...) are not JWTs and only go in apikey.
+  return key.startsWith("eyJ") ? { apikey: key, authorization: `Bearer ${key}` } : { apikey: key };
+}
+
+/** Constant-time comparison so the token can't be guessed byte by byte. */
+function sameToken(given: string, expected: string): boolean {
+  if (!expected || given.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i);
+  return diff === 0;
+}
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -17,8 +44,7 @@ async function writeSet(payload: SetPayload): Promise<number> {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/ingest_tcgdex_set`, {
     method: "POST",
     headers: {
-      apikey: SERVICE_ROLE_KEY,
-      authorization: `Bearer ${SERVICE_ROLE_KEY}`,
+      ...headersFor(SERVER_KEY),
       "content-type": "application/json",
     },
     body: JSON.stringify({ payload }),
@@ -29,9 +55,8 @@ async function writeSet(payload: SetPayload): Promise<number> {
 
 Deno.serve(async (req: Request) => {
   const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-  if (!SERVICE_ROLE_KEY || token !== SERVICE_ROLE_KEY) {
-    return json({ error: "service role required" }, 401);
-  }
+  if (!sameToken(token, INGEST_TOKEN)) return json({ error: "ingest token required" }, 401);
+  if (!SERVER_KEY) return json({ error: "no server key configured" }, 500);
 
   const params = new URL(req.url).searchParams;
   const language = params.get("lang") ?? "en";
