@@ -62,6 +62,19 @@ struct PageProgress: Equatable, Sendable {
     var isComplete: Bool { filled > 0 && wanted == 0 }
     /// "7/9 owned"
     var label: String { "\(owned)/\(filled) owned" }
+
+    /// Builder headline, against every pocket on the page: "6 of 9 owned".
+    var pageLabel: String { "\(owned) of \(capacity) owned" }
+    /// "2 needed · 1 open pocket"
+    var remainingLabel: String {
+        let open = capacity - filled
+        var parts: [String] = []
+        if wanted > 0 { parts.append("\(wanted) needed") }
+        if open > 0 { parts.append("\(open) open pocket\(open == 1 ? "" : "s")") }
+        return parts.isEmpty ? "Complete" : parts.joined(separator: " · ")
+    }
+    /// Owned share of all pockets, 0...1, for the builder's bar.
+    var fractionOfPage: Double { capacity == 0 ? 0 : Double(owned) / Double(capacity) }
 }
 
 /// Pure, testable page-grid rules. SwiftUI views and SwiftData models call
