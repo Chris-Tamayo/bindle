@@ -27,9 +27,15 @@ final class CardSearchModel {
     private let catalog: any CardCatalog
     private let debounce: Duration
 
-    init(catalog: any CardCatalog, debounce: Duration = .milliseconds(250)) {
+    /// Starts on the language chosen in onboarding (English unless changed).
+    init(
+        catalog: any CardCatalog,
+        debounce: Duration = .milliseconds(250),
+        language: CardLanguage? = CollectingPreferences.languageFocus().searchLanguage
+    ) {
         self.catalog = catalog
         self.debounce = debounce
+        self.language = language
     }
 
     var request: CardSearchRequest {
