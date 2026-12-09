@@ -17,7 +17,7 @@ enum AnalyticsEvent: String, CaseIterable, Sendable {
     case pageSaved = "page_saved"
     case slotMarkedOwned = "slot_marked_owned"
     case wishlistViewed = "wishlist_viewed"
-    case masterSetCreated = "master_set_created"
+    case completeSetCreated = "master_set_created"
     case costToCompleteViewed = "cost_to_complete_viewed"
     case paywallViewed = "paywall_viewed"
     case subscriptionStarted = "subscription_started"

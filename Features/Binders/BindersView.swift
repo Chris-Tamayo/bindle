@@ -53,7 +53,7 @@ struct BindersView: View {
             .sheet(isPresented: $showPaywall) { PaywallView() }
             .sheet(isPresented: $isCreatingCompleteSet) {
                 CompleteSetSheet { binder in
-                    analytics.track(.masterSetCreated, ["cards": "\(binder.completeSetCardCount ?? 0)"])
+                    analytics.track(.completeSetCreated, ["cards": "\(binder.completeSetCardCount ?? 0)"])
                     path.append(binder)
                 }
             }
