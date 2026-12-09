@@ -9,6 +9,7 @@ struct BindleApp: App {
     @State private var auth: AuthService
     @State private var sync = SyncEngine()
     @State private var prices: PriceStore
+    @State private var pro: ProStore
 
     init() {
         // Card thumbnails are cached on disk so grids stay fast and work offline (PRD Q30).
@@ -21,6 +22,11 @@ struct BindleApp: App {
         let http = uiTesting ? nil : AppConfiguration.current.supabaseHTTP
         let priceService: any PriceService = if let http { SupabasePriceService(http: http) } else { NoPriceService() }
         _prices = State(initialValue: PriceStore(service: priceService))
+        let arguments = ProcessInfo.processInfo.arguments
+        let purchases: any PurchaseBackend = uiTesting
+            ? FakePurchaseBackend(subscribed: arguments.contains("-pro"))
+            : StoreKitBackend()
+        _pro = State(initialValue: ProStore(backend: purchases))
     }
 
     var body: some Scene {
@@ -32,9 +38,13 @@ struct BindleApp: App {
                 .environment(\.cardCatalog, configuration.makeCardCatalog(isUITesting: isUITesting))
                 .environment(\.discovery, makeDiscovery())
                 .environment(\.social, makeSocial())
+                .environment(\.moderation, makeModeration())
                 .environment(auth)
                 .environment(sync)
                 .environment(prices)
+                .environment(pro)
+                .task { await pro.start() }
+                .onChange(of: auth.profile?.isPro, initial: true) { _, granted in pro.grantedByServer = granted ?? false }
                 .tint(BindleColor.accent)
         }
         .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self], inMemory: isUITesting)
@@ -57,6 +67,14 @@ extension BindleApp {
     private func makeSocial() -> any SocialService {
         guard !isUITesting, let http = configuration.supabaseHTTP else { return FixtureSocialService() }
         return SupabaseSocialService(http: http) { [auth] in try await auth.validAccessToken() }
+    }
+}
+
+extension BindleApp {
+    /// Report, block and moderation go to the backend when configured.
+    private func makeModeration() -> any ModerationService {
+        guard !isUITesting, let http = configuration.supabaseHTTP else { return UnavailableModerationService() }
+        return SupabaseModerationService(http: http) { [auth] in try await auth.validAccessToken() }
     }
 }
 

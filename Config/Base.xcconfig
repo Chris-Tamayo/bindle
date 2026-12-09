@@ -10,4 +10,10 @@ BINDLE_TEAM_ID = 5XZ89CDW5B
 SUPABASE_URL = http:/$()/127.0.0.1:54321
 SUPABASE_ANON_KEY =
 
+// Legal and support links shown in Profile and the paywall. Empty hides the link.
+// Write URLs as https:/$()/example.com so xcconfig doesn't read // as a comment.
+BINDLE_TERMS_URL =
+BINDLE_PRIVACY_URL =
+BINDLE_SUPPORT_EMAIL =
+
 #include? "Secrets.xcconfig"

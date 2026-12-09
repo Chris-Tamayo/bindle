@@ -105,6 +105,23 @@ applied in code plus anything decided during implementation.
 | Ranking neutrality | Ranking functions never read prices or affiliate data; SQL test checks identical order with affiliate on and off | PRD acceptance. |
 | Per-page "Buy missing cards" cart | Not in MVP | PRD: v1.1. |
 
+## Phase 7 (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Pro product | One auto-renewing subscription, `com.tamagostudio.bindle.pro.monthly`, $4.99/month, group "Bindle Pro", no trial, no annual plan | PRD Q13/Q21. Create the same product in App Store Connect before TestFlight. |
+| Entitlement check | On device with StoreKit 2 `Transaction.currentEntitlements` (verified transactions only), refreshed on launch and on every transaction update. No server receipt validation yet | Pro only unlocks local binder creation, so there's nothing on the server to protect. Revisit if Pro gates server features. |
+| Server-granted Pro | `profiles.is_pro` also unlocks Pro (for leaderboard rewards) | PRD Q23. |
+| Free tier | 3 live (non-archived) binders. The 4th opens the paywall from New binder, New master set, and Create in Save to binder | PRD: Paywall rules. |
+| Lapsed Pro | The 3 oldest binders stay editable; the rest are read-only (view, delete, but no edits or new pages). Nothing is deleted | PRD: Paywall rules. |
+| Paywall | Plain sheet: price, renewal and cancel terms, what happens on cancel, Restore, visible Close, Terms and Privacy links | App Store 3.1.2 and PRD "no dark patterns". |
+| Report | Page or user, 6 reason categories, optional details (500 chars), one open report per reporter per target, rate limited | PRD: Moderation, App Store 1.2. |
+| Auto-hold | A page with 3 open reports from different users is hidden until reviewed | PRD: Moderation. |
+| Block | Hides their pages from you and stops them liking or saving yours; they aren't told. Unblock from Profile | App Store 1.2. |
+| Admin queue | `profiles.is_admin` only. Restore, hold, remove (owner notified), suspend 7 days (pages held, owner notified), dismiss | PRD: Moderation. Admins are set by hand in SQL. |
+| Content check | `publish_page` rejects titles, descriptions and tags with listed slurs or profanity; suspended accounts can't publish, like or save | PRD: Moderation. The term list is short and lives in the migration. |
+| Legal links | `BINDLE_TERMS_URL`, `BINDLE_PRIVACY_URL`, `BINDLE_SUPPORT_EMAIL` in xcconfig; a missing link is hidden | Owner hasn't provided them yet. |
+
 ## Open (owner)
 
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.

@@ -1,0 +1,107 @@
+import SwiftUI
+
+/// The only paywall: shown when creating a 4th binder (PRD: Paywall rules).
+/// Plain sheet, price and terms up front, visible close button, restore,
+/// no trial, no gold styling, no dark patterns.
+struct PaywallView: View {
+    @Environment(ProStore.self) private var pro
+    @Environment(\.dismiss) private var dismiss
+    private let legal = LegalLinks.current
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: BindleSpacing.md) {
+                    Text("You've used your 3 free binders")
+                        .font(BindleFont.largeTitle)
+                        .foregroundStyle(BindleColor.ink)
+                    Text("Bindle Pro gives you unlimited binders and pages.")
+                        .font(BindleFont.body)
+                        .foregroundStyle(BindleColor.ink)
+
+                    VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+                        Text("\(price)/month")
+                            .font(BindleFont.title.monospacedDigit())
+                            .foregroundStyle(BindleColor.ink)
+                            .accessibilityIdentifier("paywall.price")
+                        Text("Billed monthly to your Apple ID. Renews automatically each month until you cancel. "
+                             + "Cancel anytime in Settings › Apple ID › Subscriptions, at least 24 hours before renewal.")
+                        Text("If you cancel, you keep your binders. "
+                             + "The first 3 stay editable and the rest become read-only until you resubscribe.")
+                        Text("Discover, search, likes and saves stay free either way.")
+                    }
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+
+                    Button(pro.isWorking ? "Working…" : "Subscribe for \(price)/month") {
+                        Task { if await pro.purchase() { dismiss() } }
+                    }
+                    .buttonStyle(PillButtonStyle())
+                    .disabled(pro.isWorking)
+                    .accessibilityIdentifier("paywall.subscribe")
+
+                    Button("Restore purchases") {
+                        Task {
+                            await pro.restore()
+                            if pro.isPro { dismiss() }
+                        }
+                    }
+                    .buttonStyle(PillButtonStyle(kind: .secondary))
+                    .disabled(pro.isWorking)
+
+                    if let error = pro.errorText {
+                        Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.ink)
+                    }
+
+                    HStack(spacing: BindleSpacing.md) {
+                        if let terms = legal.terms { Link("Terms of Use", destination: terms) }
+                        if let privacy = legal.privacy { Link("Privacy Policy", destination: privacy) }
+                    }
+                    .font(BindleFont.meta)
+                }
+                .padding(BindleSpacing.pageMargin)
+            }
+            .background(BindleColor.background)
+            .navigationTitle("Bindle Pro")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }.accessibilityIdentifier("paywall.close")
+                }
+            }
+            .task { await pro.start() }
+        }
+    }
+
+    private var price: String { pro.product?.displayPrice ?? "$4.99" }
+}
+
+/// Free-tier capacity, always visible on the Binders tab (PRD: Free tier).
+struct BinderUsageView: View {
+    let count: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
+            Text(BinderLimits.usageLabel(count))
+                .font(BindleFont.meta.monospacedDigit())
+                .foregroundStyle(BindleColor.secondaryInk)
+                .accessibilityIdentifier("binders.usage")
+            ProgressView(value: Double(min(count, BinderLimits.freeBinders)), total: Double(BinderLimits.freeBinders))
+                .tint(BindleColor.accent)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// Shown on binders that are over the free limit after Pro lapses.
+struct ReadOnlyBanner: View {
+    var body: some View {
+        Text("Read-only. Resubscribe to Pro, or delete a binder to get back to 3, to edit this one.")
+            .font(BindleFont.meta)
+            .foregroundStyle(BindleColor.ink)
+            .padding(BindleSpacing.sm)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: BindleRadius.slot).fill(BindleColor.surface))
+            .accessibilityIdentifier("binder.readOnly")
+    }
+}

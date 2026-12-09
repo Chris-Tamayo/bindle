@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// The page builder (PRD: Builder). Grid centered with generous gaps, card
@@ -6,6 +7,8 @@ import SwiftUI
 struct PageBuilderView: View {
     @Environment(\.modelContext) private var context
     @Environment(PriceStore.self) private var prices
+    @Environment(ProStore.self) private var pro
+    @Query private var allBinders: [Binder]
     @Bindable var page: Page
 
     @State private var pickerTarget: PickerTarget?
@@ -26,6 +29,9 @@ struct PageBuilderView: View {
         let grid = page.grid
         ScrollView {
             VStack(spacing: BindleSpacing.md) {
+                if isReadOnly {
+                    ReadOnlyBanner()
+                }
                 if let creator = page.sourceCreatorUsername {
                     // Attribution stays while the page is derived from the source (PRD: Copy flow).
                     Text("Inspired by @\(creator)")
@@ -45,7 +51,7 @@ struct PageBuilderView: View {
         .background(BindleColor.background)
         .navigationTitle(page.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { toolbar(grid) }
+        .toolbar { if !isReadOnly { toolbar(grid) } }
         .sheet(item: $pickerTarget) { target in
             CardPickerSheet(cardsOnPage: Set(grid.cards.map(\.id))) { card in
                 update { $0.setCard(card, at: target.index) }
@@ -148,7 +154,7 @@ struct PageBuilderView: View {
                 SlotView(slot: slot, position: index).frame(width: 80)
             }
             .dropDestination(for: String.self) { items, _ in
-                guard let source = items.first.flatMap(Int.init) else { return false }
+                guard !isReadOnly, let source = items.first.flatMap(Int.init) else { return false }
                 update { $0.move(from: source, to: index) }
                 return true
             }
@@ -197,7 +203,14 @@ struct PageBuilderView: View {
 
     // MARK: Behavior
 
+    /// Over the free limit after Pro lapsed: viewable, not editable.
+    private var isReadOnly: Bool {
+        guard let binder = page.binder else { return false }
+        return BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder)
+    }
+
     private func tapped(_ index: Int, slot: Slot) {
+        guard !isReadOnly else { return }
         if let source = moveSource {
             update { $0.move(from: source, to: index) }
             moveSource = nil
@@ -217,6 +230,7 @@ struct PageBuilderView: View {
     }
 
     private func update(_ change: (inout PageGrid) -> Void) {
+        guard !isReadOnly else { return }
         var grid = page.grid
         change(&grid)
         page.grid = grid

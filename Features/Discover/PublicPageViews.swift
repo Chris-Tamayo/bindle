@@ -76,6 +76,13 @@ struct PublicPageView: View {
         }
         .background(BindleColor.background)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if !page.isSeed {
+                ToolbarItem(placement: .primaryAction) {
+                    SafetyMenu(creatorID: page.creatorId, creatorUsername: page.creatorUsername, pageID: page.id)
+                }
+            }
+        }
     }
 
     @ViewBuilder
@@ -143,6 +150,13 @@ struct CreatorProfileView: View {
         }
         .background(BindleColor.background)
         .navigationTitle("@\(username)")
+        .toolbar {
+            if let profile {
+                ToolbarItem(placement: .primaryAction) {
+                    SafetyMenu(creatorID: profile.id, creatorUsername: profile.username)
+                }
+            }
+        }
         .task {
             do {
                 profile = try await discovery.creator(username: username)
