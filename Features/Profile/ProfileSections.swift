@@ -9,7 +9,7 @@ struct ProSection: View {
     var body: some View {
         Section {
             if pro.isPro {
-                LabeledContent("Bindle Pro", value: pro.isSubscribed ? "Active" : "Granted")
+                LabeledContent(AppBrand.pro, value: pro.isSubscribed ? "Active" : "Granted")
                     .accessibilityIdentifier("profile.proStatus")
                 if pro.isSubscribed, let manage = URL(string: "https://apps.apple.com/account/subscriptions") {
                     Link("Manage subscription", destination: manage)
@@ -17,7 +17,7 @@ struct ProSection: View {
             } else {
                 LabeledContent("Plan", value: "Free · 3 binders")
                     .accessibilityIdentifier("profile.proStatus")
-                Button("Get Bindle Pro") { showPaywall = true }
+                Button("Get \(AppBrand.pro)") { showPaywall = true }
             }
             Button("Restore purchases") {
                 Task {
@@ -30,7 +30,7 @@ struct ProSection: View {
                 Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
             }
         } header: {
-            Text("Bindle Pro")
+            Text(AppBrand.pro)
         }
         .sheet(isPresented: $showPaywall) { PaywallView() }
     }

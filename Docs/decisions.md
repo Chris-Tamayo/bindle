@@ -144,6 +144,14 @@ applied in code plus anything decided during implementation.
 | Pages view | 3-across grid of every page (all binders plus drafts) with owned count and binder name or "Draft". Sort: most recent, by binder, most complete. Filter: EN/JP, set, and search by card name or title | Addendum N. Theme and species filters wait for page tags and card species data. |
 | Drafts | "New blank page" makes a page with no binder. Menu: Duplicate, Add to / Move to binder, Delete (confirmed). Drafts stay on this device until added to a binder, then sync with it | Addendum N; the sync API is binder-scoped. |
 | Wishlist | Adds a Binder sort and filters for language, set and price band (unpriced cards never fall in a band). Every row has Buy; tapping a wanted card opens its page, "Got it" is on swipe and long-press | Addendum N. Wanted cards on drafts are listed under "Drafts". |
+## v1.4 addendum: guest-first onboarding and the name (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Name | MyBinder on the home screen, paywall, Pro, share text and seed-page label, from one constant (`AppBrand`). Bundle ID unchanged | Owner decision in the addendum. Bundle IDs aren't shown to users. |
+| Onboarding | First launch only: value proposition with an example page and a "Continue as guest" button; optional language and interests; then Build a page / Search a card / Browse the feed. Skip on every screen | Addendum L: max 3 screens, all skippable, no login. |
+| Preferences | Language focus sets the card search's starting filter (English, Japanese or both). Interests are stored for later feed personalisation | Addendum L: a filter, not a lock-in. |
+| Sign-in prompts | Name the action ("Sign in to save this page.") and say local binders are kept and the upload is the user's choice | Addendum L. Matches how sync already works. |
 
 ## v1.4 addendum: multi-select add and blank page (2026-12-09)
 

@@ -61,7 +61,7 @@ struct PublishSheet: View {
     @ViewBuilder
     private var action: some View {
         if auth.session == nil {
-            Text("Sign in to publish. Your binders stay on this iPhone either way.")
+            Text("Sign in to publish this page." + SignInPromptSheet.localDataNote)
                 .font(BindleFont.body)
             SignInWithAppleButtonView()
         } else if auth.needsUsername {
