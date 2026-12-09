@@ -49,7 +49,7 @@ struct SearchView: View {
             .searchable(
                 text: $text,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: scope == .pages ? "Pokémon, like Entei" : "Card name, set or number"
+                prompt: scope == .pages ? "Pokémon" : "Card, set or number"
             )
             .onChange(of: text) { _, newValue in
                 cardModel?.query = newValue

@@ -7,7 +7,7 @@ enum BindleColor {
     static let background = Color(light: 0xFAFAF8, dark: 0x121212)
     static let surface = Color(light: 0xFFFFFF, dark: 0x1C1C1E)
     static let ink = Color(light: 0x111111, dark: 0xF5F5F2)
-    static let secondaryInk = Color(light: 0x6B7280, dark: 0x9CA3AF)
+    static let secondaryInk = Color(light: 0x575E6B, dark: 0x9CA3AF)
     static let hairline = Color(light: 0xE5E5E0, dark: 0x262626)
     static let accent = Color(light: 0x334155, dark: 0xCBD5E1)
 }

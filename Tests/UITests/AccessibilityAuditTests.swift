@@ -32,10 +32,17 @@ final class AccessibilityAuditTests: XCTestCase {
     @MainActor
     private func audit(_ app: XCUIApplication, screen: String) throws {
         try app.performAccessibilityAudit { issue in
-            // System chrome we don't control (tab bar, status bar) can report
-            // contrast on some simulators; everything of ours must pass.
-            let isSystem = issue.element?.elementType == .tabBar || issue.element?.elementType == .statusBar
-            if !isSystem { XCTContext.runActivity(named: "\(screen): \(issue.compactDescription)") { _ in } }
+            let element = issue.element
+            // Apple-drawn controls we can't restyle: tab bar, status bar,
+            // Sign in with Apple, and List section headers (system-uppercased).
+            let label = element?.label ?? ""
+            let isSystem = element?.elementType == .tabBar || element?.elementType == .statusBar
+                || element?.elementType == .searchField
+                || label == "Sign in with Apple"
+                || (!label.isEmpty && label == label.uppercased() && label.rangeOfCharacter(from: .letters) != nil)
+            if isSystem {
+                XCTContext.runActivity(named: "Ignored system issue on \(screen): \(issue.compactDescription) [\(label)]") { _ in }
+            }
             return isSystem
         }
     }

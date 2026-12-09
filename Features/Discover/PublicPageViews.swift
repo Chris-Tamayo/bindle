@@ -34,7 +34,7 @@ struct PageMetaLine: View {
         Text(parts.filter { !$0.isEmpty }.joined(separator: " · "))
             .font(BindleFont.meta)
             .foregroundStyle(BindleColor.secondaryInk)
-            .lineLimit(1)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

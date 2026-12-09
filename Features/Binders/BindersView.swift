@@ -95,7 +95,7 @@ struct BindersView: View {
                 message: "Plan a 4, 9 or 12-pocket page. No account needed.",
                 actionTitle: "New binder"
             ) { startCreate() }
-            .frame(maxHeight: 240)
+            .fixedSize(horizontal: false, vertical: true)
             Spacer()
         }
     }

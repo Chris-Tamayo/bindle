@@ -36,10 +36,13 @@ struct EmptyStateView: View {
             Text(title)
                 .font(BindleFont.title)
                 .foregroundStyle(BindleColor.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Text(message)
                 .font(BindleFont.body)
                 .foregroundStyle(BindleColor.secondaryInk)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
                     .buttonStyle(PillButtonStyle())

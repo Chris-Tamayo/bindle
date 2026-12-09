@@ -110,7 +110,8 @@ struct FeedItemView: View {
             Text(page.title)
                 .font(BindleFont.body.weight(.semibold))
                 .foregroundStyle(BindleColor.ink)
-            HStack(spacing: BindleSpacing.xs) {
+            // Stacked, not side by side, so nothing truncates at larger text sizes.
+            VStack(alignment: .leading, spacing: 2) {
                 if let username = page.creatorUsername, !page.isSeed {
                     NavigationLink(value: CreatorRoute(username: username)) {
                         Text("@\(username)").font(BindleFont.meta)
