@@ -102,6 +102,9 @@ private struct PageEditor: View {
         }
     }
 
+}
+
+extension PageEditor {
     // MARK: Pieces
 
     @ToolbarContentBuilder
@@ -317,6 +320,9 @@ private struct PageEditor: View {
         Button("Cancel", role: .cancel) {}
     }
 
+}
+
+extension PageEditor {
     // MARK: Behavior
 
     private var pageIndex: Int { pages.firstIndex(where: { $0.id == page.id }) ?? 0 }
@@ -325,9 +331,9 @@ private struct PageEditor: View {
     private var swipeBetweenPages: some Gesture {
         DragGesture(minimumDistance: 40)
             .onEnded { value in
-                let dx = value.translation.width
-                guard pages.count > 1, abs(dx) > 80, abs(dx) > abs(value.translation.height) * 2 else { return }
-                let next = pageIndex + (dx < 0 ? 1 : -1)
+                let distance = value.translation.width
+                guard pages.count > 1, abs(distance) > 80, abs(distance) > abs(value.translation.height) * 2 else { return }
+                let next = pageIndex + (distance < 0 ? 1 : -1)
                 guard pages.indices.contains(next) else { return }
                 select(pages[next])
             }
@@ -376,53 +382,5 @@ private struct PageEditor: View {
         let names = ListFormatter.localizedString(byJoining: removed)
         let verb = removed.count == 1 ? "doesn't" : "don't"
         return "\(names) \(verb) fit on a \(pendingLayout.title) page and will be removed."
-    }
-}
-
-/// Page position in the binder: dots, the current one stretched, "+N" past 5.
-struct PageDots: View {
-    let count: Int
-    let selected: Int
-    let select: (Int) -> Void
-
-    private static let maxDots = 5
-
-    var body: some View {
-        let window = visibleRange
-        HStack(spacing: 6) {
-            ForEach(Array(window), id: \.self) { index in
-                Button { select(index) } label: {
-                    Capsule()
-                        .fill(index == selected ? BindleColor.ink : BindleColor.hairline)
-                        .frame(width: index == selected ? 18 : 6, height: 6)
-                        .frame(minWidth: 18, minHeight: 24)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHidden(true)
-            }
-            if count > window.upperBound {
-                Text("+\(count - window.upperBound)")
-                    .font(.caption)
-                    .foregroundStyle(BindleColor.secondaryInk)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Page \(selected + 1) of \(count)")
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment where selected + 1 < count: select(selected + 1)
-            case .decrement where selected > 0: select(selected - 1)
-            default: break
-            }
-        }
-        .accessibilityIdentifier("builder.pageDots")
-    }
-
-    /// Up to five dots around the current page.
-    private var visibleRange: Range<Int> {
-        guard count > Self.maxDots else { return 0..<count }
-        let start = min(max(0, selected - 2), count - Self.maxDots)
-        return start..<(start + Self.maxDots)
     }
 }
