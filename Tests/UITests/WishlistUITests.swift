@@ -38,7 +38,17 @@ final class WishlistUITests: XCTestCase {
         XCTAssertTrue(entry.waitForExistence(timeout: 5), "the wanted slot is on the wishlist")
         XCTAssertTrue(app.staticTexts["No price data yet"].exists, "no prices offline, and never $0")
 
+        // Tapping a wanted card jumps to its page.
         entry.tap()
+        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5), "the row opens its page")
+        app.navigationBars.buttons["Wishlist"].tap()
+
+        // Every row has Buy, and "Got it" marks it owned.
+        XCTAssertTrue(app.descendants(matching: .any)["wishlist.entry.Entei"].firstMatch.waitForExistence(timeout: 5))
+        entry.swipeLeft()
+        let gotIt = app.buttons["Got it"]
+        XCTAssertTrue(gotIt.waitForExistence(timeout: 5))
+        gotIt.tap()
         let markOnPage = app.buttons["Mark owned on Page 1"]
         XCTAssertTrue(markOnPage.waitForExistence(timeout: 5))
         markOnPage.tap()

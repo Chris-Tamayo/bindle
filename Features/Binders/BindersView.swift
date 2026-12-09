@@ -1,6 +1,15 @@
 import SwiftData
 import SwiftUI
 
+/// Binders tab segments (PRD v1.4 N): binders for the collector, a flat
+/// gallery of every page for the designer. No sixth tab.
+enum BindersSegment: String, CaseIterable, Identifiable {
+    case binders, pages
+
+    var id: String { rawValue }
+    var title: String { self == .binders ? "Binders" : "Pages" }
+}
+
 /// The Binders tab: a simple list of binders with progress. No shelf, cover
 /// or spine metaphor (PRD: Per-screen design).
 struct BindersView: View {
@@ -17,6 +26,7 @@ struct BindersView: View {
     @State private var path = NavigationPath()
     @State private var isCreatingCompleteSet = false
     @State private var showPaywall = false
+    @State private var segment: BindersSegment = .binders
 
     private var access: BinderAccess { BinderAccess(binders: binders, isPro: pro.isPro) }
 
@@ -24,30 +34,37 @@ struct BindersView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            Group {
-                if binders.isEmpty {
-                    emptyState
-                } else {
-                    list
+            VStack(spacing: 0) {
+                Picker("Show", selection: $segment) {
+                    ForEach(BindersSegment.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, BindleSpacing.md)
+                .padding(.vertical, BindleSpacing.xs)
+                .accessibilityIdentifier("binders.segment")
+                switch segment {
+                case .binders:
+                    if binders.isEmpty { emptyState } else { list }
+                case .pages:
+                    AllPagesView { path.append($0) }
                 }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
             .background(BindleColor.background)
             .navigationTitle("Binders")
             .navigationDestination(for: Binder.self) { BinderDetailView(binder: $0) }
             .navigationDestination(for: Page.self) { PageBuilderView(page: $0) }
             .toolbar {
-                if !binders.isEmpty {
-                    ToolbarItem(placement: .topBarLeading) { EditButton() }
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Button("New master set", systemImage: "square.stack.3d.up") {
-                        if access.canCreate { isCreatingCompleteSet = true } else { showPaywall = true }
+                if segment == .pages {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("New blank page", systemImage: "doc.badge.plus") {
+                            path.append(store.createDraftPage())
+                            analytics.track(.pageCreated, ["draft": "true"])
+                        }
+                        .accessibilityIdentifier("pages.new")
                     }
-                        .accessibilityIdentifier("binders.newMasterSet")
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Button("New binder", systemImage: "plus") { startCreate() }
-                        .accessibilityIdentifier("binders.new")
+                } else {
+                    binderToolbar
                 }
             }
             .sheet(isPresented: $showPaywall) { PaywallView() }
@@ -83,6 +100,23 @@ struct BindersView: View {
             } message: { _ in
                 Text("All pages in this binder will be deleted. This can't be undone.")
             }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var binderToolbar: some ToolbarContent {
+        if !binders.isEmpty {
+            ToolbarItem(placement: .topBarLeading) { EditButton() }
+        }
+        ToolbarItem(placement: .primaryAction) {
+            Button("New master set", systemImage: "square.stack.3d.up") {
+                if access.canCreate { isCreatingCompleteSet = true } else { showPaywall = true }
+            }
+            .accessibilityIdentifier("binders.newMasterSet")
+        }
+        ToolbarItem(placement: .primaryAction) {
+            Button("New binder", systemImage: "plus") { startCreate() }
+                .accessibilityIdentifier("binders.new")
         }
     }
 

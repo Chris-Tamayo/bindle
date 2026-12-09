@@ -74,10 +74,36 @@ struct BinderStore {
         return binder
     }
 
-    /// Duplicates a page right after the original, with the same cards and states.
+    /// A blank page that isn't in a binder yet (PRD v1.4 N). Drafts stay on
+    /// this device until they're added to a binder, then sync with it.
+    @discardableResult
+    func createDraftPage(title: String = "", layout: PageLayout = .default) -> Page {
+        let page = Page(title: Self.cleanTitle(title, fallback: "New page"), layout: layout)
+        context.insert(page)
+        persist()
+        return page
+    }
+
+    /// Puts a page at the end of a binder: adds a draft, or moves a page
+    /// from another binder. The same page, not a copy.
+    func move(_ page: Page, to binder: Binder) {
+        guard page.binder?.id != binder.id else { return }
+        page.sortOrder = (binder.pages.map(\.sortOrder).max() ?? -1) + 1
+        page.binder = binder
+        page.touch()
+        persist()
+    }
+
+    /// Duplicates a page right after the original, with the same cards and
+    /// states. A draft's copy is another draft.
     @discardableResult
     func duplicate(_ page: Page) -> Page? {
-        guard let binder = page.binder else { return nil }
+        guard let binder = page.binder else {
+            let copy = createDraftPage(title: "\(page.title) copy", layout: page.grid.layout)
+            copy.grid = page.grid.duplicated()
+            persist()
+            return copy
+        }
         for other in binder.pages where other.sortOrder > page.sortOrder {
             other.sortOrder += 1
             other.touch()

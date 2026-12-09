@@ -167,6 +167,18 @@ final class WishlistTests: XCTestCase {
         XCTAssertEqual(total.priced, 2)
     }
 
+    func testFiltersBySetPriceBandAndLanguage() {
+        let prices = ["a": price("a", 50), "c": price("c", 5), "d": price("d", 30)]
+        let names = { (filter: WishlistFilter) in self.entries().filter { filter.matches($0, prices: prices) }.map(\.card.name) }
+        XCTAssertEqual(names(WishlistFilter(setName: "Neo Discovery")), ["Celebi"])
+        XCTAssertEqual(names(WishlistFilter(price: .from20to50)), ["Lugia"], "$50 is in the next band")
+        XCTAssertEqual(names(WishlistFilter(price: .over50)), ["Entei"])
+        XCTAssertEqual(names(WishlistFilter(language: .ja)), [])
+        XCTAssertFalse(WishlistPriceRange.under5.contains(nil), "unpriced cards are never in a price band")
+        XCTAssertEqual(WishlistFilter(language: .ja, price: .under5).summary, "JP · Under $5")
+        XCTAssertEqual(Wishlist.sorted(entries(), by: .binder, prices: [:]).last?.card.name, "Lugia", "standalone cards last")
+    }
+
     func testSorts() {
         let prices = ["a": price("a", 50), "c": price("c", 5), "d": price("d", 30)]
         XCTAssertEqual(Wishlist.sorted(entries(), by: .priceLow, prices: prices).map(\.card.name), ["Celebi", "Lugia", "Entei"])
