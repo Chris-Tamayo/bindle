@@ -13,7 +13,7 @@ for lang in "${LANGS[@]}"; do
     echo "[$lang] sets from $offset"
     result=$(curl -sS --fail-with-body -X POST \
       -H "Authorization: Bearer $INGEST_TOKEN" \
-      "$SUPABASE_URL/functions/v1/ingest-tcgdex?lang=$lang&offset=$offset&limit=15")
+      "$SUPABASE_URL/functions/v1/ingest-tcgdex?lang=$lang&offset=$offset&limit=3")
     echo "$result" | python3 -c 'import json,sys; r=json.load(sys.stdin); ps=r["processed"]; errs=[p for p in ps if p.get("error")]; n=len(ps); c=sum(p.get("cards", 0) for p in ps); print(f"  {n} sets, {c} cards, {len(errs)} errors"); [print("  !", p["set"], p["error"]) for p in errs]'
     offset=$(echo "$result" | python3 -c 'import json,sys; n=json.load(sys.stdin)["nextOffset"]; print("" if n is None else n)')
   done
