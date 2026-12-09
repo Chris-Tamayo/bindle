@@ -1,7 +1,7 @@
 // Ingests TCGdex sets and cards into the catalog.
 //
 //   POST /functions/v1/ingest-tcgdex?lang=en&offset=0&limit=20   backfill a slice
-//   POST /functions/v1/ingest-tcgdex?lang=en&recent=10           daily: newest 10 sets
+//   POST /functions/v1/ingest-tcgdex?lang=en&recent=3           daily: newest 10 sets
 //
 // Callers send the INGEST_TOKEN function secret as a bearer token. The
 // function itself writes with the project's secret key. See Backend/README.md.
