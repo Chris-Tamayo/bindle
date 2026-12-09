@@ -51,12 +51,6 @@ struct MultiCardPicker: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: prompt)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .accessibilityIdentifier("picker.done")
-                }
-            }
             .safeAreaInset(edge: .bottom) { bottomBar }
             .navigationDestination(item: $detailCard) { CardDetailView(card: $0) }
             .confirmationDialog(
@@ -170,7 +164,13 @@ struct MultiCardPicker: View {
     }
 
     private var bottomBar: some View {
+        // Done lives here, not in the navigation bar, which hides its buttons
+        // while the search field is active.
         HStack(spacing: BindleSpacing.sm) {
+            Button("Done") { dismiss() }
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: BindleMetrics.minTapTarget)
+                .accessibilityIdentifier("picker.done")
             VStack(alignment: .leading, spacing: 2) {
                 Text(selection.isEmpty ? "Tap cards to select" : "\(selection.count) selected")
                     .font(BindleFont.meta.weight(.semibold))

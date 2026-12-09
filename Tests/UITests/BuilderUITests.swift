@@ -89,7 +89,8 @@ final class BuilderUITests: XCTestCase {
 
         // Switching tabs keeps the selection.
         app.segmentedControls["picker.source"].buttons["Owned"].tap()
-        XCTAssertTrue(app.staticTexts["No owned cards yet"].waitForExistence(timeout: 5))
+        // The search text carries over and filters your owned cards (none yet).
+        XCTAssertTrue(app.staticTexts["No matches"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["picker.count"].label, "2 selected")
         app.segmentedControls["picker.source"].buttons["Search"].tap()
         XCTAssertEqual(app.buttons["pick.base2-51"].value as? String, "Selected, 1")

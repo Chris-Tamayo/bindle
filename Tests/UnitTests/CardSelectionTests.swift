@@ -82,7 +82,12 @@ final class CardSelectionTests: XCTestCase {
             WishlistPage(id: UUID(), title: "New", binderTitle: "B", grid: newer, updatedAt: .now),
         ]
         XCTAssertEqual(PickerLibrary.owned(pages: pages).map(\.id), ["c", "a"])
-        XCTAssertEqual(PickerLibrary.filter(PickerLibrary.owned(pages: pages), text: "card c").map(\.id), ["c"])
+        let named = [
+            CardRef(id: "1", name: "Charizard", setName: "Base", number: "4", language: .en),
+            CardRef(id: "2", name: "Blastoise", setName: "Base", number: "2", language: .en),
+        ]
+        XCTAssertEqual(PickerLibrary.filter(named, text: "chari").map(\.id), ["1"])
+        XCTAssertEqual(PickerLibrary.filter(named, text: " ").map(\.id), ["1", "2"])
         XCTAssertEqual(PickerLibrary.wishlist(pages: pages, items: []).map(\.id), ["b"])
     }
 }
