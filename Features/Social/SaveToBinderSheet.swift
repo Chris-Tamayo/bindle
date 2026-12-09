@@ -11,13 +11,20 @@ struct SaveToBinderSheet: View {
     @Environment(\.social) private var social
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \Binder.sortOrder) private var binders: [Binder]
+    @Environment(ProStore.self) private var pro
+    @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder)
+    private var allBinders: [Binder]
 
     @State private var newBinderTitle = ""
     @State private var isWorking = false
     @State private var errorText: String?
     @State private var outcome: PageSaver.Outcome?
     @State private var showUsername = false
+    @State private var showPaywall = false
+
+    private var access: BinderAccess { BinderAccess(binders: allBinders, isPro: pro.isPro) }
+    /// Read-only binders can't take new pages.
+    private var binders: [Binder] { allBinders.filter { !access.isReadOnly($0) } }
 
     var body: some View {
         NavigationStack {
@@ -35,6 +42,7 @@ struct SaveToBinderSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(outcome == nil ? "Cancel" : "Done") { dismiss() } }
             }
             .sheet(isPresented: $showUsername) { UsernameView() }
+            .sheet(isPresented: $showPaywall) { PaywallView() }
             .task {
                 if auth.session != nil, auth.profile == nil { try? await auth.loadProfile() }
             }
@@ -71,6 +79,10 @@ struct SaveToBinderSheet: View {
                     TextField("New binder", text: $newBinderTitle)
                         .accessibilityIdentifier("save.newBinder")
                     Button("Create") {
+                        guard access.canCreate else {
+                            showPaywall = true
+                            return
+                        }
                         let binder = BinderStore(context: context).createBinder(title: newBinderTitle, layout: model.page.grid.layout)
                         newBinderTitle = ""
                         save(into: binder)

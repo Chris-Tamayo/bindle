@@ -5,6 +5,7 @@ import SwiftUI
 /// or spine metaphor (PRD: Per-screen design).
 struct BindersView: View {
     @Environment(\.modelContext) private var context
+    @Environment(ProStore.self) private var pro
     @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder)
     private var binders: [Binder]
 
@@ -14,6 +15,9 @@ struct BindersView: View {
     @State private var deleting: Binder?
     @State private var path = NavigationPath()
     @State private var isCreatingCompleteSet = false
+    @State private var showPaywall = false
+
+    private var access: BinderAccess { BinderAccess(binders: binders, isPro: pro.isPro) }
 
     private var store: BinderStore { BinderStore(context: context) }
 
@@ -35,7 +39,9 @@ struct BindersView: View {
                     ToolbarItem(placement: .topBarLeading) { EditButton() }
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button("New master set", systemImage: "square.stack.3d.up") { isCreatingCompleteSet = true }
+                    Button("New master set", systemImage: "square.stack.3d.up") {
+                        if access.canCreate { isCreatingCompleteSet = true } else { showPaywall = true }
+                    }
                         .accessibilityIdentifier("binders.newMasterSet")
                 }
                 ToolbarItem(placement: .primaryAction) {
@@ -43,6 +49,7 @@ struct BindersView: View {
                         .accessibilityIdentifier("binders.new")
                 }
             }
+            .sheet(isPresented: $showPaywall) { PaywallView() }
             .sheet(isPresented: $isCreatingCompleteSet) {
                 CompleteSetSheet { binder in path.append(binder) }
             }
@@ -91,9 +98,13 @@ struct BindersView: View {
 
     private var list: some View {
         List {
+            if !access.isPro {
+                BinderUsageView(count: binders.count)
+                    .listRowSeparator(.hidden)
+            }
             ForEach(binders) { binder in
                 NavigationLink(value: binder) {
-                    BinderRow(binder: binder)
+                    BinderRow(binder: binder, isReadOnly: access.isReadOnly(binder))
                 }
                 .contextMenu {
                     Button("Rename", systemImage: "pencil") {
@@ -115,6 +126,10 @@ struct BindersView: View {
     }
 
     private func startCreate() {
+        guard access.canCreate else {
+            showPaywall = true
+            return
+        }
         draftTitle = ""
         isCreating = true
     }
@@ -129,6 +144,7 @@ struct BindersView: View {
 
 private struct BinderRow: View {
     let binder: Binder
+    var isReadOnly = false
 
     var body: some View {
         HStack(spacing: BindleSpacing.sm) {
@@ -141,7 +157,8 @@ private struct BinderRow: View {
                 Text(binder.title)
                     .font(BindleFont.body.weight(.semibold))
                     .foregroundStyle(BindleColor.ink)
-                Text("\(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s") · \(binder.progress.label)")
+                Text("\(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s") · \(binder.progress.label)"
+                     + (isReadOnly ? " · Read-only" : ""))
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
             }
@@ -153,4 +170,5 @@ private struct BinderRow: View {
 #Preview {
     BindersView()
         .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self], inMemory: true)
+        .environment(ProStore(backend: FakePurchaseBackend()))
 }

@@ -1,0 +1,47 @@
+{
+  "identifier" : "B1ND1E00-0000-4000-8000-000000000001",
+  "nonRenewingSubscriptions" : [],
+  "products" : [],
+  "settings" : {
+    "_applicationInternalID" : "",
+    "_developerTeamID" : "5XZ89CDW5B",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "B1ND1E00-0000-4000-8000-000000000002",
+      "localizations" : [],
+      "name" : "Bindle Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "4.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "B1ND1E00-0000-4000-8000-000000000003",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Unlimited binders and pages.",
+              "displayName" : "Bindle Pro",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.tamagostudio.bindle.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Bindle Pro Monthly",
+          "subscriptionGroupID" : "B1ND1E00-0000-4000-8000-000000000002",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

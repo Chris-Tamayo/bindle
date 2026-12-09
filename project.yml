@@ -37,6 +37,9 @@ targets:
         BindleSupabaseURL: $(SUPABASE_URL)
         BindleSupabaseAnonKey: $(SUPABASE_ANON_KEY)
         BindleEnvironment: $(BINDLE_ENVIRONMENT)
+        BindleTermsURL: $(BINDLE_TERMS_URL)
+        BindlePrivacyURL: $(BINDLE_PRIVACY_URL)
+        BindleSupportEmail: $(BINDLE_SUPPORT_EMAIL)
     entitlements:
       path: App/Bindle.entitlements
       properties:
@@ -74,6 +77,9 @@ schemes:
     build:
       targets:
         Bindle: all
+    run:
+      # Local App Store sandbox for Bindle Pro while running from Xcode.
+      storeKitConfiguration: Config/Bindle.storekit
     test:
       targets: [BindleTests, BindleUITests]
       gatherCoverageData: true

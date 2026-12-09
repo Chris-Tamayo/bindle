@@ -6,10 +6,31 @@ struct UserProfile: Decodable, Equatable, Sendable {
     let id: UUID
     let username: String?
     let isPro: Bool
+    var isAdmin = false
+    var suspendedUntil: Date?
 
     enum CodingKeys: String, CodingKey {
         case id, username
         case isPro = "is_pro"
+        case isAdmin = "is_admin"
+        case suspendedUntil = "suspended_until"
+    }
+
+    init(id: UUID, username: String?, isPro: Bool, isAdmin: Bool = false, suspendedUntil: Date? = nil) {
+        self.id = id
+        self.username = username
+        self.isPro = isPro
+        self.isAdmin = isAdmin
+        self.suspendedUntil = suspendedUntil
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        username = try container.decodeIfPresent(String.self, forKey: .username)
+        isPro = try container.decodeIfPresent(Bool.self, forKey: .isPro) ?? false
+        isAdmin = try container.decodeIfPresent(Bool.self, forKey: .isAdmin) ?? false
+        suspendedUntil = try container.decodeIfPresent(Date.self, forKey: .suspendedUntil)
     }
 }
 
@@ -98,7 +119,7 @@ final class AuthService {
     func loadProfile() async throws {
         let http = try requireHTTP()
         let data = try await http.rpc("my_profile", bearer: try await validAccessToken())
-        profile = try JSONDecoder().decode(UserProfile.self, from: data)
+        profile = try SupabaseDate.decoder.decode(UserProfile.self, from: data)
     }
 
     /// Claims a username. Throws `SupabaseError.message` with a user-facing reason.

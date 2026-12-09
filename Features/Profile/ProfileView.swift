@@ -23,6 +23,7 @@ struct ProfileView: View {
                 } else {
                     signedOut
                 }
+                ProSection()
                 Section("Community") {
                     if auth.session != nil {
                         NavigationLink("Notifications") { NotificationsView() }
@@ -30,7 +31,15 @@ struct ProfileView: View {
                     }
                     NavigationLink("This month's top creators") { LeaderboardView() }
                         .accessibilityIdentifier("profile.leaderboard")
+                    if auth.session != nil {
+                        NavigationLink("Blocked collectors") { BlockedUsersView() }
+                            .accessibilityIdentifier("profile.blocked")
+                    }
+                    if auth.profile?.isAdmin == true {
+                        NavigationLink("Moderation queue") { ModerationQueueView() }
+                    }
                 }
+                LegalSection()
                 Section {
                     LabeledContent("Environment", value: configuration.environment.rawValue)
                 }

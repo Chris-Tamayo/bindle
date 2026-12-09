@@ -12,13 +12,16 @@ it is built one phase at a time.
 
 ## Status
 
-**Phase 6 — wishlist, master sets, prices and Buy Now.** Everything from
-Phases 1-5 (binders, page builder, card catalog, accounts and sync,
+**Phase 7 — Bindle Pro, report and block, moderation.** Everything from
+Phases 1-6 (binders, page builder, card catalog, accounts and sync,
 publishing, search by card, shuffle feed, likes, saves with credit,
-notifications, leaderboard), plus TCGplayer market prices with page totals
-and cost to complete, a wishlist of every wanted card, master-set binders,
-and Buy on TCGplayer / eBay links. Without a backend, five labeled sample
-pages stand in and prices show as "No price data".
+notifications, leaderboard, prices, wishlist, master sets, Buy Now), plus
+the free tier (3 binders) with a $4.99/month Pro subscription through
+StoreKit 2, read-only binders when Pro lapses, report and block on pages and
+profiles, an admin moderation queue, auto-hold after 3 reports, and
+community rules. Without a backend, five labeled sample pages stand in and
+prices show as "No price data". Running from Xcode uses
+`Config/Bindle.storekit`, so Pro can be bought in the local sandbox.
 
 ## Stack
 

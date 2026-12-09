@@ -4,6 +4,8 @@ import SwiftUI
 /// A binder's pages, each as a grid preview with progress.
 struct BinderDetailView: View {
     @Environment(\.modelContext) private var context
+    @Environment(ProStore.self) private var pro
+    @Query private var allBinders: [Binder]
     @Bindable var binder: Binder
 
     @State private var deleting: Page?
@@ -14,8 +16,11 @@ struct BinderDetailView: View {
 
     var body: some View {
         let pages = binder.orderedPages
+        let readOnly = BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder)
         Group {
-            if pages.isEmpty {
+            if pages.isEmpty, readOnly {
+                ReadOnlyBanner().padding(BindleSpacing.pageMargin)
+            } else if pages.isEmpty {
                 EmptyStateView(
                     title: "No pages yet",
                     message: "Add a page and start filling pockets.",
@@ -23,6 +28,9 @@ struct BinderDetailView: View {
                 ) { store.addPage(to: binder) }
             } else {
                 List {
+                    if readOnly {
+                        ReadOnlyBanner().listRowSeparator(.hidden)
+                    }
                     if binder.completeSetID != nil {
                         CompleteSetHeader(binder: binder)
                     }
@@ -31,15 +39,18 @@ struct BinderDetailView: View {
                             PageRow(page: page)
                         }
                         .accessibilityIdentifier("page.\(page.title)")
-                        .contextMenu { menu(for: page) }
+                        .contextMenu { if !readOnly { menu(for: page) } }
                         .swipeActions {
+                            // Deleting is always allowed, so a lapsed user can get back under the limit.
                             Button("Delete", systemImage: "trash", role: .destructive) { deleting = page }
-                            Button("Duplicate", systemImage: "plus.square.on.square") { store.duplicate(page) }
+                            if !readOnly {
+                                Button("Duplicate", systemImage: "plus.square.on.square") { store.duplicate(page) }
+                            }
                         }
                     }
-                    .onMove { source, destination in
+                    .onMove(perform: readOnly ? nil : { (source: IndexSet, destination: Int) in
                         store.reorder(pages, from: source, to: destination)
-                    }
+                    })
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
@@ -48,11 +59,13 @@ struct BinderDetailView: View {
         .background(BindleColor.background)
         .navigationTitle(binder.title)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button("Add page", systemImage: "plus") { store.addPage(to: binder) }
-                    .accessibilityIdentifier("binder.addPage")
+            if !readOnly {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Add page", systemImage: "plus") { store.addPage(to: binder) }
+                        .accessibilityIdentifier("binder.addPage")
+                }
             }
-            if !pages.isEmpty {
+            if !pages.isEmpty, !readOnly {
                 ToolbarItem(placement: .secondaryAction) { EditButton() }
             }
         }
