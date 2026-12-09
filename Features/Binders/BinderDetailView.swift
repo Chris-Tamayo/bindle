@@ -44,7 +44,7 @@ struct BinderDetailView: View {
                         withAnimation { proxy.scrollTo("missing", anchor: .top) }
                     }
                     pagesSection(pages, readOnly: readOnly)
-                    masterSetSection(dashboard.masterSet, readOnly: readOnly)
+                    completeSetSection(dashboard.completeSetInfo, readOnly: readOnly)
                     missingSection(dashboard.missing, pages: pages)
                         .id("missing")
                 }
@@ -169,11 +169,11 @@ struct BinderDetailView: View {
     // MARK: Master set
 
     @ViewBuilder
-    private func masterSetSection(_ set: BinderDashboard.MasterSet?, readOnly: Bool) -> some View {
+    private func completeSetSection(_ set: BinderDashboard.CompleteSet?, readOnly: Bool) -> some View {
         if let set {
             VStack(alignment: .leading, spacing: BindleSpacing.sm) {
                 SectionTitle(title: "Master set", detail: nil)
-                MasterSetRow(set: set, cardCount: binder.completeSetCardCount)
+                CompleteSetRow(set: set, cardCount: binder.completeSetCardCount)
             }
         } else if !readOnly {
             Button { isStartingSet = true } label: {

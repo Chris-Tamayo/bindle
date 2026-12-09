@@ -28,25 +28,25 @@ final class BinderDashboardTests: XCTestCase {
         XCTAssertEqual(dashboard.overall.costLabel, "$4 to complete")
         XCTAssertEqual(dashboard.overall.value.coverageNote, "Based on 1 of 2 missing cards")
         XCTAssertEqual(dashboard.missing.map(\.card.id), ["b", "c"])
-        XCTAssertNil(dashboard.masterSet)
+        XCTAssertNil(dashboard.completeSetInfo)
     }
 
-    func testMasterSetCountsOnlyItsOwnCards() {
+    func testCompleteSetCountsOnlyItsOwnCards() {
         let pages = [
             page([(card("1", set: "Jungle"), .owned), (card("2", set: "Jungle"), .wanted)]),
             page([(card("x"), .wanted), (card("3", set: "Jungle", language: .ja), .wanted)]),
         ]
         let dashboard = BinderDashboard(pages: pages, prices: [:], completeSet: (name: "Jungle", language: .en))
-        XCTAssertEqual(dashboard.masterSet?.tally.label, "1 of 2 · 50%")
-        XCTAssertEqual(dashboard.masterSet?.tally.costLabel, "No price data", "never $0")
-        XCTAssertEqual(dashboard.masterSet?.tier, "Standard")
+        XCTAssertEqual(dashboard.completeSetInfo?.tally.label, "1 of 2 · 50%")
+        XCTAssertEqual(dashboard.completeSetInfo?.tally.costLabel, "No price data", "never $0")
+        XCTAssertEqual(dashboard.completeSetInfo?.tier, "Standard")
         XCTAssertEqual(dashboard.overall.total, 4)
     }
 
-    func testOlderMasterSetWithoutNameUsesWholeBinder() {
+    func testOlderCompleteSetWithoutNameUsesWholeBinder() {
         let pages = [page([(card("1"), .owned), (card("2"), .owned)])]
         let dashboard = BinderDashboard(pages: pages, prices: [:], completeSet: (name: nil, language: .en))
-        XCTAssertEqual(dashboard.masterSet?.tally.label, "2 of 2 · 100%")
-        XCTAssertEqual(dashboard.masterSet?.tally.costLabel, "Complete")
+        XCTAssertEqual(dashboard.completeSetInfo?.tally.label, "2 of 2 · 100%")
+        XCTAssertEqual(dashboard.completeSetInfo?.tally.costLabel, "Complete")
     }
 }

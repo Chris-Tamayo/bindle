@@ -21,7 +21,7 @@ struct BinderDashboard: Sendable {
     }
 
     /// The master set generated in this binder.
-    struct MasterSet: Equatable, Sendable {
+    struct CompleteSet: Equatable, Sendable {
         let name: String
         let language: CardLanguage
         /// Only the main-set (Standard) tier exists until variant data is in.
@@ -30,7 +30,7 @@ struct BinderDashboard: Sendable {
     }
 
     let overall: Tally
-    let masterSet: MasterSet?
+    let completeSetInfo: CompleteSet?
     let missing: [WishlistEntry]
 
     init(
@@ -45,12 +45,12 @@ struct BinderDashboard: Sendable {
                 guard let name = completeSet.name, let card = slot.card else { return completeSet.name == nil }
                 return card.setName == name && card.language == completeSet.language
             }
-            masterSet = MasterSet(
+            completeSetInfo = CompleteSet(
                 name: completeSet.name ?? "Master set", language: completeSet.language,
                 tier: "Standard", tally: Self.tally(slots, prices: prices)
             )
         } else {
-            masterSet = nil
+            completeSetInfo = nil
         }
         missing = Wishlist.entries(pages: pages, items: [])
     }

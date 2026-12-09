@@ -8,7 +8,7 @@ final class BinderDashboardUITests: XCTestCase {
     }
 
     @MainActor
-    func testBinderShowsPagesMasterSetAndMissing() throws {
+    func testBinderShowsPagesCompleteSetAndMissing() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()

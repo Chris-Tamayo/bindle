@@ -76,8 +76,8 @@ struct AddPageTile: View {
 }
 
 /// The master set in this binder: name, language, tier, progress, cost.
-struct MasterSetRow: View {
-    let set: BinderDashboard.MasterSet
+struct CompleteSetRow: View {
+    let set: BinderDashboard.CompleteSet
     let cardCount: Int?
 
     var body: some View {
