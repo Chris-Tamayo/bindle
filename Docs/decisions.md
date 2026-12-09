@@ -9,7 +9,7 @@ applied in code plus anything decided during implementation.
 | Decision | Choice | Why |
 |---|---|---|
 | Working name | **Bindle** in code, TestFlight and display name (PRD Q14) | Locked as working name. Final name still needs App Store, trademark, domain and handle checks. Changing it is one line in `Config/Base.xcconfig`. |
-| Bundle ID | `com.example.bindle` **placeholder** | Open decision. Needs the owner's Apple Developer team and final name. Set `BINDLE_BUNDLE_ID` in `Config/Base.xcconfig` or `Config/Secrets.xcconfig`. |
+| Bundle ID | `com.tamagostudio.bindle`, team `5XZ89CDW5B` | Decided by the owner. App Store Connect name "Bindle: TCG Binder Pages". Set in `Config/Base.xcconfig`. |
 | Minimum iOS | **iOS 17.0** | Oldest version with SwiftData and the Observation framework, which the local-first builder (Phase 1) relies on. StoreKit 2 and Sign in with Apple are available well before 17. iOS 17+ covers the large majority of active iPhones. |
 | UI framework | SwiftUI, Swift 5.10 language mode, strict concurrency | PRD baseline. |
 | Local persistence | SwiftData (Phase 1) | PRD allows SwiftData or Core Data; SwiftData is less code at iOS 17+. |
@@ -62,6 +62,19 @@ applied in code plus anything decided during implementation.
 | First sign-in | Profile asks "Upload the N binders on this iPhone?"; nothing syncs until the user says yes | PRD: offer to upload local binders, merge carefully. |
 | Slots on the server | One row per pocket with a `card_snapshot` and a `card_id` link when the card is in the catalog | Search by card (Phase 4) needs `card_id`; snapshots keep fixture cards and missing cards rendering. |
 | Account deletion | `delete_my_account()` deletes the auth user; profile, binders, pages, slots and blocks cascade; other users' copies keep existing but lose attribution | PRD + App Store requirement. Local binders stay on the device. |
+
+## Phase 4 (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Publishing | `publish_page()` requires sign-in, username, a title and one card; 20 publishes/day; sets `published_at` once. `unpublish_page()` keeps counts | PRD: Publishing, anti-gaming. Publishing turns on sync for the account because the server needs the page. |
+| Ranking | `page_score()` = 5·ln(1+saves) + 2·ln(1+likes) + recency (3, halving weekly) + quality (≤1) − 2·ln(1+reports) | PRD formula; tested that saves beat likes and recency never beats real saves. |
+| Search by card | "Any Entei" matches card names containing the whole word ("Entei V", "Entei & Raikou-GX"); "this exact printing" matches the catalog card ID. Sort by saves (default), likes or newest; filter language, size, complete | PRD: Search by card. Species comes from stripping printing suffixes (V, VMAX, ex, GX...). |
+| Feed | `shuffle_feed(seen, interests)`: up to 40% personalized (cards the viewer owns/wants or named), 20% new (14 days, <5 saves), rest trending; creators interleaved; seen pages never repeat; falls back to seed pages when nothing new is left | PRD Q17, Q29. |
+| Seed pages | `pages.is_seed`, shown as "Bindle picks" with real (zero) counts | PRD Q8: honest labeling, no fake engagement or accounts. |
+| Moderation hooks | `moderation_status` (visible/held/removed) and `report_count` on pages; non-visible pages are excluded everywhere | Phase 7 builds the queue on these. |
+| No-backend builds | Five sample seed pages from the bundled cards so Discover and page search work in development and UI tests | Never a blank feed. |
+| Like / Save buttons | Not shown yet | They arrive in Phase 5; no dead buttons. |
 
 ## Open (owner)
 

@@ -12,6 +12,7 @@ struct PageBuilderView: View {
     @State private var moveSource: Int?
     @State private var pendingLayout: PageLayout?
     @State private var isRenaming = false
+    @State private var isPublishing = false
     @State private var draftTitle = ""
 
     private struct PickerTarget: Identifiable {
@@ -51,6 +52,7 @@ struct PageBuilderView: View {
             }
             Button("Cancel", role: .cancel) {}
         }
+        .sheet(isPresented: $isPublishing) { PublishSheet(page: page) }
         .alert("Rename page", isPresented: $isRenaming) {
             TextField("Title", text: $draftTitle)
             Button("Save") { BinderStore(context: context).rename(page, to: draftTitle) }
@@ -134,6 +136,8 @@ struct PageBuilderView: View {
                         Text(layout.title).tag(layout)
                     }
                 }
+                Button(page.isPublic ? "Published" : "Publish", systemImage: "globe") { isPublishing = true }
+                    .accessibilityIdentifier("builder.publish")
                 Button("Rename page", systemImage: "pencil") {
                     draftTitle = page.title
                     isRenaming = true

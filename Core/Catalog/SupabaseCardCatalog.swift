@@ -30,7 +30,10 @@ struct SupabaseCardCatalog: CardCatalog {
         urlRequest.httpMethod = "POST"
         urlRequest.timeoutInterval = 15
         urlRequest.setValue(anonKey, forHTTPHeaderField: "apikey")
-        urlRequest.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
+        if anonKey.hasPrefix("eyJ") {
+            // Only legacy anon keys are JWTs; publishable keys go in `apikey` alone.
+            urlRequest.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
+        }
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
         urlRequest.httpBody = try JSONSerialization.data(withJSONObject: body)
 

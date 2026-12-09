@@ -26,11 +26,23 @@ struct BindleApp: App {
                 .syncsWhileSignedIn()
                 .environment(\.appConfiguration, configuration)
                 .environment(\.cardCatalog, configuration.makeCardCatalog(isUITesting: isUITesting))
+                .environment(\.discovery, makeDiscovery())
                 .environment(auth)
                 .environment(sync)
                 .tint(BindleColor.accent)
         }
         .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self], inMemory: isUITesting)
+    }
+}
+
+extension BindleApp {
+    /// Backend discovery when configured, sample seed pages otherwise.
+    private func makeDiscovery() -> any DiscoveryService {
+        guard !isUITesting, let http = configuration.supabaseHTTP else { return FixtureDiscoveryService() }
+        return SupabaseDiscoveryService(http: http) { [auth] in
+            let signedIn = await auth.session != nil
+            return signedIn ? try? await auth.validAccessToken() : nil
+        }
     }
 }
 

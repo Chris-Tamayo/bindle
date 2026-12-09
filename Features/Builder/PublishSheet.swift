@@ -1,0 +1,120 @@
+import SwiftUI
+
+/// Publish a page: preview, a reminder of what becomes public, then publish
+/// (PRD: Publishing). Asks for sign-in and a username only at this point.
+struct PublishSheet: View {
+    @Bindable var page: Page
+    @Environment(AuthService.self) private var auth
+    @Environment(SyncEngine.self) private var sync
+    @Environment(\.appConfiguration) private var configuration
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var isWorking = false
+    @State private var errorText: String?
+    @State private var showUsername = false
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: BindleSpacing.md) {
+                    PagePreview(grid: page.grid)
+                        .frame(maxWidth: 320)
+                        .frame(maxWidth: .infinity)
+                    Text(page.title)
+                        .font(BindleFont.title)
+                        .foregroundStyle(BindleColor.ink)
+                    Text(notice)
+                        .font(BindleFont.meta)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                    action
+                    if let errorText {
+                        Text(errorText)
+                            .font(BindleFont.meta)
+                            .foregroundStyle(BindleColor.ink)
+                    }
+                }
+                .padding(BindleSpacing.pageMargin)
+            }
+            .background(BindleColor.background)
+            .navigationTitle(page.isPublic ? "Published" : "Publish page")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+            }
+            .sheet(isPresented: $showUsername) { UsernameView() }
+            .task(id: auth.session?.userID) {
+                if auth.session != nil, auth.profile == nil { try? await auth.loadProfile() }
+            }
+        }
+    }
+
+    private var notice: String {
+        """
+        Anyone can see this page's cards, title, tags, your username, and its likes and saves. \
+        How many cards you own shows as a completion count. Copies other people save stay theirs \
+        if you unpublish later.
+        """
+    }
+
+    @ViewBuilder
+    private var action: some View {
+        if auth.session == nil {
+            Text("Sign in to publish. Your binders stay on this iPhone either way.")
+                .font(BindleFont.body)
+            SignInWithAppleButtonView()
+        } else if auth.needsUsername {
+            Button("Choose a username") { showUsername = true }
+                .buttonStyle(PillButtonStyle())
+        } else if page.isPublic {
+            Button("Unpublish") { run(publish: false) }
+                .buttonStyle(PillButtonStyle(kind: .secondary))
+                .disabled(isWorking)
+        } else {
+            Button(isWorking ? "Publishing…" : "Publish") { run(publish: true) }
+                .buttonStyle(PillButtonStyle())
+                .disabled(isWorking || page.grid.progress.filled == 0)
+                .accessibilityIdentifier("publish.confirm")
+            if page.grid.progress.filled == 0 {
+                Text("Add at least one card first.")
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+            }
+        }
+    }
+
+    private func run(publish: Bool) {
+        guard let session = auth.session, let http = configuration.supabaseHTTP else { return }
+        isWorking = true
+        errorText = nil
+        Task {
+            defer { isWorking = false }
+            let token: @Sendable () async throws -> String = { [auth] in try await auth.validAccessToken() }
+            do {
+                // The server needs this page before it can publish it, so
+                // publishing turns sync on for this account.
+                if sync.uploadConsent(for: session.userID) != true {
+                    sync.setUploadConsent(true, for: session.userID)
+                }
+                await sync.sync(user: session.userID, remote: SupabaseSyncRemote(http: http, accessToken: token), context: context)
+                if case .failed(let message) = sync.status { throw SupabaseError.message(message) }
+
+                let service = PublishingService(http: http, accessToken: token)
+                if publish {
+                    try await service.publish(page.id)
+                } else {
+                    try await service.unpublish(page.id)
+                }
+                page.isPublic = publish
+                BinderStore(context: context).persist()
+                if publish { dismiss() }
+            } catch SupabaseError.message(let message) {
+                errorText = message
+            } catch SupabaseError.offline {
+                errorText = "You're offline. Publishing needs a connection."
+            } catch {
+                errorText = "Couldn't \(publish ? "publish" : "unpublish") right now. Try again."
+            }
+        }
+    }
+}

@@ -36,7 +36,13 @@ final class BuilderUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["builder.progress"].label, "0/1 owned")
 
         app.descendants(matching: .any)["slot.4"].firstMatch.tap()
-        app.buttons["Mark owned"].tap()
-        XCTAssertEqual(app.staticTexts["builder.progress"].label, "1/1 owned")
+        let markOwned = app.buttons["Mark owned"]
+        XCTAssertTrue(markOwned.waitForExistence(timeout: 5))
+        markOwned.tap()
+        // The label updates after the menu closes, so wait for it instead of reading it at once.
+        let owned = NSPredicate(format: "label == %@", "1/1 owned")
+        let progress = app.staticTexts["builder.progress"]
+        wait(for: [expectation(for: owned, evaluatedWith: progress)], timeout: 5)
+        XCTAssertEqual(progress.label, "1/1 owned")
     }
 }

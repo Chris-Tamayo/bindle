@@ -32,7 +32,7 @@ struct CardDetailView: View {
                         .accessibilityIdentifier("cardDetail.add")
                 }
 
-                section(title: "Pages with this card", message: "Public binder pages with this card will show here.")
+                PagesWithCardSection(card: card)
                 section(title: "Price", message: "No price data yet.")
             }
             .padding(BindleSpacing.pageMargin)

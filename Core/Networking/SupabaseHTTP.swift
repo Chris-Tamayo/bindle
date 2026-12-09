@@ -25,8 +25,15 @@ struct SupabaseHTTP: Sendable {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 20
+        // The project key goes in `apikey`. Publishable keys (sb_publishable_...)
+        // aren't JWTs, so Authorization carries only a signed-in user's token.
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(bearer ?? anonKey)", forHTTPHeaderField: "Authorization")
+        if let bearer {
+            request.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization")
+        } else if anonKey.hasPrefix("eyJ") {
+            // Legacy anon keys are JWTs and may also be sent as the bearer.
+            request.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
+        }
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: json)
 

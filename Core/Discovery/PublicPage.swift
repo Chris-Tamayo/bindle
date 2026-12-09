@@ -1,0 +1,109 @@
+import Foundation
+
+/// A published page as discovery sees it (feed, search by card, profiles).
+struct PublicPage: Decodable, Identifiable, Hashable, Sendable {
+    let id: UUID
+    let creatorId: UUID
+    let creatorUsername: String?
+    let title: String
+    let tags: [String]
+    let layout: String
+    let publishedAt: Date?
+    let saveCount: Int
+    let likeCount: Int
+    let isSeed: Bool
+    let sourceCreatorUsername: String?
+    let filled: Int
+    let owned: Int
+    let languages: [String]
+    let capacity: Int
+    let grid: PageGrid
+    var matchingCards: Int?
+    var bucket: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, tags, layout, filled, owned, languages, capacity, grid, bucket
+        case creatorId = "creator_id"
+        case creatorUsername = "creator_username"
+        case publishedAt = "published_at"
+        case saveCount = "save_count"
+        case likeCount = "like_count"
+        case isSeed = "is_seed"
+        case sourceCreatorUsername = "source_creator_username"
+        case matchingCards = "matching_cards"
+    }
+
+    var progress: PageProgress { PageProgress(owned: owned, wanted: filled - owned, capacity: capacity) }
+
+    /// "@ash", or "Bindle picks" for curated seed pages (labeled honestly, PRD Q8).
+    var creatorLabel: String {
+        if isSeed { return "Bindle picks" }
+        return creatorUsername.map { "@\($0)" } ?? "Collector"
+    }
+
+    /// "EN", "JP" or "EN + JP".
+    var languageLabel: String {
+        let labels = languages.sorted().compactMap { CardLanguage(rawValue: $0)?.shortLabel }
+        return labels.isEmpty ? "" : labels.joined(separator: " + ")
+    }
+
+    var sizeLabel: String { "\(capacity)-pocket" }
+
+    /// "214 saves · 2 likes"
+    var countsLabel: String {
+        "\(saveCount) save\(saveCount == 1 ? "" : "s") · \(likeCount) like\(likeCount == 1 ? "" : "s")"
+    }
+}
+
+struct CreatorProfile: Decodable, Equatable, Sendable {
+    let id: UUID
+    let username: String
+    let joinedAt: Date
+    let pageCount: Int
+    let savesReceived: Int
+    let likesReceived: Int
+}
+
+enum PageSort: String, CaseIterable, Identifiable, Sendable {
+    case saves, likes, newest
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .saves: "Most saved"
+        case .likes: "Most liked"
+        case .newest: "Newest"
+        }
+    }
+}
+
+/// What to look for in "pages with this card".
+enum CardMatch: Hashable, Sendable {
+    /// This exact printing (catalog card ID).
+    case exact(String)
+    /// Any card of this Pokémon, e.g. "Entei" matches Entei V and Entei ex.
+    case species(String)
+}
+
+struct PageSearchRequest: Hashable, Sendable {
+    var match: CardMatch
+    var sort: PageSort = .saves
+    var language: CardLanguage?
+    var layout: PageLayout?
+    var completeOnly = false
+    var limit = 20
+    var offset = 0
+}
+
+enum SpeciesName {
+    /// Strips printing suffixes so "Entei V", "Charizard ex" and "Mew VMAX"
+    /// search for the Pokémon itself.
+    static func from(cardName: String) -> String {
+        let suffixes: Set<String> = ["v", "vmax", "vstar", "ex", "gx", "lv.x", "prime", "break", "star", "δ", "◇", "☆"]
+        var words = cardName.split(separator: " ").map(String.init)
+        while let last = words.last, words.count > 1, suffixes.contains(last.lowercased()) {
+            words.removeLast()
+        }
+        return words.joined(separator: " ")
+    }
+}
