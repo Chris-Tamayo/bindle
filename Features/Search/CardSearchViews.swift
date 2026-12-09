@@ -77,9 +77,12 @@ struct CardResultRow: View {
 }
 
 /// Loading, empty, offline and results states for a card search (PRD Q28, Q29).
-struct CardSearchResults<Row: View>: View {
+struct CardSearchResults<Row: View, Cell: View>: View {
     @Bindable var model: CardSearchModel
+    var layout: CardSearchLayout = .list
     @ViewBuilder let row: (CardRef) -> Row
+    /// Grid cell for the 2- and 3-across layouts.
+    @ViewBuilder var cell: (CardRef) -> Cell
     @Environment(\.analytics) private var analytics
 
     var body: some View {
@@ -108,10 +111,24 @@ struct CardSearchResults<Row: View>: View {
                     model.clearFilters()
                 }
             case .loaded(let cards):
-                List(cards) { card in
-                    row(card)
+                if let columns = layout.columns {
+                    ScrollView {
+                        LazyVGrid(
+                            columns: Array(repeating: GridItem(.flexible(), spacing: layout.spacing, alignment: .top), count: columns),
+                            spacing: BindleSpacing.md
+                        ) {
+                            ForEach(cards) { cell($0) }
+                        }
+                        .padding(.horizontal, BindleSpacing.md)
+                        .padding(.vertical, BindleSpacing.sm)
+                    }
+                    .accessibilityIdentifier("search.grid")
+                } else {
+                    List(cards) { card in
+                        row(card)
+                    }
+                    .listStyle(.plain)
                 }
-                .listStyle(.plain)
             }
         }
         .task(id: model.request) {
@@ -128,5 +145,134 @@ struct CardSearchResults<Row: View>: View {
         return model.query.isEmpty
             ? "No cards\(scope) yet."
             : "Nothing matches \u{201C}\(model.query)\u{201D}\(scope)."
+    }
+}
+
+extension CardSearchResults where Cell == EmptyView {
+    /// List only (the builder's card picker).
+    init(model: CardSearchModel, @ViewBuilder row: @escaping (CardRef) -> Row) {
+        self.init(model: model, layout: .list, row: row) { _ in EmptyView() }
+    }
+}
+
+/// Search results as 2 across, 3 across (default) or a list (redesign, 2026-12).
+enum CardSearchLayout: String, CaseIterable, Identifiable {
+    case two, three, list
+
+    var id: String { rawValue }
+
+    var columns: Int? {
+        switch self {
+        case .two: 2
+        case .three: 3
+        case .list: nil
+        }
+    }
+
+    var spacing: CGFloat { self == .two ? 12 : 10 }
+
+    /// The layout actually shown. At accessibility text sizes a grid cell is too
+    /// narrow for its name, set and price, so results fall back to the list;
+    /// the saved choice comes back when the text size does.
+    func effective(accessibilitySize: Bool) -> CardSearchLayout {
+        accessibilitySize ? .list : self
+    }
+
+    var label: String {
+        switch self {
+        case .two: "Two columns"
+        case .three: "Three columns"
+        case .list: "List"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .two: "square.grid.2x2"
+        case .three: "square.grid.3x3"
+        case .list: "list.bullet"
+        }
+    }
+}
+
+/// Compact 2 / 3 / list switch at the end of the filter row.
+struct CardLayoutToggle: View {
+    @Binding var layout: CardSearchLayout
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(CardSearchLayout.allCases) { option in
+                Button {
+                    layout = option
+                } label: {
+                    Image(systemName: option.systemImage)
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(layout == option ? BindleColor.ink : BindleColor.secondaryInk)
+                        .frame(width: 36, height: BindleMetrics.minTapTarget)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8)
+                                .fill(layout == option ? BindleColor.hairline : .clear)
+                                .frame(height: 28)
+                        )
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(option.label)
+                .accessibilityAddTraits(layout == option ? .isSelected : [])
+                .accessibilityIdentifier("search.layout.\(option.rawValue)")
+            }
+        }
+    }
+}
+
+/// One card in the search grid: art, a check when it's owned in a binder,
+/// then name, set and number, and market price (redesign mock).
+struct CardGridCell: View {
+    let card: CardRef
+    let isOwned: Bool
+    let price: CardPrice?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
+            CardThumbnail(card: card, cornerRadius: 7)
+                .overlay(alignment: .bottomTrailing) {
+                    if isOwned {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(BindleColor.background)
+                            .frame(width: 20, height: 20)
+                            .background(Circle().fill(BindleColor.ink))
+                            .padding(6)
+                    }
+                }
+            Text(card.name)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(BindleColor.ink)
+                .lineLimit(1)
+            HStack(spacing: BindleSpacing.xxs) {
+                Text("\(card.setName) · \(card.number)")
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                if let price {
+                    Text(Money.format(price.marketPrice, currency: price.currency))
+                        .foregroundStyle(BindleColor.ink)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+            }
+            .font(.caption2)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var accessibilityText: String {
+        var parts = [card.name, card.subtitle, card.language.shortLabel]
+        if let price { parts.append(Money.format(price.marketPrice, currency: price.currency)) }
+        if isOwned { parts.append("owned") }
+        return parts.joined(separator: ", ")
     }
 }
