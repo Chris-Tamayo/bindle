@@ -1,5 +1,20 @@
 import SwiftUI
 
+/// Side by side normally; stacked at accessibility text sizes, where a row
+/// of three or four parts splits words mid-letter.
+private struct AdaptiveStack<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var spacing: CGFloat = BindleSpacing.sm
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: spacing))
+        layout { content }
+    }
+}
+
 /// "Pages 12" section heading.
 struct SectionTitle: View {
     let title: String
@@ -83,11 +98,11 @@ struct CompleteSetRow: View {
     var body: some View {
         let tally = set.tally
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            HStack(alignment: .firstTextBaseline) {
+            AdaptiveStack(spacing: BindleSpacing.xxs) {
                 Text("\(set.name) · \(set.language.shortLabel)")
                     .font(BindleFont.body.weight(.semibold))
                     .foregroundStyle(BindleColor.ink)
-                Spacer()
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text(set.tier)
                     .font(BindleFont.meta.weight(.semibold))
                     .foregroundStyle(BindleColor.secondaryInk)
@@ -125,9 +140,9 @@ struct MissingCardRow: View {
     let buy: () -> Void
 
     var body: some View {
-        HStack(spacing: BindleSpacing.sm) {
+        AdaptiveStack {
             NavigationLink(value: page) {
-                HStack(spacing: BindleSpacing.sm) {
+                AdaptiveStack {
                     CardThumbnail(card: entry.card).frame(width: 40)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(entry.card.name)
@@ -136,8 +151,9 @@ struct MissingCardRow: View {
                         Text("\(entry.card.subtitle) · \(entry.pageTitle ?? "")")
                             .font(BindleFont.meta)
                             .foregroundStyle(BindleColor.secondaryInk)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     Text(price.map { Money.format($0.marketPrice, currency: $0.currency) } ?? "No price data")
                         .font((price == nil ? BindleFont.meta : BindleFont.body).monospacedDigit())
                         .foregroundStyle(price == nil ? BindleColor.secondaryInk : BindleColor.ink)

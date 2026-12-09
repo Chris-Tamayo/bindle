@@ -26,7 +26,16 @@ struct BinderDetailView: View {
     }
 
     private var store: BinderStore { BinderStore(context: context) }
-    private static let columns = Array(repeating: GridItem(.flexible(), spacing: BindleSpacing.sm, alignment: .top), count: 3)
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Three across; one at accessibility text sizes, where a third of the
+    /// width cuts page names and "7/9" to a few letters.
+    private var columns: [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: BindleSpacing.sm, alignment: .top),
+            count: typeSize.isAccessibilitySize ? 1 : 3
+        )
+    }
 
     var body: some View {
         let pages = binder.orderedPages
@@ -131,7 +140,7 @@ struct BinderDetailView: View {
     private func pagesSection(_ pages: [Page], readOnly: Bool) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.sm) {
             SectionTitle(title: "Pages", detail: "\(pages.count)")
-            LazyVGrid(columns: Self.columns, spacing: BindleSpacing.md) {
+            LazyVGrid(columns: columns, spacing: BindleSpacing.md) {
                 ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
                     NavigationLink(value: page) { BinderPageTile(page: page) }
                         .buttonStyle(.plain)
