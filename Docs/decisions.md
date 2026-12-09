@@ -145,6 +145,19 @@ applied in code plus anything decided during implementation.
 | Preferences | Language focus sets the card search's starting filter (English, Japanese or both). Interests are stored for later feed personalisation | Addendum L: a filter, not a lock-in. |
 | Sign-in prompts | Name the action ("Sign in to save this page.") and say local binders are kept and the upload is the user's choice | Addendum L. Matches how sync already works. |
 
+## v1.4 addendum: multi-select add and blank page (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Picker | One picker with Search, Owned, Wishlist and All cards tabs. Tap to select (numbered badge), the selection survives tab switches, one "Add N cards" commits the batch | Addendum A and I. |
+| States | Owned tab adds as owned, Wishlist as wanted, Search and All cards as wanted unless you already own that printing | Addendum I. |
+| Placement | Fills empty pockets in the order picked, starting at the pocket you tapped and wrapping; drag or rearrange afterwards | Addendum I: never place one card at a time. |
+| Too many picked | Asks: add the ones that fit, or put the rest on new pages in the same binder. Nothing is dropped silently | Addendum I. |
+| After adding | The picker stays open with the selection cleared; Done closes it | Addendum I. |
+| Replace card | Stays a single-card picker | Replacing is one card by definition. |
+| Blank page | Search cards, Pick from my Owned, Copy a page (opens Discover). Master set stays in Binders, since it makes a whole binder | Addendum I; master set is optional there. |
+| Recommended in the picker | Next step, its own PR | Keeps this change reviewable. |
+
 ## Open (owner)
 
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.

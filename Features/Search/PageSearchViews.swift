@@ -93,37 +93,35 @@ struct PageSearchResults: View {
     }
 }
 
-/// "Pages with this card" on card detail: exact printing or any of the species.
+/// "On public pages" on card detail: a row of small page previews, with
+/// "See all" for the full list and the exact-printing filter (redesign).
 struct PagesWithCardSection: View {
     let card: CardRef
     @Environment(\.discovery) private var discovery
     @Environment(\.analytics) private var analytics
     @State private var model: PageSearchModel?
-    @State private var exact = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            Text("Pages with this card")
-                .font(BindleFont.title)
-                .foregroundStyle(BindleColor.ink)
-            Picker("Match", selection: $exact) {
-                Text("Any \(SpeciesName.from(cardName: card.name))").tag(false)
-                Text("This exact printing").tag(true)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("On public pages")
+                    .font(.headline)
+                    .foregroundStyle(BindleColor.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                if case .loaded(let pages) = model?.phase, !pages.isEmpty {
+                    NavigationLink("See all") { PagesWithCardList(card: card) }
+                        .font(BindleFont.meta.weight(.medium))
+                        .accessibilityIdentifier("cardDetail.seeAllPages")
+                }
             }
-            .pickerStyle(.segmented)
             if let model {
                 results(model)
             }
         }
         .onAppear {
             guard model == nil else { return }
-            let model = PageSearchModel(discovery: discovery)
-            model.species = SpeciesName.from(cardName: card.name)
-            model.language = card.language
-            self.model = model
-        }
-        .onChange(of: exact) { _, exact in
-            model?.exactCardID = exact ? card.id : nil
+            self.model = PagesWithCardList.makeModel(for: card, discovery: discovery)
         }
         .task(id: model?.request) { await model?.run(debounce: .zero) }
         .onAppear { analytics.track(.cardPagesViewed, ["cardId": card.id]) }
@@ -134,10 +132,20 @@ struct PagesWithCardSection: View {
         switch model.phase {
         case .loaded(let pages) where !pages.isEmpty:
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: BindleSpacing.sm) {
-                    ForEach(pages) { page in
-                        NavigationLink(value: page) { PublicPageCell(page: page).frame(width: 160) }
-                            .buttonStyle(.plain)
+                HStack(alignment: .top, spacing: 10) {
+                    ForEach(pages.prefix(12)) { page in
+                        NavigationLink(value: page) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                PagePreview(grid: page.grid)
+                                Text(page.title)
+                                    .font(.caption2)
+                                    .foregroundStyle(BindleColor.secondaryInk)
+                                    .lineLimit(1)
+                            }
+                            .frame(width: 108)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(page.title), \(page.countsLabel)")
                     }
                 }
             }
@@ -151,6 +159,44 @@ struct PagesWithCardSection: View {
                 .foregroundStyle(BindleColor.secondaryInk)
         case .idle, .loading:
             ProgressView()
+        }
+    }
+}
+
+/// Every public page with this card's Pokémon, or this exact printing.
+struct PagesWithCardList: View {
+    let card: CardRef
+    @Environment(\.discovery) private var discovery
+    @State private var model: PageSearchModel?
+    @State private var exact = false
+
+    static func makeModel(for card: CardRef, discovery: any DiscoveryService) -> PageSearchModel {
+        let model = PageSearchModel(discovery: discovery)
+        model.species = SpeciesName.from(cardName: card.name)
+        model.language = card.language
+        return model
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Picker("Match", selection: $exact) {
+                Text("Any \(SpeciesName.from(cardName: card.name))").tag(false)
+                Text("This exact printing").tag(true)
+            }
+            .pickerStyle(.segmented)
+            .padding(BindleSpacing.sm)
+            if let model {
+                PageSearchResults(model: model)
+            }
+        }
+        .background(BindleColor.background)
+        .navigationTitle(card.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            if model == nil { model = Self.makeModel(for: card, discovery: discovery) }
+        }
+        .onChange(of: exact) { _, exact in
+            model?.exactCardID = exact ? card.id : nil
         }
     }
 }

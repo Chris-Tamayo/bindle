@@ -1,29 +1,52 @@
 import SwiftData
 import SwiftUI
 
-/// The page builder (PRD: Builder). Grid centered with generous gaps, card
-/// picker as a bottom sheet, one thin progress line, drag to move with
-/// tap-to-move always available.
+/// The binder page (PRD: Builder), redesigned to the minimalist mock: the
+/// grid on a white sheet, page dots to move through the binder, a progress
+/// line, and a floating bar with pockets per page, rearrange and Add card.
+/// Swipe sideways or tap a dot to change page.
 struct PageBuilderView: View {
+    let page: Page
+    @State private var current: Page?
+
+    var body: some View {
+        let shown = current ?? page
+        PageEditor(page: shown, pages: page.binder?.orderedPages ?? [page]) { current = $0 }
+            .id(shown.id)
+    }
+}
+
+private struct PageEditor: View {
     @Environment(\.modelContext) private var context
     @Environment(PriceStore.self) private var prices
     @Environment(ProStore.self) private var pro
     @Environment(\.analytics) private var analytics
     @Query private var allBinders: [Binder]
     @Bindable var page: Page
+    let pages: [Page]
+    let select: (Page) -> Void
 
     @State private var pickerTarget: PickerTarget?
     @State private var actionSlot: Int?
     @State private var moveSource: Int?
+    @State private var isRearranging = false
     @State private var pendingLayout: PageLayout?
     @State private var isRenaming = false
     @State private var isPublishing = false
     @State private var draftTitle = ""
     @State private var buyCard: CardRef?
 
-    private struct PickerTarget: Identifiable {
-        let index: Int
-        var id: Int { index }
+    /// Multi-select add into empty pockets, or replacing one card.
+    enum PickerTarget: Identifiable {
+        case add(start: Int, source: PickerSource)
+        case replace(Int)
+
+        var id: String {
+            switch self {
+            case .add(let start, let source): "add-\(start)-\(source.rawValue)"
+            case .replace(let index): "replace-\(index)"
+            }
+        }
     }
 
     var body: some View {
@@ -41,22 +64,47 @@ struct PageBuilderView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("builder.credit")
                 }
-                progressLine(grid.progress)
-                if let moveSource {
-                    moveBanner(from: moveSource)
+                if isRearranging || moveSource != nil {
+                    MoveBanner(source: moveSource) {
+                        moveSource = nil
+                        isRearranging = false
+                    }
                 }
                 gridView(grid)
+                if pages.count > 1 {
+                    PageDots(count: pages.count, selected: pageIndex) { select(pages[$0]) }
+                }
+                BuilderProgress(grid: grid)
+                if grid.cards.isEmpty && !isReadOnly {
+                    BlankPageStart { source in
+                        pickerTarget = .add(start: 0, source: source)
+                    }
+                }
             }
-            .padding(BindleSpacing.pageMargin)
+            .padding(.horizontal, BindleSpacing.md)
+            .padding(.top, BindleSpacing.sm)
+            .padding(.bottom, BindleSpacing.lg)
         }
+        .simultaneousGesture(swipeBetweenPages)
         .background(BindleColor.background)
-        .navigationTitle(page.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { if !isReadOnly { toolbar(grid) } }
-        .sheet(item: $pickerTarget) { target in
-            CardPickerSheet(cardsOnPage: Set(grid.cards.map(\.id))) { card in
-                update { $0.setCard(card, at: target.index) }
+        .toolbar { toolbar }
+        .safeAreaInset(edge: .bottom) {
+            if !isReadOnly {
+                // One row at every text size, like the tab bar.
+                BuilderBar(layout: grid.layout, canAdd: grid.openPocketCount > 0, isRearranging: isRearranging) { layout in
+                    requestLayout(layout, grid: grid)
+                } rearrange: {
+                    moveSource = nil
+                    isRearranging.toggle()
+                } addCard: {
+                    if let index = grid.slots.firstIndex(where: \.isEmpty) { pickerTarget = .add(start: index, source: .search) }
+                }
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
+        }
+        .sheet(item: $pickerTarget) { target in
+            picker(for: target, grid: grid)
         }
         .confirmationDialog(
             layoutWarning(grid),
@@ -79,48 +127,54 @@ struct PageBuilderView: View {
         }
     }
 
+}
+
+extension PageEditor {
     // MARK: Pieces
 
-    private func progressLine(_ progress: PageProgress) -> some View {
-        let value = prices.value(of: page.grid)
-        return VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            HStack {
-                Text(progress.label)
-                    .accessibilityIdentifier("builder.progress")
-                if let total = value.totalLabel {
-                    Text("· \(total)")
-                }
-                Spacer()
-                if let cost = value.costLabel {
-                    Text(cost).accessibilityIdentifier("builder.cost")
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            let heading = BuilderTitle(binderTitle: page.binder?.title, pageTitle: page.title,
+                                       index: pageIndex, count: pages.count)
+            VStack(spacing: 0) {
+                Text(heading.title)
+                    .font(.headline)
+                    .foregroundStyle(BindleColor.ink)
+                    .lineLimit(1)
+                if let subtitle = heading.subtitle {
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                        .lineLimit(1)
                 }
             }
-            .font(BindleFont.meta.monospacedDigit())
-            .foregroundStyle(BindleColor.secondaryInk)
-            if let note = value.coverageNote {
-                Text(note)
-                    .font(BindleFont.meta)
-                    .foregroundStyle(BindleColor.secondaryInk)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+        }
+        if !isReadOnly {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Button(page.isPublic ? "Published" : "Publish", systemImage: "globe") { isPublishing = true }
+                        .accessibilityIdentifier("builder.publish")
+                    Button("Rename page", systemImage: "pencil") {
+                        draftTitle = page.title
+                        isRenaming = true
+                    }
+                } label: {
+                    Text(page.isPublic ? "Published" : "Publish")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(BindleColor.ink)
+                        .padding(.horizontal, 14)
+                        .frame(height: 34)
+                        .background(Capsule().fill(BindleColor.hairline))
+                } primaryAction: {
+                    isPublishing = true
+                }
+                .accessibilityIdentifier("builder.options")
+                .accessibilityHint("Hold for rename")
             }
-            ProgressView(value: progress.fractionOwned)
-                .tint(BindleColor.accent)
-                .accessibilityHidden(true)
         }
-    }
-
-    private func moveBanner(from index: Int) -> some View {
-        HStack {
-            Text("Tap a pocket to move pocket \(index + 1) there")
-                .font(BindleFont.meta)
-                .foregroundStyle(BindleColor.ink)
-            Spacer()
-            Button("Cancel") { moveSource = nil }
-                .font(BindleFont.meta.weight(.semibold))
-                .frame(minHeight: BindleMetrics.minTapTarget)
-        }
-        .padding(.horizontal, BindleSpacing.sm)
-        .background(Capsule().fill(BindleColor.surface))
-        .overlay(Capsule().strokeBorder(BindleColor.hairline))
     }
 
     private func gridView(_ grid: PageGrid) -> some View {
@@ -134,6 +188,9 @@ struct PageBuilderView: View {
                 }
             }
         }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(BindleColor.surface))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(BindleColor.hairline))
         .frame(maxWidth: 520)
         .animation(.easeInOut(duration: 0.2), value: grid)
     }
@@ -161,28 +218,6 @@ struct PageBuilderView: View {
             }
     }
 
-    @ToolbarContentBuilder
-    private func toolbar(_ grid: PageGrid) -> some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
-            Menu {
-                Picker("Layout", selection: Binding(get: { grid.layout }, set: { requestLayout($0, grid: grid) })) {
-                    ForEach(PageLayout.allCases) { layout in
-                        Text(layout.title).tag(layout)
-                    }
-                }
-                Button(page.isPublic ? "Published" : "Publish", systemImage: "globe") { isPublishing = true }
-                    .accessibilityIdentifier("builder.publish")
-                Button("Rename page", systemImage: "pencil") {
-                    draftTitle = page.title
-                    isRenaming = true
-                }
-            } label: {
-                Label("Page options", systemImage: "ellipsis.circle")
-            }
-            .accessibilityIdentifier("builder.options")
-        }
-    }
-
     @ViewBuilder
     private func slotActions(_ index: Int, slot: Slot) -> some View {
         switch slot.state {
@@ -199,13 +234,30 @@ struct PageBuilderView: View {
         case .empty:
             EmptyView()
         }
-        Button("Replace card") { pickerTarget = PickerTarget(index: index) }
+        Button("Replace card") { pickerTarget = .replace(index) }
         Button("Move") { moveSource = index }
         Button("Clear pocket", role: .destructive) { update { $0.clear(at: index) } }
         Button("Cancel", role: .cancel) {}
     }
 
+}
+
+extension PageEditor {
     // MARK: Behavior
+
+    private var pageIndex: Int { pages.firstIndex(where: { $0.id == page.id }) ?? 0 }
+
+    /// Horizontal swipe on the page moves to the neighbouring page.
+    private var swipeBetweenPages: some Gesture {
+        DragGesture(minimumDistance: 40)
+            .onEnded { value in
+                let distance = value.translation.width
+                guard pages.count > 1, abs(distance) > 80, abs(distance) > abs(value.translation.height) * 2 else { return }
+                let next = pageIndex + (distance < 0 ? 1 : -1)
+                guard pages.indices.contains(next) else { return }
+                select(pages[next])
+            }
+    }
 
     /// Over the free limit after Pro lapsed: viewable, not editable.
     private var isReadOnly: Bool {
@@ -218,14 +270,52 @@ struct PageBuilderView: View {
         if let source = moveSource {
             update { $0.move(from: source, to: index) }
             moveSource = nil
+        } else if isRearranging, !slot.isEmpty {
+            moveSource = index
         } else if slot.isEmpty {
-            pickerTarget = PickerTarget(index: index)
+            pickerTarget = .add(start: index, source: .search)
         } else {
             actionSlot = index
         }
     }
 
+    @ViewBuilder
+    private func picker(for target: PickerTarget, grid: PageGrid) -> some View {
+        switch target {
+        case .replace(let index):
+            CardPickerSheet(cardsOnPage: Set(grid.cards.map(\.id))) { card in
+                update { $0.setCard(card, at: index) }
+            }
+        case .add(let start, let source):
+            MultiCardPicker(
+                openPockets: grid.openPocketCount,
+                cardsOnPage: Set(grid.cards.map(\.id)),
+                initialSource: source,
+                canAddPageForRest: page.binder != nil
+            ) { picks, newPageForRest in
+                add(picks, startingAt: start, newPageForRest: newPageForRest)
+            }
+        }
+    }
+
+    /// Fills empty pockets in selection order; what doesn't fit goes on a
+    /// new page in the same binder when the user chose that (PRD v1.4 I).
+    private func add(_ picks: [CardSelection.Pick], startingAt start: Int, newPageForRest: Bool) {
+        var leftover: [CardSelection.Pick] = []
+        update { leftover = $0.fill(with: picks, startingAt: start) }
+        guard newPageForRest, !leftover.isEmpty, let binder = page.binder else { return }
+        let store = BinderStore(context: context)
+        while !leftover.isEmpty {
+            let next = store.addPage(to: binder, layout: page.grid.layout)
+            var grid = next.grid
+            leftover = grid.fill(with: leftover)
+            next.grid = grid
+        }
+        store.persist()
+    }
+
     private func requestLayout(_ layout: PageLayout, grid: PageGrid) {
+        guard layout != grid.layout else { return }
         if grid.cardsLost(changingTo: layout) > 0 {
             pendingLayout = layout
         } else {

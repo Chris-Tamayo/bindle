@@ -26,9 +26,11 @@ final class WishlistUITests: XCTestCase {
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
         searchField.tap()
         searchField.typeText("Entei")
-        let result = app.buttons["card.neo3-6"]
+        let result = app.buttons["pick.neo3-6"]
         XCTAssertTrue(result.waitForExistence(timeout: 5))
         result.tap()
+        app.buttons["picker.add"].tap()
+        app.buttons["picker.done"].tap()
         XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
 
         app.tabBars.buttons["Wishlist"].tap()

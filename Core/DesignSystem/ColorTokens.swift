@@ -10,6 +10,8 @@ enum BindleColor {
     static let secondaryInk = Color(BindleHex.secondaryInk)
     static let hairline = Color(BindleHex.hairline)
     static let accent = Color(BindleHex.accent)
+    /// Quiet band behind hero art (card detail).
+    static let well = Color(BindleHex.well)
 }
 
 /// The raw light/dark values behind `BindleColor`, so contrast can be unit tested.
@@ -25,6 +27,7 @@ enum BindleHex {
     static let secondaryInk = HexPair(light: 0x575E6B, dark: 0x9CA3AF)
     static let hairline = HexPair(light: 0xE5E5E0, dark: 0x262626)
     static let accent = HexPair(light: 0x334155, dark: 0xCBD5E1)
+    static let well = HexPair(light: 0xF0EFEB, dark: 0x1A1A1A)
 }
 
 /// An RGB color parsed from a 24-bit hex value such as `0xFAFAF8`.
