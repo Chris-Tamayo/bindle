@@ -16,7 +16,16 @@ struct AllPagesView: View {
     @State private var filter = PageGallery.Filter()
     @State private var deleting: Page?
 
-    private static let columns = Array(repeating: GridItem(.flexible(), spacing: BindleSpacing.sm, alignment: .top), count: 3)
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Three across; one at accessibility text sizes, where a third of the
+    /// width cuts the page name and "1/9 · Binder" to a few letters.
+    private var columns: [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: BindleSpacing.sm, alignment: .top),
+            count: typeSize.isAccessibilitySize ? 1 : 3
+        )
+    }
 
     var body: some View {
         let items = pages.map(\.galleryItem)
@@ -38,7 +47,7 @@ struct AllPagesView: View {
                             .foregroundStyle(BindleColor.secondaryInk)
                             .padding(.top, BindleSpacing.xl)
                     }
-                    LazyVGrid(columns: Self.columns, spacing: BindleSpacing.md) {
+                    LazyVGrid(columns: columns, spacing: BindleSpacing.md) {
                         ForEach(shown) { item in
                             if let page = byID[item.id] { cell(item, page: page) }
                         }

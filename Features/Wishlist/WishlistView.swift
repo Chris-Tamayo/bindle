@@ -8,6 +8,7 @@ struct WishlistView: View {
     @Environment(\.modelContext) private var context
     @Environment(PriceStore.self) private var prices
     @Environment(\.analytics) private var analytics
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var pages: [Page]
     @Query(sort: \WishlistItem.createdAt, order: .reverse) private var items: [WishlistItem]
 
@@ -97,9 +98,9 @@ struct WishlistView: View {
                         row(entry)
                     }
                 } header: {
-                    HStack {
-                        Text(group.title).lineLimit(1)
-                        Spacer()
+                    stacking(spacing: BindleSpacing.xxs) {
+                        Text(group.title).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                        if !typeSize.isAccessibilitySize { Spacer() }
                         Text(group.totalLabel).monospacedDigit()
                     }
                 }
@@ -108,8 +109,17 @@ struct WishlistView: View {
         .scrollContentBackground(.hidden)
     }
 
+    /// Side by side normally; stacked at accessibility text sizes, where a
+    /// three-column row splits card names mid-word.
+    private func stacking(spacing: CGFloat, @ViewBuilder content: () -> some View) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
+            : AnyLayout(HStackLayout(spacing: spacing))
+        return layout(content)
+    }
+
     private func row(_ entry: WishlistEntry) -> some View {
-        HStack(spacing: BindleSpacing.sm) {
+        stacking(spacing: BindleSpacing.sm) {
             CardThumbnail(card: entry.card).frame(width: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.card.name)
@@ -118,12 +128,13 @@ struct WishlistView: View {
                 Text("\(entry.card.subtitle) · \(entry.card.language.shortLabel)")
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let page = entry.pageTitle {
                     Text(page).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
                 }
             }
-            Spacer()
-            VStack(alignment: .trailing, spacing: BindleSpacing.xxs) {
+            if !typeSize.isAccessibilitySize { Spacer() }
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: BindleSpacing.xxs) {
                 Text(prices.price(for: entry.card).map { Money.format($0.marketPrice) } ?? "No price data")
                     .font((prices.price(for: entry.card) == nil ? BindleFont.meta : BindleFont.body).monospacedDigit())
                     .foregroundStyle(prices.price(for: entry.card) == nil ? BindleColor.secondaryInk : BindleColor.ink)
@@ -203,12 +214,16 @@ struct WishlistView: View {
                         ForEach(WishlistPriceRange.allCases) { Text($0.title).tag($0) }
                     }
                 }
+                // Submenus, so each shows its name: inline, both lists read
+                // Set, Binder, Page with no title.
                 Picker("Group by", selection: $grouping) {
                     ForEach(WishlistGrouping.allCases) { Text($0.title).tag($0) }
                 }
+                .pickerStyle(.menu)
                 Picker("Sort", selection: $sort) {
                     ForEach(WishlistSort.allCases) { Text($0.title).tag($0) }
                 }
+                .pickerStyle(.menu)
                 ShareLink(item: Wishlist.checklist(groups, prices: prices.prices)) {
                     Label("Share checklist", systemImage: "square.and.arrow.up")
                 }
