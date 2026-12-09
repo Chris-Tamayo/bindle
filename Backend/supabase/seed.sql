@@ -1,0 +1,3 @@
+-- Local development seed data only. Never shipped to production.
+-- The owner's 50 curated seed pages (PRD Q8) are loaded in Phase 4 and must be
+-- labeled as seed content internally, with no fake likes, saves or accounts.

@@ -1,0 +1,26 @@
+included:
+  - App
+  - Features
+  - Core
+  - Tests
+excluded:
+  - DerivedData
+  - Backend
+line_length:
+  warning: 140
+  error: 200
+identifier_name:
+  excluded: [id, x, y, xs, sm, md, lg, xl]
+disabled_rules:
+  - trailing_comma
+opt_in_rules:
+  - empty_count
+  - first_where
+  - sorted_first_last
+custom_rules:
+  no_hardcoded_colors_in_features:
+    included: "Features/.*\\.swift"
+    name: "Use BindleColor tokens"
+    regex: "Color\\((red|white|hue|\\.sRGB)|Color\\.(red|blue|green|yellow|orange|purple|pink|black|white|gray)\\b"
+    message: "Feature views must use BindleColor tokens (PRD: Design system)."
+    severity: error

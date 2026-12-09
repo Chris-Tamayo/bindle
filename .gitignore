@@ -1,0 +1,27 @@
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# Local config and secrets (never commit real keys)
+Config/Secrets.xcconfig
+.env
+.env.*
+!.env.example
+
+# Supabase local state
+Backend/supabase/.branches/
+Backend/supabase/.temp/
+
+# macOS
+.DS_Store
