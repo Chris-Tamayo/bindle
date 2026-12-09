@@ -80,6 +80,7 @@ struct CardResultRow: View {
 struct CardSearchResults<Row: View>: View {
     @Bindable var model: CardSearchModel
     @ViewBuilder let row: (CardRef) -> Row
+    @Environment(\.analytics) private var analytics
 
     var body: some View {
         // ZStack, not Group: a Group would copy .task onto every branch.
@@ -113,7 +114,12 @@ struct CardSearchResults<Row: View>: View {
                 .listStyle(.plain)
             }
         }
-        .task(id: model.request) { await model.run() }
+        .task(id: model.request) {
+            await model.run()
+            // Counted once the debounce settles on a typed query.
+            guard !Task.isCancelled, !model.query.isEmpty else { return }
+            analytics.track(.cardSearched, ["query": String(model.query.prefix(60)), "language": model.language?.rawValue ?? "any"])
+        }
     }
 
     private var emptyMessage: String {

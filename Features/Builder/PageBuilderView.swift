@@ -8,6 +8,7 @@ struct PageBuilderView: View {
     @Environment(\.modelContext) private var context
     @Environment(PriceStore.self) private var prices
     @Environment(ProStore.self) private var pro
+    @Environment(\.analytics) private var analytics
     @Query private var allBinders: [Binder]
     @Bindable var page: Page
 
@@ -186,7 +187,10 @@ struct PageBuilderView: View {
     private func slotActions(_ index: Int, slot: Slot) -> some View {
         switch slot.state {
         case .wanted:
-            Button("Mark owned") { update { $0.markOwned(at: index) } }
+            Button("Mark owned") {
+                update { $0.markOwned(at: index) }
+                analytics.track(.slotMarkedOwned, ["from": page.sourcePageID == nil ? "builder" : "saved_copy"])
+            }
             if let card = slot.card {
                 Button("Buy this card") { buyCard = card }
             }

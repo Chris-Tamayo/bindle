@@ -12,6 +12,11 @@ it is built one phase at a time.
 
 ## Status
 
+**Phase 8 — beta hardening.** First-party analytics and MetricKit crash
+reports (opt out in Profile), an accessibility audit in the UI tests, feed
+image prefetching, and the TestFlight / App Store kit in
+`Docs/launch/app-store.md`.
+
 **Phase 7 — Bindle Pro, report and block, moderation.** Everything from
 Phases 1-6 (binders, page builder, card catalog, accounts and sync,
 publishing, search by card, shuffle feed, likes, saves with credit,

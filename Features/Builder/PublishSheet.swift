@@ -9,6 +9,7 @@ struct PublishSheet: View {
     @Environment(\.appConfiguration) private var configuration
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.analytics) private var analytics
 
     @State private var isWorking = false
     @State private var errorText: String?
@@ -107,7 +108,10 @@ struct PublishSheet: View {
                 }
                 page.isPublic = publish
                 BinderStore(context: context).persist()
-                if publish { dismiss() }
+                if publish {
+                    analytics.track(.pagePublished, ["layout": page.grid.layout.rawValue, "cards": "\(page.grid.cards.count)"])
+                    dismiss()
+                }
             } catch SupabaseError.message(let message) {
                 errorText = message
             } catch SupabaseError.offline {

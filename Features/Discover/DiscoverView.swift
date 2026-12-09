@@ -4,6 +4,7 @@ import SwiftUI
 /// (PRD: Shuffle feed, Per-screen design). Dark-first so card art pops.
 struct DiscoverView: View {
     @Environment(\.discovery) private var discovery
+    @Environment(\.analytics) private var analytics
     @State private var model: FeedModel?
 
     var body: some View {
@@ -18,6 +19,7 @@ struct DiscoverView: View {
         }
         .onAppear {
             if model == nil { model = FeedModel(discovery: discovery) }
+            analytics.track(.feedViewed)
         }
         .task(id: model == nil) { await model?.start() }
     }
@@ -57,7 +59,11 @@ struct DiscoverView: View {
                     ForEach(model.pages) { page in
                         FeedItemView(page: page)
                             .frame(width: proxy.size.width, height: proxy.size.height)
-                            .task { await model.loadMoreIfNeeded(current: page) }
+                            .task {
+                                analytics.track(.feedPageImpression, ["pageId": page.id.uuidString])
+                                await model.loadMoreIfNeeded(current: page)
+                                await ImagePrefetcher.prefetch(model.upcomingThumbnails(after: page))
+                            }
                     }
                 }
                 .scrollTargetLayout()
@@ -104,7 +110,8 @@ struct FeedItemView: View {
             Text(page.title)
                 .font(BindleFont.body.weight(.semibold))
                 .foregroundStyle(BindleColor.ink)
-            HStack(spacing: BindleSpacing.xs) {
+            // Stacked, not side by side, so nothing truncates at larger text sizes.
+            VStack(alignment: .leading, spacing: 2) {
                 if let username = page.creatorUsername, !page.isSeed {
                     NavigationLink(value: CreatorRoute(username: username)) {
                         Text("@\(username)").font(BindleFont.meta)

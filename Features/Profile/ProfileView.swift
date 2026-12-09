@@ -8,6 +8,7 @@ struct ProfileView: View {
     @Environment(SyncEngine.self) private var sync
     @Environment(\.appConfiguration) private var configuration
     @Environment(\.modelContext) private var context
+    @Environment(\.analytics) private var analytics
     @Query private var binders: [Binder]
 
     @State private var showUsername = false
@@ -40,6 +41,7 @@ struct ProfileView: View {
                     }
                 }
                 LegalSection()
+                UsageDataSection()
                 Section {
                     LabeledContent("Environment", value: configuration.environment.rawValue)
                 }
@@ -150,6 +152,7 @@ struct ProfileView: View {
         Task {
             do {
                 try await auth.deleteAccount()
+                await analytics.resetInstallID()
                 errorText = nil
             } catch SupabaseError.offline {
                 errorText = "You're offline. Connect and try again."

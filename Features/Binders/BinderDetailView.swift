@@ -5,6 +5,7 @@ import SwiftUI
 struct BinderDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(ProStore.self) private var pro
+    @Environment(\.analytics) private var analytics
     @Query private var allBinders: [Binder]
     @Bindable var binder: Binder
 
@@ -25,7 +26,7 @@ struct BinderDetailView: View {
                     title: "No pages yet",
                     message: "Add a page and start filling pockets.",
                     actionTitle: "Add page"
-                ) { store.addPage(to: binder) }
+                ) { addPage() }
             } else {
                 List {
                     if readOnly {
@@ -61,7 +62,7 @@ struct BinderDetailView: View {
         .toolbar {
             if !readOnly {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Add page", systemImage: "plus") { store.addPage(to: binder) }
+                    Button("Add page", systemImage: "plus") { addPage() }
                         .accessibilityIdentifier("binder.addPage")
                 }
             }
@@ -87,6 +88,11 @@ struct BinderDetailView: View {
         } message: { _ in
             Text("This can't be undone.")
         }
+    }
+
+    private func addPage() {
+        store.addPage(to: binder)
+        analytics.track(.pageCreated)
     }
 
     @ViewBuilder
@@ -128,6 +134,7 @@ private struct PageRow: View {
 struct CompleteSetHeader: View {
     let binder: Binder
     @Environment(PriceStore.self) private var prices
+    @Environment(\.analytics) private var analytics
 
     var body: some View {
         let grids = binder.pages.map(\.grid)
@@ -152,6 +159,9 @@ struct CompleteSetHeader: View {
                 .foregroundStyle(BindleColor.secondaryInk)
         }
         .padding(.vertical, BindleSpacing.xs)
-        .task(id: binder.id) { await prices.load(grids.flatMap(\.cards)) }
+        .task(id: binder.id) {
+            analytics.track(.costToCompleteViewed, ["set": binder.completeSetID ?? ""])
+            await prices.load(grids.flatMap(\.cards))
+        }
     }
 }

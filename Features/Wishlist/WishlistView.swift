@@ -7,6 +7,7 @@ import SwiftUI
 struct WishlistView: View {
     @Environment(\.modelContext) private var context
     @Environment(PriceStore.self) private var prices
+    @Environment(\.analytics) private var analytics
     @Query private var pages: [Page]
     @Query(sort: \WishlistItem.createdAt, order: .reverse) private var items: [WishlistItem]
 
@@ -50,6 +51,7 @@ struct WishlistView: View {
                 obtainedActions(entry)
             }
             .task(id: entries.map(\.card.id)) { await prices.load(entries.map(\.card)) }
+            .onAppear { analytics.track(.wishlistViewed, ["entries": "\(entries.count)"]) }
         }
     }
 
@@ -126,12 +128,16 @@ struct WishlistView: View {
         case .slot:
             Button(entry.pageTitle.map { "Mark owned on \($0)" } ?? "Mark owned on this page") {
                 actions.markObtained(entry, everywhere: false)
+                analytics.track(.slotMarkedOwned, ["from": "wishlist"])
             }
         case .standalone:
             Button("Remove from wishlist") { actions.markObtained(entry, everywhere: false) }
         }
         if matches > 1 || (matches == 1 && entry.pageTitle == nil) {
-            Button("Mark all \(matches) matching pockets owned") { actions.markObtained(entry, everywhere: true) }
+            Button("Mark all \(matches) matching pockets owned") {
+                actions.markObtained(entry, everywhere: true)
+                analytics.track(.slotMarkedOwned, ["from": "wishlist", "count": "\(matches)"])
+            }
         }
         Button("Buy this card") { buying = entry.card }
         Button("Cancel", role: .cancel) {}

@@ -32,23 +32,35 @@ struct EmptyStateView: View {
     var action: (() -> Void)?
 
     var body: some View {
+        // Centered when it fits; scrolls at large Dynamic Type sizes so the
+        // text never runs under the navigation title or the tab bar.
+        ViewThatFits(in: .vertical) {
+            content.frame(maxWidth: .infinity, maxHeight: .infinity)
+            ScrollView { content.frame(maxWidth: .infinity) }
+        }
+        .background(BindleColor.background)
+    }
+
+    private var content: some View {
         VStack(spacing: BindleSpacing.sm) {
             Text(title)
                 .font(BindleFont.title)
                 .foregroundStyle(BindleColor.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Text(message)
                 .font(BindleFont.body)
                 .foregroundStyle(BindleColor.secondaryInk)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
                     .buttonStyle(PillButtonStyle())
+                    .accessibilityIdentifier("emptyState.action")
                     .padding(.top, BindleSpacing.xs)
             }
         }
         .padding(BindleSpacing.pageMargin)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(BindleColor.background)
     }
 }
 

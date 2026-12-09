@@ -97,6 +97,7 @@ struct PageSearchResults: View {
 struct PagesWithCardSection: View {
     let card: CardRef
     @Environment(\.discovery) private var discovery
+    @Environment(\.analytics) private var analytics
     @State private var model: PageSearchModel?
     @State private var exact = false
 
@@ -125,6 +126,7 @@ struct PagesWithCardSection: View {
             model?.exactCardID = exact ? card.id : nil
         }
         .task(id: model?.request) { await model?.run(debounce: .zero) }
+        .onAppear { analytics.track(.cardPagesViewed, ["cardId": card.id]) }
     }
 
     @ViewBuilder

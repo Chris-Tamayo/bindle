@@ -6,6 +6,7 @@ import SwiftUI
 struct BindersView: View {
     @Environment(\.modelContext) private var context
     @Environment(ProStore.self) private var pro
+    @Environment(\.analytics) private var analytics
     @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder)
     private var binders: [Binder]
 
@@ -51,7 +52,10 @@ struct BindersView: View {
             }
             .sheet(isPresented: $showPaywall) { PaywallView() }
             .sheet(isPresented: $isCreatingCompleteSet) {
-                CompleteSetSheet { binder in path.append(binder) }
+                CompleteSetSheet { binder in
+                    analytics.track(.completeSetCreated, ["cards": "\(binder.completeSetCardCount ?? 0)"])
+                    path.append(binder)
+                }
             }
             .alert("New binder", isPresented: $isCreating) {
                 TextField("Title", text: $draftTitle)
@@ -91,7 +95,7 @@ struct BindersView: View {
                 message: "Plan a 4, 9 or 12-pocket page. No account needed.",
                 actionTitle: "New binder"
             ) { startCreate() }
-            .frame(maxHeight: 240)
+            .fixedSize(horizontal: false, vertical: true)
             Spacer()
         }
     }
@@ -137,6 +141,8 @@ struct BindersView: View {
     private func create() {
         let binder = store.createBinder(title: draftTitle)
         let page = store.addPage(to: binder)
+        analytics.track(.binderCreated, ["count": "\(binders.count)"])
+        analytics.track(.pageCreated)
         path.append(binder)
         path.append(page)
     }

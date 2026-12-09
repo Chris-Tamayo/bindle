@@ -12,6 +12,7 @@ struct SaveToBinderSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(ProStore.self) private var pro
+    @Environment(\.analytics) private var analytics
     @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder)
     private var allBinders: [Binder]
 
@@ -85,6 +86,7 @@ struct SaveToBinderSheet: View {
                         }
                         let binder = BinderStore(context: context).createBinder(title: newBinderTitle, layout: model.page.grid.layout)
                         newBinderTitle = ""
+                        analytics.track(.binderCreated, ["from": "save"])
                         save(into: binder)
                     }
                     .disabled(newBinderTitle.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -109,7 +111,10 @@ struct SaveToBinderSheet: View {
             do {
                 let saved = try await PageSaver(context: context, social: social)
                     .save(model.page, into: binder, isOwnPage: isOwnPage)
-                if let result = saved.result { model.recordSave(result) }
+                if let result = saved.result {
+                    model.recordSave(result)
+                    analytics.track(.pageSaved, ["pageId": model.page.id.uuidString, "counted": "\(result.counted)"])
+                }
                 outcome = saved
             } catch {
                 errorText = PageSocialModel.message(for: error, doing: "save this page")

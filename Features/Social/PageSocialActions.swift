@@ -10,6 +10,7 @@ struct PageSocialActions: View {
 
     @Environment(AuthService.self) private var auth
     @Environment(\.social) private var social
+    @Environment(\.analytics) private var analytics
     @State private var model: PageSocialModel?
     @State private var pending: Action?
     @State private var signInPrompt: Action?
@@ -130,7 +131,12 @@ struct PageSocialActions: View {
 
     private func perform(_ action: Action) {
         switch action {
-        case .like: Task { await model?.toggleLike() }
+        case .like:
+            Task {
+                guard let model else { return }
+                await model.toggleLike()
+                if model.liked, model.errorText == nil { analytics.track(.pageLiked, ["pageId": model.page.id.uuidString]) }
+            }
         case .save: showSave = true
         }
     }

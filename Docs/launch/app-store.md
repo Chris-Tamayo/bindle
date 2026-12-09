@@ -1,0 +1,112 @@
+# TestFlight and App Store launch kit
+
+Everything needed to submit Bindle, in the order you'll need it. Items marked
+**Owner** need Chris; the rest is in the repo already.
+
+## 1. App Store Connect setup (Owner)
+
+- [x] App record: "Bindle: TCG Binder Pages", bundle ID `com.tamagostudio.bindle`.
+- [ ] Subscription group "Bindle Pro" with one auto-renewable subscription:
+  - Product ID `com.tamagostudio.bindle.pro.monthly` (must match exactly)
+  - Duration 1 month, price $4.99 (Tier for USD 4.99), no introductory offer
+  - Display name "Bindle Pro", description "Unlimited binders and pages."
+  - Review screenshot: the paywall sheet (see section 4)
+- [ ] Paid Applications agreement, tax and banking signed (subscriptions don't load without it).
+- [ ] Privacy policy URL, terms URL and support URL (also set `BINDLE_PRIVACY_URL`, `BINDLE_TERMS_URL`, `BINDLE_SUPPORT_EMAIL` in `Config/Release.xcconfig`).
+- [ ] TestFlight: add internal testers, then an external group (needs Beta App Review).
+
+## 2. Metadata
+
+**Name:** Bindle: TCG Binder Pages (30 max)
+
+**Subtitle:** Plan pages, track your cards (29)
+
+**Promotional text:** Browse binder pages from other collectors, save the ones you love, and fill them in card by card.
+
+**Keywords:** binder,tcg,cards,collection,tracker,wishlist,master set,pocket,page,planner,collector,japanese (100 max, no trademarks)
+
+**Description:**
+
+> Bindle is a binder-page planner for trading card collectors.
+>
+> PLAN PAGES
+> Lay out 4, 9 or 12-pocket pages with real card art. Mark each pocket owned or wanted, and watch the page fill in.
+>
+> DISCOVER
+> Swipe through pages other collectors have published. Search by a card to see every page that uses it. Save a page to your binder and every card starts as wanted.
+>
+> TRACK WHAT'S MISSING
+> Your wishlist is built from every wanted pocket. See market prices, the cost to finish a page, and links to buy a single card.
+>
+> MASTER SETS
+> Generate a binder for a whole set in set order, English or Japanese.
+>
+> FREE AND PRO
+> Make up to 3 binders free, forever. Bindle Pro ($4.99/month) unlocks unlimited binders. Discover, search, likes and saves are always free.
+>
+> Bindle is an unofficial fan app. It is not affiliated with, endorsed by, or sponsored by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.
+
+**Category:** Reference (primary), Lifestyle (secondary). Age rating: 4+ with "Infrequent/Mild" none; user-generated content is moderated (report, block, auto-hold, admin queue).
+
+## 3. App Privacy (nutrition labels)
+
+These match what the app actually sends (see `Backend/supabase/migrations/*analytics*` and `Core/Analytics`). No tracking: no ad SDKs, no data shared with data brokers, so **"Data used to track you": none** and no App Tracking Transparency prompt.
+
+| Data type | Collected | Linked to user | Purpose |
+|---|---|---|---|
+| Contact Info › Email address | Yes, only if the user signs in (Apple may relay a private address) | Yes | App functionality (account) |
+| Identifiers › User ID | Yes, when signed in | Yes | App functionality, Analytics |
+| User Content › Other user content (binders, pages, titles, tags, reports) | Yes, when signed in and syncing or publishing | Yes | App functionality |
+| Usage Data › Product interaction | Yes, unless turned off in Profile › Share usage data | Yes when signed in, otherwise a random install ID | Analytics |
+| Diagnostics › Crash data, Performance data | Yes (MetricKit crash and hang reports), unless turned off | Yes when signed in | App functionality |
+
+Not collected: name, phone, address, location, contacts, photos, browsing or search history outside the app, payment info (Apple handles purchases), device ID / IDFA.
+
+Deletion: Profile › Delete account removes the account and every row tied to it (binders, pages, likes, saves, reports filed, analytics events, crash reports). The app then starts a new install ID.
+
+## 4. Screenshots
+
+6.9" (1320×2868) and 6.5" sets, 3–6 each. Use real card art from TCGdex only inside binder pages; **no official logos, the Poké Ball, the Pokémon wordmark, or character art outside a card**.
+
+1. Discover feed on a full 9-pocket page — "Find binder pages worth copying"
+2. Builder with a half-filled page (owned and wanted) — "Plan every pocket"
+3. Card search → pages with this card — "Search by the card you want"
+4. Wishlist with prices and cost to complete — "Know what's missing and what it costs"
+5. Master set binder header — "Build a master set, in order"
+6. (Optional) Japanese set — "English and Japanese"
+
+Capture from the simulator with sample data after signing in to a seeded account; set the status bar with `xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100`.
+
+## 5. App Review notes
+
+> Bindle is a planner for physical trading card binders. Accounts are optional; everything except publishing, likes, saves and sync works signed out.
+>
+> Sign in: use Sign in with Apple with any Apple ID, or the demo account below (Owner: create one and fill in).
+>
+> Subscription: Bindle Pro ($4.99/month) is offered only when the user creates a 4th binder (Binders › + three times, then + again). The paywall shows price, renewal terms, Restore and Close, and links to Terms and Privacy.
+>
+> User-generated content: published pages can be reported (… menu on any page or profile), users can be blocked, pages with 3 reports are hidden automatically, and moderators review a queue within 24 hours. Community rules are in Profile › Community rules. Publishing rejects profanity in titles, descriptions and tags.
+>
+> Card images and data come from TCGdex (an open card database). Bindle is an unofficial fan app with a disclaimer on the Profile screen and in the description.
+>
+> Account deletion: Profile › Delete account.
+
+## 6. Before each TestFlight build
+
+- [ ] `CFBundleShortVersionString` / `CFBundleVersion` bumped in `project.yml`
+- [ ] `Config/Release.xcconfig` points at the hosted project with the publishable key; legal URLs set
+- [ ] All migrations on `main` applied to the hosted project (`supabase migration list` shows none pending)
+- [ ] CI green on `main`; unit, UI and accessibility-audit tests pass locally
+- [ ] Archive with the Release configuration, upload from Xcode Organizer
+- [ ] What to Test: the discover → save → mark owned → publish loop (PRD Phase 8 acceptance)
+
+## 7. Beta checklist (PRD Phase 8 acceptance)
+
+A tester with no help from us can:
+
+1. Find a page in Discover or by searching a card.
+2. Save it to a binder (signing in when asked).
+3. Mark cards they own in the saved copy.
+4. Build and publish a page of their own.
+
+Track it with `select public.product_metrics();` as an admin: `saveRate` is the 90-day gate metric (PRD Q5).
