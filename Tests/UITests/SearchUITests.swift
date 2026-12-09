@@ -29,7 +29,6 @@ final class SearchUITests: XCTestCase {
         app.launch()
 
         app.tabBars.buttons["Search"].tap()
-        app.buttons["Cards"].tap()
         let skeleton = app.descendants(matching: .any)["skeleton"]
         XCTAssertTrue(skeleton.waitForExistence(timeout: 3), "a skeleton shows while cards load")
         XCTAssertEqual(skeleton.label, "Loading cards")
