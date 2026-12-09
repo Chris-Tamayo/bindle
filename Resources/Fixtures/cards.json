@@ -1,0 +1,335 @@
+[
+ {
+  "id": "base1-4",
+  "name": "Charizard",
+  "setName": "Base Set",
+  "number": "4",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/base/base1/4"
+ },
+ {
+  "id": "base1-2",
+  "name": "Blastoise",
+  "setName": "Base Set",
+  "number": "2",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/base/base1/2"
+ },
+ {
+  "id": "base1-15",
+  "name": "Venusaur",
+  "setName": "Base Set",
+  "number": "15",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/base/base1/15"
+ },
+ {
+  "id": "base1-10",
+  "name": "Mewtwo",
+  "setName": "Base Set",
+  "number": "10",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/base/base1/10"
+ },
+ {
+  "id": "base1-58",
+  "name": "Pikachu",
+  "setName": "Base Set",
+  "number": "58",
+  "language": "en",
+  "rarity": "Common",
+  "imageBase": "https://assets.tcgdex.net/en/base/base1/58"
+ },
+ {
+  "id": "base1-44",
+  "name": "Bulbasaur",
+  "setName": "Base Set",
+  "number": "44",
+  "language": "en",
+  "rarity": "Common",
+  "imageBase": "https://assets.tcgdex.net/en/base/base1/44"
+ },
+ {
+  "id": "base1-63",
+  "name": "Squirtle",
+  "setName": "Base Set",
+  "number": "63",
+  "language": "en",
+  "rarity": "Common",
+  "imageBase": "https://assets.tcgdex.net/en/base/base1/63"
+ },
+ {
+  "id": "base1-46",
+  "name": "Charmander",
+  "setName": "Base Set",
+  "number": "46",
+  "language": "en",
+  "rarity": "Common",
+  "imageBase": "https://assets.tcgdex.net/en/base/base1/46"
+ },
+ {
+  "id": "base1-6",
+  "name": "Gyarados",
+  "setName": "Base Set",
+  "number": "6",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/base/base1/6"
+ },
+ {
+  "id": "base2-11",
+  "name": "Snorlax",
+  "setName": "Jungle",
+  "number": "11",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/base/base2/11"
+ },
+ {
+  "id": "base2-51",
+  "name": "Eevee",
+  "setName": "Jungle",
+  "number": "51",
+  "language": "en",
+  "rarity": "Common",
+  "imageBase": "https://assets.tcgdex.net/en/base/base2/51"
+ },
+ {
+  "id": "base2-12",
+  "name": "Vaporeon",
+  "setName": "Jungle",
+  "number": "12",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/base/base2/12"
+ },
+ {
+  "id": "base2-4",
+  "name": "Jolteon",
+  "setName": "Jungle",
+  "number": "4",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/base/base2/4"
+ },
+ {
+  "id": "base2-3",
+  "name": "Flareon",
+  "setName": "Jungle",
+  "number": "3",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/base/base2/3"
+ },
+ {
+  "id": "base3-5",
+  "name": "Gengar",
+  "setName": "Fossil",
+  "number": "5",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/base/base3/5"
+ },
+ {
+  "id": "base3-4",
+  "name": "Dragonite",
+  "setName": "Fossil",
+  "number": "4",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/base/base3/4"
+ },
+ {
+  "id": "neo1-9",
+  "name": "Lugia",
+  "setName": "Neo Genesis",
+  "number": "9",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/neo/neo1/9"
+ },
+ {
+  "id": "neo3-6",
+  "name": "Entei",
+  "setName": "Neo Revelation",
+  "number": "6",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/neo/neo3/6"
+ },
+ {
+  "id": "neo2-13",
+  "name": "Umbreon",
+  "setName": "Neo Discovery",
+  "number": "13",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/neo/neo2/13"
+ },
+ {
+  "id": "neo2-1",
+  "name": "Espeon",
+  "setName": "Neo Discovery",
+  "number": "1",
+  "language": "en",
+  "rarity": "Rare Holo",
+  "imageBase": "https://assets.tcgdex.net/en/neo/neo2/1"
+ },
+ {
+  "id": "swsh9-022",
+  "name": "Entei V",
+  "setName": "Brilliant Stars",
+  "number": "22",
+  "language": "en",
+  "rarity": "Rare Holo V",
+  "imageBase": "https://assets.tcgdex.net/en/swsh/swsh9/022"
+ },
+ {
+  "id": "swsh7-110",
+  "name": "Rayquaza V",
+  "setName": "Evolving Skies",
+  "number": "110",
+  "language": "en",
+  "rarity": "Rare Holo V",
+  "imageBase": "https://assets.tcgdex.net/en/swsh/swsh7/110"
+ },
+ {
+  "id": "swsh7-94",
+  "name": "Umbreon V",
+  "setName": "Evolving Skies",
+  "number": "94",
+  "language": "en",
+  "rarity": "Rare Holo V",
+  "imageBase": "https://assets.tcgdex.net/en/swsh/swsh7/94"
+ },
+ {
+  "id": "swsh7-74",
+  "name": "Sylveon V",
+  "setName": "Evolving Skies",
+  "number": "74",
+  "language": "en",
+  "rarity": "Rare Holo V",
+  "imageBase": "https://assets.tcgdex.net/en/swsh/swsh7/74"
+ },
+ {
+  "id": "sv03.5-006",
+  "name": "Charizard ex",
+  "setName": "151",
+  "number": "6",
+  "language": "en",
+  "rarity": "Double Rare",
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/006"
+ },
+ {
+  "id": "sv03.5-025",
+  "name": "Pikachu",
+  "setName": "151",
+  "number": "25",
+  "language": "en",
+  "rarity": "Common",
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/025"
+ },
+ {
+  "id": "sv03.5-151",
+  "name": "Mew ex",
+  "setName": "151",
+  "number": "151",
+  "language": "en",
+  "rarity": "Double Rare",
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/151"
+ },
+ {
+  "id": "sv03.5-054",
+  "name": "Psyduck",
+  "setName": "151",
+  "number": "54",
+  "language": "en",
+  "rarity": "Common",
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/054"
+ },
+ {
+  "id": "sv03.5-133",
+  "name": "Eevee",
+  "setName": "151",
+  "number": "133",
+  "language": "en",
+  "rarity": "Common",
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/133"
+ },
+ {
+  "id": "sv03.5-001",
+  "name": "Bulbasaur",
+  "setName": "151",
+  "number": "1",
+  "language": "en",
+  "rarity": "Common",
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/001"
+ },
+ {
+  "id": "sv03.5-150",
+  "name": "Mewtwo",
+  "setName": "151",
+  "number": "150",
+  "language": "en",
+  "rarity": "Rare",
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/150"
+ },
+ {
+  "id": "sv03.5-094",
+  "name": "Gengar",
+  "setName": "151",
+  "number": "94",
+  "language": "en",
+  "rarity": "Rare",
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/094"
+ },
+ {
+  "id": "SV2a-006",
+  "name": "リザードンex",
+  "setName": "ポケモンカード151",
+  "number": "006",
+  "language": "ja",
+  "rarity": "RR",
+  "imageBase": "https://assets.tcgdex.net/ja/SV/SV2a/006"
+ },
+ {
+  "id": "SV2a-025",
+  "name": "ピカチュウ",
+  "setName": "ポケモンカード151",
+  "number": "025",
+  "language": "ja",
+  "rarity": "C",
+  "imageBase": "https://assets.tcgdex.net/ja/SV/SV2a/025"
+ },
+ {
+  "id": "SV2a-151",
+  "name": "ミュウex",
+  "setName": "ポケモンカード151",
+  "number": "151",
+  "language": "ja",
+  "rarity": "RR",
+  "imageBase": "https://assets.tcgdex.net/ja/SV/SV2a/151"
+ },
+ {
+  "id": "SV2a-133",
+  "name": "イーブイ",
+  "setName": "ポケモンカード151",
+  "number": "133",
+  "language": "ja",
+  "rarity": "C",
+  "imageBase": "https://assets.tcgdex.net/ja/SV/SV2a/133"
+ },
+ {
+  "id": "SV2a-054",
+  "name": "コダック",
+  "setName": "ポケモンカード151",
+  "number": "054",
+  "language": "ja",
+  "rarity": "C",
+  "imageBase": "https://assets.tcgdex.net/ja/SV/SV2a/054"
+ }
+]

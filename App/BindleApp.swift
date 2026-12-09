@@ -1,8 +1,11 @@
+import SwiftData
 import SwiftUI
 
 @main
 struct BindleApp: App {
     private let configuration = AppConfiguration.current
+    /// UI tests launch with `-ui-testing` to get a fresh in-memory store.
+    private let isUITesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
 
     var body: some Scene {
         WindowGroup {
@@ -10,6 +13,7 @@ struct BindleApp: App {
                 .environment(\.appConfiguration, configuration)
                 .tint(BindleColor.accent)
         }
+        .modelContainer(for: [Binder.self, Page.self], inMemory: isUITesting)
     }
 }
 

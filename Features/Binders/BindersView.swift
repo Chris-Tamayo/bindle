@@ -1,24 +1,148 @@
+import SwiftData
 import SwiftUI
 
-/// Phase 0 placeholder. The local builder arrives in Phase 1.
+/// The Binders tab: a simple list of binders with progress. No shelf, cover
+/// or spine metaphor (PRD: Per-screen design).
 struct BindersView: View {
+    @Environment(\.modelContext) private var context
+    @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder)
+    private var binders: [Binder]
+
+    @State private var isCreating = false
+    @State private var draftTitle = ""
+    @State private var renaming: Binder?
+    @State private var deleting: Binder?
+    @State private var path = NavigationPath()
+
+    private var store: BinderStore { BinderStore(context: context) }
+
     var body: some View {
-        NavigationStack {
-            VStack(spacing: BindleSpacing.md) {
-                GridMark(size: 72)
-                EmptyStateView(
-                    title: "Start your first binder",
-                    message: "Plan a 4, 9 or 12-pocket page. No account needed."
-                )
-                .frame(maxHeight: 200)
+        NavigationStack(path: $path) {
+            Group {
+                if binders.isEmpty {
+                    emptyState
+                } else {
+                    list
+                }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(BindleColor.background)
             .navigationTitle("Binders")
+            .navigationDestination(for: Binder.self) { BinderDetailView(binder: $0) }
+            .navigationDestination(for: Page.self) { PageBuilderView(page: $0) }
+            .toolbar {
+                if !binders.isEmpty {
+                    ToolbarItem(placement: .topBarLeading) { EditButton() }
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button("New binder", systemImage: "plus") { startCreate() }
+                        .accessibilityIdentifier("binders.new")
+                }
+            }
+            .alert("New binder", isPresented: $isCreating) {
+                TextField("Title", text: $draftTitle)
+                    .accessibilityIdentifier("binders.titleField")
+                Button("Create") { create() }
+                Button("Cancel", role: .cancel) {}
+            }
+            .alert("Rename binder", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+                TextField("Title", text: $draftTitle)
+                Button("Save") {
+                    if let renaming { store.rename(renaming, to: draftTitle) }
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+            .confirmationDialog(
+                "Delete \u{201C}\(deleting?.title ?? "")\u{201D}?",
+                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                titleVisibility: .visible,
+                presenting: deleting
+            ) { binder in
+                Button("Delete binder and \(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s")", role: .destructive) {
+                    store.delete(binder)
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                Text("All pages in this binder will be deleted. This can't be undone.")
+            }
         }
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: BindleSpacing.md) {
+            Spacer()
+            GridMark(size: 72)
+            EmptyStateView(
+                title: "Start your first binder",
+                message: "Plan a 4, 9 or 12-pocket page. No account needed.",
+                actionTitle: "New binder"
+            ) { startCreate() }
+            .frame(maxHeight: 240)
+            Spacer()
+        }
+    }
+
+    private var list: some View {
+        List {
+            ForEach(binders) { binder in
+                NavigationLink(value: binder) {
+                    BinderRow(binder: binder)
+                }
+                .contextMenu {
+                    Button("Rename", systemImage: "pencil") {
+                        draftTitle = binder.title
+                        renaming = binder
+                    }
+                    Button("Delete", systemImage: "trash", role: .destructive) { deleting = binder }
+                }
+                .swipeActions {
+                    Button("Delete", systemImage: "trash", role: .destructive) { deleting = binder }
+                }
+            }
+            .onMove { source, destination in
+                BinderStore.reorder(binders, from: source, to: destination) { $0.sortOrder = $1 }
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+    }
+
+    private func startCreate() {
+        draftTitle = ""
+        isCreating = true
+    }
+
+    private func create() {
+        let binder = store.createBinder(title: draftTitle)
+        let page = store.addPage(to: binder)
+        path.append(binder)
+        path.append(page)
+    }
+}
+
+private struct BinderRow: View {
+    let binder: Binder
+
+    var body: some View {
+        HStack(spacing: BindleSpacing.sm) {
+            if let first = binder.orderedPages.first {
+                PagePreview(grid: first.grid).frame(width: 56)
+            } else {
+                GridMark(size: 44).frame(width: 56)
+            }
+            VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
+                Text(binder.title)
+                    .font(BindleFont.body.weight(.semibold))
+                    .foregroundStyle(BindleColor.ink)
+                Text("\(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s") · \(binder.progress.label)")
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+            }
+        }
+        .padding(.vertical, BindleSpacing.xxs)
     }
 }
 
 #Preview {
     BindersView()
+        .modelContainer(for: [Binder.self, Page.self], inMemory: true)
 }
