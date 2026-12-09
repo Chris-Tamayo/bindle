@@ -169,12 +169,15 @@ struct MultiCardPicker: View {
         HStack(spacing: BindleSpacing.sm) {
             Button("Done") { dismiss() }
                 .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .fixedSize()
                 .frame(minHeight: BindleMetrics.minTapTarget)
                 .accessibilityIdentifier("picker.done")
             VStack(alignment: .leading, spacing: 2) {
                 Text(selection.isEmpty ? "Tap cards to select" : "\(selection.count) selected")
                     .font(BindleFont.meta.weight(.semibold))
                     .foregroundStyle(BindleColor.ink)
+                    .lineLimit(2)
                     .accessibilityIdentifier("picker.count")
                 if let addedNote {
                     Text(addedNote)
@@ -186,6 +189,8 @@ struct MultiCardPicker: View {
             Spacer(minLength: 0)
             Button(selection.isEmpty ? "Add" : selection.addLabel) { add() }
                 .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .fixedSize()
                 .foregroundStyle(BindleColor.background)
                 .padding(.horizontal, 18)
                 .frame(minHeight: 48)
@@ -196,6 +201,9 @@ struct MultiCardPicker: View {
         }
         .padding(.horizontal, BindleSpacing.md)
         .padding(.vertical, BindleSpacing.xs)
+        // Same cap as the builder's bar: at accessibility sizes the bar would
+        // otherwise break "Done" and "Add" mid-word and cover half the list.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(.regularMaterial)
     }
 
