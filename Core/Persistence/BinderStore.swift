@@ -52,11 +52,11 @@ struct BinderStore {
     /// A master set: one binder, pages in set order, every card wanted
     /// (PRD: Master sets). Japanese sets are their own sets, never translations.
     @discardableResult
-    func createMasterSet(_ set: CardSetSummary, cards: [CardRef], layout: PageLayout = .pocket9) -> Binder {
+    func createCompleteSet(_ set: CardSetSummary, cards: [CardRef], layout: PageLayout = .pocket9) -> Binder {
         let binder = createBinder(title: "\(set.name) master set", layout: layout)
         binder.languageFocusRaw = set.language.rawValue
-        binder.masterSetID = set.id
-        binder.masterSetCardCount = cards.count
+        binder.completeSetID = set.id
+        binder.completeSetCardCount = cards.count
         let ordered = cards.sorted(by: CardRef.setOrder)
         for (pageIndex, start) in stride(from: 0, to: ordered.count, by: layout.capacity).enumerated() {
             let chunk = ordered[start..<min(start + layout.capacity, ordered.count)]

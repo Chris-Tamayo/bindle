@@ -246,14 +246,14 @@ final class WishlistActionsTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<WishlistItem>()), 0)
     }
 
-    func testMasterSetPagesInSetOrderAllWanted() throws {
+    func testCompleteSetPagesInSetOrderAllWanted() throws {
         let set = CardSetSummary(id: "neo3", name: "Neo Revelation", language: .ja)
         let cards = (1...11).reversed().map { card("c\($0)", number: "\($0)") }
-        let binder = BinderStore(context: context).createMasterSet(set, cards: cards, layout: .pocket9)
+        let binder = BinderStore(context: context).createCompleteSet(set, cards: cards, layout: .pocket9)
 
         XCTAssertEqual(binder.title, "Neo Revelation master set")
-        XCTAssertEqual(binder.masterSetID, "neo3")
-        XCTAssertEqual(binder.masterSetCardCount, 11)
+        XCTAssertEqual(binder.completeSetID, "neo3")
+        XCTAssertEqual(binder.completeSetCardCount, 11)
         XCTAssertEqual(binder.languageFocusRaw, "ja")
         let pages = binder.orderedPages
         XCTAssertEqual(pages.map(\.title), ["#1–9", "#10–11"])

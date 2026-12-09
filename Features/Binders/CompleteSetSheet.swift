@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Pick a set and language, then generate a binder in set order with every
 /// card wanted (PRD: Master sets).
-struct MasterSetSheet: View {
+struct CompleteSetSheet: View {
     var onCreate: (Binder) -> Void
 
     @Environment(\.cardCatalog) private var catalog
@@ -126,7 +126,7 @@ struct MasterSetSheet: View {
     }
 
     private func create(_ set: CardSetSummary, cards: [CardRef]) {
-        let binder = BinderStore(context: context).createMasterSet(set, cards: cards, layout: layout)
+        let binder = BinderStore(context: context).createCompleteSet(set, cards: cards, layout: layout)
         dismiss()
         onCreate(binder)
     }

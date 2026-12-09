@@ -13,7 +13,7 @@ struct BindersView: View {
     @State private var renaming: Binder?
     @State private var deleting: Binder?
     @State private var path = NavigationPath()
-    @State private var isCreatingMasterSet = false
+    @State private var isCreatingCompleteSet = false
 
     private var store: BinderStore { BinderStore(context: context) }
 
@@ -35,7 +35,7 @@ struct BindersView: View {
                     ToolbarItem(placement: .topBarLeading) { EditButton() }
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button("New master set", systemImage: "square.stack.3d.up") { isCreatingMasterSet = true }
+                    Button("New master set", systemImage: "square.stack.3d.up") { isCreatingCompleteSet = true }
                         .accessibilityIdentifier("binders.newMasterSet")
                 }
                 ToolbarItem(placement: .primaryAction) {
@@ -43,8 +43,8 @@ struct BindersView: View {
                         .accessibilityIdentifier("binders.new")
                 }
             }
-            .sheet(isPresented: $isCreatingMasterSet) {
-                MasterSetSheet { binder in path.append(binder) }
+            .sheet(isPresented: $isCreatingCompleteSet) {
+                CompleteSetSheet { binder in path.append(binder) }
             }
             .alert("New binder", isPresented: $isCreating) {
                 TextField("Title", text: $draftTitle)

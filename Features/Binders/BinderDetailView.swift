@@ -23,8 +23,8 @@ struct BinderDetailView: View {
                 ) { store.addPage(to: binder) }
             } else {
                 List {
-                    if binder.masterSetID != nil {
-                        MasterSetHeader(binder: binder)
+                    if binder.completeSetID != nil {
+                        CompleteSetHeader(binder: binder)
                     }
                     ForEach(pages) { page in
                         NavigationLink(value: page) {
@@ -112,7 +112,7 @@ private struct PageRow: View {
 
 /// Master-set progress: owned, total, percentage, missing, cost to complete
 /// with price coverage, and exactly what's included (PRD: Master sets).
-struct MasterSetHeader: View {
+struct CompleteSetHeader: View {
     let binder: Binder
     @Environment(PriceStore.self) private var prices
 
@@ -134,7 +134,7 @@ struct MasterSetHeader: View {
             if let note = value.coverageNote {
                 Text(note).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
             }
-            Text("Main set: \(binder.masterSetCardCount ?? total) cards. Reverse holos and other variants aren't included.")
+            Text("Main set: \(binder.completeSetCardCount ?? total) cards. Reverse holos and other variants aren't included.")
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
         }

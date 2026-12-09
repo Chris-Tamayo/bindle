@@ -17,8 +17,8 @@ final class Binder {
     /// True when this binder has local changes the server hasn't seen (Phase 3 sync).
     var needsSync: Bool = true
     /// Set when the binder was generated as a master set (Phase 6).
-    var masterSetID: String?
-    var masterSetCardCount: Int?
+    var completeSetID: String?
+    var completeSetCardCount: Int?
 
     @Relationship(deleteRule: .cascade, inverse: \Page.binder)
     var pages: [Page] = []
