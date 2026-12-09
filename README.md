@@ -4,8 +4,10 @@ Bindle is a native iOS app for planning trading card binder pages and
 discovering pages other collectors made: search a card, save a page you
 like, mark the cards you own, see what it costs to finish.
 
-Working name only. The full product spec is in [Docs/PRD.md](Docs/PRD.md);
-it is built one phase at a time.
+Working name only. The full product spec is in [Docs/PRD.md](Docs/PRD.md),
+with additions and re-prioritisation in
+[Docs/PRD_v1.4_Addendum.md](Docs/PRD_v1.4_Addendum.md); it is built one
+phase at a time.
 
 > Unofficial fan app. Not affiliated with, endorsed by, or sponsored by
 > Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.

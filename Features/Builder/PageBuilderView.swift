@@ -91,6 +91,7 @@ private struct PageEditor: View {
         .toolbar { toolbar }
         .safeAreaInset(edge: .bottom) {
             if !isReadOnly {
+                // One row at every text size, like the tab bar.
                 BuilderBar(layout: grid.layout, canAdd: grid.openPocketCount > 0, isRearranging: isRearranging) { layout in
                     requestLayout(layout, grid: grid)
                 } rearrange: {
@@ -99,6 +100,7 @@ private struct PageEditor: View {
                 } addCard: {
                     if let index = grid.slots.firstIndex(where: \.isEmpty) { pickerTarget = .add(start: index, source: .search) }
                 }
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
         }
         .sheet(item: $pickerTarget) { target in
@@ -133,15 +135,18 @@ extension PageEditor {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
+            let heading = BuilderTitle(binderTitle: page.binder?.title, pageTitle: page.title,
+                                       index: pageIndex, count: pages.count)
             VStack(spacing: 0) {
-                Text(page.title)
+                Text(heading.title)
                     .font(.headline)
                     .foregroundStyle(BindleColor.ink)
                     .lineLimit(1)
-                if pages.count > 1 {
-                    Text("Page \(pageIndex + 1) of \(pages.count)")
+                if let subtitle = heading.subtitle {
+                    Text(subtitle)
                         .font(.caption)
                         .foregroundStyle(BindleColor.secondaryInk)
+                        .lineLimit(1)
                 }
             }
             .accessibilityElement(children: .combine)
