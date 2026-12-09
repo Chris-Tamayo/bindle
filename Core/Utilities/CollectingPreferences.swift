@@ -43,6 +43,12 @@ enum CollectingPreferences {
         (defaults.string(forKey: interestsKey) ?? "").split(separator: "|").map(String.init)
     }
 
+    /// Forgets the onboarding answers (language focus and interests).
+    static func reset(_ defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: languageKey)
+        defaults.removeObject(forKey: interestsKey)
+    }
+
     static func encode(_ interests: Set<String>) -> String {
         interestChoices.filter(interests.contains).joined(separator: "|")
     }

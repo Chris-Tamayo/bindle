@@ -161,8 +161,13 @@ private struct ExamplePage: View {
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(BindleColor.surface))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(BindleColor.hairline))
-        .frame(maxWidth: 320)
+        // 240, not wider: on a 6.3" iPhone at the default text size a wider
+        // page pushed "Continue as guest" below the fold.
+        .frame(maxWidth: 240)
         .frame(maxWidth: .infinity)
+        // Decorative and hidden from VoiceOver: at accessibility sizes the
+        // slot badges grew over the cards and the "want" label truncated.
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Example binder page with six cards owned and three wanted")
     }
@@ -210,7 +215,7 @@ private struct WrapLayout: Layout {
         for row in arrange(width: bounds.width, subviews: subviews) {
             var originX = bounds.minX
             for index in row.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
+                let size = fittedSize(of: subviews[index], width: bounds.width)
                 subviews[index].place(at: CGPoint(x: originX, y: originY), proposal: ProposedViewSize(size))
                 originX += size.width + spacing
             }
@@ -228,7 +233,7 @@ private struct WrapLayout: Layout {
         var rows: [Row] = []
         var current = Row()
         for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
+            let size = fittedSize(of: subviews[index], width: width)
             let needed = current.indices.isEmpty ? size.width : current.width + spacing + size.width
             if needed > width, !current.indices.isEmpty {
                 rows.append(current)
@@ -240,6 +245,14 @@ private struct WrapLayout: Layout {
         }
         if !current.indices.isEmpty { rows.append(current) }
         return rows
+    }
+
+    /// A chip's natural size, or the row's width (its text wraps) when it is
+    /// wider than a row, as "Japanese exclusives" is at accessibility sizes.
+    private func fittedSize(of subview: LayoutSubview, width: CGFloat) -> CGSize {
+        let natural = subview.sizeThatFits(.unspecified)
+        guard width.isFinite, natural.width > width else { return natural }
+        return subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
     }
 }
 

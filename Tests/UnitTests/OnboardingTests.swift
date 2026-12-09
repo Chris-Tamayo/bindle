@@ -22,6 +22,18 @@ final class OnboardingTests: XCTestCase {
         defaults.removePersistentDomain(forName: "OnboardingTests")
     }
 
+    func testResetForgetsAnswersButKeepsOnboardedFlag() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "OnboardingTests"))
+        defaults.set(LanguageFocus.japanese.rawValue, forKey: CollectingPreferences.languageKey)
+        defaults.set("Vintage", forKey: CollectingPreferences.interestsKey)
+        defaults.set(true, forKey: CollectingPreferences.onboardedKey)
+        CollectingPreferences.reset(defaults)
+        XCTAssertEqual(CollectingPreferences.languageFocus(defaults), .english)
+        XCTAssertEqual(CollectingPreferences.interests(defaults), [])
+        XCTAssertTrue(defaults.bool(forKey: CollectingPreferences.onboardedKey))
+        defaults.removePersistentDomain(forName: "OnboardingTests")
+    }
+
     func testBrandName() {
         XCTAssertEqual(AppBrand.pro, "MyBinder Pro")
     }
