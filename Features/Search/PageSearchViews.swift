@@ -54,7 +54,8 @@ struct PageSearchResults: View {
             case .idle:
                 EmptyStateView(title: "Find pages by card", message: emptyHint)
             case .loading:
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                ScrollView { SkeletonPageGrid().padding(BindleSpacing.sm) }
+                    .scrollDisabled(true)
             case .failed(let offline):
                 EmptyStateView(
                     title: offline ? "You're offline" : "Search isn't working right now",
@@ -158,7 +159,10 @@ struct PagesWithCardSection: View {
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
         case .idle, .loading:
-            ProgressView()
+            HStack(alignment: .top, spacing: 10) {
+                ForEach(0..<3, id: \.self) { _ in SkeletonPageTile().frame(width: 108) }
+            }
+            .skeleton(label: "Loading pages")
         }
     }
 }

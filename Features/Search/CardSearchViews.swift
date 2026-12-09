@@ -98,8 +98,7 @@ struct CardSearchResults<Row: View, Cell: View>: View {
         ZStack {
             switch model.phase {
             case .idle, .loading:
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                SkeletonCardResults(columns: layout.columns, spacing: layout.spacing)
             case .failed(let error):
                 EmptyStateView(
                     title: error == .offline ? "You're offline" : "Search isn't working right now",
