@@ -1,10 +1,13 @@
 import SwiftData
 import SwiftUI
 
-/// A binder's pages, each as a grid preview with progress.
+/// One binder on one screen (PRD v1.4 M): progress at a glance, the pages,
+/// the master set inside it, and every missing card with its price and Buy,
+/// so "how close am I, and what do I still need?" needs no other tab.
 struct BinderDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(ProStore.self) private var pro
+    @Environment(PriceStore.self) private var prices
     @Environment(\.analytics) private var analytics
     @Query private var allBinders: [Binder]
     @Bindable var binder: Binder
@@ -12,49 +15,41 @@ struct BinderDetailView: View {
     @State private var deleting: Page?
     @State private var renaming: Page?
     @State private var draftTitle = ""
+    @State private var buying: CardRef?
+    @State private var isStartingSet = false
+    @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
+
+    enum MissingOrder: String, CaseIterable, Identifiable {
+        case set, price
+        var id: String { rawValue }
+        var title: String { self == .set ? "By set" : "By price" }
+    }
 
     private var store: BinderStore { BinderStore(context: context) }
+    private static let columns = Array(repeating: GridItem(.flexible(), spacing: BindleSpacing.sm, alignment: .top), count: 3)
 
     var body: some View {
         let pages = binder.orderedPages
         let readOnly = BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder)
-        Group {
-            if pages.isEmpty, readOnly {
-                ReadOnlyBanner().padding(BindleSpacing.pageMargin)
-            } else if pages.isEmpty {
-                EmptyStateView(
-                    title: "No pages yet",
-                    message: "Add a page and start filling pockets.",
-                    actionTitle: "Add page"
-                ) { addPage() }
-            } else {
-                List {
-                    if readOnly {
-                        ReadOnlyBanner().listRowSeparator(.hidden)
+        let dashboard = BinderDashboard(
+            pages: pages.compactMap(\.wishlistPage), prices: prices.prices,
+            completeSet: binder.completeSetID == nil ? nil
+                : (name: binder.completeSetName, language: CardLanguage(rawValue: binder.languageFocusRaw) ?? .en)
+        )
+        withDialogs(ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: BindleSpacing.lg) {
+                    if readOnly { ReadOnlyBanner() }
+                    header(dashboard.overall) {
+                        withAnimation { proxy.scrollTo("missing", anchor: .top) }
                     }
-                    if binder.completeSetID != nil {
-                        CompleteSetHeader(binder: binder)
-                    }
-                    ForEach(pages) { page in
-                        NavigationLink(value: page) {
-                            PageRow(page: page)
-                        }
-                        .accessibilityIdentifier("page.\(page.title)")
-                        .contextMenu { if !readOnly { menu(for: page) } }
-                        .swipeActions {
-                            // Deleting is always allowed, so a lapsed user can get back under the limit.
-                            Button("Delete", systemImage: "trash", role: .destructive) { deleting = page }
-                            if !readOnly {
-                                Button("Duplicate", systemImage: "plus.square.on.square") { store.duplicate(page) }
-                            }
-                        }
-                    }
-                    .onMove(perform: readOnly ? nil : { (source: IndexSet, destination: Int) in
-                        store.reorder(pages, from: source, to: destination)
-                    })
+                    pagesSection(pages, readOnly: readOnly)
+                    masterSetSection(dashboard.masterSet, readOnly: readOnly)
+                    missingSection(dashboard.missing, pages: pages)
+                        .id("missing")
                 }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
+                .padding(.horizontal, BindleSpacing.md)
+                .padding(.bottom, BindleSpacing.xl)
             }
         }
         .background(BindleColor.background)
@@ -66,102 +61,169 @@ struct BinderDetailView: View {
                         .accessibilityIdentifier("binder.addPage")
                 }
             }
-            if !pages.isEmpty, !readOnly {
-                ToolbarItem(placement: .secondaryAction) { EditButton() }
+        }
+        .task(id: pages.flatMap(\.grid.cards).map(\.id)) {
+            await prices.load(pages.flatMap(\.grid.cards))
+            if binder.completeSetID != nil {
+                analytics.track(.costToCompleteViewed, ["set": binder.completeSetID ?? ""])
+            }
+        })
+    }
+
+    /// Sheets and confirmations, apart from `body` to keep it short.
+    private func withDialogs(_ content: some View) -> some View {
+        content
+            .sheet(item: $buying) { BuySheet(card: $0) }
+            .sheet(isPresented: $isStartingSet) { CompleteSetSheet(into: binder) { _ in } }
+            .alert("Rename page", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+                TextField("Title", text: $draftTitle)
+                Button("Save") {
+                    if let renaming { store.rename(renaming, to: draftTitle) }
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+            .confirmationDialog(
+                "Delete \u{201C}\(deleting?.title ?? "")\u{201D}?",
+                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                titleVisibility: .visible,
+                presenting: deleting
+            ) { page in
+                Button("Delete page", role: .destructive) { store.delete(page) }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                Text("This can't be undone.")
+            }
+    }
+
+    // MARK: Header
+
+    private func header(_ tally: BinderDashboard.Tally, showMissing: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+            Text(tally.total == 0 ? "No cards yet" : tally.label)
+                .font(BindleFont.title.monospacedDigit())
+                .foregroundStyle(BindleColor.ink)
+                .accessibilityIdentifier("binder.progress")
+            Button(action: showMissing) {
+                ProgressView(value: tally.fraction)
+                    .tint(BindleColor.accent)
+                    .frame(minHeight: BindleMetrics.minTapTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(tally.missing) missing. Show missing cards")
+            HStack {
+                if tally.value.hasPrices { Text("Owned \(Money.format(tally.value.ownedValue))") }
+                Spacer()
+                Text(tally.total == 0 ? "" : tally.costLabel)
+                    .accessibilityIdentifier("binder.cost")
+            }
+            .font(BindleFont.meta.monospacedDigit())
+            .foregroundStyle(BindleColor.secondaryInk)
+            if let note = tally.value.coverageNote {
+                Text(note).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
             }
         }
-        .alert("Rename page", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-            TextField("Title", text: $draftTitle)
-            Button("Save") {
-                if let renaming { store.rename(renaming, to: draftTitle) }
+        .padding(.top, BindleSpacing.xs)
+    }
+
+    // MARK: Pages
+
+    private func pagesSection(_ pages: [Page], readOnly: Bool) -> some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.sm) {
+            SectionTitle(title: "Pages", detail: "\(pages.count)")
+            LazyVGrid(columns: Self.columns, spacing: BindleSpacing.md) {
+                ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
+                    NavigationLink(value: page) { BinderPageTile(page: page) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("page.\(page.title)")
+                        .contextMenu { pageMenu(page, index: index, pages: pages, readOnly: readOnly) }
+                }
+                if !readOnly {
+                    Button(action: addPage) { AddPageTile() }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("binder.addPageTile")
+                }
             }
-            Button("Cancel", role: .cancel) {}
         }
-        .confirmationDialog(
-            "Delete \u{201C}\(deleting?.title ?? "")\u{201D}?",
-            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-            titleVisibility: .visible,
-            presenting: deleting
-        ) { page in
-            Button("Delete page", role: .destructive) { store.delete(page) }
-            Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("This can't be undone.")
+    }
+
+    @ViewBuilder
+    private func pageMenu(_ page: Page, index: Int, pages: [Page], readOnly: Bool) -> some View {
+        if !readOnly {
+            Button("Rename", systemImage: "pencil") {
+                draftTitle = page.title
+                renaming = page
+            }
+            Button("Duplicate", systemImage: "plus.square.on.square") { store.duplicate(page) }
+            if index > 0 {
+                Button("Move earlier", systemImage: "arrow.left") { store.reorder(pages, from: [index], to: index - 1) }
+            }
+            if index < pages.count - 1 {
+                Button("Move later", systemImage: "arrow.right") { store.reorder(pages, from: [index], to: index + 2) }
+            }
+        }
+        // Deleting is always allowed, so a lapsed user can get back under the limit.
+        Button("Delete", systemImage: "trash", role: .destructive) { deleting = page }
+    }
+
+    // MARK: Master set
+
+    @ViewBuilder
+    private func masterSetSection(_ set: BinderDashboard.MasterSet?, readOnly: Bool) -> some View {
+        if let set {
+            VStack(alignment: .leading, spacing: BindleSpacing.sm) {
+                SectionTitle(title: "Master set", detail: nil)
+                MasterSetRow(set: set, cardCount: binder.completeSetCardCount)
+            }
+        } else if !readOnly {
+            Button { isStartingSet = true } label: {
+                Label("Start a master set from this binder", systemImage: "square.stack.3d.up")
+                    .font(BindleFont.meta.weight(.semibold))
+                    .frame(minHeight: BindleMetrics.minTapTarget)
+            }
+            .accessibilityIdentifier("binder.startMasterSet")
+        }
+    }
+
+    // MARK: Missing
+
+    private func missingSection(_ entries: [WishlistEntry], pages: [Page]) -> some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.sm) {
+            SectionTitle(title: "Missing", detail: "\(entries.count)")
+            if entries.isEmpty {
+                Text("Nothing missing. Every card on these pages is owned.")
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+            } else {
+                Picker("Order", selection: $missingOrder) {
+                    ForEach(MissingOrder.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                let byID = Dictionary(uniqueKeysWithValues: pages.map { ($0.id, $0) })
+                if missingOrder == .set {
+                    ForEach(Wishlist.groups(entries, by: .set, sort: .set, prices: prices.prices)) { group in
+                        Text(group.title)
+                            .font(BindleFont.meta.weight(.semibold))
+                            .foregroundStyle(BindleColor.secondaryInk)
+                            .padding(.top, BindleSpacing.xs)
+                        ForEach(group.entries) { missingRow($0, byID: byID) }
+                    }
+                } else {
+                    ForEach(Wishlist.sorted(entries, by: .priceHigh, prices: prices.prices)) { missingRow($0, byID: byID) }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func missingRow(_ entry: WishlistEntry, byID: [UUID: Page]) -> some View {
+        if case .slot(let pageID, _) = entry.source, let page = byID[pageID] {
+            MissingCardRow(entry: entry, price: prices.price(for: entry.card), page: page) { buying = entry.card }
         }
     }
 
     private func addPage() {
         store.addPage(to: binder)
         analytics.track(.pageCreated)
-    }
-
-    @ViewBuilder
-    private func menu(for page: Page) -> some View {
-        Button("Rename", systemImage: "pencil") {
-            draftTitle = page.title
-            renaming = page
-        }
-        Button("Duplicate", systemImage: "plus.square.on.square") { store.duplicate(page) }
-        Button("Delete", systemImage: "trash", role: .destructive) { deleting = page }
-    }
-}
-
-private struct PageRow: View {
-    let page: Page
-
-    var body: some View {
-        let grid = page.grid
-        HStack(spacing: BindleSpacing.sm) {
-            PagePreview(grid: grid).frame(width: 96)
-            VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
-                Text(page.title)
-                    .font(BindleFont.body.weight(.semibold))
-                    .foregroundStyle(BindleColor.ink)
-                Text("\(grid.layout.title) · \(grid.progress.label)")
-                    .font(BindleFont.meta)
-                    .foregroundStyle(BindleColor.secondaryInk)
-                ProgressView(value: grid.progress.fractionOwned)
-                    .tint(BindleColor.accent)
-                    .frame(maxWidth: 120)
-            }
-        }
-        .padding(.vertical, BindleSpacing.xxs)
-    }
-}
-
-/// Master-set progress: owned, total, percentage, missing, cost to complete
-/// with price coverage, and exactly what's included (PRD: Master sets).
-struct CompleteSetHeader: View {
-    let binder: Binder
-    @Environment(PriceStore.self) private var prices
-    @Environment(\.analytics) private var analytics
-
-    var body: some View {
-        let grids = binder.pages.map(\.grid)
-        let progress = binder.progress
-        let value = PageValue(adding: grids.map { prices.value(of: $0) })
-        let total = progress.filled
-        let percent = total == 0 ? 0 : Int((Double(progress.owned) / Double(total) * 100).rounded(.down))
-        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            Text("\(progress.owned) of \(total) · \(percent)%")
-                .font(BindleFont.title.monospacedDigit())
-                .foregroundStyle(BindleColor.ink)
-                .accessibilityIdentifier("masterSet.progress")
-            ProgressView(value: progress.fractionOwned).tint(BindleColor.accent)
-            Text("\(progress.wanted) missing · \(value.costLabel ?? (progress.wanted == 0 ? "complete" : "no price data"))")
-                .font(BindleFont.meta.monospacedDigit())
-                .foregroundStyle(BindleColor.secondaryInk)
-            if let note = value.coverageNote {
-                Text(note).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
-            }
-            Text("Main set: \(binder.completeSetCardCount ?? total) cards. Reverse holos and other variants aren't included.")
-                .font(BindleFont.meta)
-                .foregroundStyle(BindleColor.secondaryInk)
-        }
-        .padding(.vertical, BindleSpacing.xs)
-        .task(id: binder.id) {
-            analytics.track(.costToCompleteViewed, ["set": binder.completeSetID ?? ""])
-            await prices.load(grids.flatMap(\.cards))
-        }
     }
 }

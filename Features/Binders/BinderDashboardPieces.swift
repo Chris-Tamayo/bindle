@@ -1,0 +1,158 @@
+import SwiftUI
+
+/// "Pages 12" section heading.
+struct SectionTitle: View {
+    let title: String
+    let detail: String?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(BindleColor.ink)
+                .accessibilityAddTraits(.isHeader)
+            if let detail {
+                Text(detail)
+                    .font(BindleFont.meta.monospacedDigit())
+                    .foregroundStyle(BindleColor.secondaryInk)
+            }
+            Spacer()
+        }
+    }
+}
+
+/// A page in the binder grid: preview, title, "7/9" and a check when done.
+struct BinderPageTile: View {
+    let page: Page
+
+    var body: some View {
+        let grid = page.grid
+        let progress = grid.progress
+        let finished = progress.owned == progress.capacity
+        VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
+            PagePreview(grid: grid)
+                .overlay(alignment: .topTrailing) {
+                    if finished {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(BindleColor.accent)
+                            .background(Circle().fill(BindleColor.surface))
+                            .padding(4)
+                    }
+                }
+            Text(page.title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(BindleColor.ink)
+                .lineLimit(1)
+            Text("\(progress.owned)/\(progress.capacity)")
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(BindleColor.secondaryInk)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(page.title), \(progress.owned) of \(progress.capacity) owned\(finished ? ", finished" : "")")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// The dashed "Add page" tile at the end of the pages grid.
+struct AddPageTile: View {
+    var body: some View {
+        VStack(spacing: BindleSpacing.xxs) {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(BindleColor.hairline, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                .aspectRatio(0.75, contentMode: .fit)
+                .overlay {
+                    Image(systemName: "plus")
+                        .font(.title3)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                }
+            Text("Add page")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(BindleColor.secondaryInk)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Add page")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// The master set in this binder: name, language, tier, progress, cost.
+struct MasterSetRow: View {
+    let set: BinderDashboard.MasterSet
+    let cardCount: Int?
+
+    var body: some View {
+        let tally = set.tally
+        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(set.name) · \(set.language.shortLabel)")
+                    .font(BindleFont.body.weight(.semibold))
+                    .foregroundStyle(BindleColor.ink)
+                Spacer()
+                Text(set.tier)
+                    .font(BindleFont.meta.weight(.semibold))
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(Capsule().strokeBorder(BindleColor.hairline))
+            }
+            Text(tally.label)
+                .font(BindleFont.meta.monospacedDigit())
+                .foregroundStyle(BindleColor.ink)
+                .accessibilityIdentifier("masterSet.progress")
+            ProgressView(value: tally.fraction).tint(BindleColor.accent)
+            Text("\(tally.missing) missing · \(tally.costLabel)")
+                .font(BindleFont.meta.monospacedDigit())
+                .foregroundStyle(BindleColor.secondaryInk)
+            if let note = tally.value.coverageNote {
+                Text(note).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
+            }
+            Text("Standard: one of every numbered card (\(cardCount ?? tally.total)). Reverse holos and other variants aren't included.")
+                .font(BindleFont.meta)
+                .foregroundStyle(BindleColor.secondaryInk)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(BindleSpacing.sm)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(BindleColor.surface))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(BindleColor.hairline))
+    }
+}
+
+/// A missing card: tap opens its page; Buy opens the buy sheet.
+struct MissingCardRow: View {
+    let entry: WishlistEntry
+    let price: CardPrice?
+    let page: Page
+    let buy: () -> Void
+
+    var body: some View {
+        HStack(spacing: BindleSpacing.sm) {
+            NavigationLink(value: page) {
+                HStack(spacing: BindleSpacing.sm) {
+                    CardThumbnail(card: entry.card).frame(width: 40)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(entry.card.name)
+                            .font(BindleFont.body.weight(.semibold))
+                            .foregroundStyle(BindleColor.ink)
+                        Text("\(entry.card.subtitle) · \(entry.pageTitle ?? "")")
+                            .font(BindleFont.meta)
+                            .foregroundStyle(BindleColor.secondaryInk)
+                    }
+                    Spacer(minLength: 0)
+                    Text(price.map { Money.format($0.marketPrice, currency: $0.currency) } ?? "No price data")
+                        .font((price == nil ? BindleFont.meta : BindleFont.body).monospacedDigit())
+                        .foregroundStyle(price == nil ? BindleColor.secondaryInk : BindleColor.ink)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("binder.missing.\(entry.card.name)")
+            Button("Buy", action: buy)
+                .font(BindleFont.meta.weight(.semibold))
+                .padding(.horizontal, 12)
+                .frame(minHeight: BindleMetrics.minTapTarget)
+                .background(Capsule().strokeBorder(BindleColor.hairline).frame(height: 30))
+                .buttonStyle(.plain)
+                .accessibilityLabel("Buy \(entry.card.name)")
+        }
+    }
+}

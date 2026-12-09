@@ -54,16 +54,26 @@ struct BinderStore {
     @discardableResult
     func createCompleteSet(_ set: CardSetSummary, cards: [CardRef], layout: PageLayout = .pocket9) -> Binder {
         let binder = createBinder(title: "\(set.name) master set", layout: layout)
+        addCompleteSet(set, cards: cards, to: binder, layout: layout)
+        return binder
+    }
+
+    /// Adds a master set's pages, in set order with every card wanted, to the
+    /// end of an existing binder ("Start a master set from this binder").
+    func addCompleteSet(_ set: CardSetSummary, cards: [CardRef], to binder: Binder, layout: PageLayout = .pocket9) {
         binder.languageFocusRaw = set.language.rawValue
         binder.completeSetID = set.id
         binder.completeSetCardCount = cards.count
+        binder.completeSetName = set.name
+        binder.touch()
+        let first = (binder.pages.map(\.sortOrder).max() ?? -1) + 1
         let ordered = cards.sorted(by: CardRef.setOrder)
         for (pageIndex, start) in stride(from: 0, to: ordered.count, by: layout.capacity).enumerated() {
             let chunk = ordered[start..<min(start + layout.capacity, ordered.count)]
             let title = chunk.count == 1
                 ? "#\(chunk.first!.number)"
                 : "#\(chunk.first!.number)–\(chunk.last!.number)"
-            let page = Page(title: title, layout: layout, sortOrder: pageIndex)
+            let page = Page(title: title, layout: layout, sortOrder: first + pageIndex)
             var grid = PageGrid(layout: layout)
             for (slot, card) in chunk.enumerated() { grid.setCard(card, at: slot) }
             page.grid = grid
@@ -71,7 +81,6 @@ struct BinderStore {
             page.binder = binder
         }
         persist()
-        return binder
     }
 
     /// Duplicates a page right after the original, with the same cards and states.

@@ -1,0 +1,66 @@
+import XCTest
+
+/// PRD v1.4 M: a binder shows progress, its pages with Add page, the master
+/// set action, and the missing cards, all on one screen.
+final class BinderDashboardUITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    func testBinderShowsPagesMasterSetAndMissing() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+
+        app.tabBars.buttons["Binders"].tap()
+        app.buttons["binders.new"].tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("Johto")
+        app.alerts.buttons["Create"].tap()
+
+        // Add a wanted card on the first page, then go back to the binder.
+        app.descendants(matching: .any)["slot.0"].firstMatch.tap()
+        let picked = Self.pickEntei(in: app)
+        XCTAssertTrue(picked)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        let progress = app.staticTexts["binder.progress"]
+        XCTAssertTrue(progress.waitForExistence(timeout: 5))
+        XCTAssertEqual(progress.label, "0 of 1 · 0%")
+        XCTAssertTrue(app.buttons["binder.startMasterSet"].exists, "a quiet way to start a master set")
+
+        app.swipeUp()
+        XCTAssertTrue(app.buttons["binder.missing.Entei"].waitForExistence(timeout: 5), "missing cards are listed")
+        app.buttons["binder.missing.Entei"].tap()
+        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5), "a missing card opens its page")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        app.swipeDown()
+        let addTile = app.buttons["binder.addPageTile"]
+        XCTAssertTrue(addTile.waitForExistence(timeout: 5))
+        addTile.tap()
+        XCTAssertTrue(app.buttons["page.Page 2"].waitForExistence(timeout: 5))
+    }
+
+    /// Works with both the single and the multi-select card picker.
+    @MainActor
+    private static func pickEntei(in app: XCUIApplication) -> Bool {
+        let searchField = app.searchFields.firstMatch
+        guard searchField.waitForExistence(timeout: 5) else { return false }
+        searchField.tap()
+        searchField.typeText("Entei")
+        let multi = app.buttons["pick.neo3-6"]
+        let single = app.buttons["card.neo3-6"]
+        guard multi.waitForExistence(timeout: 5) || single.exists else { return false }
+        if multi.exists {
+            multi.tap()
+            app.buttons["picker.add"].tap()
+            app.buttons["picker.done"].tap()
+        } else {
+            single.tap()
+        }
+        return app.staticTexts["builder.progress"].waitForExistence(timeout: 5)
+    }
+}

@@ -136,6 +136,16 @@ applied in code plus anything decided during implementation.
 | Feed images | Low-res thumbnails (already), plus prefetch of the next two feed pages' thumbnails into the shared URL cache | PRD: feed performance. |
 | Launch kit | `Docs/launch/app-store.md`: App Store Connect steps, metadata, privacy labels, screenshots, review notes, beta checklist | PRD Phase 8. |
 
+## v1.4 addendum: binder view (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Binder screen | One scrolling screen: progress header (owned of cards, %, owned value, cost to complete, coverage note; tap the bar to jump to Missing), a 3-across page grid with an Add page tile, the master set, and every missing card | Addendum M. |
+| Page actions | Long-press: Rename, Duplicate, Move earlier / later, Delete (confirmed). Delete stays available on read-only binders | A grid has no drag-to-reorder list; menu items keep it simple. |
+| Master set in a binder | "Start a master set from this binder" appends the set's pages to the end of the binder. Progress counts only that set's cards (name + language); older master sets count the whole binder | Addendum M; one master set per binder for now. |
+| Tiers | Only Standard (one of every numbered card) is generated and labelled. Master and Grand Master need per-card variant data that isn't ingested yet | Addendum B: "label clearly what is included". Next step. |
+| Missing list | By set or by price; tap opens the page; Buy on every row. Buying never marks a card owned | Addendum M. |
+
 ## Open (owner)
 
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.
