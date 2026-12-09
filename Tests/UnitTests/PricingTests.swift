@@ -169,7 +169,7 @@ final class WishlistTests: XCTestCase {
 
     func testFiltersBySetPriceBandAndLanguage() {
         let prices = ["a": price("a", 50), "c": price("c", 5), "d": price("d", 30)]
-        let names = { (filter: WishlistFilter) in entries().filter { filter.matches($0, prices: prices) }.map(\.card.name) }
+        let names = { (filter: WishlistFilter) in self.entries().filter { filter.matches($0, prices: prices) }.map(\.card.name) }
         XCTAssertEqual(names(WishlistFilter(setName: "Neo Discovery")), ["Celebi"])
         XCTAssertEqual(names(WishlistFilter(price: .from20to50)), ["Lugia"], "$50 is in the next band")
         XCTAssertEqual(names(WishlistFilter(price: .over50)), ["Entei"])
