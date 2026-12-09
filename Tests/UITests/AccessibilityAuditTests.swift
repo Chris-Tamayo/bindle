@@ -39,6 +39,21 @@ final class AccessibilityAuditTests: XCTestCase {
             app.tabBars.buttons[tab].tap()
             try audit(app, screen: "\(tab) at XXXL")
         }
+
+        // The audit doesn't catch text running under the bars, so check the
+        // Wishlist empty state's layout directly.
+        let title = app.staticTexts["Your wishlist is empty"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(
+            title.frame.minY, app.navigationBars.firstMatch.frame.maxY - 1,
+            "Empty-state title overlaps the navigation title"
+        )
+        let add = app.buttons["emptyState.action"]
+        XCTAssertEqual(add.label, "Add a card")
+        let tabBarTop = app.tabBars.firstMatch.frame.minY
+        for _ in 0..<3 where add.frame.maxY > tabBarTop { app.swipeUp() }
+        XCTAssertLessThanOrEqual(add.frame.maxY, tabBarTop + 1, "Empty-state action is stuck under the tab bar")
+        XCTAssertTrue(add.isHittable)
     }
 
     @MainActor
