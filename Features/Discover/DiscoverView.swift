@@ -45,7 +45,7 @@ struct DiscoverView: View {
     private func content(_ model: FeedModel) -> some View {
         switch model.phase {
         case .loading where model.pages.isEmpty:
-            ProgressView()
+            SkeletonFeedItem()
         case .failed(let offline):
             EmptyStateView(
                 title: offline ? "You're offline" : "The feed didn't load",

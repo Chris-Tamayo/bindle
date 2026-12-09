@@ -3,6 +3,8 @@ import SwiftUI
 /// Pick a set and language, then generate a binder in set order with every
 /// card wanted (PRD: Master sets).
 struct CompleteSetSheet: View {
+    /// Adds the set's pages to this binder instead of making a new one.
+    var into: Binder?
     var onCreate: (Binder) -> Void
 
     @Environment(\.cardCatalog) private var catalog
@@ -55,6 +57,7 @@ struct CompleteSetSheet: View {
                 Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
             }
             Section("Sets") {
+                if sets.isEmpty, errorText == nil { SkeletonTextRows(count: 6) }
                 ForEach(filteredSets) { set in
                     Button {
                         choose(set)
@@ -95,7 +98,7 @@ struct CompleteSetSheet: View {
                 } else if let errorText {
                     Text(errorText)
                 } else {
-                    ProgressView()
+                    SkeletonTextRows(count: 2)
                 }
             }
         }
@@ -126,7 +129,14 @@ struct CompleteSetSheet: View {
     }
 
     private func create(_ set: CardSetSummary, cards: [CardRef]) {
-        let binder = BinderStore(context: context).createCompleteSet(set, cards: cards, layout: layout)
+        let store = BinderStore(context: context)
+        let binder: Binder
+        if let into {
+            store.addCompleteSet(set, cards: cards, to: into, layout: layout)
+            binder = into
+        } else {
+            binder = store.createCompleteSet(set, cards: cards, layout: layout)
+        }
         dismiss()
         onCreate(binder)
     }

@@ -136,6 +136,15 @@ applied in code plus anything decided during implementation.
 | Feed images | Low-res thumbnails (already), plus prefetch of the next two feed pages' thumbnails into the shared URL cache | PRD: feed performance. |
 | Launch kit | `Docs/launch/app-store.md`: App Store Connect steps, metadata, privacy labels, screenshots, review notes, beta checklist | PRD Phase 8. |
 
+## v1.4 addendum: binder view (2026-12-09)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Binder screen | One scrolling screen: progress header (owned of cards, %, owned value, cost to complete, coverage note; tap the bar to jump to Missing), a 3-across page grid with an Add page tile, the master set, and every missing card | Addendum M. |
+| Page actions | Long-press: Rename, Duplicate, Move earlier / later, Delete (confirmed). Delete stays available on read-only binders | A grid has no drag-to-reorder list; menu items keep it simple. |
+| Master set in a binder | "Start a master set from this binder" appends the set's pages to the end of the binder. Progress counts only that set's cards (name + language); older master sets count the whole binder | Addendum M; one master set per binder for now. |
+| Tiers | Only Standard (one of every numbered card) is generated and labelled. Master and Grand Master need per-card variant data that isn't ingested yet | Addendum B: "label clearly what is included". Next step. |
+| Missing list | By set or by price; tap opens the page; Buy on every row. Buying never marks a card owned | Addendum M. |
 ## v1.4 addendum: Binders / Pages and the Wishlist (2026-12-09)
 
 | Decision | Choice | Why |
@@ -171,6 +180,13 @@ applied in code plus anything decided during implementation.
 - Chris approved: the Search tab is cards only, with no Cards/Pages toggle above the filters.
 - Page search lives on Discover, with the community: a search bar at the top of the feed opens "Search pages", which finds pages by Pokémon with the same sort and filter pills, and shows a creator row when the text matches a username ("@name" looks up only the creator). Creator lookup is exact, using the existing `creator_profile` function, so no backend change.
 - Card detail keeps the "On public pages" row and adds a "See pages with this card" link to the full list (any printing, or this exact printing).
+## Skeleton loading (2026-12-09)
+
+- Loading states that fill a screen or section show grey skeletons in the shape of the real content instead of a spinner: card search results (grid or list, matching the chosen layout, also in the picker), page search results, the Discover feed, "On public pages" on card detail, a creator profile, the card price block, notifications, the leaderboard, and the master-set sheet.
+- Card thumbnails show a shimmering grey card while the image loads.
+- The shimmer stops under Reduce Motion. VoiceOver hears one "Loading" element per skeleton, not the shapes.
+- Short action spinners (saving to a binder) and the moderation tools keep a spinner.
+- UI tests can pass `-slow-catalog` to delay card search by three seconds and see the skeleton.
 
 ## Open (owner)
 

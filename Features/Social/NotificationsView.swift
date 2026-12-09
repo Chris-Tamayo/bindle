@@ -13,7 +13,7 @@ struct NotificationsView: View {
         List {
             switch phase {
             case .loading:
-                ProgressView().frame(maxWidth: .infinity)
+                SkeletonTextRows(count: 4)
             case .failed(let message):
                 Text(message).font(BindleFont.body).foregroundStyle(BindleColor.secondaryInk)
             case .loaded where items.isEmpty:
@@ -73,7 +73,7 @@ struct LeaderboardView: View {
                 } else if let errorText {
                     Text(errorText).font(BindleFont.body).foregroundStyle(BindleColor.secondaryInk)
                 } else {
-                    ProgressView().frame(maxWidth: .infinity)
+                    SkeletonTextRows(count: 5)
                 }
             } footer: {
                 Text("Ranked by how many different collectors saved a creator's pages this month. Likes break ties.")

@@ -21,6 +21,26 @@ final class SearchUITests: XCTestCase {
         XCTAssertTrue(app.buttons["search.card.neo3-6"].waitForExistence(timeout: 5), "typo still finds Entei")
     }
 
+    /// Card results show a skeleton grid while loading, then the real cards.
+    @MainActor
+    func testCardSearchShowsSkeletonWhileLoading() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-slow-catalog"]
+        app.launch()
+
+        app.tabBars.buttons["Search"].tap()
+        app.buttons["Cards"].tap()
+        let skeleton = app.descendants(matching: .any)["skeleton"]
+        XCTAssertTrue(skeleton.waitForExistence(timeout: 3), "a skeleton shows while cards load")
+        XCTAssertEqual(skeleton.label, "Loading cards")
+
+        let searchField = app.searchFields.firstMatch
+        searchField.tap()
+        searchField.typeText("Entei")
+        XCTAssertTrue(app.buttons["search.card.neo3-6"].waitForExistence(timeout: 10), "results replace the skeleton")
+        XCTAssertFalse(skeleton.exists)
+    }
+
     /// PRD acceptance: search "Entei" and see public pages that include it.
     /// Page search lives on Discover; the Search tab is cards only.
     @MainActor

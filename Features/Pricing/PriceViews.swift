@@ -39,7 +39,7 @@ struct CardPriceSection: View {
                     .foregroundStyle(BindleColor.secondaryInk)
                     .accessibilityIdentifier("price.none")
             } else {
-                ProgressView()
+                SkeletonTextRows(count: 2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
