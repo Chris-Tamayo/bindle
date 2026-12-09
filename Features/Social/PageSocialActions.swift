@@ -12,10 +12,13 @@ struct PageSocialActions: View {
     @Environment(\.social) private var social
     @State private var model: PageSocialModel?
     @State private var pending: Action?
-    @State private var showSignIn = false
+    @State private var signInPrompt: Action?
     @State private var showSave = false
 
-    private enum Action { case like, save }
+    private enum Action: Identifiable {
+        case like, save
+        var id: Self { self }
+    }
 
     private var isOwnPage: Bool { auth.session?.userID == page.creatorId }
 
@@ -26,6 +29,10 @@ struct PageSocialActions: View {
                 case .feed: feedButtons(model)
                 case .detail: detailButtons(model)
                 }
+            } else {
+                // An empty Group never appears, so onAppear (which makes the
+                // model) would never run. Hold the space until it does.
+                Color.clear.frame(width: BindleMetrics.minTapTarget, height: BindleMetrics.minTapTarget)
             }
         }
         .onAppear {
@@ -35,10 +42,12 @@ struct PageSocialActions: View {
             if auth.session != nil { await model?.load() }
         }
         .onChange(of: auth.session?.userID) { _, user in
-            if user != nil, pending != nil { showSignIn = false }
+            if user != nil, pending != nil { signInPrompt = nil }
         }
-        .sheet(isPresented: $showSignIn, onDismiss: resume) {
-            SignInPromptSheet(message: pending == .save
+        .sheet(item: $signInPrompt, onDismiss: resume) { action in
+            // The action comes in with the sheet: reading `pending` here would
+            // see a stale value, because body never reads it.
+            SignInPromptSheet(message: action == .save
                 ? "Sign in to save pages to your binders. Your binders on this iPhone stay here either way."
                 : "Sign in to like pages.")
         }
@@ -104,7 +113,7 @@ struct PageSocialActions: View {
     private func request(_ action: Action) {
         guard auth.session != nil else {
             pending = action
-            showSignIn = true
+            signInPrompt = action
             return
         }
         perform(action)
