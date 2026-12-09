@@ -24,7 +24,6 @@ final class CardDetailUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
 
         app.tabBars.buttons["Search"].tap()
-        app.buttons["Cards"].tap()
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
         searchField.tap()
@@ -46,5 +45,28 @@ final class CardDetailUITests: XCTestCase {
         XCTAssertEqual(bookmark.label, "Add to wishlist")
         bookmark.tap()
         XCTAssertEqual(bookmark.label, "Remove from wishlist")
+    }
+
+    /// Card detail links to the public pages that use the card.
+    @MainActor
+    func testSeePagesWithThisCard() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+
+        app.tabBars.buttons["Search"].tap()
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("Entei")
+        let result = app.buttons["search.card.neo3-6"]
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        result.tap()
+
+        let link = app.buttons["cardDetail.seeAllPages"]
+        for _ in 0..<5 where !link.isHittable { app.swipeUp() }
+        XCTAssertTrue(link.waitForExistence(timeout: 5), "card detail links to pages with the card")
+        link.tap()
+        XCTAssertTrue(app.buttons["pageResult.Legendary beasts"].waitForExistence(timeout: 5))
     }
 }

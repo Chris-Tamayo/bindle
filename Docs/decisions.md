@@ -166,6 +166,12 @@ applied in code plus anything decided during implementation.
 | Blank page | Search cards, Pick from my Owned, Copy a page (opens Discover). Master set stays in Binders, since it makes a whole binder | Addendum I; master set is optional there. |
 | Recommended in the picker | Next step, its own PR | Keeps this change reviewable. |
 
+## Page search moves to Discover (2026-12-09)
+
+- Chris approved: the Search tab is cards only, with no Cards/Pages toggle above the filters.
+- Page search lives on Discover, with the community: a search bar at the top of the feed opens "Search pages", which finds pages by Pokémon with the same sort and filter pills, and shows a creator row when the text matches a username ("@name" looks up only the creator). Creator lookup is exact, using the existing `creator_profile` function, so no backend change.
+- Card detail keeps the "On public pages" row and adds a "See pages with this card" link to the full list (any printing, or this exact printing).
+
 ## Open (owner)
 
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.

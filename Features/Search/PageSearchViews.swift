@@ -109,15 +109,23 @@ struct PagesWithCardSection: View {
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                if case .loaded(let pages) = model?.phase, !pages.isEmpty {
-                    NavigationLink("See all") { PagesWithCardList(card: card) }
-                        .font(BindleFont.meta.weight(.medium))
-                        .accessibilityIdentifier("cardDetail.seeAllPages")
-                }
             }
             if let model {
                 results(model)
             }
+            NavigationLink { PagesWithCardList(card: card) } label: {
+                HStack {
+                    Text("See pages with this card")
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption).accessibilityHidden(true)
+                }
+                .font(BindleFont.body.weight(.medium))
+                .foregroundStyle(BindleColor.ink)
+                .frame(minHeight: BindleMetrics.minTapTarget)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("cardDetail.seeAllPages")
         }
         .onAppear {
             guard model == nil else { return }
