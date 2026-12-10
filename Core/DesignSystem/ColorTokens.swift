@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 
 /// Bindle color tokens (PRD: Design system). Feature views must use these,
-/// never hard-coded colors. One accent only; card art is the only saturated color.
+/// never hard-coded colors. Stark black and white (owner, 2026-12-10: Squarespace-
+/// inspired): the accent is the ink color; card art is the only saturated color.
 enum BindleColor {
     static let background = Color(BindleHex.background)
     static let surface = Color(BindleHex.surface)
@@ -26,7 +27,7 @@ enum BindleHex {
     static let ink = HexPair(light: 0x111111, dark: 0xF5F5F2)
     static let secondaryInk = HexPair(light: 0x575E6B, dark: 0x9CA3AF)
     static let hairline = HexPair(light: 0xE5E5E0, dark: 0x262626)
-    static let accent = HexPair(light: 0x334155, dark: 0xCBD5E1)
+    static let accent = HexPair(light: 0x111111, dark: 0xF5F5F2)
     static let well = HexPair(light: 0xF0EFEB, dark: 0x1A1A1A)
 }
 

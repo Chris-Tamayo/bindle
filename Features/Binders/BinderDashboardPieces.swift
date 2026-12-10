@@ -107,7 +107,7 @@ struct CompleteSetRow: View {
                     .foregroundStyle(BindleColor.secondaryInk)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
-                    .background(Capsule().strokeBorder(BindleColor.hairline))
+                    .background(Rectangle().strokeBorder(BindleColor.hairline))
             }
             Text(tally.label)
                 .font(BindleFont.meta.monospacedDigit())
@@ -133,8 +133,8 @@ struct CompleteSetRow: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(BindleSpacing.sm)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(BindleColor.surface))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(BindleColor.hairline))
+        .background(Rectangle().fill(BindleColor.surface))
+        .overlay(Rectangle().strokeBorder(BindleColor.hairline))
     }
 }
 
@@ -172,7 +172,7 @@ struct MissingCardRow: View {
                 .font(BindleFont.meta(.semibold))
                 .padding(.horizontal, 12)
                 .frame(minHeight: BindleMetrics.minTapTarget)
-                .background(Capsule().strokeBorder(BindleColor.hairline).frame(height: 30))
+                .background(Rectangle().strokeBorder(BindleColor.hairline).frame(height: 30))
                 .buttonStyle(.plain)
                 .accessibilityLabel("Buy \(entry.card.name)")
         }

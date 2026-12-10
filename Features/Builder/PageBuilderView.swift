@@ -167,7 +167,7 @@ extension PageEditor {
                         .foregroundStyle(BindleColor.ink)
                         .padding(.horizontal, 14)
                         .frame(height: 34)
-                        .background(Capsule().fill(BindleColor.hairline))
+                        .background(Rectangle().fill(BindleColor.hairline))
                 } primaryAction: {
                     isPublishing = true
                 }
@@ -189,8 +189,8 @@ extension PageEditor {
             }
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(BindleColor.surface))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(BindleColor.hairline))
+        .background(Rectangle().fill(BindleColor.surface))
+        .overlay(Rectangle().strokeBorder(BindleColor.hairline))
         .frame(maxWidth: 520)
         .animation(.easeInOut(duration: 0.2), value: grid)
     }

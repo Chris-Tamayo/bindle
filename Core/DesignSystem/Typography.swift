@@ -5,10 +5,12 @@ import UIKit
 /// 2026-12-10). Inter ships in the app under the SIL Open Font License; if a
 /// face ever fails to load, iOS falls back to SF Pro at the same size.
 enum BindleFont {
-    /// Binder and page names.
-    static let largeTitle = Font.inter(.largeTitle, .semibold)
+    /// Binder and page names. Bold and geometric (owner, 2026-12-10: Squarespace-inspired).
+    static let largeTitle = Font.inter(.largeTitle, .bold)
+    /// Centered screen headings such as "Create your account".
+    static let headline = Font.inter(.title, .bold)
     /// Section headers.
-    static let title = Font.inter(.title3, .semibold)
+    static let title = Font.inter(.title3, .bold)
     /// Body copy, 15pt at the default content size.
     static let body = Font.inter(.subheadline)
     /// Metadata and prices, 13pt at the default content size. Pair with `secondaryInk`.

@@ -206,7 +206,7 @@ struct MultiCardPicker: View {
                 .foregroundStyle(BindleColor.background)
                 .padding(.horizontal, 18)
                 .frame(minHeight: 48)
-                .background(Capsule().fill(BindleColor.accent))
+                .background(Rectangle().fill(BindleColor.accent))
                 .opacity(selection.isEmpty ? 0.5 : 1)
                 .disabled(selection.isEmpty)
                 .accessibilityIdentifier("picker.add")

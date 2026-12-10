@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// Pill-shaped primary button: accent fill, 44pt minimum height.
+/// The app's button: square corners, 44pt minimum height. Primary is solid
+/// ink with background-colored text; secondary is a 1pt ink outline
+/// (owner, 2026-12-10: Squarespace-inspired). The name predates the square look.
 struct PillButtonStyle: ButtonStyle {
     enum Kind { case primary, secondary }
     var kind: Kind = .primary
@@ -23,13 +25,10 @@ private struct PillBody: View {
             .frame(minHeight: BindleMetrics.minTapTarget)
             .foregroundStyle(kind == .primary ? BindleColor.background : BindleColor.ink)
             .background(
-                Capsule().fill(kind == .primary ? BindleColor.accent : BindleColor.surface)
+                Rectangle().fill(kind == .primary ? BindleColor.accent : BindleColor.surface)
             )
             .overlay(
-                Capsule().strokeBorder(
-                    kind == .primary ? Color.clear : BindleColor.hairline,
-                    lineWidth: BindleMetrics.hairlineWidth
-                )
+                Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth)
             )
             // Disabled reads as disabled (e.g. "Email me a code" before the address is valid).
             .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.7 : 1)

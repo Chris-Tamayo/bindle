@@ -105,7 +105,7 @@ private struct OnPageBadge: View {
             .foregroundStyle(BindleColor.ink)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(Capsule().fill(BindleColor.surface))
+            .background(Rectangle().fill(BindleColor.surface))
             .padding(4)
     }
 }

@@ -151,7 +151,7 @@ struct CardDetailView: View {
                     .font(.inter(.body, .semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .foregroundStyle(BindleColor.background)
-                    .background(Capsule().fill(BindleColor.accent))
+                    .background(Rectangle().fill(BindleColor.accent))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("cardDetail.add")
