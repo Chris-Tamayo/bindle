@@ -82,7 +82,7 @@ struct ProfileView: View {
                 Text("Sign in to back up your binders and use them on all your devices. You don't need an account to build pages.")
                     .font(BindleFont.body)
                     .foregroundStyle(BindleColor.ink)
-                SignInWithAppleButtonView()
+                SignInOptionsView()
             }
             .padding(.vertical, BindleSpacing.xs)
         }

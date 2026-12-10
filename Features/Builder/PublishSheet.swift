@@ -63,7 +63,7 @@ struct PublishSheet: View {
         if auth.session == nil {
             Text("Sign in to publish this page." + SignInPromptSheet.localDataNote)
                 .font(BindleFont.body)
-            SignInWithAppleButtonView()
+            SignInOptionsView()
         } else if auth.needsUsername {
             Button("Choose a username") { showUsername = true }
                 .buttonStyle(PillButtonStyle())

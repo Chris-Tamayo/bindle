@@ -34,7 +34,7 @@ struct UserProfile: Decodable, Equatable, Sendable {
     }
 }
 
-/// Sign in with Apple through Supabase Auth, session refresh, username and
+/// Sign in with Apple, Google or an emailed code through Supabase Auth, session refresh, username and
 /// account deletion (PRD: accounts and sync). Accounts are optional: the app
 /// asks only when the user publishes, likes, saves, syncs or restores Pro.
 @MainActor
@@ -81,6 +81,69 @@ final class AuthService {
         )
         try setSession(AuthSession.from(tokenResponse: data, now: now()))
         try? await loadProfile()
+    }
+
+    /// Where OAuth providers send the user back to. Must be listed in the
+    /// Supabase project's Auth > URL Configuration > Redirect URLs.
+    static let oauthCallbackScheme = "bindle"
+    static let oauthRedirect = "bindle://auth-callback"
+
+    /// The Supabase page that starts Sign in with Google (PKCE flow).
+    func oauthURL(provider: String, pkce: PKCE) throws -> URL {
+        let http = try requireHTTP()
+        var components = URLComponents(url: http.baseURL.appending(path: "auth/v1/authorize"), resolvingAgainstBaseURL: false)
+        components?.queryItems = [
+            URLQueryItem(name: "provider", value: provider),
+            URLQueryItem(name: "redirect_to", value: Self.oauthRedirect),
+            URLQueryItem(name: "code_challenge", value: pkce.challenge),
+            URLQueryItem(name: "code_challenge_method", value: "s256"),
+        ]
+        guard let url = components?.url else { throw SupabaseError.invalidResponse }
+        return url
+    }
+
+    /// Finishes an OAuth sign-in from the callback URL Supabase redirected to.
+    func finishOAuth(callback: URL, pkce: PKCE) async throws {
+        let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        guard let code = items.first(where: { $0.name == "code" })?.value, !code.isEmpty else {
+            let reason = items.first { $0.name == "error_description" }?.value
+            throw SupabaseError.message(reason ?? "Sign-in didn't finish. Try again.")
+        }
+        let http = try requireHTTP()
+        let data = try await http.post(
+            "auth/v1/token",
+            query: [URLQueryItem(name: "grant_type", value: "pkce")],
+            json: ["auth_code": code, "code_verifier": pkce.verifier]
+        )
+        try setSession(AuthSession.from(tokenResponse: data, now: now()))
+        try? await loadProfile()
+    }
+
+    /// Emails a one-time sign-in code (Supabase OTP). Creates the account on first use.
+    func sendEmailCode(to email: String) async throws {
+        let http = try requireHTTP()
+        _ = try await http.post("auth/v1/otp", json: ["email": Self.normalizedEmail(email), "create_user": true])
+    }
+
+    /// Signs in with the code from the email.
+    func verifyEmailCode(_ code: String, email: String) async throws {
+        let http = try requireHTTP()
+        let token = code.filter(\.isNumber)
+        let data = try await http.post(
+            "auth/v1/verify",
+            json: ["type": "email", "email": Self.normalizedEmail(email), "token": token]
+        )
+        try setSession(AuthSession.from(tokenResponse: data, now: now()))
+        try? await loadProfile()
+    }
+
+    static func normalizedEmail(_ email: String) -> String {
+        email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    /// Loose check before sending: something@something.tld, no spaces.
+    static func isPlausibleEmail(_ email: String) -> Bool {
+        normalizedEmail(email).range(of: #"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$"#, options: .regularExpression) != nil
     }
 
     func signOut() async {

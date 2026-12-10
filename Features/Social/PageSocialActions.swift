@@ -207,7 +207,7 @@ struct SignInPromptSheet: View {
                 Text(message)
                     .font(BindleFont.body)
                     .foregroundStyle(BindleColor.ink)
-                SignInWithAppleButtonView()
+                SignInOptionsView()
                 Spacer()
             }
             .padding(BindleSpacing.pageMargin)

@@ -19,6 +19,8 @@ struct SignInWithAppleButtonView: View {
                 handle(result)
             }
             .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+            // The button keeps its first style; rebuild it when light/dark changes.
+            .id(colorScheme)
             .frame(height: 50)
             .clipShape(Capsule())
             .disabled(isWorking || !auth.isAvailable)
@@ -27,6 +29,7 @@ struct SignInWithAppleButtonView: View {
                 Text("Sign-in isn't set up in this build yet.")
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let errorText {
                 Text(errorText)

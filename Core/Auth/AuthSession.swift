@@ -95,3 +95,20 @@ enum AppleNonce {
         SHA256.hash(data: Data(input.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 }
+
+/// PKCE for Supabase OAuth (Sign in with Google): a random verifier and its
+/// S256 challenge, base64url without padding (RFC 7636).
+struct PKCE: Equatable, Sendable {
+    let verifier: String
+    var challenge: String { Self.challenge(for: verifier) }
+
+    static func make() -> PKCE { PKCE(verifier: AppleNonce.random(length: 64)) }
+
+    static func challenge(for verifier: String) -> String {
+        Data(SHA256.hash(data: Data(verifier.utf8)))
+            .base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+}
