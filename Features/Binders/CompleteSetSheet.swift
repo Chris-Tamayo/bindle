@@ -10,6 +10,7 @@ struct CompleteSetSheet: View {
     @Environment(\.cardCatalog) private var catalog
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(ProStore.self) private var pro
 
     @State private var language: CardLanguage = .en
     @State private var layout: PageLayout = .pocket9
@@ -19,6 +20,7 @@ struct CompleteSetSheet: View {
     @State private var chosen: CardSetSummary?
     @State private var cards: [CardRef]?
     @State private var errorText: String?
+    @State private var showPaywall = false
 
     var body: some View {
         NavigationStack {
@@ -41,6 +43,7 @@ struct CompleteSetSheet: View {
                 }
             }
             .task(id: language) { await loadSets() }
+            .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         }
     }
 
@@ -93,7 +96,17 @@ struct CompleteSetSheet: View {
                     Text("\(slots) cards on \(pageCount) page\(pageCount == 1 ? "" : "s"), in set order. "
                          + "Every card starts as wanted.")
                         .accessibilityIdentifier("masterSet.count")
-                    Button("Create \(tier.title.lowercased()) set") { create(set, cards: cards) }
+                    let fits = BinderLimits.canAddPages(pageCount, existing: into?.pages.count ?? 0, isPro: pro.isPro)
+                    if !fits {
+                        Text("Free binders hold \(BinderLimits.freePagesPerBinder) pages. "
+                             + "Try a bigger page size, or get \(AppBrand.pro) for unlimited pages.")
+                            .font(BindleFont.meta)
+                            .foregroundStyle(BindleColor.secondaryInk)
+                            .accessibilityIdentifier("masterSet.overLimit")
+                    }
+                    Button("Create \(tier.title.lowercased()) set") {
+                        if fits { create(set, cards: cards) } else { showPaywall = true }
+                    }
                         .disabled(cards.isEmpty)
                         .accessibilityIdentifier("masterSet.create")
                 }

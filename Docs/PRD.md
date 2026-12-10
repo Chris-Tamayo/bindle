@@ -50,7 +50,7 @@ These decisions were settled with the owner via Matt Pocock's grill-me / grillin
 - Q18: Anyone in TestFlight can publish after Sign in with Apple + username. Report/block + moderation queue. No comments/DMs. Do not pre-approve every page.
 - Q19: Master sets: main set only, variants/reverse holos as a separate toggle, clearly labeled.
 - Q20: Prices USD default, EUR only as labeled fallback where no USD price, never mix currencies in one total, "No price data" never $0.
-- Q21: No trial at launch. Free discovery/search forever. Pro is unlimited capacity. Paywall only at the 4th binder. See Monetization for the full model and the reasoning (trial = blindsiding risk; capacity check is easy, trial state transitions are hard).
+- Q21: No trial at launch. Free discovery/search forever. Pro is unlimited capacity. Paywall at the 4th binder, or the 41st page of a free binder (page cap added 2026-12-10). See Monetization for the full model and the reasoning (trial = blindsiding risk; capacity check is easy, trial state transitions are hard).
 
 **Round 4**
 - Q22: Onboarding: no account to build, sign-in only to publish/like/save/sync/restore Pro. No paywall before the first save.
@@ -71,7 +71,7 @@ These decisions were settled with the owner via Matt Pocock's grill-me / grillin
 ## Thin vertical slice (build first)
 
 Build this end-to-end before adding features on top of it:
-Supabase setup + TCGdex ingestion, local builder for 4/9/12, card search (EN default, JP toggle), Sign in with Apple, publish, Entei search ranked by saves, feed 40/40/20 with the 50 seed pages, like/save/copy with credit, wishlist/master-set progress, cached prices + cost-to-complete, per-card Buy Now, free 3-binder limit with "2 of 3 used" visible.
+Supabase setup + TCGdex ingestion, local builder for 4/9/12, card search (EN default, JP toggle), Sign in with Apple, publish, Entei search ranked by saves, feed 40/40/20 with the 50 seed pages, like/save/copy with credit, wishlist/master-set progress, cached prices + cost-to-complete, per-card Buy Now, free limit of 3 binders with 40 pages each, with "2 of 3 used" and "12 of 40 pages" visible.
 
 Out of slice: 16-pocket, per-page Buy Now cart, weekly themes, leaderboard, price history/alerts, web links.
 
@@ -802,11 +802,11 @@ homepages / App Store listings, 2026-12-08.
 
 ### Free tier (locked, Q13 / Q21)
 
-- Build and keep 3 binders free, forever.
+- Build and keep 3 binders free, forever, with up to 40 pages in each binder (about what a real 9-pocket binder holds). Changed 2026-12-10 by the owner: without a page cap, a user who saves design pages can fill one binder forever and never meet the paywall.
 - Full access to Discover, Search, liking, and saving/copying within free binder limits. Discovery/search are free forever — do not lock them behind a trial or Pro.
 - Wishlist and master-set progress for free binders.
 - Basic price display and cost to complete.
-- Always show capacity visibly: Binder list shows "X of 3 free binders used" with a thin progress bar, so the user can see the wall coming from binder #1.
+- Always show capacity visibly: Binder list shows "X of 3 free binders used" with a thin progress bar, so the user can see the wall coming from binder #1. Each free binder shows "X of 40 pages".
 
 The free tier must let a new user feel the full loop: discover, save, mark owned, and publish. Do not paywall the first save or first published page.
 
@@ -837,10 +837,10 @@ Do not gate discovery, search, like, or save behind Pro. Do not gate the save th
 ### Paywall rules
 
 - Show price, billing period, renewal, and cancellation before purchase. There is no trial at launch, so show no trial terms.
-- The only paywall moment is when the user tries to save/create a 4th binder: one clear screen, "$4.99/mo for unlimited, cancel anytime, you keep your 3 binders if you cancel".
+- The paywall moments are when the user tries to save/create a 4th binder, or to add a 41st page to a free binder (new page, duplicate, move, save/copy, or a master set that doesn't fit): one clear screen, "$4.99/mo for unlimited, cancel anytime, you keep your 3 binders if you cancel".
 - Restore purchases must be available.
 - Do not use dark patterns or hide the close button.
-- If a subscription lapses, keep user data. Excess binders become read-only; prevent creating new content above free limits until the user resubscribes or deletes/archives content to get back under 3.
+- If a subscription lapses, keep user data. Excess binders become read-only; prevent creating new content above free limits until the user resubscribes or deletes/archives content to get back under 3. A binder over 40 pages keeps all its pages but can't take new ones.
 - Use StoreKit for iOS subscriptions and validate entitlements server-side if the backend grants Pro features.
 
 ## Intellectual property and App Store compliance
@@ -1150,7 +1150,7 @@ Resolve these before or during Phase 0. Claude Code should ask rather than inven
    only if history / per-condition / graded is needed.
 4a. Affiliate programs: apply to TCGplayer via Impact and eBay Partner
     Network before launch; record rates, windows, and disclosure text.
-5. Free-tier binder/page limits: 3 binders free, forever — decided (Q13/Q21).
+5. Free-tier binder/page limits: 3 binders free, forever, 40 pages each — decided (Q13/Q21; page cap added 2026-12-10).
 6. Pro price: $4.99/month, no annual at launch, no trial at launch — decided (Q13/Q21).
 7. Whether avatar upload is in MVP or deferred to reduce moderation load.
 8. Support email, privacy policy URL, terms URL, and DMCA contact. Owner to provide support email + privacy/terms URLs before TestFlight (Q33). Generator as a starting point; lawyer only if owner decides later.

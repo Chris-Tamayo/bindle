@@ -213,6 +213,7 @@ struct AddCardToPageSheet: View {
     @Environment(\.analytics) private var analytics
     @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder) private var binders: [Binder]
     @State private var fullPage: String?
+    @State private var showPaywall = false
 
     var body: some View {
         NavigationStack {
@@ -239,6 +240,10 @@ struct AddCardToPageSheet: View {
                             .accessibilityIdentifier("addToPage.\(page.title)")
                         }
                         Button("New page in \(binder.title)", systemImage: "plus") {
+                            guard BinderAccess(binders: binders, isPro: pro.isPro).canAddPages(to: binder) else {
+                                showPaywall = true
+                                return
+                            }
                             let page = BinderStore(context: context).addPage(to: binder)
                             analytics.track(.pageCreated)
                             add(to: page)
@@ -247,6 +252,7 @@ struct AddCardToPageSheet: View {
                 }
             }
             .navigationTitle("Add to page")
+            .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

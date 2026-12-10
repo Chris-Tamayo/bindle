@@ -111,7 +111,7 @@ v1.3 already has master-set generation and progress (Q19: main set only, variant
 
 ## G. Pricing context — NO CHANGE
 
-Pro price stays locked per v1.3 Q13/Q21: **$4.99/month, no annual at launch, no trial at launch, 3 binders free forever, paywall only at the 4th binder.**
+Pro price stays locked per v1.3 Q13/Q21: **$4.99/month, no annual at launch, no trial at launch, 3 binders free forever, paywall only at the 4th binder.** Amended 2026-12-10 by the owner: each free binder holds up to 40 pages, and the 41st page also opens the paywall.
 
 Competitor pricing, checked 2026-12-09 (US App Store / developer sites, prices change by country and over time — verify again before launch):
 
