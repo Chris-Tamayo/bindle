@@ -17,6 +17,11 @@ struct SearchView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                // No title (owner, 2026-12-10): the tab bar already says Search.
+                BindleSearchField(text: $text, prompt: "Card, set or number")
+                    .padding(.horizontal, BindleSpacing.pageMargin)
+                    .padding(.top, BindleSpacing.xs)
+                    .padding(.bottom, BindleSpacing.xxs)
                 if let cardModel {
                     HStack(spacing: 0) {
                         CardFilterBar(model: cardModel)
@@ -31,14 +36,7 @@ struct SearchView: View {
                 Spacer(minLength: 0)
             }
             .background(BindleColor.background)
-            // No title (owner, 2026-12-10): the tab bar already says Search,
-            // and the search field sits at the top. Inline keeps the bar short.
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(
-                text: $text,
-                placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "Card, set or number"
-            )
+            .rootScreen(title: "Search")
             .onChange(of: text) { _, newValue in
                 cardModel?.query = newValue
             }

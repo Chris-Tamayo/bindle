@@ -115,7 +115,7 @@ struct BlankPageStart: View {
             .padding(BindleSpacing.sm)
             .frame(minHeight: BindleMetrics.minTapTarget)
             .background(Rectangle().fill(BindleColor.surface))
-            .overlay(Rectangle().strokeBorder(BindleColor.hairline))
+            .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

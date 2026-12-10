@@ -50,6 +50,9 @@ struct CardPickerSheet: View {
     private func content(_ model: CardSearchModel) -> some View {
         @Bindable var model = model
         return VStack(spacing: 0) {
+            BindleSearchField(text: $model.query, prompt: "Card name, set or number")
+                .padding(.horizontal, BindleSpacing.pageMargin)
+                .padding(.top, BindleSpacing.xs)
             CardFilterBar(model: model)
             // Three across like Search (redesign mock); a list at accessibility sizes.
             CardSearchResults(
@@ -93,7 +96,6 @@ struct CardPickerSheet: View {
             }
         }
         .task(id: model.loadedCards.map(\.id)) { await prices.load(model.loadedCards) }
-        .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Card name, set or number")
     }
 }
 

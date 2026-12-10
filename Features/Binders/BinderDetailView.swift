@@ -207,10 +207,7 @@ struct BinderDetailView: View {
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
             } else {
-                Picker("Order", selection: $missingOrder) {
-                    ForEach(MissingOrder.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
+                UnderlineTabs(options: MissingOrder.allCases, selection: $missingOrder, title: \.title, identifier: "missing.order")
                 let byID = Dictionary(uniqueKeysWithValues: pages.map { ($0.id, $0) })
                 if missingOrder == .set {
                     ForEach(Wishlist.groups(entries, by: .set, sort: .set, prices: prices.prices)) { group in

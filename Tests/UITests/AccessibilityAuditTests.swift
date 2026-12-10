@@ -59,9 +59,10 @@ final class AccessibilityAuditTests: XCTestCase {
         // Wishlist empty state's layout directly.
         let title = app.staticTexts["Your wishlist is empty"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
+        let header = app.staticTexts.matching(identifier: "screen.title").matching(NSPredicate(format: "label == 'Wishlist'")).firstMatch
         XCTAssertGreaterThanOrEqual(
-            title.frame.minY, app.navigationBars.firstMatch.frame.maxY - 1,
-            "Empty-state title overlaps the navigation title"
+            title.frame.minY, header.frame.maxY - 1,
+            "Empty-state title overlaps the screen title"
         )
         let add = app.buttons["emptyState.action"]
         XCTAssertEqual(add.label, "Add a card")

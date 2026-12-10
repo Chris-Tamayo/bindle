@@ -25,7 +25,9 @@ struct WishlistView: View {
         let entries = all.filter { filter.matches($0, prices: prices.prices) }
         let groups = Wishlist.groups(entries, by: grouping, sort: sort, prices: prices.prices)
         NavigationStack {
-            Group {
+            VStack(spacing: 0) {
+                // Actions on the title's row, never above it (owner, 2026-12-10).
+                ScreenHeader("Wishlist") { headerActions(groups, setNames: Array(Set(all.map(\.card.setName))).sorted()) }
                 if all.isEmpty {
                     EmptyStateView(
                         title: "Your wishlist is empty",
@@ -37,9 +39,9 @@ struct WishlistView: View {
                     list(entries: entries, groups: groups)
                 }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
             .background(BindleColor.background)
-            .navigationTitle("Wishlist")
-            .toolbar { toolbar(groups, setNames: Array(Set(all.map(\.card.setName))).sorted()) }
+            .rootScreen(title: "Wishlist")
             .navigationDestination(item: $openPage) { PageBuilderView(page: $0) }
             .sheet(isPresented: $isAdding) {
                 MultiCardPicker(title: "Add to wishlist", cardsOnPage: Set(items.compactMap(\.card?.id))) { picks, _ in
@@ -64,49 +66,69 @@ struct WishlistView: View {
     private func list(entries: [WishlistEntry], groups: [WishlistGroup]) -> some View {
         let total = Wishlist.total(entries, prices: prices.prices)
         return List {
-            Section {
-                VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
-                    Text(total.priced > 0 ? "\(Money.format(total.amount)) to complete" : "No price data yet")
-                        .font(BindleFont.title.monospacedDigit())
-                        .foregroundStyle(BindleColor.ink)
-                        .accessibilityIdentifier("wishlist.total")
-                    let cards = "\(entries.count) card\(entries.count == 1 ? "" : "s")"
-                    Text(total.priced > 0 && total.priced < entries.count
-                         ? "\(cards) · based on \(total.priced) with prices"
-                         : cards)
+            // A big light figure, like Squarespace's money screens; no card around it.
+            VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
+                EyebrowLabel("Cost to complete")
+                Text(total.priced > 0 ? Money.format(total.amount) : "No price data yet")
+                    .font(total.priced > 0 ? BindleFont.display : BindleFont.title)
+                    .tracking(total.priced > 0 ? BindleFont.screenTitleTracking : 0)
+                    .foregroundStyle(BindleColor.ink)
+                    .accessibilityLabel(total.priced > 0 ? "\(Money.format(total.amount)) to complete" : "No price data yet")
+                    .accessibilityIdentifier("wishlist.total")
+                let cards = "\(entries.count) card\(entries.count == 1 ? "" : "s")"
+                Text(total.priced > 0 && total.priced < entries.count
+                     ? "\(cards) · based on \(total.priced) with prices"
+                     : cards)
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+            }
+            .bindleRow(vertical: BindleSpacing.sm)
+            .listRowSeparator(.hidden)
+            if filter.isActive {
+                HStack {
+                    Text(entries.isEmpty ? "No cards match \(filter.summary)" : "Filtered: \(filter.summary)")
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
+                    Spacer()
+                    Button("Clear") { filter = WishlistFilter() }
+                        .font(BindleFont.meta(.semibold))
+                        .foregroundStyle(BindleColor.ink)
+                        .underline()
+                        .frame(minHeight: BindleMetrics.minTapTarget)
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("wishlist.clearFilters")
                 }
-            }
-            if filter.isActive {
-                Section {
-                    HStack {
-                        Text(entries.isEmpty ? "No cards match \(filter.summary)" : "Filtered: \(filter.summary)")
-                            .font(BindleFont.meta)
-                            .foregroundStyle(BindleColor.secondaryInk)
-                        Spacer()
-                        Button("Clear") { filter = WishlistFilter() }
-                            .font(BindleFont.meta(.semibold))
-                            .buttonStyle(.borderless)
-                            .accessibilityIdentifier("wishlist.clearFilters")
-                    }
-                }
+                .bindleRow(vertical: 0)
+                .listRowSeparator(.hidden)
             }
             ForEach(groups) { group in
                 Section {
                     ForEach(group.entries) { entry in
-                        row(entry)
+                        row(entry).bindleRow()
                     }
                 } header: {
-                    stacking(spacing: BindleSpacing.xxs) {
-                        Text(group.title).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-                        if !typeSize.isAccessibilitySize { Spacer() }
-                        Text(group.totalLabel).monospacedDigit()
-                    }
+                    groupHeader(group)
                 }
             }
         }
-        .scrollContentBackground(.hidden)
+        .bindleList()
+    }
+
+    /// Eyebrow title and the group's total, on the page background.
+    private func groupHeader(_ group: WishlistGroup) -> some View {
+        stacking(spacing: BindleSpacing.xxs) {
+            EyebrowLabel(group.title).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: BindleSpacing.xs) }
+            Text(group.totalLabel)
+                .font(BindleFont.eyebrow.monospacedDigit())
+                .foregroundStyle(BindleColor.secondaryInk)
+        }
+        .padding(.top, BindleSpacing.md)
+        .padding(.bottom, BindleSpacing.xxs)
+        .padding(.horizontal, BindleSpacing.pageMargin)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BindleColor.background)
+        .listRowInsets(EdgeInsets())
     }
 
     /// Side by side normally; stacked at accessibility text sizes, where a
@@ -140,10 +162,12 @@ struct WishlistView: View {
                     .foregroundStyle(prices.price(for: entry.card) == nil ? BindleColor.secondaryInk : BindleColor.ink)
                 Button("Buy") { buying = entry.card }
                     .font(BindleFont.meta(.semibold))
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 30)
-                    .background(Rectangle().strokeBorder(BindleColor.hairline))
+                    .foregroundStyle(BindleColor.ink)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 32)
+                    .background(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
                     .frame(minHeight: BindleMetrics.minTapTarget)
+                    .contentShape(Rectangle())
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("wishlist.buy.\(entry.card.name)")
             }
@@ -197,44 +221,42 @@ struct WishlistView: View {
         Button("Cancel", role: .cancel) {}
     }
 
-    @ToolbarContentBuilder
-    private func toolbar(_ groups: [WishlistGroup], setNames: [String]) -> some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
-            Menu {
-                Section("Filter") {
-                    Picker("Language", selection: $filter.language) {
-                        Text("Any language").tag(CardLanguage?.none)
-                        ForEach(CardLanguage.allCases) { Text($0.shortLabel).tag(CardLanguage?.some($0)) }
-                    }
-                    Picker("Set", selection: $filter.setName) {
-                        Text("Any set").tag(String?.none)
-                        ForEach(setNames, id: \.self) { Text($0).tag(String?.some($0)) }
-                    }
-                    Picker("Price", selection: $filter.price) {
-                        ForEach(WishlistPriceRange.allCases) { Text($0.title).tag($0) }
-                    }
+    @ViewBuilder
+    private func headerActions(_ groups: [WishlistGroup], setNames: [String]) -> some View {
+        Menu {
+            Section("Filter") {
+                Picker("Language", selection: $filter.language) {
+                    Text("Any language").tag(CardLanguage?.none)
+                    ForEach(CardLanguage.allCases) { Text($0.shortLabel).tag(CardLanguage?.some($0)) }
                 }
-                // Submenus, so each shows its name: inline, both lists read
-                // Set, Binder, Page with no title.
-                Picker("Group by", selection: $grouping) {
-                    ForEach(WishlistGrouping.allCases) { Text($0.title).tag($0) }
+                Picker("Set", selection: $filter.setName) {
+                    Text("Any set").tag(String?.none)
+                    ForEach(setNames, id: \.self) { Text($0).tag(String?.some($0)) }
                 }
-                .pickerStyle(.menu)
-                Picker("Sort", selection: $sort) {
-                    ForEach(WishlistSort.allCases) { Text($0.title).tag($0) }
+                Picker("Price", selection: $filter.price) {
+                    ForEach(WishlistPriceRange.allCases) { Text($0.title).tag($0) }
                 }
-                .pickerStyle(.menu)
-                ShareLink(item: Wishlist.checklist(groups, prices: prices.prices)) {
-                    Label("Share checklist", systemImage: "square.and.arrow.up")
-                }
-            } label: {
-                Label("Wishlist options", systemImage: "line.3.horizontal.decrease.circle")
             }
+            // Submenus, so each shows its name: inline, both lists read
+            // Set, Binder, Page with no title.
+            Picker("Group by", selection: $grouping) {
+                ForEach(WishlistGrouping.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.menu)
+            Picker("Sort", selection: $sort) {
+                ForEach(WishlistSort.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.menu)
+            ShareLink(item: Wishlist.checklist(groups, prices: prices.prices)) {
+                Label("Share checklist", systemImage: "square.and.arrow.up")
+            }
+        } label: {
+            HeaderIcon(systemImage: "line.3.horizontal.decrease")
         }
-        ToolbarItem(placement: .primaryAction) {
-            Button { isAdding = true } label: { Label("Add a card", systemImage: "plus") }
-                .accessibilityIdentifier("wishlist.add")
-        }
+        .accessibilityLabel("Wishlist options")
+        .accessibilityIdentifier("wishlist.options")
+        HeaderIconButton("Add a card", systemImage: "plus") { isAdding = true }
+            .accessibilityIdentifier("wishlist.add")
     }
 }
 

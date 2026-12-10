@@ -7,6 +7,17 @@ import UIKit
 enum BindleFont {
     /// Binder and page names. Bold and geometric (owner, 2026-12-10: Squarespace-inspired).
     static let largeTitle = Font.inter(.largeTitle, .bold)
+    /// Root tab titles (Binders, Wishlist, Profile): medium weight, tight
+    /// tracking, after Squarespace's app. Pair with `screenTitleTracking`.
+    static let screenTitle = Font.inter(.largeTitle, .medium)
+    static let screenTitleTracking: CGFloat = -1
+    /// Big figures such as the wishlist's cost to complete.
+    static let display = Font.inter(.largeTitle).monospacedDigit()
+    /// Section headings that carry a trailing arrow or count.
+    static let sectionTitle = Font.inter(.subheadline, .semibold)
+    /// Small UPPERCASE labels over list sections and fields. Uppercase the text yourself
+    /// (`EyebrowLabel` does) so VoiceOver reads the words, not letters.
+    static let eyebrow = Font.inter(.caption, .medium)
     /// Centered screen headings such as "Create your account".
     static let headline = Font.inter(.title, .bold)
     /// Section headers.

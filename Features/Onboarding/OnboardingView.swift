@@ -79,11 +79,8 @@ struct OnboardingView: View {
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: BindleSpacing.xs) {
                 Text("Card language").font(BindleFont.meta(.semibold)).foregroundStyle(BindleColor.ink)
-                Picker("Card language", selection: $languageFocus) {
-                    ForEach(LanguageFocus.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("onboarding.language")
+                OptionBoxes(options: LanguageFocus.allCases, selection: $languageFocus, title: \.title,
+                            identifier: "onboarding.language")
             }
             VStack(alignment: .leading, spacing: BindleSpacing.xs) {
                 Text("Interests").font(BindleFont.meta(.semibold)).foregroundStyle(BindleColor.ink)
@@ -130,7 +127,7 @@ struct OnboardingView: View {
             }
             .padding(BindleSpacing.md)
             .background(Rectangle().fill(BindleColor.surface))
-            .overlay(Rectangle().strokeBorder(BindleColor.hairline))
+            .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -191,7 +188,8 @@ private struct ChipFlow: View {
                         .padding(.horizontal, 14)
                         .frame(minHeight: BindleMetrics.minTapTarget)
                         .background(Rectangle().fill(isOn ? BindleColor.accent : BindleColor.surface))
-                        .overlay(Rectangle().strokeBorder(isOn ? .clear : BindleColor.hairline))
+                        .overlay(Rectangle().strokeBorder(isOn ? BindleColor.accent : BindleColor.fieldBorder,
+                                                          lineWidth: BindleMetrics.hairlineWidth))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isOn ? .isSelected : [])

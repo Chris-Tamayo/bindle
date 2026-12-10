@@ -105,30 +105,35 @@ struct SetPickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Button {
-                    pick(nil)
-                } label: {
-                    HStack {
-                        Text("All sets").font(BindleFont.body).foregroundStyle(BindleColor.ink)
-                        Spacer()
-                        if selected == nil {
-                            Image(systemName: "checkmark").foregroundStyle(BindleColor.accent)
+            VStack(spacing: 0) {
+                BindleSearchField(text: $filter, prompt: "Find a set")
+                    .padding(.horizontal, BindleSpacing.pageMargin)
+                    .padding(.vertical, BindleSpacing.xs)
+                List {
+                    Button {
+                        pick(nil)
+                    } label: {
+                        HStack {
+                            Text("All sets").font(BindleFont.body).foregroundStyle(BindleColor.ink)
+                            Spacer()
+                            if selected == nil {
+                                Image(systemName: "checkmark").foregroundStyle(BindleColor.accent)
+                            }
                         }
+                        .contentShape(Rectangle())
                     }
-                    .contentShape(Rectangle())
-                }
-                .accessibilityIdentifier("setPicker.all")
-                if sets.isEmpty { SkeletonTextRows(count: 6) }
-                ForEach(filtered) { set in
-                    Button { pick(set) } label: {
-                        SetPickerRow(set: set, isSelected: set.id == selected?.id)
+                    .accessibilityIdentifier("setPicker.all")
+                    if sets.isEmpty { SkeletonTextRows(count: 6) }
+                    ForEach(filtered) { set in
+                        Button { pick(set) } label: {
+                            SetPickerRow(set: set, isSelected: set.id == selected?.id)
+                        }
+                        .accessibilityIdentifier("setPicker.set.\(set.name)")
                     }
-                    .accessibilityIdentifier("setPicker.set.\(set.name)")
                 }
+                .listStyle(.plain)
             }
-            .listStyle(.plain)
-            .searchable(text: $filter, prompt: "Find a set")
+            .background(BindleColor.background)
             .navigationTitle("Choose a set")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

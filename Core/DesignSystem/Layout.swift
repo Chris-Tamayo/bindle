@@ -24,4 +24,6 @@ enum BindleMetrics {
     static let minTapTarget: CGFloat = 44
     /// Borders and dividers are 1pt hairlines, not shadows.
     static let hairlineWidth: CGFloat = 1
+    /// Search and text fields, and primary buttons.
+    static let fieldHeight: CGFloat = 48
 }

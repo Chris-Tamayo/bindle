@@ -25,7 +25,7 @@ final class AllPagesUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars.buttons["Binders"].waitForExistence(timeout: 5))
         app.navigationBars.buttons["Binders"].tap()
 
-        app.segmentedControls["binders.segment"].buttons["Pages"].tap()
+        app.buttons["binders.segment.Pages"].tap()
         let binderPage = app.buttons["pages.item.Page 1"]
         XCTAssertTrue(binderPage.waitForExistence(timeout: 5), "pages inside binders are in the gallery")
         XCTAssertTrue(binderPage.label.contains("Kanto"))
@@ -59,9 +59,9 @@ final class AllPagesUITests: XCTestCase {
 
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5), "Binders shows the search bar")
-        app.segmentedControls["binders.segment"].buttons["Pages"].tap()
+        app.buttons["binders.segment.Pages"].tap()
         XCTAssertTrue(search.exists, "the search bar stays on Pages")
-        app.segmentedControls["binders.segment"].buttons["Binders"].tap()
+        app.buttons["binders.segment.Binders"].tap()
         XCTAssertTrue(search.exists, "and back on Binders")
 
         search.tap()

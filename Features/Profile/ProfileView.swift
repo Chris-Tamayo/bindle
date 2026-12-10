@@ -18,42 +18,52 @@ struct ProfileView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                if let session = auth.session {
-                    signedIn(session)
-                } else {
-                    signedOut
-                }
-                ProSection()
-                Section("Community") {
-                    if auth.session != nil {
-                        NavigationLink("Notifications") { NotificationsView() }
-                            .accessibilityIdentifier("profile.notifications")
+            VStack(spacing: 0) {
+                ScreenHeader("Profile")
+                List {
+                    if let session = auth.session {
+                        signedIn(session)
+                    } else {
+                        signedOut
                     }
-                    NavigationLink("This month's top creators") { LeaderboardView() }
-                        .accessibilityIdentifier("profile.leaderboard")
-                    if auth.session != nil {
-                        NavigationLink("Blocked collectors") { BlockedUsersView() }
-                            .accessibilityIdentifier("profile.blocked")
+                    ProSection()
+                    Section {
+                        if auth.session != nil {
+                            NavigationLink("Notifications") { NotificationsView() }
+                                .accessibilityIdentifier("profile.notifications")
+                        }
+                        NavigationLink("This month's top creators") { LeaderboardView() }
+                            .accessibilityIdentifier("profile.leaderboard")
+                        if auth.session != nil {
+                            NavigationLink("Blocked collectors") { BlockedUsersView() }
+                                .accessibilityIdentifier("profile.blocked")
+                        }
+                        if auth.profile?.isAdmin == true {
+                            NavigationLink("Moderation queue") { ModerationQueueView() }
+                        }
+                    } header: {
+                        ListSectionLabel("Community")
                     }
-                    if auth.profile?.isAdmin == true {
-                        NavigationLink("Moderation queue") { ModerationQueueView() }
+                    .bindleRow()
+                    LegalSection()
+                    UsageDataSection()
+                    Section {
+                        LabeledContent("Environment", value: configuration.environment.rawValue)
+                    } header: {
+                        ListSectionLabel("App")
                     }
-                }
-                LegalSection()
-                UsageDataSection()
-                Section {
-                    LabeledContent("Environment", value: configuration.environment.rawValue)
-                }
-                Section {
+                    .bindleRow()
                     Text(Self.disclaimer)
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
+                        .bindleRow(vertical: BindleSpacing.md)
+                        .listRowSeparator(.hidden)
                 }
+                .font(BindleFont.body)
+                .bindleList()
             }
-            .scrollContentBackground(.hidden)
             .background(BindleColor.background)
-            .navigationTitle("Profile")
+            .rootScreen(title: "Profile")
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .sheet(isPresented: $showUsername) { UsernameView() }
@@ -77,24 +87,51 @@ struct ProfileView: View {
     }
 
     private var signedOut: some View {
-        Section {
-            SignInOptionsView(
-                subtitle: "Back up your binders and use them on all your devices. You don't need an account to build pages."
-            )
-            .padding(.vertical, BindleSpacing.md)
+        SignInOptionsView(
+            subtitle: "Back up your binders and use them on all your devices. You don't need an account to build pages."
+        )
+        .padding(.vertical, BindleSpacing.sm)
+        .bindleRow()
+        .listRowSeparator(.hidden)
+    }
+
+    /// Who you are: a square monogram, your username, and a way to change it.
+    private var accountHeader: some View {
+        Button {
+            showUsername = true
+        } label: {
+            HStack(spacing: BindleSpacing.sm) {
+                Text(String((auth.profile?.username ?? "?").prefix(1)).uppercased())
+                    .font(.inter(.title2, .medium))
+                    .foregroundStyle(BindleColor.background)
+                    .frame(width: 56, height: 56)
+                    .background(Rectangle().fill(BindleColor.ink))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(auth.profile?.username.map { "@\($0)" } ?? "Choose a username")
+                        .font(.inter(.title3, .semibold))
+                        .foregroundStyle(BindleColor.ink)
+                    Text("Signed in")
+                        .font(BindleFont.meta)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityHint("Change your username")
+        .accessibilityIdentifier("profile.account")
     }
 
     @ViewBuilder
     private func signedIn(_ session: AuthSession) -> some View {
-        Section("Account") {
-            Button {
-                showUsername = true
-            } label: {
-                LabeledContent("Username", value: auth.profile?.username.map { "@\($0)" } ?? "Choose one")
-            }
-            .foregroundStyle(BindleColor.ink)
-        }
+        accountHeader
+            .bindleRow(vertical: BindleSpacing.sm)
 
         Section {
             switch sync.uploadConsent(for: session.userID) {
@@ -118,8 +155,9 @@ struct ProfileView: View {
                 .accessibilityIdentifier("profile.enableSync")
             }
         } header: {
-            Text("Sync")
+            ListSectionLabel("Sync")
         }
+        .bindleRow()
 
         Section {
             Button("Sign out") { confirmSignOut = true }
@@ -127,7 +165,10 @@ struct ProfileView: View {
             if let errorText {
                 Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
             }
+        } header: {
+            ListSectionLabel("Account")
         }
+        .bindleRow()
     }
 
     private var syncStatusText: String {
