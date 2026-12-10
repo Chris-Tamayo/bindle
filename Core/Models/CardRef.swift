@@ -32,6 +32,11 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
     /// (`https://tcgplayer-cdn.tcgplayer.com/product/735176`), used for
     /// Japanese cards and English cards TCGdex has no image for.
     var imageBase: String?
+    /// The printing this slot holds (`CardVariant`), or nil for any printing.
+    var variant: String?
+    /// Every printing the catalog knows for this card. Only on catalog
+    /// results, never stored in a slot.
+    var variants: [String]?
 
     /// 245x337 thumbnail for grids, lists and the builder (PRD Q30).
     var thumbnailURL: URL? { imageURL(quality: "low") }
@@ -53,7 +58,9 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
     var providerId: String { tcgdexId ?? id }
 
     /// "Base Set #4"
-    var subtitle: String { "\(setName) #\(number)" }
+    var subtitle: String {
+        variantLabel.map { "\(setName) #\(number) · \($0)" } ?? "\(setName) #\(number)"
+    }
 
     /// Rarity to show, or nil. TCGdex sends the word "None" for cards
     /// without a rarity, which shouldn't appear on screen.

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Pick a set and language, then generate a binder in set order with every
-/// card wanted (PRD: Master sets).
+/// Pick a set, language and tier, then generate a binder in set order with
+/// every card wanted (PRD: Master sets, v1.4 B tiers).
 struct CompleteSetSheet: View {
     /// Adds the set's pages to this binder instead of making a new one.
     var into: Binder?
@@ -13,6 +13,7 @@ struct CompleteSetSheet: View {
 
     @State private var language: CardLanguage = .en
     @State private var layout: PageLayout = .pocket9
+    @State private var tier: SetTier = .standard
     @State private var sets: [CardSetSummary] = []
     @State private var filter = ""
     @State private var chosen: CardSetSummary?
@@ -84,25 +85,51 @@ struct CompleteSetSheet: View {
                     ForEach(PageLayout.allCases) { Text($0.title).tag($0) }
                 }
             }
-            Section {
-                if let cards {
-                    let pageCount = (cards.count + layout.capacity - 1) / layout.capacity
-                    Text("\(cards.count) cards on \(pageCount) page\(pageCount == 1 ? "" : "s"), in set order. "
+            if let cards {
+                tierSection(cards)
+                Section {
+                    let slots = tier.slots(for: cards).count
+                    let pageCount = (slots + layout.capacity - 1) / layout.capacity
+                    Text("\(slots) cards on \(pageCount) page\(pageCount == 1 ? "" : "s"), in set order. "
                          + "Every card starts as wanted.")
-                    Text("Main set only. Reverse holos and other variants aren't included.")
-                        .font(BindleFont.meta)
-                        .foregroundStyle(BindleColor.secondaryInk)
-                    Button("Create master set") { create(set, cards: cards) }
+                        .accessibilityIdentifier("masterSet.count")
+                    Button("Create \(tier.title.lowercased()) set") { create(set, cards: cards) }
                         .disabled(cards.isEmpty)
                         .accessibilityIdentifier("masterSet.create")
-                } else if let errorText {
-                    Text(errorText)
-                } else {
-                    SkeletonTextRows(count: 2)
                 }
+            } else if let errorText {
+                Section { Text(errorText) }
+            } else {
+                Section { SkeletonTextRows(count: 2) }
             }
         }
         .scrollContentBackground(.hidden)
+    }
+
+    /// Standard, Master or Grand Master, with what each includes. Without
+    /// printing data for the set, only Standard is offered, and we say why.
+    @ViewBuilder
+    private func tierSection(_ cards: [CardRef]) -> some View {
+        let hasPrintings = SetTier.hasPrintingData(cards)
+        Section {
+            if hasPrintings {
+                Picker("Tier", selection: $tier) {
+                    ForEach(SetTier.allCases) { option in
+                        Text("\(option.title) · \(option.slots(for: cards).count)").tag(option)
+                    }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+                .accessibilityIdentifier("masterSet.tier")
+            }
+        } header: {
+            Text("Tier")
+        } footer: {
+            Text(hasPrintings ? tier.summary
+                 : "Standard: one of every numbered card. Printing data for this set isn't in yet, "
+                   + "so Master and Grand Master aren't available.")
+        }
+        .onAppear { if !hasPrintings { tier = .standard } }
     }
 
     private func loadSets() async {
@@ -132,10 +159,10 @@ struct CompleteSetSheet: View {
         let store = BinderStore(context: context)
         let binder: Binder
         if let into {
-            store.addCompleteSet(set, cards: cards, to: into, layout: layout)
+            store.addCompleteSet(set, cards: cards, tier: tier, to: into, layout: layout)
             binder = into
         } else {
-            binder = store.createCompleteSet(set, cards: cards, layout: layout)
+            binder = store.createCompleteSet(set, cards: cards, tier: tier, layout: layout)
         }
         dismiss()
         onCreate(binder)

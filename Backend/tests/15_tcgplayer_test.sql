@@ -31,6 +31,17 @@ create temp table filled as select public.fill_card_images('{
     {"productId": 451004, "name": "Rapidash", "number": "TG04", "image": "https://tcgplayer-cdn.tcgplayer.com/product/451004"}
   ]}'::jsonb) as n;
 
+-- Already-imaged cards get mapped to their TCGplayer product, image untouched;
+-- the plain printing wins over a labeled one.
+create temp table mapped as select public.fill_card_images('{
+  "group": 17674,
+  "products": [
+    {"productId": 451003, "name": "Flapple", "number": "TG03", "image": "https://tcgplayer-cdn.tcgplayer.com/product/451003"},
+    {"productId": 451099, "name": "Flapple (Cosmos Holo)", "number": "TG03", "image": "https://tcgplayer-cdn.tcgplayer.com/product/451099"},
+    {"productId": 451001, "name": "Braixen", "number": "TG01"},
+    {"productId": 451002, "name": "Milotic", "number": "TG02"}
+  ]}'::jsonb) as n;
+
 create temp table energy as select public.fill_card_images('{
   "group": 24382,
   "products": [
@@ -51,11 +62,25 @@ select from public.ingest_tcgplayer_set('{
   "language": "ja",
   "set": {"id": "tcgplayer-24567", "name": "M7: Aura Seeker", "cardCount": {"total": 2}},
   "cards": [{"id": "tcgplayer-735176", "localId": "011", "name": "Accelgor", "tcgplayerId": 735176}]}'::jsonb);
+-- Variant label stored; a product that lost its picture loses its image.
+select from public.ingest_tcgplayer_set('{
+  "language": "ja",
+  "set": {"id": "tcgplayer-24567", "name": "M7: Aura Seeker", "cardCount": {"total": 3}},
+  "cards": [
+    {"id": "tcgplayer-735176", "localId": "011", "name": "Accelgor", "rarity": "Uncommon", "image": "https://tcgplayer-cdn.tcgplayer.com/product/735176", "tcgplayerId": 735176},
+    {"id": "tcgplayer-735178", "localId": "013", "name": "Ninetales", "tcgplayerId": 735178},
+    {"id": "tcgplayer-735179", "localId": "013", "name": "Ninetales (Master Ball Pattern)", "variant": "Master Ball Pattern", "image": "https://tcgplayer-cdn.tcgplayer.com/product/735179", "tcgplayerId": 735179}
+  ]}'::jsonb);
 create temp table sealed as select public.ingest_tcgplayer_set('{
   "language": "ja", "set": {"id": "tcgplayer-99", "name": "Sealed only"}, "cards": []}'::jsonb) as n;
 
 select from public.ingest_card_prices('{"language": "ja", "set": "tcgplayer-24567", "cards": [
   {"tcgdexId": "tcgplayer-735176", "prices": [{"source": "tcgplayer", "currency": "USD", "variant": "normal", "market": 0.18}]}]}'::jsonb);
+
+create temp table history as select public.import_price_history('{"date": "2024-06-01", "rows": [
+  [451003, "Holofoil", 3.5, 2, 3, 9], [451003, "Reverse Holofoil", 1.25, null, null, null], [999999, "Normal", 1, null, null, null],
+  [735176, "Normal", 0.2, null, null, null], [451001, "Normal", 0, null, null, null]]}'::jsonb) as n;
+create temp table history_again as select public.import_price_history('{"date": "2024-06-01", "rows": [[451003, "Holofoil", 3.5, 2, 3, 9]]}'::jsonb) as n;
 
 create temp table checks (name text, ok boolean);
 insert into checks values
@@ -81,6 +106,18 @@ insert into checks values
      and (select rarity from public.cards where tcgdex_id = 'tcgplayer-735176') = 'Uncommon'
      and (select count(*) from public.cards where tcgdex_id = 'tcgplayer-735176') = 1
      and (select release_date from public.card_sets where tcgdex_id = 'tcgplayer-24567') is not null),
+  ('variant stored', (select variant from public.cards where tcgdex_id = 'tcgplayer-735179') = 'Master Ball Pattern'
+     and (select variant from public.cards where tcgdex_id = 'tcgplayer-735176') = 'normal'),
+  ('dropped picture cleared', (select image_base from public.cards where tcgdex_id = 'tcgplayer-735178') is null),
+  ('existing images mapped, not replaced', (select n from mapped) = 0
+     and (select provider_ids->>'tcgplayer' from public.cards where tcgdex_id = 'swsh12tg-TG03') = '451003'
+     and (select image_base from public.cards where tcgdex_id = 'swsh12tg-TG03') = 'https://assets.tcgdex.net/en/swsh/swsh12tg/TG03'),
+  ('history imported by product id', (select n from history) = 3 and (select n from history_again) = 0
+     and exists (select 1 from public.price_history h join public.cards c on c.id = h.card_id
+       where c.tcgdex_id = 'swsh12tg-TG03' and h.variant = 'reverse-holofoil' and h.market_price = 1.25
+         and h.day = '2024-06-01')),
+  ('history does not touch latest prices', not exists (select 1 from public.latest_prices l join public.cards c on c.id = l.card_id
+     where c.tcgdex_id = 'swsh12tg-TG03')),
   ('sealed-only group skipped', (select n from sealed) = 0 and not exists (select 1 from public.card_sets where tcgdex_id = 'tcgplayer-99')),
   ('japanese search in english', exists (select 1 from public.search_cards('accelgor', 'ja'))),
   ('japanese price', exists (select 1 from public.latest_prices l join public.cards c on c.id = l.card_id

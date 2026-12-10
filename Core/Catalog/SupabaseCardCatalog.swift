@@ -74,9 +74,11 @@ struct CardRow: Decodable {
     let rarity: String?
     let imageBase: String?
     let setName: String
+    /// Printings, from `set_cards` only.
+    var variants: [String]?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, number, language, rarity
+        case id, name, number, language, rarity, variants
         case tcgdexId = "tcgdex_id"
         case imageBase = "image_base"
         case setName = "set_name"
@@ -91,7 +93,8 @@ struct CardRow: Decodable {
             number: number,
             language: CardLanguage(rawValue: language) ?? .en,
             rarity: rarity,
-            imageBase: imageBase
+            imageBase: imageBase,
+            variants: variants
         )
     }
 }

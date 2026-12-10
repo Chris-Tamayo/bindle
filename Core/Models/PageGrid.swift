@@ -38,7 +38,9 @@ struct Slot: Codable, Hashable, Sendable {
     static let empty = Slot(card: nil, state: .empty)
 
     init(card: CardRef?, state: SlotState) {
-        if let card {
+        if var card {
+            // A slot holds one printing; the catalog's printing list isn't stored.
+            card.variants = nil
             self.card = card
             self.state = state == .empty ? .wanted : state
         } else {

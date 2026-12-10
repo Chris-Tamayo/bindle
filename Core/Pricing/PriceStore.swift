@@ -19,18 +19,18 @@ final class PriceStore {
     /// Loads prices for any of these cards not asked for yet. Failures are
     /// quiet: the card just shows "No price data" until the next launch.
     func load(_ cards: [CardRef]) async {
-        let missing = cards.filter { !requested.contains($0.id) }
+        let missing = cards.filter { !requested.contains($0.printingKey) }
         guard !missing.isEmpty else { return }
-        for card in missing { requested.insert(card.id) }
+        for card in missing { requested.insert(card.printingKey) }
         do {
             let found = try await service.prices(for: missing)
             prices.merge(found) { _, new in new }
         } catch {
-            for card in missing { requested.remove(card.id) }
+            for card in missing { requested.remove(card.printingKey) }
         }
     }
 
-    func price(for card: CardRef) -> CardPrice? { prices[card.id] }
+    func price(for card: CardRef) -> CardPrice? { prices[card.printingKey] }
 
     func value(of grid: PageGrid) -> PageValue { PageValue(grid: grid, prices: prices) }
 }

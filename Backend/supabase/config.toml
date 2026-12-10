@@ -43,3 +43,7 @@ policy = "per_worker"
 # which is not a JWT, so the gateway's JWT check is off for it.
 [functions.ingest-tcgdex]
 verify_jwt = false
+
+# Same INGEST_TOKEN check as ingest-tcgdex, not a Supabase JWT.
+[functions.ingest-tcgplayer]
+verify_jwt = false

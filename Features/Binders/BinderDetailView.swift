@@ -43,7 +43,10 @@ struct BinderDetailView: View {
         let dashboard = BinderDashboard(
             pages: pages.compactMap(\.wishlistPage), prices: prices.prices,
             completeSet: binder.completeSetID == nil ? nil
-                : (name: binder.completeSetName, language: CardLanguage(rawValue: binder.languageFocusRaw) ?? .en)
+                : .init(
+                    name: binder.completeSetName, language: CardLanguage(rawValue: binder.languageFocusRaw) ?? .en,
+                    tier: binder.completeSetTier
+                )
         )
         withDialogs(ScrollViewReader { proxy in
             ScrollView {
@@ -182,7 +185,7 @@ struct BinderDetailView: View {
         if let set {
             VStack(alignment: .leading, spacing: BindleSpacing.sm) {
                 SectionTitle(title: "Master set", detail: nil)
-                CompleteSetRow(set: set, cardCount: binder.completeSetCardCount)
+                CompleteSetRow(set: set)
             }
         } else if !readOnly {
             Button { isStartingSet = true } label: {
