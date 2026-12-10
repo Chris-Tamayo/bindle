@@ -41,8 +41,8 @@ Check: `dig +short mybinder.tamago.studio CNAME` prints `chris-tamayo.github.io.
 
 ## Updating
 
-- Screenshots live in `website/assets/img/screens/` (`01-discover.png` … `06-binders.png`,
-  iPhone 6.3" or 6.9" simulator PNGs). Replace a file with the same name to update it.
+- Screenshots live in `website/assets/img/screens/` (`01-discover.webp` … `06-binders.webp`,
+  804px-wide WebP from iPhone simulator screenshots). Replace a file with the same name to update it.
 - When the app is live, change the "Join the TestFlight beta" buttons in `website/index.html`
   to the App Store link.
 - Header and footer are repeated in each page; edit all five HTML files together.

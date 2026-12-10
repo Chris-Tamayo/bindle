@@ -77,7 +77,7 @@ section { padding: clamp(88px, 12vw, 160px) 0; }
 .hero-band { background: linear-gradient(to bottom, var(--bg) 0, var(--bg) 55%, var(--well) 55%); }
 
 /* Phone: a screenshot in a hairline frame. */
-.phone { position: relative; aspect-ratio: 1206 / 2622; border: 1px solid var(--ink); border-radius: 40px; padding: 7px; background: #FFF; flex: none; }
+.phone { position: relative; aspect-ratio: 804 / 1748; border: 1px solid var(--ink); border-radius: 40px; padding: 7px; background: #FFF; flex: none; }
 .phone > img, .phone > .ph { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 33px; }
 
 /* Placeholder screen (shown until real screenshots are in place). */
