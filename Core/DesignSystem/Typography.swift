@@ -55,6 +55,12 @@ enum InterFace {
         return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
     }
 
+    /// Segmented control titles: 13pt, growing with Dynamic Type up to 17pt.
+    static func segmentFont(_ weight: Font.Weight) -> UIFont {
+        let base = UIFont(name: name(for: weight), size: 13) ?? .systemFont(ofSize: 13)
+        return UIFontMetrics(forTextStyle: .footnote).scaledFont(for: base, maximumPointSize: 17)
+    }
+
     /// Navigation and tab bar titles in Inter. Call once at launch.
     @MainActor
     static func applyToBars() {
@@ -64,6 +70,11 @@ enum InterFace {
         let tab = UITabBarItem.appearance()
         tab.setTitleTextAttributes([.font: uiFont(.caption2, size: 10, weight: .medium)], for: .normal)
         UIBarButtonItem.appearance().setTitleTextAttributes([.font: uiFont(.body, size: 17, weight: .regular)], for: .normal)
+        // Segmented pickers (Binders/Pages, language) are UIKit controls that ignore SwiftUI's
+        // font. Their height is fixed, so cap the size as the system font does, or text clips.
+        let segments = UISegmentedControl.appearance()
+        segments.setTitleTextAttributes([.font: segmentFont(.medium)], for: .normal)
+        segments.setTitleTextAttributes([.font: segmentFont(.semibold)], for: .selected)
     }
 }
 
