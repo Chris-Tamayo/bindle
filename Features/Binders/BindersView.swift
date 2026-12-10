@@ -227,10 +227,17 @@ private struct BinderRow: View {
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
                 if let matchSummary {
-                    Label(matchSummary, systemImage: "magnifyingglass")
-                        .font(BindleFont.meta)
-                        .foregroundStyle(BindleColor.ink)
-                        .accessibilityLabel("Has \(matchSummary)")
+                    // An HStack, not a Label: in a List row a Label reserves a wide icon column.
+                    HStack(spacing: BindleSpacing.xxs) {
+                        Image(systemName: "magnifyingglass")
+                            .imageScale(.small)
+                            .foregroundStyle(BindleColor.secondaryInk)
+                        Text(matchSummary)
+                            .foregroundStyle(BindleColor.ink)
+                    }
+                    .font(BindleFont.meta)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Has \(matchSummary)")
                 }
             }
         }
