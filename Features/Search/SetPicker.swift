@@ -129,7 +129,7 @@ struct SetPickerSheet: View {
             }
             .listStyle(.plain)
             .searchable(text: $filter, prompt: "Find a set")
-            .navigationTitle("Set")
+            .navigationTitle("Choose a set")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

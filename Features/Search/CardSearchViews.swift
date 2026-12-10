@@ -26,6 +26,10 @@ struct CardFilterBar: View {
             HStack(spacing: BindleSpacing.xxs) {
                 Text(model.selectedSet?.name ?? "Set")
                     .lineLimit(1)
+                    .truncationMode(.tail)
+                    // Long set names truncate instead of running under the layout buttons.
+                    .frame(maxWidth: 140, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 Image(systemName: "chevron.down").font(.caption2)
             }
         }
