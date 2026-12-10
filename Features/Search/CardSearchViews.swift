@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// EN / JP / All chips plus a set menu.
+/// EN / JP / All chips plus a set filter that opens the set list with pictures.
 struct CardFilterBar: View {
     @Bindable var model: CardSearchModel
+    @State private var isPickingSet = false
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -19,20 +20,25 @@ struct CardFilterBar: View {
     }
 
     private var setMenu: some View {
-        Menu {
-            Button("All sets") { model.selectedSet = nil }
-            ForEach(model.sets) { set in
-                Button(set.name) { model.selectedSet = set }
-            }
+        Button {
+            isPickingSet = true
         } label: {
             HStack(spacing: BindleSpacing.xxs) {
                 Text(model.selectedSet?.name ?? "Set")
                     .lineLimit(1)
+                    .truncationMode(.tail)
+                    // Long set names truncate instead of running under the layout buttons.
+                    .frame(maxWidth: 140, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 Image(systemName: "chevron.down").font(.caption2)
             }
         }
         .buttonStyle(PillButtonStyle(kind: model.selectedSet == nil ? .secondary : .primary))
         .accessibilityLabel(model.selectedSet.map { "Set filter, \($0.name)" } ?? "Set filter, all sets")
+        .accessibilityIdentifier("search.setFilter")
+        .sheet(isPresented: $isPickingSet) {
+            SetPickerSheet(sets: model.sets, selected: model.selectedSet) { model.selectedSet = $0 }
+        }
     }
 
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {

@@ -46,6 +46,9 @@ export interface SetPayload {
     serie?: { id?: string; name?: string };
     releaseDate?: string;
     cardCount?: { total?: number; official?: number };
+    /** TCGdex asset base for the set logo / symbol, without extension. */
+    logo?: string;
+    symbol?: string;
   };
   cards: { id: string; localId: string; name: string; image?: string }[];
 }
@@ -90,6 +93,8 @@ export function toSetPayload(language: Language, json: unknown): SetPayload | nu
   const serieFields = { ...(str(serie?.id) ? { id: str(serie?.id) } : {}), ...(str(serie?.name) ? { name: str(serie?.name) } : {}) };
   const count = raw.cardCount as Record<string, unknown> | undefined;
   const release = str(raw.releaseDate);
+  const logo = str(raw.logo);
+  const symbol = str(raw.symbol);
 
   const cards = (Array.isArray(raw.cards) ? raw.cards : []).flatMap((item) => {
     const card = item as Record<string, unknown>;
@@ -108,6 +113,8 @@ export function toSetPayload(language: Language, json: unknown): SetPayload | nu
       ...(Object.keys(serieFields).length ? { serie: serieFields } : {}),
       ...(release && /^\d{4}-\d{2}-\d{2}$/.test(release) ? { releaseDate: release } : {}),
       ...(count ? { cardCount: { total: int(count.total), official: int(count.official) } } : {}),
+      ...(logo ? { logo } : {}),
+      ...(symbol ? { symbol } : {}),
     },
     cards,
   };
@@ -355,8 +362,18 @@ export async function mapLimit<T, R>(items: T[], limit: number, work: (item: T) 
   return results;
 }
 
+/** Set pictures for the set pickers, written by the price job (`ingest_set_images`). */
+export interface SetImagesPayload {
+  language: Language;
+  set: string;
+  logo?: string;
+  symbol?: string;
+}
+
 export interface PriceBatchOptions extends Omit<BatchOptions, "writeSet"> {
   writePrices: WritePrices;
+  /** Stores the set's logo and symbol while its record is already loaded. Failures are ignored. */
+  writeSetImages?: (payload: SetImagesPayload) => Promise<unknown>;
   /** Parallel card requests to TCGdex. Kept low out of respect for a free service. */
   concurrency?: number;
   /**
@@ -388,6 +405,10 @@ export async function ingestPriceBatch(options: PriceBatchOptions): Promise<Batc
         await getJSON(options.fetchImpl, `${base}/${options.language}/sets/${encodeURIComponent(brief.id)}`),
       );
       if (!set) throw new Error("malformed or digital-only set");
+      if (options.writeSetImages && (set.set.logo || set.set.symbol)) {
+        await options.writeSetImages({ language: options.language, set: brief.id, logo: set.set.logo, symbol: set.set.symbol })
+          .catch(() => undefined);
+      }
       const cards = await mapLimit(set.cards, options.concurrency ?? 6, async (card) => {
         try {
           return parseCardPrices(
