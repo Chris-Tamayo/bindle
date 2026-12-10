@@ -58,6 +58,8 @@ final class BinderDashboardUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.typeText("Kanto")
         app.alerts.buttons["Create"].tap()
+        // Wait for the builder before going back, or the tap can land mid-push.
+        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         let start = app.buttons["binder.startMasterSet"]
