@@ -68,7 +68,7 @@ jobs:
 
       - name: Build for testing
         run: |
-                    xcodebuild build-for-testing \
+          xcodebuild build-for-testing \
             -project Bindle.xcodeproj \
             -scheme Bindle \
             -destination 'generic/platform=iOS Simulator' \
