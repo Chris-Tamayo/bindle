@@ -202,6 +202,26 @@ final class WishlistTests: XCTestCase {
         let cards = [card("1", number: "TG01"), card("2", number: "10"), card("3", number: "2"), card("4", number: "SV-P")]
         XCTAssertEqual(cards.sorted(by: CardRef.setOrder).map(\.number), ["2", "10", "SV-P", "TG01"])
     }
+
+    /// Vintage Japanese sets print no numbers: those cards keep the catalog's order.
+    func testCardsWithoutNumbersKeepCatalogOrder() {
+        let cards = [
+            card("1", "Weedle", number: ""), card("2", "Bellsprout", number: ""), card("3", "Pikachu", number: "5"),
+            card("4", "Potion", number: ""), card("5", "Abra", number: "2"),
+        ]
+        XCTAssertEqual(CardRef.inSetOrder(cards).map(\.id), ["5", "3", "1", "2", "4"])
+    }
+
+    func testLabelsForCardsWithoutNumbers() {
+        let numberless = card("1", "Bellsprout", set: "Pokemon Jungle", number: "")
+        XCTAssertEqual(numberless.subtitle, "Pokemon Jungle")
+        XCTAssertEqual(numberless.setAndNumber, "Pokemon Jungle")
+        XCTAssertEqual(numberless.shortLabel, "Bellsprout")
+        let numbered = card("2", "Entei", number: "6")
+        XCTAssertEqual(numbered.subtitle, "Neo Revelation #6")
+        XCTAssertEqual(numbered.setAndNumber, "Neo Revelation · 6")
+        XCTAssertEqual(numbered.shortLabel, "#6")
+    }
 }
 
 @MainActor
@@ -272,5 +292,13 @@ final class WishlistActionsTests: XCTestCase {
         XCTAssertEqual(pages[0].grid.cards.map(\.number), (1...9).map(String.init))
         XCTAssertEqual(binder.progress.wanted, 11)
         XCTAssertEqual(binder.progress.owned, 0)
+    }
+
+    func testCompleteSetPagesForCardsWithoutNumbersUseNames() throws {
+        let set = CardSetSummary(id: "tcgplayer-23722", name: "Pokemon Jungle", language: .ja)
+        let cards = ["Bellsprout", "Clefable", "Electrode"].map { card($0, $0, number: "") }
+        let binder = BinderStore(context: context).createCompleteSet(set, cards: cards, layout: .pocket9)
+        XCTAssertEqual(binder.orderedPages.map(\.title), ["Bellsprout–Electrode"])
+        XCTAssertEqual(binder.orderedPages[0].grid.cards.map(\.name), ["Bellsprout", "Clefable", "Electrode"])
     }
 }

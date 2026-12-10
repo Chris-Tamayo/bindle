@@ -6,12 +6,18 @@
 //   POST ...?lang=en&images=1&offset=0&limit=10                      fill missing English images (backfill)
 //   POST ...?lang=en&images=1&recent=10                              daily: same, for the newest 10 groups
 //                                                                    (also maps each English card to its TCGplayer product id)
+//   POST ...?lang=ja&rotate=10&parts=2&part=0..1                    nightly: a different 20 groups a day over 2 calls
+//   POST ...?lang=en&images=1&rotate=10                              nightly: a different 10 English picture groups a day
+//                                                                    (every group is re-read every 3-4 weeks)
+//   POST ...?lang=en&extras=1                                        English cards TCGdex lists none of (ENGLISH_EXTRA_GROUPS)
 //
 // Same INGEST_TOKEN bearer auth as ingest-tcgdex.
 import {
-  type Group, type PriceRow, type ProductCard, processGroups, setIdFor, toJapaneseSetPayload, toPricePayload, USER_AGENT,
+  ENGLISH_EXTRA_GROUPS, type Group, parseProducts, type PriceRow, type ProductCard, processGroups, setIdFor,
+  toEnglishExtraPayload, toJapaneseSetPayload, toPricePayload, USER_AGENT,
 } from "../_shared/tcgplayer.ts";
-import { intParam, json, rejectUnauthorized, rpc } from "../_shared/server.ts";
+import { intParam, json, rejectUnauthorized, reporter, rpc } from "../_shared/server.ts";
+import { rotationOffset } from "../_shared/rotation.ts";
 
 const fetchImpl = (url: string) => fetch(url, { headers: { "user-agent": USER_AGENT } });
 
@@ -33,16 +39,32 @@ async function writePricesOnly(group: Group, _products: ProductCard[], prices: P
 /** Big multi-set groups (Prize Pack Series, World Championship Decks) are matched in slices so each call stays fast. */
 const IMAGE_SLICE = 250;
 
-async function writeImages(group: Group, products: ProductCard[]): Promise<number> {
+async function fillImages(group: Group, products: ProductCard[], exactOnly: boolean): Promise<number> {
   let filled = 0;
   for (let i = 0; i < products.length; i += IMAGE_SLICE) {
     filled += await rpc("fill_card_images", {
       group: group.groupId,
+      ...(exactOnly ? { exactOnly: true } : {}),
       products: products.slice(i, i + IMAGE_SLICE)
         .map((p) => ({ productId: p.productId, name: p.name, number: p.number, image: p.imageBase })),
     });
   }
   return filled;
+}
+
+const writeImages = (group: Group, products: ProductCard[]) => fillImages(group, products, false);
+
+const extraFor = (group: Group) => ENGLISH_EXTRA_GROUPS.find((g) => g.groupId === group.groupId)!;
+
+/**
+ * Adds the cards TCGdex lacks, then gives the set's TCGdex cards the pictures
+ * of the products TCGdex links them to. Only exact links: name + number
+ * guessing would match jumbo and kit printings to the regular cards.
+ */
+async function writeExtras(group: Group, products: ProductCard[]): Promise<number> {
+  const added = await rpc("ingest_tcgplayer_extras", toEnglishExtraPayload(group, extraFor(group), products));
+  await fillImages(group, products, true);
+  return added;
 }
 
 Deno.serve(async (req: Request) => {
@@ -53,18 +75,32 @@ Deno.serve(async (req: Request) => {
   const language = params.get("lang");
   if (language !== "en" && language !== "ja") return json({ error: "lang must be en or ja" }, 400);
   const images = params.get("images") === "1";
-  if (language === "en" && !images) return json({ error: "English uses TCGdex; only images=1 is supported" }, 400);
+  const extras = params.get("extras") === "1";
+  if (language === "en" && !images && !extras) return json({ error: "English uses TCGdex; only images=1 or extras=1" }, 400);
+  if (language === "ja" && extras) return json({ error: "extras=1 is for English" }, 400);
   if (language === "ja" && images) return json({ error: "images=1 is for English" }, 400);
   const pricesOnly = params.get("prices") === "1";
   if (pricesOnly && language !== "ja") return json({ error: "prices=1 is for Japanese" }, 400);
   const num = (name: string) => intParam(params, name);
   const rotate = num("rotate");
-  const today = Math.floor(Date.now() / 86_400_000);
 
   try {
+    if (extras) {
+      return json(await processGroups({
+        language,
+        groupIds: ENGLISH_EXTRA_GROUPS.map((g) => g.groupId),
+        parse: (group, body) => parseProducts(body, extraFor(group)),
+        fetchImpl,
+        write: writeExtras,
+        report: reporter("tcgplayer-extras", language),
+      }));
+    }
     return json(await processGroups({
       language,
-      offset: rotate ? today * rotate : num("offset"),
+      // The extras groups are read by extras=1 (exact links only); guessing by name and
+      // number would match jumbo and kit printings to the regular cards.
+      skipGroupIds: images ? ENGLISH_EXTRA_GROUPS.map((g) => g.groupId) : undefined,
+      offset: rotate ? rotationOffset(params, rotate) : num("offset"),
       limit: rotate ?? num("limit"),
       recent: num("recent"),
       wrapOffset: Boolean(rotate),
@@ -72,6 +108,7 @@ Deno.serve(async (req: Request) => {
       pricesOnly,
       fetchImpl,
       write: pricesOnly ? writePricesOnly : language === "ja" ? writeJapanese : writeImages,
+      report: reporter(pricesOnly ? "tcgplayer-prices" : images ? "tcgplayer-images" : "tcgplayer", language),
     }));
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : String(error) }, 502);

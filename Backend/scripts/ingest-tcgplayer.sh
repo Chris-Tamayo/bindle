@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Full TCGplayer (tcgcsv) pass, a few groups per call to the ingest-tcgplayer function.
-# Usage: SUPABASE_URL=... INGEST_TOKEN=... Backend/scripts/ingest-tcgplayer.sh ja|images
+# Usage: SUPABASE_URL=... INGEST_TOKEN=... Backend/scripts/ingest-tcgplayer.sh ja|images|extras
 set -euo pipefail
 : "${SUPABASE_URL:?set SUPABASE_URL}"
 : "${INGEST_TOKEN:?set INGEST_TOKEN}"
 case "${1:-}" in
   ja) query="lang=ja" ;;
   images) query="lang=en&images=1" ;;
-  *) echo "usage: $0 ja|images" >&2; exit 2 ;;
+  extras) query="lang=en&extras=1" ;;
+  *) echo "usage: $0 ja|images|extras" >&2; exit 2 ;;
 esac
 
 offset=0

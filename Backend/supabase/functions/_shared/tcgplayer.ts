@@ -33,8 +33,13 @@ export interface ProductCard {
   name: string;
   /** That printing label on its own, e.g. "Mirror Holofoil", "Poke Ball Pattern"; stored in cards.variant. */
   variant?: string;
-  /** Printed number without the set total: "013", "TG01", "SV001". */
+  /**
+   * Printed number without the set total: "013", "TG01", "SV001". Empty for
+   * cards printed without one (vintage Japanese sets, some promos).
+   */
   number: string;
+  /** TCGplayer's card type ("Grass", "Trainer", "Energy"...), used to order numberless sets. */
+  cardType?: string;
   rarity?: string;
   /** Missing when TCGplayer has no picture (imageCount 0); its CDN then answers 403. */
   imageBase?: string;
@@ -114,16 +119,38 @@ export function cleanCardName(name: string, printed?: string): string {
   return splitCardName(name, printed).name;
 }
 
-/** Products that are single cards (they have a printed number), with name, number, rarity and image. */
-export function parseProducts(json: unknown): ProductCard[] {
-  return results(json).flatMap((p) => {
+/** Fields TCGplayer only gives single cards, never sealed product. */
+const CARD_FIELDS = ["CardType", "HP", "Rarity", "Stage"];
+
+export interface ParseOptions {
+  /**
+   * Keep products with no card fields at all (some English groups, such as My
+   * First Battle, list cards with nothing but a name). Sealed products must
+   * then be left out by id.
+   */
+  acceptBare?: boolean;
+  skipProducts?: readonly number[];
+}
+
+/**
+ * Products that are single cards, with name, number, rarity and image. A card
+ * with no printed number is kept when TCGplayer gives it card fields (rarity,
+ * type, HP): vintage Japanese sets have no numbers at all. Sealed products
+ * have neither, so they stay out.
+ */
+export function parseProducts(json: unknown, options: ParseOptions = {}): ProductCard[] {
+  const skip = new Set(options.skipProducts ?? []);
+  const cards = results(json).flatMap((p) => {
     const productId = typeof p.productId === "number" ? p.productId : NaN;
     const rawName = str(p.name);
+    if (!Number.isInteger(productId) || !rawName || skip.has(productId)) return [];
     const printed = extended(p, "Number");
-    if (!Number.isInteger(productId) || !rawName || !printed) return [];
-    const number = printed.split("/")[0].trim();
-    if (!number) return [];
+    const isCard = CARD_FIELDS.some((field) => extended(p, field) !== undefined);
+    if (!printed && !isCard && !options.acceptBare) return [];
+    const number = printed ? printed.split("/")[0].trim() : "";
+    if (printed && !number) return [];
     const rarity = extended(p, "Rarity");
+    const cardType = extended(p, "CardType");
     const { name, variant } = splitCardName(rawName, printed);
     // tcgcsv lists an imageUrl even when TCGplayer has no picture; imageCount says whether one exists.
     const hasImage = typeof p.imageCount === "number" ? p.imageCount > 0 : Boolean(str(p.imageUrl));
@@ -133,9 +160,51 @@ export function parseProducts(json: unknown): ProductCard[] {
       ...(variant ? { variant } : {}),
       number,
       ...(rarity && rarity.toLowerCase() !== "none" ? { rarity } : {}),
+      ...(cardType ? { cardType } : {}),
       ...(hasImage ? { imageBase: `${TCGPLAYER_IMAGE_BASE}${productId}` } : {}),
     }];
   });
+  return uniqueLetterNumbers(cards);
+}
+
+/**
+ * Some promos are printed with a code and no digits ("M-P", "S-P"), so a whole
+ * group shares one "number". Each gets its own, in product id order: "M-P 1",
+ * "M-P 2"... TCGplayer ids only grow, so a card keeps its number when new
+ * promos are added. Numbers with digits, and empty numbers, are left alone.
+ */
+export function uniqueLetterNumbers(cards: ProductCard[]): ProductCard[] {
+  const shared = new Map<string, number[]>();
+  for (const card of cards) {
+    if (card.number && !/\d/.test(card.number)) shared.set(card.number, [...(shared.get(card.number) ?? []), card.productId]);
+  }
+  return cards.map((card) => {
+    const ids = shared.get(card.number);
+    if (!ids || ids.length < 2) return card;
+    const index = [...ids].sort((a, b) => a - b).indexOf(card.productId) + 1;
+    return { ...card, number: `${card.number} ${index}` };
+  });
+}
+
+/** Pokémon first, then Trainers, then Energy, as printed sets run. */
+function typeRank(card: ProductCard): number {
+  const type = (card.cardType ?? "").toLowerCase();
+  if (type.includes("trainer")) return 1;
+  if (type.includes("energy") || /\benergy\b/i.test(card.name)) return 2;
+  return 0;
+}
+
+/**
+ * Set order for cards printed without a number: Pokémon by name, then
+ * Trainers, then Energy, with product id as the last tie-break so the order
+ * is stable. TCGplayer gives no Pokédex numbers to sort by. Returns
+ * productId -> position (1-based).
+ */
+export function numberlessOrder(cards: ProductCard[]): Map<number, number> {
+  const numberless = cards.filter((c) => c.number === "");
+  numberless.sort((a, b) =>
+    typeRank(a) - typeRank(b) || a.name.localeCompare(b.name, "en") || a.productId - b.productId);
+  return new Map(numberless.map((c, i) => [c.productId, i + 1]));
 }
 
 function money(value: unknown): number | undefined {
@@ -183,7 +252,19 @@ export interface JapaneseSetPayload {
   language: "ja";
   source: "tcgplayer";
   set: { id: string; name: string; serie?: { name: string }; releaseDate?: string; cardCount?: { total: number } };
-  cards: { id: string; localId: string; name: string; variant?: string; rarity?: string; image?: string; tcgplayerId: number }[];
+  cards: {
+    id: string; localId: string; name: string; variant?: string; rarity?: string; image?: string; tcgplayerId: number;
+    /** Position in the set for cards printed without a number. */
+    sortOrder?: number;
+  }[];
+}
+
+/**
+ * Key for "the same card in another printing": its number, or for a card
+ * without one, its name without the printing label.
+ */
+function twinKey(p: ProductCard): string {
+  return p.number !== "" ? `#${p.number}` : `name:${p.name.replace(/\s*\([^()]*\)\s*$/, "").toLowerCase()}`;
 }
 
 export const setIdFor = (group: Group) => `tcgplayer-${group.groupId}`;
@@ -194,10 +275,11 @@ export function toJapaneseSetPayload(group: Group, products: ProductCard[]): Jap
   const series = japaneseSeries(group);
   // TCGplayer often has a picture for the plain printing but not its Mirror /
   // Poke Ball / Master Ball twin. Same artwork, so the twin borrows it.
-  const imageByNumber = new Map<string, string>();
+  const imageByTwin = new Map<string, string>();
   for (const p of products) {
-    if (p.imageBase && (!p.variant || !imageByNumber.has(p.number))) imageByNumber.set(p.number, p.imageBase);
+    if (p.imageBase && (!p.variant || !imageByTwin.has(twinKey(p)))) imageByTwin.set(twinKey(p), p.imageBase);
   }
+  const order = numberlessOrder(products);
   return {
     language: "ja",
     source: "tcgplayer",
@@ -214,8 +296,9 @@ export function toJapaneseSetPayload(group: Group, products: ProductCard[]): Jap
       name: p.name,
       ...(p.variant ? { variant: p.variant } : {}),
       ...(p.rarity ? { rarity: p.rarity } : {}),
-      ...((p.imageBase ?? imageByNumber.get(p.number)) ? { image: p.imageBase ?? imageByNumber.get(p.number) } : {}),
+      ...((p.imageBase ?? imageByTwin.get(twinKey(p))) ? { image: p.imageBase ?? imageByTwin.get(twinKey(p)) } : {}),
       tcgplayerId: p.productId,
+      ...(order.has(p.productId) ? { sortOrder: order.get(p.productId) } : {}),
     })),
   };
 }
@@ -252,6 +335,10 @@ async function getJSON(fetchImpl: Fetch, url: string): Promise<unknown> {
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** How a set's ingest went, for ingestion_runs: fine, fine on the second try, or failed twice. */
+export type RunStatus = "ok" | "retried" | "error";
+export type ReportRun = (set: string, status: Exclude<RunStatus, "ok">, error: string) => Promise<void>;
+
 export interface GroupBatchOptions {
   language: "en" | "ja";
   offset?: number;
@@ -260,33 +347,67 @@ export interface GroupBatchOptions {
   recent?: number;
   /** Wrap the offset around the group list (daily rotation through older groups). */
   wrapOffset?: boolean;
+  /** Exactly these groups (the English extras). Overrides offset and recent. */
+  groupIds?: readonly number[];
+  /** Groups never processed in this mode (the extras, in the English images job). */
+  skipGroupIds?: readonly number[];
   fetchImpl: Fetch;
   /** Called once per group with its card products and prices. Returns how many rows were written. */
   write: (group: Group, products: ProductCard[], prices: PriceRow[]) => Promise<number>;
+  /** Overrides how a group's products are read (the extras keep bare cards). */
+  parse?: (group: Group, json: unknown) => ProductCard[];
   withPrices?: boolean;
   /** Fetch only /prices (no products): the nightly price refresh of cards already loaded. */
   pricesOnly?: boolean;
   base?: string;
   /** Pause between tcgcsv requests, as its FAQ asks. */
   delayMs?: number;
+  /** Records a group that needed a retry or failed twice (ingestion_runs). Its own failures are ignored. */
+  report?: ReportRun;
 }
 
 export interface GroupBatchResult {
   language: "en" | "ja";
   totalGroups: number;
-  processed: { group: number; name: string; cards: number; error?: string }[];
+  processed: { group: number; name: string; cards: number; retried?: boolean; error?: string }[];
   nextOffset: number | null;
+}
+
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/**
+ * Runs `work`, and once more after a pause if it throws. Reports a retry or a
+ * second failure through `report`, which may itself fail without stopping the batch.
+ */
+export async function withRetry<T>(
+  set: string, work: () => Promise<T>, report: ReportRun | undefined, pauseMs: number,
+): Promise<{ value?: T; retried: boolean; error?: string }> {
+  try {
+    return { value: await work(), retried: false };
+  } catch (first) {
+    await pause(pauseMs);
+    try {
+      const value = await work();
+      await report?.(set, "retried", message(first)).catch(() => undefined);
+      return { value, retried: true };
+    } catch (second) {
+      await report?.(set, "error", message(second)).catch(() => undefined);
+      return { retried: true, error: message(second) };
+    }
+  }
 }
 
 /**
  * Walks a slice of a category's groups (oldest first, so offsets are stable).
- * One failing group is recorded and skipped.
+ * A failing group is retried once, then recorded and skipped.
  */
 export async function processGroups(options: GroupBatchOptions): Promise<GroupBatchResult> {
   const base = options.base ?? TCGCSV_BASE;
   const category = CATEGORY[options.language];
   const delay = options.delayMs ?? 250;
+  const skip = new Set(options.skipGroupIds ?? []);
   const groups = parseGroups(await getJSON(options.fetchImpl, `${base}/${category}/groups`))
+    .filter((g) => !skip.has(g.groupId))
     .sort((a, b) => (a.publishedOn ?? "").localeCompare(b.publishedOn ?? "") || a.groupId - b.groupId);
   const limit = Math.max(1, Math.min(options.limit ?? 10, 50));
   const offset = Math.max(0, options.offset ?? 0);
@@ -294,28 +415,93 @@ export async function processGroups(options: GroupBatchOptions): Promise<GroupBa
     ? Math.max(0, groups.length - options.recent)
     : options.wrapOffset ? offset % Math.max(groups.length, 1) : offset;
   const end = options.recent ? groups.length : Math.min(groups.length, start + limit);
+  // A rotation slice that runs past the end continues from the start.
+  const slice = options.groupIds
+    ? groups.filter((g) => options.groupIds!.includes(g.groupId))
+    : options.wrapOffset && !options.recent
+      ? [...groups.slice(start, start + limit), ...groups.slice(0, Math.max(0, start + limit - groups.length))]
+      : groups.slice(start, end);
+  const parse = options.parse ?? ((_group: Group, json: unknown) => parseProducts(json));
 
   const processed: GroupBatchResult["processed"] = [];
-  for (const group of groups.slice(start, end)) {
-    try {
+  for (const group of slice) {
+    const outcome = await withRetry(setIdFor(group), async () => {
       await pause(delay);
       const products = options.pricesOnly
         ? []
-        : parseProducts(await getJSON(options.fetchImpl, `${base}/${category}/${group.groupId}/products`));
+        : parse(group, await getJSON(options.fetchImpl, `${base}/${category}/${group.groupId}/products`));
       let prices: PriceRow[] = [];
       if (options.withPrices || options.pricesOnly) {
         await pause(delay);
         prices = parsePrices(await getJSON(options.fetchImpl, `${base}/${category}/${group.groupId}/prices`));
       }
-      processed.push({ group: group.groupId, name: group.name, cards: await options.write(group, products, prices) });
-    } catch (error) {
-      processed.push({ group: group.groupId, name: group.name, cards: 0, error: error instanceof Error ? error.message : String(error) });
-    }
+      return await options.write(group, products, prices);
+    }, options.report, delay * 4);
+    processed.push({
+      group: group.groupId, name: group.name, cards: outcome.value ?? 0,
+      ...(outcome.retried ? { retried: true } : {}),
+      ...(outcome.error !== undefined ? { error: outcome.error } : {}),
+    });
   }
   return {
     language: options.language,
     totalGroups: groups.length,
     processed,
-    nextOffset: options.recent || options.wrapOffset || end >= groups.length ? null : end,
+    nextOffset: options.groupIds || options.recent || options.wrapOffset || end >= groups.length ? null : end,
+  };
+}
+
+// English cards TCGdex lists none of ---------------------------------------
+// TCGdex counts these sets but lists few or no cards (Docs: catalog audit
+// 2026-12-10). Their TCGplayer groups fill them in as English cards with
+// TCGplayer ids. `target` is the TCGdex set to fill; without one the group
+// becomes its own set. `exclude` names sets whose cards share the group
+// (a trainer kit's other deck), so they are never copied in.
+
+export interface ExtraGroup {
+  groupId: number;
+  name: string;
+  target?: string;
+  exclude?: readonly string[];
+  /** Sealed products in a group whose cards carry no card fields. */
+  skipProducts?: readonly number[];
+  acceptBare?: boolean;
+}
+
+export const ENGLISH_EXTRA_GROUPS: readonly ExtraGroup[] = [
+  { groupId: 1528, name: "Jumbo Cards", target: "jumbo" },
+  { groupId: 24493, name: "e-Reader Sample Cards" },
+  { groupId: 23330, name: "My First Battle", target: "mfb", acceptBare: true, skipProducts: [520781, 520782] },
+  { groupId: 2069, name: "SM Trainer Kit: Lycanroc & Alolan Raichu", target: "tk-sm-l", exclude: ["tk-sm-r"], skipProducts: [152815] },
+];
+
+export interface EnglishExtraPayload {
+  language: "en";
+  group: number;
+  target?: string;
+  exclude: string[];
+  set: { id: string; name: string; releaseDate?: string };
+  cards: JapaneseSetPayload["cards"];
+}
+
+/** An extra English group as the payload `ingest_tcgplayer_extras` expects. */
+export function toEnglishExtraPayload(group: Group, extra: ExtraGroup, products: ProductCard[]): EnglishExtraPayload {
+  const order = numberlessOrder(products);
+  return {
+    language: "en",
+    group: group.groupId,
+    ...(extra.target ? { target: extra.target } : {}),
+    exclude: [...(extra.exclude ?? [])],
+    set: { id: setIdFor(group), name: group.name, ...(group.publishedOn ? { releaseDate: group.publishedOn } : {}) },
+    cards: products.map((p) => ({
+      id: cardIdFor(p),
+      localId: p.number,
+      name: p.name,
+      ...(p.variant ? { variant: p.variant } : {}),
+      ...(p.rarity ? { rarity: p.rarity } : {}),
+      ...(p.imageBase ? { image: p.imageBase } : {}),
+      tcgplayerId: p.productId,
+      ...(order.has(p.productId) ? { sortOrder: order.get(p.productId) } : {}),
+    })),
   };
 }

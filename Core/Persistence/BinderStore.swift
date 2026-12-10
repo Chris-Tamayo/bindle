@@ -78,8 +78,8 @@ struct BinderStore {
         for (pageIndex, start) in stride(from: 0, to: ordered.count, by: layout.capacity).enumerated() {
             let chunk = ordered[start..<min(start + layout.capacity, ordered.count)]
             let title = chunk.count == 1
-                ? "#\(chunk.first!.number)"
-                : "#\(chunk.first!.number)–\(chunk.last!.number)"
+                ? chunk.first!.shortLabel
+                : "\(chunk.first!.shortLabel)–\(chunk.last!.number.isEmpty ? chunk.last!.name : chunk.last!.number)"
             let page = Page(title: title, layout: layout, sortOrder: first + pageIndex)
             var grid = PageGrid(layout: layout)
             for (slot, card) in chunk.enumerated() { grid.setCard(card, at: slot) }

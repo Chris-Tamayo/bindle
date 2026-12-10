@@ -134,22 +134,46 @@ export interface BatchOptions {
   limit?: number;
   /** Only the newest N sets (the daily job). Overrides offset. */
   recent?: number;
+  /** Wrap the offset around the set list: the nightly rotation through older sets. */
+  wrapOffset?: boolean;
   fetchImpl: Fetch;
   writeSet: WriteSet;
   base?: string;
+  /** Records a set that needed a retry or failed twice (ingestion_runs). Its own failures are ignored. */
+  report?: (set: string, status: "retried" | "error", error: string) => Promise<void>;
+  /** Pause before retrying a failed set. */
+  retryDelayMs?: number;
 }
 
 export interface BatchResult {
   language: Language;
   totalSets: number;
-  processed: { set: string; cards: number; error?: string }[];
+  processed: { set: string; cards: number; retried?: boolean; error?: string }[];
   /** Offset for the next call, or null when the list is done. */
   nextOffset: number | null;
 }
 
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /**
- * Ingests a slice of a language's sets. One failing set is recorded and
- * skipped so a single bad response never blocks the rest.
+ * The sets one call covers. `recent` takes the newest; a wrapped offset (the
+ * nightly rotation) runs past the end back to the start, so every set comes
+ * round in turn.
+ */
+export function selectSlice<T>(items: T[], options: { offset?: number; limit: number; recent?: number; wrapOffset?: boolean }): T[] {
+  if (options.recent) return items.slice(Math.max(0, items.length - options.recent));
+  if (!items.length) return [];
+  const offset = Math.max(0, options.offset ?? 0);
+  if (!options.wrapOffset) return items.slice(offset, offset + options.limit);
+  const start = offset % items.length;
+  const count = Math.min(options.limit, items.length);
+  return [...items.slice(start, start + count), ...items.slice(0, Math.max(0, start + count - items.length))];
+}
+
+/**
+ * Ingests a slice of a language's sets. A failing set is retried once, then
+ * recorded and skipped, so a single bad response never blocks the rest.
  */
 export async function ingestBatch(options: BatchOptions): Promise<BatchResult> {
   const base = options.base ?? TCGDEX_BASE;
@@ -157,16 +181,27 @@ export async function ingestBatch(options: BatchOptions): Promise<BatchResult> {
   const limit = Math.max(1, Math.min(options.limit ?? 20, 100));
   const start = options.recent ? Math.max(0, sets.length - options.recent) : Math.max(0, options.offset ?? 0);
   const end = options.recent ? sets.length : Math.min(sets.length, start + limit);
+  const slice = selectSlice(sets, { offset: options.offset, limit, recent: options.recent, wrapOffset: options.wrapOffset });
 
   const processed: BatchResult["processed"] = [];
-  for (const brief of sets.slice(start, end)) {
-    try {
+  for (const brief of slice) {
+    const work = async () => {
       const url = `${base}/${options.language}/sets/${encodeURIComponent(brief.id)}`;
       const payload = toSetPayload(options.language, await getJSON(options.fetchImpl, url));
       if (!payload) throw new Error("malformed or digital-only set");
-      processed.push({ set: brief.id, cards: await options.writeSet(payload) });
-    } catch (error) {
-      processed.push({ set: brief.id, cards: 0, error: error instanceof Error ? error.message : String(error) });
+      return await options.writeSet(payload);
+    };
+    try {
+      processed.push({ set: brief.id, cards: await work() });
+    } catch (first) {
+      await sleep(options.retryDelayMs ?? 1000);
+      try {
+        processed.push({ set: brief.id, cards: await work(), retried: true });
+        await options.report?.(brief.id, "retried", message(first)).catch(() => undefined);
+      } catch (second) {
+        processed.push({ set: brief.id, cards: 0, retried: true, error: message(second) });
+        await options.report?.(brief.id, "error", message(second)).catch(() => undefined);
+      }
     }
   }
 
@@ -174,7 +209,7 @@ export async function ingestBatch(options: BatchOptions): Promise<BatchResult> {
     language: options.language,
     totalSets: sets.length,
     processed,
-    nextOffset: options.recent || end >= sets.length ? null : end,
+    nextOffset: options.recent || options.wrapOffset || end >= sets.length ? null : end,
   };
 }
 

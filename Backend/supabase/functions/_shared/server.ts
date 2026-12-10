@@ -52,6 +52,24 @@ export async function rpc(name: string, payload: unknown): Promise<number> {
   return Number(await response.json());
 }
 
+/** Calls a database function that returns JSON (catalog_health). */
+export async function rpcJson(name: string, payload: unknown): Promise<unknown> {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+    method: "POST",
+    headers: { ...headersFor(SERVER_KEY), "content-type": "application/json" },
+    body: JSON.stringify({ payload }),
+  });
+  if (!response.ok) throw new Error(`${name} ${response.status}: ${await response.text()}`);
+  return await response.json();
+}
+
+/** Records a set that needed a retry, or failed twice, in ingestion_runs. */
+export function reporter(source: string, language: string) {
+  return async (set: string, status: "retried" | "error", error: string) => {
+    await rpc("record_ingest_run", { source, language, set, status, error: error.slice(0, 2000) });
+  };
+}
+
 /** Positive integer query parameter, or undefined. */
 export function intParam(params: URLSearchParams, name: string): number | undefined {
   const value = Number(params.get(name));

@@ -81,7 +81,7 @@ struct CardDetailView: View {
                 .font(.inter(.title2, .bold))
                 .foregroundStyle(BindleColor.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("\(card.setName) · \(card.number) · \(card.language == .en ? "English" : "Japanese")")
+            Text("\(card.setAndNumber) · \(card.language == .en ? "English" : "Japanese")")
                 .font(.inter(.subheadline))
                 .foregroundStyle(BindleColor.secondaryInk)
             if rarity != nil || binderCount > 0 {

@@ -2,12 +2,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  cleanCardName, japaneseSeries, splitCardName, parseGroups, parsePrices, parseProducts, processGroups, toJapaneseSetPayload, toPricePayload,
-  variantName, type Fetch,
+  cleanCardName, ENGLISH_EXTRA_GROUPS, japaneseSeries, numberlessOrder, splitCardName, parseGroups, parsePrices, parseProducts,
+  processGroups, toEnglishExtraPayload, toJapaneseSetPayload, toPricePayload, uniqueLetterNumbers, variantName, withRetry, type Fetch,
 } from "../supabase/functions/_shared/tcgplayer.ts";
+import { rotationOffset } from "../supabase/functions/_shared/rotation.ts";
 
 const number = (value: string) => ({ name: "Number", displayName: "Card Number", value });
 const rarity = (value: string) => ({ name: "Rarity", displayName: "Rarity", value });
+const cardType = (value: string) => ({ name: "CardType", displayName: "Card Type", value });
+const hp = (value: string) => ({ name: "HP", displayName: "HP", value });
 
 const m7Products = {
   success: true,
@@ -163,4 +166,142 @@ test("pricesOnly fetches only /prices", async () => {
   assert.deepEqual(result.processed, [{ group: 3, name: "M7: Aura Seeker", cards: 1 }]);
   assert.deepEqual(seen, [[0, 1]]);
   assert.ok(!requested.some((u) => u.endsWith("/products")));
+});
+
+// Catalog completeness (audit 2026-12-10) ----------------------------------
+
+// Pokemon Jungle (Japanese, 1996): no card has a printed number.
+const jungle = { results: [
+  { productId: 576620, name: "Weedle", imageCount: 1, extendedData: [rarity("Common"), cardType("Grass"), hp("40")] },
+  { productId: 576610, name: "Bellsprout", imageCount: 1, extendedData: [rarity("Common"), cardType("Grass"), hp("50")] },
+  { productId: 576630, name: "Potion", imageCount: 1, extendedData: [rarity("Common"), cardType("Trainer")] },
+  { productId: 576640, name: "Psychic Energy", imageCount: 1, extendedData: [cardType("Energy")] },
+  { productId: 576611, name: "Bellsprout (Holo)", imageCount: 0, extendedData: [rarity("Holo Rare"), cardType("Grass")] },
+  { productId: 576699, name: "Pokemon Jungle Booster Box", imageCount: 1, extendedData: [] },
+] };
+
+test("cards printed without a number are kept; sealed products are not", () => {
+  const cards = parseProducts(jungle);
+  assert.deepEqual(cards.map((c) => [c.productId, c.number]), [
+    [576620, ""], [576610, ""], [576630, ""], [576640, ""], [576611, ""],
+  ]);
+  assert.equal(cards.find((c) => c.productId === 576630)?.cardType, "Trainer");
+  // A product with a number is still a card even with no other fields.
+  assert.equal(parseProducts({ results: [{ productId: 5, name: "Pikachu", extendedData: [number("5/30")] }] }).length, 1);
+});
+
+test("numberless sets run Pokemon by name, then Trainers, then Energy", () => {
+  const payload = toJapaneseSetPayload({ groupId: 23722, name: "Pokemon Jungle" }, parseProducts(jungle));
+  const order = payload.cards.slice().sort((a, b) => a.sortOrder! - b.sortOrder!).map((c) => c.name);
+  assert.deepEqual(order, ["Bellsprout", "Bellsprout (Holo)", "Weedle", "Potion", "Psychic Energy"]);
+  assert.equal(payload.cards.find((c) => c.tcgplayerId === 576620)?.localId, "");
+  // The holo printing has no picture of its own and borrows its twin's (same name, no number).
+  assert.equal(payload.cards.find((c) => c.tcgplayerId === 576611)?.image, "https://tcgplayer-cdn.tcgplayer.com/product/576610");
+  // Numbered cards get no sortOrder: the number orders them.
+  assert.equal("sortOrder" in toJapaneseSetPayload({ groupId: 1, name: "M7" }, parseProducts(m7Products)).cards[0], false);
+});
+
+test("numberlessOrder is stable: same names fall back to product id", () => {
+  const cards = [
+    { productId: 9, name: "Pikachu", number: "" }, { productId: 3, name: "Pikachu", number: "" },
+    { productId: 4, name: "Grass Energy", number: "" }, { productId: 5, name: "Abra", number: "7" },
+  ];
+  assert.deepEqual([...numberlessOrder(cards)], [[3, 1], [9, 2], [4, 3]]);
+});
+
+test("promos printed with a code and no digits each get their own number", () => {
+  const promo = (productId: number, name: string, printed: string) =>
+    ({ productId, name, imageCount: 1, extendedData: [number(printed), rarity("Promo")] });
+  const cards = parseProducts({ results: [
+    promo(700030, "Victory Symbol (Championship League 2027 Aichi) [3rd Place]", "M-P"),
+    promo(700010, "Victory Symbol (Championship League 2027 Aichi) [1st Place]", "M-P"),
+    promo(700020, "Victory Symbol (Championship League 2027 Aichi) [2nd Place]", "M-P"),
+    promo(700040, "Pikachu", "001/M-P"),
+    promo(700050, "Mew", "S-P"),
+  ] });
+  assert.deepEqual(cards.map((c) => [c.productId, c.number]), [
+    [700030, "M-P 3"], [700010, "M-P 1"], [700020, "M-P 2"], [700040, "001"], [700050, "S-P"],
+  ]);
+  // Energy codes repeat within a deck group the same way.
+  assert.deepEqual(uniqueLetterNumbers([
+    { productId: 2, name: "Psychic Energy", number: "PSY" }, { productId: 1, name: "Psychic Energy", number: "PSY" },
+  ]).map((c) => c.number), ["PSY 2", "PSY 1"]);
+});
+
+test("withRetry retries once and reports what happened", async () => {
+  const reports: string[] = [];
+  const report = async (set: string, status: string, error: string) => { reports.push(`${set} ${status} ${error}`); };
+  let calls = 0;
+  const flaky = await withRetry("tcgplayer-1", async () => { if (calls++ === 0) throw new Error("502"); return 7; }, report, 0);
+  assert.deepEqual(flaky, { value: 7, retried: true });
+  const broken = await withRetry("tcgplayer-2", async () => { throw new Error("404"); }, report, 0);
+  assert.deepEqual(broken, { retried: true, error: "404" });
+  const fine = await withRetry("tcgplayer-3", async () => 1, report, 0);
+  assert.deepEqual(fine, { value: 1, retried: false });
+  assert.deepEqual(reports, ["tcgplayer-1 retried 502", "tcgplayer-2 error 404"]);
+  // A reporter that fails (database down) never stops the batch.
+  const quiet = await withRetry("x", async () => { throw new Error("boom"); }, async () => { throw new Error("db"); }, 0);
+  assert.equal(quiet.error, "boom");
+});
+
+test("processGroups retries a failed group once before giving up", async () => {
+  let attempts = 0;
+  const fetchImpl: Fetch = async (url) => {
+    if (url.endsWith("/groups")) return { ok: true, status: 200, json: async () => ({ results: [{ groupId: 1, name: "A" }] }) };
+    attempts += 1;
+    if (attempts === 1) return { ok: false, status: 503, json: async () => ({}) };
+    return { ok: true, status: 200, json: async () => m7Products };
+  };
+  const reported: string[] = [];
+  const result = await processGroups({
+    language: "ja", fetchImpl, delayMs: 0, write: async (_g, products) => products.length,
+    report: async (set, status) => { reported.push(`${set} ${status}`); },
+  });
+  assert.deepEqual(result.processed, [{ group: 1, name: "A", cards: 2, retried: true }]);
+  assert.deepEqual(reported, ["tcgplayer-1 retried"]);
+});
+
+test("rotation slices wrap past the end and can be limited to listed groups", async () => {
+  const groups = { results: [1, 2, 3, 4, 5].map((id) => ({ groupId: id, name: `G${id}`, publishedOn: `2020-01-0${id}T00:00:00` })) };
+  const routes: Record<string, unknown> = { "/3/groups": groups };
+  for (const id of [1, 2, 3, 4, 5]) routes[`/3/${id}/products`] = { results: [] };
+  const fetchImpl = fakeFetch(routes);
+  const write = async () => 0;
+  const wrapped = await processGroups({ language: "en", offset: 3, limit: 3, wrapOffset: true, fetchImpl, write, delayMs: 0 });
+  assert.deepEqual(wrapped.processed.map((p) => p.group), [4, 5, 1]);
+  const listed = await processGroups({ language: "en", groupIds: [5, 2], fetchImpl, write, delayMs: 0 });
+  assert.deepEqual(listed.processed.map((p) => p.group), [2, 5]);
+  assert.equal(listed.nextOffset, null);
+  const skipped = await processGroups({ language: "en", recent: 2, skipGroupIds: [5], fetchImpl, write, delayMs: 0 });
+  assert.deepEqual(skipped.processed.map((p) => p.group), [3, 4]);
+});
+
+test("rotationOffset splits a day's slice over several calls", () => {
+  const day = 20_000 * 86_400_000;
+  const at = (query: string) => rotationOffset(new URLSearchParams(query), 3, day);
+  assert.equal(at("rotate=3"), 60_000);
+  assert.deepEqual([at("parts=3&part=0"), at("parts=3&part=1"), at("parts=3&part=2")], [180_000, 180_003, 180_006]);
+  assert.equal(rotationOffset(new URLSearchParams("parts=3&part=0"), 3, day + 86_400_000), 180_009, "the next day carries on");
+  assert.equal(at("parts=2&part=9"), at("parts=2&part=1"), "part past the end is clamped");
+});
+
+test("English extras keep bare cards only where asked and never sealed product", () => {
+  const mfb = ENGLISH_EXTRA_GROUPS.find((g) => g.groupId === 23330)!;
+  const products = parseProducts({ results: [
+    { productId: 520781, name: "My First Battle [Pikachu & Bulbasaur]", imageCount: 1, extendedData: [] },
+    { productId: 523985, name: "Bulbasaur (Blue Border)", imageCount: 1, extendedData: [] },
+    { productId: 523986, name: "Grass Energy", imageCount: 0, extendedData: [] },
+  ] }, mfb);
+  assert.deepEqual(products.map((p) => p.productId), [523985, 523986]);
+  assert.equal(parseProducts({ results: [{ productId: 523985, name: "Bulbasaur", extendedData: [] }] }).length, 0, "bare products stay out by default");
+
+  const payload = toEnglishExtraPayload({ groupId: 23330, name: "My First Battle", publishedOn: "2023-09-01" }, mfb, products);
+  assert.equal(payload.target, "mfb");
+  assert.equal(payload.set.id, "tcgplayer-23330");
+  assert.deepEqual(payload.cards.map((c) => [c.id, c.localId, c.name, c.variant, c.sortOrder]), [
+    ["tcgplayer-523985", "", "Bulbasaur (Blue Border)", undefined, 1], ["tcgplayer-523986", "", "Grass Energy", undefined, 2],
+  ]);
+  const kit = ENGLISH_EXTRA_GROUPS.find((g) => g.groupId === 2069)!;
+  assert.deepEqual(kit.exclude, ["tk-sm-r"]);
+  assert.equal(new Set(ENGLISH_EXTRA_GROUPS.map((g) => g.groupId)).size, ENGLISH_EXTRA_GROUPS.length);
 });

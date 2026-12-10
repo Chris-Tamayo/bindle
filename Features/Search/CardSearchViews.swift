@@ -267,7 +267,7 @@ struct CardGridCell: View {
                 // Inter runs a little wider than SF Pro; shrink slightly before truncating.
                 .minimumScaleFactor(0.85)
             HStack(spacing: BindleSpacing.xxs) {
-                Text("\(card.setName) · \(card.number)")
+                Text(card.setAndNumber)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)

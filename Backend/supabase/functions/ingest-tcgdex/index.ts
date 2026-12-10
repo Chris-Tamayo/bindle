@@ -2,6 +2,9 @@
 //
 //   POST /functions/v1/ingest-tcgdex?lang=en&offset=0&limit=20   backfill a slice
 //   POST /functions/v1/ingest-tcgdex?lang=en&recent=3            daily: newest 3 sets
+//   POST /functions/v1/ingest-tcgdex?lang=en&rotate=3&parts=3&part=0..2
+//                                                                nightly: a different 9 sets a day over 3 calls, so
+//                                                                every set is re-read about every 3 weeks
 //   POST ...?lang=en&prices=1&recent=3                           prices of the newest 3 sets
 //   POST ...?lang=en&prices=1&rotate=3                           prices of a different 3 sets each day
 //   POST ...?lang=en&prices=1&slot=7&limit=3                     nightly: sets 21-23; past the end does nothing
@@ -10,7 +13,8 @@
 // Callers send the INGEST_TOKEN function secret as a bearer token. The
 // function itself writes with the project's secret key. See Backend/README.md.
 import { ingestBatch, ingestPriceBatch, isLanguage, type PricePayload, type SetImagesPayload, type SetPayload } from "../_shared/tcgdex.ts";
-import { intParam, json, rejectUnauthorized, rpc } from "../_shared/server.ts";
+import { intParam, json, rejectUnauthorized, reporter, rpc } from "../_shared/server.ts";
+import { rotationOffset } from "../_shared/rotation.ts";
 
 const writeSet = (payload: SetPayload) => rpc("ingest_tcgdex_set", payload);
 const writePrices = (payload: PricePayload) => rpc("ingest_card_prices", payload);
@@ -45,13 +49,16 @@ Deno.serve(async (req: Request) => {
         writeSetImages,
       }));
     }
+    const rotate = num("rotate");
     return json(await ingestBatch({
       language,
-      offset: num("offset"),
-      limit: num("limit"),
+      offset: rotate ? rotationOffset(params, rotate) : num("offset"),
+      limit: rotate ?? num("limit"),
       recent: num("recent"),
+      wrapOffset: Boolean(rotate),
       fetchImpl,
       writeSet,
+      report: reporter("tcgdex", language),
     }));
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : String(error) }, 502);
