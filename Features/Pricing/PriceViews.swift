@@ -11,6 +11,7 @@ struct CardPriceSection: View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
             Text("Price")
                 .font(BindleFont.title)
+                .tracking(BindleTracking.title)
                 .foregroundStyle(BindleColor.ink)
             if let rows, !rows.isEmpty {
                 ForEach(rows) { row in
@@ -106,7 +107,7 @@ struct BuySheet: View {
                 HStack(spacing: BindleSpacing.sm) {
                     CardThumbnail(card: card).frame(width: 64)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(card.name).font(BindleFont.title).foregroundStyle(BindleColor.ink)
+                        Text(card.name).font(BindleFont.title).tracking(BindleTracking.title).foregroundStyle(BindleColor.ink)
                         Text(card.subtitle).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
                         Text(store.price(for: card).map { Money.format($0.marketPrice) } ?? "No price data")
                             .font(BindleFont.body.monospacedDigit())

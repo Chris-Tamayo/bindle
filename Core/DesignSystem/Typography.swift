@@ -25,6 +25,14 @@ enum BindleFont {
     static func meta(_ weight: Font.Weight) -> Font { .inter(.footnote, weight) }
 }
 
+/// Headings run slightly tight, as Squarespace's do (owner, 2026-12-10):
+/// about -1% of the default point size. Body text keeps Inter's own spacing.
+enum BindleTracking {
+    static let largeTitle: CGFloat = -0.4
+    static let headline: CGFloat = -0.3
+    static let title: CGFloat = -0.2
+}
+
 /// The bundled Inter faces.
 enum InterFace {
     static let regular = "Inter-Regular"
@@ -67,8 +75,8 @@ enum InterFace {
     @MainActor
     static func applyToBars() {
         let navigation = UINavigationBar.appearance()
-        navigation.titleTextAttributes = [.font: uiFont(.headline, size: 17, weight: .semibold)]
-        navigation.largeTitleTextAttributes = [.font: uiFont(.largeTitle, size: 34, weight: .bold)]
+        navigation.titleTextAttributes = [.font: uiFont(.headline, size: 17, weight: .semibold), .kern: -0.2]
+        navigation.largeTitleTextAttributes = [.font: uiFont(.largeTitle, size: 34, weight: .bold), .kern: BindleTracking.largeTitle]
         let tab = UITabBarItem.appearance()
         tab.setTitleTextAttributes([.font: uiFont(.caption2, size: 10, weight: .medium)], for: .normal)
         UIBarButtonItem.appearance().setTitleTextAttributes([.font: uiFont(.body, size: 17, weight: .regular)], for: .normal)
