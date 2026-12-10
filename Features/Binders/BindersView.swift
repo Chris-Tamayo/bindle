@@ -27,6 +27,8 @@ struct BindersView: View {
     @State private var isCreatingCompleteSet = false
     @State private var showPaywall = false
     @State private var segment: BindersSegment = .binders
+    /// One search bar for both segments, so it doesn't come and go on switch.
+    @State private var searchText = ""
 
     private var access: BinderAccess { BinderAccess(binders: binders, isPro: pro.isPro) }
 
@@ -46,12 +48,17 @@ struct BindersView: View {
                 case .binders:
                     if binders.isEmpty { emptyState } else { list }
                 case .pages:
-                    AllPagesView { path.append($0) }
+                    AllPagesView(searchText: searchText) { path.append($0) }
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
             .background(BindleColor.background)
             .navigationTitle("Binders")
+            .searchable(
+                text: $searchText,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: segment == .binders ? "Search binders by card" : "Search your pages by card"
+            )
             .navigationDestination(for: Binder.self) { BinderDetailView(binder: $0) }
             .navigationDestination(for: Page.self) { PageBuilderView(page: $0) }
             .toolbar {
@@ -135,15 +142,27 @@ struct BindersView: View {
     }
 
     private var list: some View {
-        List {
-            if !access.isPro {
+        let matches = binders.compactMap { binder in
+            BinderSearch.match(searchText, title: binder.title, cards: binder.orderedPages.flatMap(\.grid.cards))
+                .map { (binder, $0) }
+        }
+        return List {
+            if !access.isPro, searchText.isEmpty {
                 BinderUsageView(count: binders.count)
                     .listRowSeparator(.hidden)
             }
-            ForEach(binders) { binder in
+            if matches.isEmpty {
+                Text("No binders match.")
+                    .font(BindleFont.body)
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .listRowSeparator(.hidden)
+                    .accessibilityIdentifier("binders.noMatches")
+            }
+            ForEach(matches, id: \.0.id) { binder, match in
                 NavigationLink(value: binder) {
-                    BinderRow(binder: binder, isReadOnly: access.isReadOnly(binder))
+                    BinderRow(binder: binder, isReadOnly: access.isReadOnly(binder), matchSummary: match.summary)
                 }
+                .accessibilityIdentifier("binders.row.\(binder.title)")
                 .contextMenu {
                     Button("Rename", systemImage: "pencil") {
                         draftTitle = binder.title
@@ -155,12 +174,16 @@ struct BindersView: View {
                     Button("Delete", systemImage: "trash", role: .destructive) { deleting = binder }
                 }
             }
-            .onMove { source, destination in
-                store.reorder(binders, from: source, to: destination)
-            }
+            .onMove(perform: moveAction)
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+    }
+
+    /// Reordering a filtered list would move binders the user can't see.
+    private var moveAction: ((IndexSet, Int) -> Void)? {
+        guard searchText.isEmpty else { return nil }
+        return { source, destination in store.reorder(binders, from: source, to: destination) }
     }
 
     private func startCreate() {
@@ -185,6 +208,8 @@ struct BindersView: View {
 private struct BinderRow: View {
     let binder: Binder
     var isReadOnly = false
+    /// Matching cards while searching, e.g. "Charizard, Charizard ex".
+    var matchSummary: String?
 
     var body: some View {
         HStack(spacing: BindleSpacing.sm) {
@@ -201,6 +226,19 @@ private struct BinderRow: View {
                      + (isReadOnly ? " · Read-only" : ""))
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
+                if let matchSummary {
+                    // An HStack, not a Label: in a List row a Label reserves a wide icon column.
+                    HStack(spacing: BindleSpacing.xxs) {
+                        Image(systemName: "magnifyingglass")
+                            .imageScale(.small)
+                            .foregroundStyle(BindleColor.secondaryInk)
+                        Text(matchSummary)
+                            .foregroundStyle(BindleColor.ink)
+                    }
+                    .font(BindleFont.meta)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Has \(matchSummary)")
+                }
             }
         }
         .padding(.vertical, BindleSpacing.xxs)
