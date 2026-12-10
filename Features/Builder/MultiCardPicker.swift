@@ -278,6 +278,9 @@ private struct PickBadge: View {
                     .strokeBorder(BindleColor.surface, lineWidth: 2)
                     .background(Circle().fill(BindleColor.ink.opacity(0.25)))
                     .frame(width: 24, height: 24)
+                    // It sits on card art, not on the page: keep the light ring and
+                    // dark wash in dark mode too, or it inverts and disappears.
+                    .environment(\.colorScheme, .light)
             }
         }
         .padding(6)

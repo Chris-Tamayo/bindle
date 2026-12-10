@@ -206,6 +206,10 @@ applied in code plus anything decided during implementation.
 - Owner: "add sign in with google as option", and chose email sign-in with a one-time code. Sign-in now offers Apple, Google, then email, everywhere it's asked (Profile, publish, social actions).
 - Google: Supabase OAuth with PKCE in an ephemeral `ASWebAuthenticationSession`, returning to `bindle://auth-callback`. No Google SDK and no iOS client ID; Supabase holds the Google web client. Owner steps: `Docs/launch/sign-in-setup.md`.
 - Email: Supabase OTP (`/auth/v1/otp` then `/auth/v1/verify` type email), 6-digit code, no password, account created on first use. Needs the Magic Link template to show `{{ .Token }}` and a custom SMTP sender before launch.
+## 2026-12-10: Whole app follows the phone's light/dark mode
+
+- Owner: "follow phones dark mode setting across whole app". Discover was forced dark (PRD: feed dark-first); it now follows the system like every other screen, and its tab bar is no longer forced dark. Every color token already has a light and dark value with WCAG AA contrast (DesignTokenTests).
+- UI tests can pass `-dark` (only with `-ui-testing`) to run the accessibility audit on every tab in dark mode.
 ## 2026-12-10: Set pictures in set lists
 
 - Owner: "its kind of hard to remember what a set looks like from just text alone." The Search set filter (now a sheet instead of a text menu) and the new master set list show each set's picture, card count, year and symbol.
