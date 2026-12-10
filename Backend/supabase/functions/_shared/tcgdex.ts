@@ -276,6 +276,11 @@ export interface PriceBatchOptions extends Omit<BatchOptions, "writeSet"> {
   writePrices: WritePrices;
   /** Parallel card requests to TCGdex. Kept low out of respect for a free service. */
   concurrency?: number;
+  /**
+   * Nightly full refresh: slices past the last set do nothing instead of
+   * wrapping around, so a night of slot calls covers every set once.
+   */
+  stopAtEnd?: boolean;
 }
 
 /**
@@ -286,6 +291,9 @@ export async function ingestPriceBatch(options: PriceBatchOptions): Promise<Batc
   const base = options.base ?? TCGDEX_BASE;
   const sets = parseSetList(await getJSON(options.fetchImpl, `${base}/${options.language}/sets${SET_LIST_QUERY}`), options.language);
   const limit = Math.max(1, Math.min(options.limit ?? 3, 20));
+  if (options.stopAtEnd && !options.recent && (options.offset ?? 0) >= sets.length) {
+    return { language: options.language, totalSets: sets.length, processed: [], nextOffset: null };
+  }
   const start = options.recent ? Math.max(0, sets.length - options.recent) : Math.max(0, options.offset ?? 0) % Math.max(sets.length, 1);
   const end = options.recent ? sets.length : Math.min(sets.length, start + limit);
 

@@ -40,9 +40,10 @@ provider's current documentation and filled in before launch.
 TCGplayer USD and Cardmarket EUR values inside TCGdex card responses.
 USD by default, EUR only as a labeled fallback, never mixed in one total.
 Only single-card responses carry prices, so the job fetches each card of a
-set (6 in parallel): the newest 3 sets per language daily plus a rotating
-slice of 3 older sets, so every set refreshes every few weeks. Every refresh
-is kept in `price_snapshots` with source and timestamp.
+set (6 in parallel). Every English set refreshes every night: the job runs
+every 5 minutes from 07:00 to 13:55 UTC, 3 sets per run (84 runs, room for
+252 sets). Every refresh is kept in `price_snapshots` with source and
+timestamp, which builds a daily price history.
 Paid aggregator (JustTCG, Pokemon Price Tracker) only if history,
 per-condition or graded prices are needed later.
 

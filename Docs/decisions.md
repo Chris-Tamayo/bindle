@@ -97,7 +97,7 @@ applied in code plus anything decided during implementation.
 |---|---|---|
 | Planning price | TCGplayer USD market price of the card's main printing (normal or holofoil), never a reverse holo or another language. EUR is shown on card detail only | PRD: exact printing, no silent substitution, no mixed currencies. |
 | Missing prices | Excluded from totals with a coverage note ("Based on 5 of 6 missing cards"); shown as "No price data", never $0 | PRD: Calculation rules. |
-| Price refresh | Daily cron, newest 3 sets + rotating 3 per language, history in `price_snapshots` | TCGdex has prices only per card; this stays polite to a free service. |
+| Price refresh | Every set nightly (owner, 2026-12-10). English: 3 sets every 5 minutes, 07:00-13:55 UTC; Japanese: TCGplayer job. History in `price_snapshots` | TCGdex has prices only per card; spreading the night keeps it to 6 requests at a time for a free service. |
 | Wishlist | Derived live from wanted slots plus standalone `WishlistItem`s, on device in this phase. Group by page, binder or set; sort by price, set, page, recent; share as plain text | PRD: Wishlist. Server sync of standalone items can follow. |
 | Mark obtained | Asks; first choice is "Mark owned on <this page>", second "Mark all N matching pockets owned" | PRD: default to the selected slot. |
 | Master sets | Main set only, in set order (plain numbers, then subsets like TG01), every card wanted, labeled "Reverse holos and other variants aren't included" | TCGdex set lists don't carry variants; the label keeps progress honest. |
