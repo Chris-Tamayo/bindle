@@ -193,6 +193,8 @@ export interface CardPrices {
   rarity?: string;
   /** Printings of the card, as `parseCardVariants` names them. Left out when TCGdex sends none. */
   variants?: string[];
+  /** TCGplayer product id per printing, from variants_detailed[].thirdParty.tcgplayer. */
+  tcgplayerIds?: Record<string, number>;
   prices: PriceRow[];
 }
 
@@ -258,7 +260,14 @@ export function parseCardPrices(json: unknown): CardPrices | null {
 
   const rarity = str(raw.rarity);
   const variants = parseCardVariants(raw);
-  return { tcgdexId, ...(rarity ? { rarity } : {}), ...(variants.length ? { variants } : {}), prices };
+  const tcgplayerIds = parseTcgplayerIds(raw);
+  return {
+    tcgdexId,
+    ...(rarity ? { rarity } : {}),
+    ...(variants.length ? { variants } : {}),
+    ...(Object.keys(tcgplayerIds).length ? { tcgplayerIds } : {}),
+    prices,
+  };
 }
 
 // Printings (PRD v1.4 B: master-set tiers) ------------------------------------
@@ -310,6 +319,26 @@ export function parseCardVariants(json: unknown): string[] {
     for (const [flag, name] of Object.entries(names)) if (flags[flag] === true) found.add(name);
   }
   return [...found].sort();
+}
+
+/**
+ * TCGdex links each printing to its TCGplayer product
+ * (`variants_detailed[].thirdParty.tcgplayer`), e.g. Exeggcute in 151:
+ * { normal: 610356, "reverse-pokeball": 610536, "reverse-masterball": 610637 }.
+ * That exact link beats matching by name and number (tcgplayer.ts).
+ */
+export function parseTcgplayerIds(json: unknown): Record<string, number> {
+  const raw = (json ?? {}) as Record<string, unknown>;
+  const ids: Record<string, number> = {};
+  if (!Array.isArray(raw.variants_detailed)) return ids;
+  for (const entry of raw.variants_detailed) {
+    if (!entry || typeof entry !== "object") continue;
+    const name = detailedVariant(entry as Record<string, unknown>);
+    const third = (entry as Record<string, unknown>).thirdParty as Record<string, unknown> | undefined;
+    const id = Number(third?.tcgplayer);
+    if (name && Number.isInteger(id) && id > 0 && !(name in ids)) ids[name] = id;
+  }
+  return ids;
 }
 
 /** Runs `work` over `items` with at most `limit` in flight. */
