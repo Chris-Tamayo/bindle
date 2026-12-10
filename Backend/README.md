@@ -58,8 +58,18 @@ supabase functions deploy health
 SUPABASE_URL=https://<ref>.supabase.co scripts/ingest-all.sh
 ```
 
+Japanese cards, and images for English cards TCGdex has none for, come from
+TCGplayer through tcgcsv.com (`ingest-tcgplayer`, see Docs/providers.md):
+
+```sh
+supabase functions deploy ingest-tcgplayer
+SUPABASE_URL=https://<ref>.supabase.co scripts/ingest-tcgplayer.sh ja        # Japanese catalog + prices
+SUPABASE_URL=https://<ref>.supabase.co scripts/ingest-tcgplayer.sh images    # fill missing English images
+```
+
 Daily refresh of the newest sets: the `daily_ingest_schedule` migration sets
-up a `pg_cron` job (06:00 UTC) that calls the function for `en` and `ja`. It
+up a `pg_cron` job (06:00 UTC) that calls the function for `en`;
+`tcgplayer_schedule` adds the Japanese catalog and English image jobs. It
 reads the project URL and token from Vault, so create those once per hosted
 project in the SQL editor (nothing secret goes in git):
 
