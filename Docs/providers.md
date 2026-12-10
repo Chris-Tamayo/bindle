@@ -32,6 +32,7 @@ provider's current documentation and filled in before launch.
 | Why for Japanese | TCGdex Japanese had Japanese-script or lowercase romanized names, Japanese set names, 70% of cards without images and 74 empty sets. TCGplayer Japan has English card and set names ("M7: Aura Seeker"), an image for every card and USD prices |
 | Images | `https://tcgplayer-cdn.tcgplayer.com/product/{productId}` + `_400w.jpg` (grids) or `_in_1000x1000.jpg` (detail, ~716x1000). Stored as `cards.image_base`; the app picks the suffix. Same artwork terms as TCGdex: identification only |
 | IDs | Japanese sets and cards use `tcgplayer-{groupId}` / `tcgplayer-{productId}` in the `tcgdex_id` column, and `provider_ids.tcgplayer` |
+| Fallback if tcgcsv goes away | TCGplayer's own API is closed to new developers ("We are no longer granting new API access", docs.tcgplayer.com, checked 2026-12-10). Paid resellers of TCGplayer data: Pokemon Price Tracker ($9.99/mo includes Japanese data and images; commercial-use licence only on the $99/mo Business plan), Scrydex (paid). Switching means replacing `_shared/tcgplayer.ts` fetching/parsing only; DB functions and the app stay |
 | Matching (English images) | A group's products are matched to our cards by printed number and name; a group only fills a set where most of its products line up, so a shared name + number never pulls an image from the wrong set |
 
 ## Prices — TCGdex embedded snapshot (MVP)
