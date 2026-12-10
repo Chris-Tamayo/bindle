@@ -21,7 +21,10 @@ struct BindleApp: App {
         let uiTesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
         // UI tests start from the same blank slate as the in-memory store,
         // whatever language a person last picked on this simulator.
-        if uiTesting { CollectingPreferences.reset() }
+        if uiTesting {
+            CollectingPreferences.reset()
+            UserDefaults.standard.removeObject(forKey: CardSearchLayout.storageKey)
+        }
         let http = uiTesting ? nil : AppConfiguration.current.supabaseHTTP
         let authService = AuthService(http: http, store: uiTesting ? MemorySessionStore() : KeychainSessionStore())
         _auth = State(initialValue: authService)
