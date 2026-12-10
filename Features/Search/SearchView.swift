@@ -7,7 +7,9 @@ struct SearchView: View {
     @Environment(\.cardCatalog) private var catalog
     @State private var text = ""
     @State private var cardModel: CardSearchModel?
-    @AppStorage("search.cardLayout") private var cardLayout: CardSearchLayout = .three
+    /// Three across by default (redesign mock). The key is new in v2 so a list
+    /// choice saved by an earlier build, or left by a UI test run, doesn't stick.
+    @AppStorage(CardSearchLayout.storageKey) private var cardLayout: CardSearchLayout = .three
     @Environment(PriceStore.self) private var prices
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var pages: [Page]

@@ -166,6 +166,8 @@ extension CardSearchResults where Cell == EmptyView {
 enum CardSearchLayout: String, CaseIterable, Identifiable {
     case two, three, list
 
+    static let storageKey = "search.cardLayout.v2"
+
     var id: String { rawValue }
 
     var columns: Int? {

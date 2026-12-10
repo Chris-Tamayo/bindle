@@ -8,6 +8,8 @@ struct CardPickerSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.cardCatalog) private var catalog
+    @Environment(PriceStore.self) private var prices
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var model: CardSearchModel?
     /// Card whose details are shown. A Button, not a NavigationLink, opens it:
     /// in a List row a NavigationLink adds a chevron and takes half the row.
@@ -48,7 +50,11 @@ struct CardPickerSheet: View {
         @Bindable var model = model
         return VStack(spacing: 0) {
             CardFilterBar(model: model)
-            CardSearchResults(model: model) { card in
+            // Three across like Search (redesign mock); a list at accessibility sizes.
+            CardSearchResults(
+                model: model,
+                layout: CardSearchLayout.three.effective(accessibilitySize: typeSize.isAccessibilitySize)
+            ) { card in
                 HStack(spacing: 0) {
                     Button {
                         onPick(card)
@@ -68,8 +74,37 @@ struct CardPickerSheet: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Details for \(card.name)")
                 }
+            } cell: { card in
+                Button {
+                    onPick(card)
+                    dismiss()
+                } label: {
+                    CardGridCell(card: card, isOwned: false, price: prices.price(for: card))
+                        .overlay(alignment: .topLeading) {
+                            if cardsOnPage.contains(card.id) { OnPageBadge() }
+                        }
+                }
+                .buttonStyle(.plain)
+                .contextMenu {
+                    Button("Details", systemImage: "info.circle") { detailCard = card }
+                }
+                .accessibilityIdentifier("card.\(card.providerId)")
             }
         }
+        .task(id: model.loadedCards.map(\.id)) { await prices.load(model.loadedCards) }
         .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Card name, set or number")
+    }
+}
+
+/// "On this page" on a grid cell, so a duplicate is a choice.
+private struct OnPageBadge: View {
+    var body: some View {
+        Text("On this page")
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(BindleColor.ink)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(BindleColor.surface))
+            .padding(4)
     }
 }
