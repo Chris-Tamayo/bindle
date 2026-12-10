@@ -142,8 +142,11 @@ final class BorderedSearchTextField: UISearchTextField {
         super.editingRect(forBounds: bounds).insetBy(dx: 4, dy: 0)
     }
 
+    // UISearchTextField sizes the placeholder to its text measured in the
+    // system font; Inter is wider, so that cut "Search binders by card" short.
+    // Give the placeholder the same full-width rect the typed text gets.
     override func placeholderRect(forBounds bounds: CGRect) -> CGRect {
-        super.placeholderRect(forBounds: bounds).insetBy(dx: 4, dy: 0)
+        textRect(forBounds: bounds)
     }
 
     override func leftViewRect(forBounds bounds: CGRect) -> CGRect {

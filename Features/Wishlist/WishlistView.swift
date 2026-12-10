@@ -119,9 +119,12 @@ struct WishlistView: View {
         stacking(spacing: BindleSpacing.xxs) {
             EyebrowLabel(group.title).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
             if !typeSize.isAccessibilitySize { Spacer(minLength: BindleSpacing.xs) }
-            Text(group.totalLabel)
-                .font(BindleFont.eyebrow.monospacedDigit())
-                .foregroundStyle(BindleColor.secondaryInk)
+            // Rows already say "No price data"; the header only shows a real total.
+            if group.priced > 0 {
+                Text(group.totalLabel)
+                    .font(BindleFont.eyebrow.monospacedDigit())
+                    .foregroundStyle(BindleColor.secondaryInk)
+            }
         }
         .padding(.top, BindleSpacing.md)
         .padding(.bottom, BindleSpacing.xxs)

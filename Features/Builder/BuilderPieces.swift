@@ -123,7 +123,7 @@ struct BlankPageStart: View {
     }
 }
 
-/// Floating capsule: pockets per page, rearrange, Add card.
+/// Docked bar: pockets per page, rearrange, Add card.
 struct BuilderBar: View {
     let layout: PageLayout
     let canAdd: Bool
@@ -141,8 +141,8 @@ struct BuilderBar: View {
                     .font(.body.weight(.medium))
                     .foregroundStyle(isRearranging ? BindleColor.background : BindleColor.ink)
                     .frame(width: 44, height: 44)
-                    .background(Circle().fill(isRearranging ? BindleColor.accent : .clear))
-                    .contentShape(Circle())
+                    .background(Rectangle().fill(isRearranging ? BindleColor.accent : .clear))
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Rearrange pockets")
@@ -163,13 +163,14 @@ struct BuilderBar: View {
             .layoutPriority(1)
             .accessibilityIdentifier("builder.addCard")
         }
-        .padding(.leading, 8)
-        .padding(.trailing, 6)
-        .frame(minHeight: 60)
-        .background(Rectangle().fill(.regularMaterial))
-        .overlay(Rectangle().strokeBorder(BindleColor.ink.opacity(0.08)))
-        .padding(.horizontal, BindleSpacing.md)
-        .padding(.bottom, BindleSpacing.xs)
+        .padding(.horizontal, BindleSpacing.md - 8)
+        .padding(.vertical, BindleSpacing.xs)
+        // Docked and opaque with a hairline on top (Squarespace's bottom bars),
+        // so page content never shows through it.
+        .background(BindleColor.background)
+        .overlay(alignment: .top) {
+            Rectangle().fill(BindleColor.hairline).frame(height: BindleMetrics.hairlineWidth)
+        }
     }
 
     private var layoutPicker: some View {
@@ -180,7 +181,11 @@ struct BuilderBar: View {
                         .font(.inter(.footnote, .semibold).monospacedDigit())
                         .foregroundStyle(layout == option ? BindleColor.ink : BindleColor.secondaryInk)
                         .frame(width: 44, height: 44)
-                        .background(Rectangle().fill(layout == option ? BindleColor.ink.opacity(0.07) : .clear).frame(height: 40))
+                        .overlay(
+                            Rectangle()
+                                .strokeBorder(layout == option ? BindleColor.ink : .clear, lineWidth: BindleMetrics.hairlineWidth)
+                                .frame(width: 40, height: 40)
+                        )
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
