@@ -137,6 +137,7 @@ private struct SavedCopyView: View {
                     .frame(maxWidth: .infinity)
                 Text("Saved to \(outcome.page.binder?.title ?? "your binder")")
                     .font(BindleFont.title)
+                    .tracking(BindleTracking.title)
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityIdentifier("save.success")
                 if let creator = outcome.page.sourceCreatorUsername {

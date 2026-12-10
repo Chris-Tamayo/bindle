@@ -15,6 +15,7 @@ struct PaywallView: View {
                 VStack(alignment: .leading, spacing: BindleSpacing.md) {
                     Text("You've used your 3 free binders")
                         .font(BindleFont.largeTitle)
+                        .tracking(BindleTracking.largeTitle)
                         .foregroundStyle(BindleColor.ink)
                     Text("\(AppBrand.pro) gives you unlimited binders and pages.")
                         .font(BindleFont.body)
