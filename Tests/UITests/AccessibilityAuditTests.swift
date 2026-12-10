@@ -29,6 +29,21 @@ final class AccessibilityAuditTests: XCTestCase {
         try audit(app, screen: "Builder")
     }
 
+    /// Dark mode (owner, 2026-12-10: follow the phone's setting everywhere):
+    /// contrast and the rest of the audit on every tab, Discover included.
+    @MainActor
+    func testMainScreensPassAuditInDarkMode() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-dark"]
+        app.launch()
+
+        for tab in ["Discover", "Search", "Binders", "Wishlist", "Profile"] {
+            app.tabBars.buttons[tab].tap()
+            XCTAssertTrue(app.tabBars.buttons[tab].isSelected)
+            try audit(app, screen: "\(tab) (dark)")
+        }
+    }
+
     /// Largest accessibility text size: nothing of ours may be clipped.
     @MainActor
     func testLargestTextSizeDoesNotClip() throws {

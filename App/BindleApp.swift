@@ -73,6 +73,9 @@ struct BindleApp: App {
                 }
                 .onChange(of: auth.profile?.isPro, initial: true) { _, granted in pro.grantedByServer = granted ?? false }
                 .tint(BindleColor.accent)
+                // The app follows the phone's light/dark setting. UI tests pass
+                // `-dark` to audit dark mode, since the simulator can't be switched from a test.
+                .preferredColorScheme(isUITesting && ProcessInfo.processInfo.arguments.contains("-dark") ? .dark : nil)
         }
         .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self], inMemory: isUITesting)
     }
