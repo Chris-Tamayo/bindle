@@ -19,7 +19,7 @@ audit-logged with reviewer and timestamp.
 
 ## Contacts (owner to provide before TestFlight)
 
-- Support email: **TBD**
-- Privacy policy URL: **TBD**
-- Terms of use URL: **TBD**
-- DMCA / takedown contact: **TBD**
+- Support email: support@tamago.studio
+- Privacy policy URL: https://mybinder.tamago.studio/privacy/
+- Terms of use URL: https://mybinder.tamago.studio/terms/
+- DMCA / takedown contact: support@tamago.studio (Terms › Copyright complaints)

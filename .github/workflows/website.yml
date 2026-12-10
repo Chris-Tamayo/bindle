@@ -1,0 +1,47 @@
+name: Website
+
+# The landing page at https://mybinder.tamago.studio, served by GitHub Pages from website/.
+# One-time setup (owner): Settings > Pages > Source: GitHub Actions; Custom domain:
+# mybinder.tamago.studio; Enforce HTTPS. DNS steps are in Docs/launch/website.md.
+
+on:
+  pull_request:
+    paths: ["website/**", ".github/workflows/website.yml", ".github/scripts/check_website.py"]
+  push:
+    branches: [main]
+    paths: ["website/**", ".github/workflows/website.yml", ".github/scripts/check_website.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check links and assets
+        run: python3 .github/scripts/check_website.py website
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website
+      - id: deployment
+        uses: actions/deploy-pages@v4
