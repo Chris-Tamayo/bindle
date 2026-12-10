@@ -62,7 +62,7 @@ struct BindersView: View {
             .navigationDestination(for: Binder.self) { BinderDetailView(binder: $0) }
             .navigationDestination(for: Page.self) { PageBuilderView(page: $0) }
             .onChange(of: segment) { _, _ in editMode = .inactive }
-            .sheet(isPresented: $showPaywall) { PaywallView() }
+            .sheet(isPresented: $showPaywall) { PaywallView(reason: .binders) }
             .sheet(isPresented: $isCreatingCompleteSet) {
                 CompleteSetSheet { binder in
                     analytics.track(.completeSetCreated, ["cards": "\(binder.completeSetCardCount ?? 0)"])

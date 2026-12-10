@@ -12,7 +12,7 @@ Everything needed to submit MyBinder, in the order you'll need it. Items marked
   - Display name "MyBinder Pro", description "Unlimited binders and pages."
   - Review screenshot: the paywall sheet (see section 4)
 - [ ] Paid Applications agreement, tax and banking signed (subscriptions don't load without it).
-- [ ] Privacy policy URL, terms URL and support URL (also set `BINDLE_PRIVACY_URL`, `BINDLE_TERMS_URL`, `BINDLE_SUPPORT_EMAIL` in `Config/Release.xcconfig`).
+- [ ] Privacy policy URL https://mybinder.tamago.studio/privacy/, terms URL https://mybinder.tamago.studio/terms/, support URL https://mybinder.tamago.studio/support/, marketing URL https://mybinder.tamago.studio/ (see `Docs/launch/website.md`; also set `BINDLE_PRIVACY_URL`, `BINDLE_TERMS_URL`, `BINDLE_SUPPORT_EMAIL` in `Config/Release.xcconfig`).
 - [ ] TestFlight: add internal testers, then an external group (needs Beta App Review).
 
 ## 2. Metadata

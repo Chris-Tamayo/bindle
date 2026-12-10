@@ -59,6 +59,7 @@ struct EmptyStateView: View {
         VStack(spacing: BindleSpacing.sm) {
             Text(title)
                 .font(BindleFont.title)
+                .tracking(BindleTracking.title)
                 .foregroundStyle(BindleColor.ink)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

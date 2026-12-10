@@ -10,6 +10,7 @@ struct AllPagesView: View {
     let open: (Page) -> Void
 
     @Environment(\.modelContext) private var context
+    @Environment(ProStore.self) private var pro
     @Query(sort: \Page.updatedAt, order: .reverse) private var pages: [Page]
     @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder)
     private var binders: [Binder]
@@ -17,6 +18,7 @@ struct AllPagesView: View {
     @AppStorage("pages.sort") private var sort: PageGallery.Sort = .recent
     @State private var filter = PageGallery.Filter()
     @State private var deleting: Page?
+    @State private var showPaywall = false
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -66,6 +68,7 @@ struct AllPagesView: View {
                 }
             }
         }
+        .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         .confirmationDialog(
             "Delete \u{201C}\(deleting?.title ?? "")\u{201D}?",
             isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
@@ -152,16 +155,28 @@ struct AllPagesView: View {
     @ViewBuilder
     private func menu(_ page: Page) -> some View {
         let store = BinderStore(context: context)
-        Button("Duplicate", systemImage: "plus.square.on.square") { store.duplicate(page) }
+        Button("Duplicate", systemImage: "plus.square.on.square") {
+            if let binder = page.binder, !fits(binder) { return }
+            store.duplicate(page)
+        }
         let others = binders.filter { $0.id != page.binder?.id }
         if !others.isEmpty {
             Menu(page.binder == nil ? "Add to binder" : "Move to binder", systemImage: "folder") {
                 ForEach(others) { binder in
-                    Button(binder.title) { store.move(page, to: binder) }
+                    Button(binder.title) {
+                        if fits(binder) { store.move(page, to: binder) }
+                    }
                 }
             }
         }
         Button("Delete", systemImage: "trash", role: .destructive) { deleting = page }
+    }
+
+    /// Free binders hold 40 pages; a full one opens the paywall instead.
+    private func fits(_ binder: Binder) -> Bool {
+        let fits = BinderAccess(binders: binders, isPro: pro.isPro).canAddPages(to: binder)
+        if !fits { showPaywall = true }
+        return fits
     }
 }
 

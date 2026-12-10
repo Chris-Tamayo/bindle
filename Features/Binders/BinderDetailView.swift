@@ -17,6 +17,7 @@ struct BinderDetailView: View {
     @State private var draftTitle = ""
     @State private var buying: CardRef?
     @State private var isStartingSet = false
+    @State private var showPaywall = false
     @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
 
     enum MissingOrder: String, CaseIterable, Identifiable {
@@ -89,6 +90,7 @@ struct BinderDetailView: View {
         content
             .sheet(item: $buying) { BuySheet(card: $0) }
             .sheet(isPresented: $isStartingSet) { CompleteSetSheet(into: binder) { _ in } }
+            .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
             .alert("Rename page", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("Title", text: $draftTitle)
                 Button("Save") {
@@ -151,7 +153,7 @@ struct BinderDetailView: View {
 
     private func pagesSection(_ pages: [Page], readOnly: Bool) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.sm) {
-            SectionTitle(title: "Pages", detail: "\(pages.count)")
+            SectionTitle(title: "Pages", detail: pro.isPro ? "\(pages.count)" : BinderLimits.pageUsageLabel(pages.count))
             LazyVGrid(columns: columns, spacing: BindleSpacing.md) {
                 ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
                     NavigationLink(value: page) { BinderPageTile(page: page) }
@@ -175,7 +177,10 @@ struct BinderDetailView: View {
                 draftTitle = page.title
                 renaming = page
             }
-            Button("Duplicate", systemImage: "plus.square.on.square") { store.duplicate(page) }
+            Button("Duplicate", systemImage: "plus.square.on.square") {
+                guard canAddPage() else { return }
+                store.duplicate(page)
+            }
             if index > 0 {
                 Button("Move earlier", systemImage: "arrow.left") { store.reorder(pages, from: [index], to: index - 1) }
             }
@@ -240,7 +245,15 @@ struct BinderDetailView: View {
         }
     }
 
+    /// Free binders hold 40 pages; past that, show the paywall instead.
+    private func canAddPage() -> Bool {
+        let fits = BinderAccess(binders: allBinders, isPro: pro.isPro).canAddPages(to: binder)
+        if !fits { showPaywall = true }
+        return fits
+    }
+
     private func addPage() {
+        guard canAddPage() else { return }
         store.addPage(to: binder)
         analytics.track(.pageCreated)
     }

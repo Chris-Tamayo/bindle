@@ -33,7 +33,7 @@ struct ProSection: View {
             ListSectionLabel(AppBrand.pro)
         }
         .bindleRow()
-        .sheet(isPresented: $showPaywall) { PaywallView() }
+        .sheet(isPresented: $showPaywall) { PaywallView(reason: .upgrade) }
     }
 }
 

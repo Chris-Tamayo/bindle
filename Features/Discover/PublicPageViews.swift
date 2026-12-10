@@ -51,6 +51,7 @@ struct PublicPageView: View {
                 VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
                     Text(page.title)
                         .font(BindleFont.largeTitle)
+                        .tracking(BindleTracking.largeTitle)
                         .foregroundStyle(BindleColor.ink)
                     creatorLink
                     if let source = page.sourceCreatorUsername {

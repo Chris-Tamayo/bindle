@@ -15,6 +15,7 @@ struct SignInOptionsView: View {
                     if let title {
                         Text(title)
                             .font(BindleFont.headline)
+                            .tracking(BindleTracking.headline)
                             .foregroundStyle(BindleColor.ink)
                             .accessibilityAddTraits(.isHeader)
                     }

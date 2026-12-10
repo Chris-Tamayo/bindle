@@ -24,6 +24,7 @@ struct PublishSheet: View {
                         .frame(maxWidth: .infinity)
                     Text(page.title)
                         .font(BindleFont.title)
+                        .tracking(BindleTracking.title)
                         .foregroundStyle(BindleColor.ink)
                     Text(notice)
                         .font(BindleFont.meta)

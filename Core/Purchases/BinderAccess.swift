@@ -16,4 +16,9 @@ struct BinderAccess {
     var canCreate: Bool { BinderLimits.canCreateBinder(existing: liveCount, isPro: isPro) }
 
     func isReadOnly(_ binder: Binder) -> Bool { readOnlyIDs.contains(binder.id) }
+
+    /// Free binders hold 40 pages. Pro is unlimited.
+    func canAddPages(_ count: Int = 1, to binder: Binder) -> Bool {
+        BinderLimits.canAddPages(count, existing: binder.pages.count, isPro: isPro)
+    }
 }

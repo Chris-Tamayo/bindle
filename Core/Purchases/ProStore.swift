@@ -27,9 +27,22 @@ protocol PurchaseBackend: Sendable {
     func transactionUpdates() -> AsyncStream<Void>
 }
 
-/// Free tier: 3 binders, forever. Pro: unlimited (PRD: Free tier).
+/// Free tier: 3 binders of up to 40 pages each, forever. Pro: unlimited
+/// (PRD: Free tier). 40 pages is about what a real 9-pocket binder holds.
 enum BinderLimits {
     static let freeBinders = 3
+    static let freePagesPerBinder = 40
+
+    /// Whether `adding` more pages fit in a binder that has `existing` pages.
+    /// A binder already over the limit (Pro lapsed) keeps its pages but can't grow.
+    static func canAddPages(_ adding: Int = 1, existing: Int, isPro: Bool) -> Bool {
+        isPro || existing + adding <= freePagesPerBinder
+    }
+
+    /// "12 of 40 pages"
+    static func pageUsageLabel(_ count: Int) -> String {
+        "\(min(count, freePagesPerBinder)) of \(freePagesPerBinder) pages"
+    }
 
     static func canCreateBinder(existing: Int, isPro: Bool) -> Bool {
         isPro || existing < freeBinders
