@@ -29,11 +29,16 @@ struct AllPagesView: View {
         )
     }
 
-    var body: some View {
-        let items = pages.map(\.galleryItem)
+    /// The chips' filter plus the shared search text.
+    private var activeFilter: PageGallery.Filter {
         var active = filter
         active.text = searchText
-        let shown = PageGallery.apply(items, filter: active, sort: sort)
+        return active
+    }
+
+    var body: some View {
+        let items = pages.map(\.galleryItem)
+        let shown = PageGallery.apply(items, filter: activeFilter, sort: sort)
         let byID = Dictionary(uniqueKeysWithValues: pages.map { ($0.id, $0) })
         Group {
             if pages.isEmpty {
