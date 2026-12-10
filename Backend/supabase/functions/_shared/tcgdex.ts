@@ -14,6 +14,25 @@ export type Language = (typeof LANGUAGES)[number];
  */
 export const SET_LIST_QUERY = "?sort:field=releaseDate&sort:order=ASC";
 
+/**
+ * TCGdex also lists the Pokémon TCG Pocket phone game (series `tcgp`), whose
+ * cards were never printed. Bindle is for physical cards, so those sets are
+ * never ingested. Pocket sets exist only in English TCGdex, with ids A1, A1a,
+ * ..., B2a and promo sets P-A, P-B; Japanese ids are never matched by id.
+ */
+export const DIGITAL_ONLY_SERIES = ["tcgp"] as const;
+const DIGITAL_ONLY_SET_ID = /^(?:[AB]\d+[a-z]?|P-[A-Z])$/;
+
+/** True for an English TCG Pocket set id, so the set list can be filtered before any set is fetched. */
+export function isDigitalOnlySetId(language: Language, id: string): boolean {
+  return language === "en" && DIGITAL_ONLY_SET_ID.test(id);
+}
+
+/** True when a set belongs to a digital-only series (checked on the full set response). */
+export function isDigitalOnlySeries(serieId: string | undefined): boolean {
+  return serieId !== undefined && (DIGITAL_ONLY_SERIES as readonly string[]).includes(serieId);
+}
+
 export interface SetBrief {
   id: string;
   name: string;
@@ -24,7 +43,7 @@ export interface SetPayload {
   set: {
     id: string;
     name: string;
-    serie?: { name?: string };
+    serie?: { id?: string; name?: string };
     releaseDate?: string;
     cardCount?: { total?: number; official?: number };
   };
@@ -46,17 +65,20 @@ function int(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? Math.trunc(value) : undefined;
 }
 
-/** Normalizes TCGdex's /sets list, dropping malformed entries. */
-export function parseSetList(json: unknown): SetBrief[] {
+/** Normalizes TCGdex's /sets list, dropping malformed entries and digital-only (TCG Pocket) sets. */
+export function parseSetList(json: unknown, language: Language = "en"): SetBrief[] {
   if (!Array.isArray(json)) return [];
   return json.flatMap((item) => {
     const id = str((item as Record<string, unknown>)?.id);
     const name = str((item as Record<string, unknown>)?.name);
-    return id && name ? [{ id, name }] : [];
+    return id && name && !isDigitalOnlySetId(language, id) ? [{ id, name }] : [];
   });
 }
 
-/** Turns a TCGdex /sets/{id} response into the payload `ingest_tcgdex_set` expects. */
+/**
+ * Turns a TCGdex /sets/{id} response into the payload `ingest_tcgdex_set` expects.
+ * Returns null for malformed sets and for digital-only (TCG Pocket) sets.
+ */
 export function toSetPayload(language: Language, json: unknown): SetPayload | null {
   const raw = (json ?? {}) as Record<string, unknown>;
   const id = str(raw.id);
@@ -64,6 +86,8 @@ export function toSetPayload(language: Language, json: unknown): SetPayload | nu
   if (!id || !name) return null;
 
   const serie = raw.serie as Record<string, unknown> | undefined;
+  if (isDigitalOnlySeries(str(serie?.id))) return null;
+  const serieFields = { ...(str(serie?.id) ? { id: str(serie?.id) } : {}), ...(str(serie?.name) ? { name: str(serie?.name) } : {}) };
   const count = raw.cardCount as Record<string, unknown> | undefined;
   const release = str(raw.releaseDate);
 
@@ -81,7 +105,7 @@ export function toSetPayload(language: Language, json: unknown): SetPayload | nu
     set: {
       id,
       name,
-      ...(str(serie?.name) ? { serie: { name: str(serie?.name) } } : {}),
+      ...(Object.keys(serieFields).length ? { serie: serieFields } : {}),
       ...(release && /^\d{4}-\d{2}-\d{2}$/.test(release) ? { releaseDate: release } : {}),
       ...(count ? { cardCount: { total: int(count.total), official: int(count.official) } } : {}),
     },
@@ -122,7 +146,7 @@ export interface BatchResult {
  */
 export async function ingestBatch(options: BatchOptions): Promise<BatchResult> {
   const base = options.base ?? TCGDEX_BASE;
-  const sets = parseSetList(await getJSON(options.fetchImpl, `${base}/${options.language}/sets${SET_LIST_QUERY}`));
+  const sets = parseSetList(await getJSON(options.fetchImpl, `${base}/${options.language}/sets${SET_LIST_QUERY}`), options.language);
   const limit = Math.max(1, Math.min(options.limit ?? 20, 100));
   const start = options.recent ? Math.max(0, sets.length - options.recent) : Math.max(0, options.offset ?? 0);
   const end = options.recent ? sets.length : Math.min(sets.length, start + limit);
@@ -132,7 +156,7 @@ export async function ingestBatch(options: BatchOptions): Promise<BatchResult> {
     try {
       const url = `${base}/${options.language}/sets/${encodeURIComponent(brief.id)}`;
       const payload = toSetPayload(options.language, await getJSON(options.fetchImpl, url));
-      if (!payload) throw new Error("malformed set response");
+      if (!payload) throw new Error("malformed or digital-only set");
       processed.push({ set: brief.id, cards: await options.writeSet(payload) });
     } catch (error) {
       processed.push({ set: brief.id, cards: 0, error: error instanceof Error ? error.message : String(error) });
@@ -260,7 +284,7 @@ export interface PriceBatchOptions extends Omit<BatchOptions, "writeSet"> {
  */
 export async function ingestPriceBatch(options: PriceBatchOptions): Promise<BatchResult> {
   const base = options.base ?? TCGDEX_BASE;
-  const sets = parseSetList(await getJSON(options.fetchImpl, `${base}/${options.language}/sets${SET_LIST_QUERY}`));
+  const sets = parseSetList(await getJSON(options.fetchImpl, `${base}/${options.language}/sets${SET_LIST_QUERY}`), options.language);
   const limit = Math.max(1, Math.min(options.limit ?? 3, 20));
   const start = options.recent ? Math.max(0, sets.length - options.recent) : Math.max(0, options.offset ?? 0) % Math.max(sets.length, 1);
   const end = options.recent ? sets.length : Math.min(sets.length, start + limit);
@@ -272,7 +296,7 @@ export async function ingestPriceBatch(options: PriceBatchOptions): Promise<Batc
         options.language,
         await getJSON(options.fetchImpl, `${base}/${options.language}/sets/${encodeURIComponent(brief.id)}`),
       );
-      if (!set) throw new Error("malformed set response");
+      if (!set) throw new Error("malformed or digital-only set");
       const cards = await mapLimit(set.cards, options.concurrency ?? 6, async (card) => {
         try {
           return parseCardPrices(

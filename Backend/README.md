@@ -35,6 +35,11 @@ which calls the `ingest_tcgdex_set` database function once per set. The app
 reads the catalog through `search_cards` and `list_card_sets`; it never calls
 TCGdex directly.
 
+Bindle catalogs physical cards only. TCGdex also lists the Pokémon TCG Pocket
+phone game (series `tcgp`, English set ids `A1` … `B2a`, `P-A`), so the job
+drops those sets from the set list, and `ingest_tcgdex_set` refuses any set in
+that series (`is_digital_only_set`).
+
 The function only accepts callers that send its `INGEST_TOKEN` secret as a
 bearer token. It writes to the database with the project's own secret key,
 which Supabase provides to edge functions automatically. Generate the token on
