@@ -196,7 +196,15 @@ applied in code plus anything decided during implementation.
 - A master set binder shows progress at its tier with cost to complete, plus each lower tier's progress on its own line. Standard counts a card owned when any of its printings is owned.
 - Japanese cards will come from TCGplayer (catalog thread); their printings can be filled from TCGplayer's printings later. Until then, Japanese sets offer Standard only.
 
+## 2026-12-10: Sign in with Google and email codes
+
+- Owner: "add sign in with google as option", and chose email sign-in with a one-time code. Sign-in now offers Apple, Google, then email, everywhere it's asked (Profile, publish, social actions).
+- Google: Supabase OAuth with PKCE in an ephemeral `ASWebAuthenticationSession`, returning to `bindle://auth-callback`. No Google SDK and no iOS client ID; Supabase holds the Google web client. Owner steps: `Docs/launch/sign-in-setup.md`.
+- Email: Supabase OTP (`/auth/v1/otp` then `/auth/v1/verify` type email), 6-digit code, no password, account created on first use. Needs the Magic Link template to show `{{ .Token }}` and a custom SMTP sender before launch.
+
 ## Open (owner)
+
+- Google OAuth client and email template + SMTP for sign-in (`Docs/launch/sign-in-setup.md`).
 
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.
 - Support email, privacy policy URL, terms URL, DMCA contact (needed before TestFlight).

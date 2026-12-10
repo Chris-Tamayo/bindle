@@ -56,6 +56,80 @@ final class AuthServiceTests: XCTestCase {
         XCTAssertEqual(StubURLProtocol.lastRequest?.url?.path, "/rest/v1/rpc/my_profile")
     }
 
+    func testPKCEChallengeMatchesRFC7636() {
+        let pkce = PKCE(verifier: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
+        XCTAssertEqual(pkce.challenge, "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+        XCTAssertEqual(PKCE.make().verifier.count, 64)
+    }
+
+    func testGoogleSignInURLUsesPKCE() throws {
+        let auth = AuthService(http: http, store: MemorySessionStore())
+        let pkce = PKCE(verifier: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
+        let url = try auth.oauthURL(provider: "google", pkce: pkce)
+        let items = Dictionary(
+            uniqueKeysWithValues: (URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? [])
+                .map { ($0.name, $0.value ?? "") }
+        )
+        XCTAssertEqual(url.path, "/auth/v1/authorize")
+        XCTAssertEqual(items["provider"], "google")
+        XCTAssertEqual(items["redirect_to"], "bindle://auth-callback")
+        XCTAssertEqual(items["code_challenge"], "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+        XCTAssertEqual(items["code_challenge_method"], "s256")
+    }
+
+    func testOAuthCallbackCodeIsExchanged() async throws {
+        let token = tokenJSON()
+        let profile = Data(#"{"id":"\#(userID.uuidString)","username":"ash","is_pro":false}"#.utf8)
+        route { request in
+            request.url!.path.hasSuffix("/token") ? (200, token) : (200, profile)
+        }
+        let auth = AuthService(http: http, store: MemorySessionStore())
+        let pkce = PKCE(verifier: "verifier-1")
+        try await auth.finishOAuth(callback: URL(string: "bindle://auth-callback?code=abc")!, pkce: pkce)
+        XCTAssertEqual(auth.session?.userID, userID)
+        XCTAssertEqual(auth.profile?.username, "ash")
+    }
+
+    func testOAuthCallbackErrorThrows() async {
+        let auth = AuthService(http: http, store: MemorySessionStore())
+        do {
+            try await auth.finishOAuth(
+                callback: URL(string: "bindle://auth-callback?error=access_denied&error_description=Denied")!,
+                pkce: PKCE.make()
+            )
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual(error as? SupabaseError, .message("Denied"))
+        }
+        XCTAssertNil(auth.session)
+    }
+
+    func testEmailCodeSendsThenVerifies() async throws {
+        let token = tokenJSON()
+        route { request in
+            switch request.url!.path {
+            case "/auth/v1/otp": (200, Data("{}".utf8))
+            case "/auth/v1/verify": (200, token)
+            default: (200, Data(#"{"id":"11111111-1111-1111-1111-111111111111","is_pro":false}"#.utf8))
+            }
+        }
+        let auth = AuthService(http: http, store: MemorySessionStore())
+        try await auth.sendEmailCode(to: "  Ash@Example.com ")
+        XCTAssertEqual(StubURLProtocol.lastRequest?.url?.path, "/auth/v1/otp")
+        let sent = try JSONSerialization.jsonObject(with: StubURLProtocol.lastBody ?? Data()) as? [String: Any]
+        XCTAssertEqual(sent?["email"] as? String, "ash@example.com")
+
+        try await auth.verifyEmailCode("123 456", email: "ash@example.com")
+        XCTAssertEqual(auth.session?.userID, userID)
+    }
+
+    func testEmailCheck() {
+        XCTAssertTrue(AuthService.isPlausibleEmail("ash@pallet.town"))
+        XCTAssertFalse(AuthService.isPlausibleEmail("ash@pallet"))
+        XCTAssertFalse(AuthService.isPlausibleEmail("ash pallet@town.com"))
+        XCTAssertFalse(AuthService.isPlausibleEmail(""))
+    }
+
     func testRestoresSessionFromStore() {
         let session = AuthSession(accessToken: "a", refreshToken: "r", expiresAt: .distantFuture, userID: userID)
         let auth = AuthService(http: http, store: MemorySessionStore(session))
