@@ -65,10 +65,14 @@ final class BinderDashboardUITests: XCTestCase {
         let start = app.buttons["binder.startMasterSet"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         start.tap()
-        // Set rows carry a picture now, so 151 starts below the fold.
-        let set = app.buttons["masterSet.set.151"]
+        // Set rows carry a picture now, so 151 starts below the fold, where the
+        // sheet's search field can cover it. Find it the way a person would.
         XCTAssertTrue(app.buttons["masterSet.set.Base Set"].waitForExistence(timeout: 5))
-        for _ in 0..<5 where !set.isHittable { app.swipeUp() }
+        let find = app.searchFields["Find a set"]
+        XCTAssertTrue(find.waitForExistence(timeout: 5))
+        find.tap()
+        find.typeText("151")
+        let set = app.buttons["masterSet.set.151"]
         XCTAssertTrue(set.waitForExistence(timeout: 5))
         set.tap()
 
