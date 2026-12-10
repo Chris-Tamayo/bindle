@@ -121,7 +121,7 @@ struct FeedItemView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 10) {
             Text(initial)
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline, .semibold))
                 .foregroundStyle(BindleColor.ink)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge) // must stay inside its 36pt circle
                 .frame(width: 36, height: 36)
@@ -129,7 +129,7 @@ struct FeedItemView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(page.title)
-                    .font(.body.weight(.semibold))
+                    .font(.inter(.body, .semibold))
                     .foregroundStyle(BindleColor.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 // Side by side when it fits, stacked at large text sizes.

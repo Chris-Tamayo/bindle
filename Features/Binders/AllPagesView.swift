@@ -124,11 +124,11 @@ struct AllPagesView: View {
                         }
                     }
                 Text(item.title)
-                    .font(.caption.weight(.semibold))
+                    .font(.inter(.caption, .semibold))
                     .foregroundStyle(BindleColor.ink)
                     .lineLimit(1)
                 Text("\(progress.owned)/\(progress.capacity) · \(item.placeLabel)")
-                    .font(.caption2)
+                    .font(.inter(.caption2))
                     .foregroundStyle(BindleColor.secondaryInk)
                     .lineLimit(1)
             }

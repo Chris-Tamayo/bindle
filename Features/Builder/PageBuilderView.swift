@@ -139,12 +139,12 @@ extension PageEditor {
                                        index: pageIndex, count: pages.count)
             VStack(spacing: 0) {
                 Text(heading.title)
-                    .font(.headline)
+                    .font(.inter(.headline))
                     .foregroundStyle(BindleColor.ink)
                     .lineLimit(1)
                 if let subtitle = heading.subtitle {
                     Text(subtitle)
-                        .font(.caption)
+                        .font(.inter(.caption))
                         .foregroundStyle(BindleColor.secondaryInk)
                         .lineLimit(1)
                 }
@@ -163,7 +163,7 @@ extension PageEditor {
                     }
                 } label: {
                     Text(page.isPublic ? "Published" : "Publish")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline, .semibold))
                         .foregroundStyle(BindleColor.ink)
                         .padding(.horizontal, 14)
                         .frame(height: 34)
@@ -283,7 +283,7 @@ extension PageEditor {
     private func picker(for target: PickerTarget, grid: PageGrid) -> some View {
         switch target {
         case .replace(let index):
-            CardPickerSheet(cardsOnPage: Set(grid.cards.map(\.id))) { card in
+            CardPickerSheet(cardsOnPage: Set(grid.cards.map(\.id)), title: "Replace card") { card in
                 update { $0.setCard(card, at: index) }
             }
         case .add(let start, let source):
