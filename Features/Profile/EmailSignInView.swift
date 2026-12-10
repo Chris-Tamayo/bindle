@@ -20,6 +20,7 @@ struct EmailSignInView: View {
                     Label("Sign in with email", systemImage: "envelope")
                         .font(BindleFont.body.weight(.medium))
                         .foregroundStyle(BindleColor.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, minHeight: 50)
                         .overlay(Capsule().strokeBorder(BindleColor.secondaryInk.opacity(0.5)))
                 }

@@ -23,6 +23,7 @@ struct SignInWithGoogleButtonView: View {
                     Text("Sign in with Google")
                         .font(BindleFont.body.weight(.medium))
                         .foregroundStyle(BindleColor.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .background(BindleColor.surface, in: Capsule())
@@ -72,5 +73,7 @@ struct SignInOptionsView: View {
             SignInWithGoogleButtonView()
             EmailSignInView()
         }
+        // In a List row the stack otherwise gets a row height that clips its text (audit).
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

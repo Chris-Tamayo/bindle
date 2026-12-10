@@ -27,6 +27,7 @@ struct SignInWithAppleButtonView: View {
                 Text("Sign-in isn't set up in this build yet.")
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let errorText {
                 Text(errorText)
