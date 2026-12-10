@@ -5,6 +5,8 @@ import SwiftUI
 /// binders plus drafts, in one grid. Tap to open in the builder; the menu
 /// duplicates, adds to or moves between binders, and deletes.
 struct AllPagesView: View {
+    /// From the Binders tab's search bar, shared with the Binders segment.
+    var searchText = ""
     let open: (Page) -> Void
 
     @Environment(\.modelContext) private var context
@@ -29,7 +31,9 @@ struct AllPagesView: View {
 
     var body: some View {
         let items = pages.map(\.galleryItem)
-        let shown = PageGallery.apply(items, filter: filter, sort: sort)
+        var active = filter
+        active.text = searchText
+        let shown = PageGallery.apply(items, filter: active, sort: sort)
         let byID = Dictionary(uniqueKeysWithValues: pages.map { ($0.id, $0) })
         Group {
             if pages.isEmpty {
@@ -57,7 +61,6 @@ struct AllPagesView: View {
                 }
             }
         }
-        .searchable(text: $filter.text, prompt: "Search your pages by card")
         .confirmationDialog(
             "Delete \u{201C}\(deleting?.title ?? "")\u{201D}?",
             isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),

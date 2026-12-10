@@ -196,6 +196,11 @@ applied in code plus anything decided during implementation.
 - A master set binder shows progress at its tier with cost to complete, plus each lower tier's progress on its own line. Standard counts a card owned when any of its printings is owned.
 - Japanese cards will come from TCGplayer (catalog thread); their printings can be filled from TCGplayer's printings later. Until then, Japanese sets offer Standard only.
 
+## 2026-12-10: Binders search and Search title
+
+- Owner: "on binder page, its weird for search to pop in and out when selecting b/w binders and page. can we search cards by binder too". The Binders tab has one always-visible search bar for both segments. On Binders it filters binders by title or any card on their pages and shows the matching cards on each row ("Charizard, Charizard ex" or "Eevee and 2 more"); on Pages it is the existing "Search your pages by card". Reordering is off while a search is active.
+- Owner: remove "Search" from the top of the Search page. The tab bar already names it; the bar stays inline.
+
 ## Open (owner)
 
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.
