@@ -61,7 +61,7 @@ final class SetTierTests: XCTestCase {
             grid.setCard(slot, at: index, state: owned ? .owned : .wanted)
         }
         let page = WishlistPage(id: UUID(), title: "Test", binderTitle: "Test set", grid: grid, updatedAt: .now)
-        let dashboard = BinderDashboard(pages: [page], prices: [:], completeSet: (name: "Test", language: .en, tier: .grandMaster))
+        let dashboard = BinderDashboard(pages: [page], prices: [:], completeSet: .init(name: "Test", language: .en, tier: .grandMaster))
         let tallies = dashboard.completeSetInfo?.tierTallies.map { "\($0.tier.title) \($0.tally.label)" }
         XCTAssertEqual(tallies, ["Standard 2 of 4 · 50%", "Master 1 of 7 · 14%", "Grand Master 2 of 9 · 22%"])
         XCTAssertEqual(dashboard.completeSetInfo?.tally.label, "2 of 9 · 22%", "cost and headline use the chosen tier")

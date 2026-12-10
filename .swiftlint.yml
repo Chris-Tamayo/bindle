@@ -9,6 +9,10 @@ excluded:
 line_length:
   warning: 140
   error: 200
+# "Master set" and "Master Ball" are the hobby's own names for set tiers and
+# reverse-holo printings, so "master" is left out of the inclusive-language terms.
+inclusive_language:
+  override_terms: [whitelist, blacklist, slave]
 identifier_name:
   excluded: [id, x, y, xs, sm, md, lg, xl, en, ja]
 disabled_rules:

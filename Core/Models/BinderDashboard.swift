@@ -33,6 +33,13 @@ struct BinderDashboard: Sendable {
         let tierTallies: [TierTally]
     }
 
+    /// Which set a master-set binder collects, and at what tier.
+    struct SetScope: Equatable, Sendable {
+        let name: String?
+        let language: CardLanguage
+        let tier: SetTier
+    }
+
     struct TierTally: Equatable, Sendable {
         let tier: SetTier
         let tally: Tally
@@ -45,7 +52,7 @@ struct BinderDashboard: Sendable {
     init(
         pages: [WishlistPage],
         prices: [String: CardPrice],
-        completeSet: (name: String?, language: CardLanguage, tier: SetTier)? = nil
+        completeSet: SetScope? = nil
     ) {
         overall = Self.tally(pages.flatMap(\.grid.slots), prices: prices)
         if let completeSet {

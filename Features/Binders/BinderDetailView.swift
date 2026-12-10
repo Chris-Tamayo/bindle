@@ -43,7 +43,7 @@ struct BinderDetailView: View {
         let dashboard = BinderDashboard(
             pages: pages.compactMap(\.wishlistPage), prices: prices.prices,
             completeSet: binder.completeSetID == nil ? nil
-                : (
+                : .init(
                     name: binder.completeSetName, language: CardLanguage(rawValue: binder.languageFocusRaw) ?? .en,
                     tier: binder.completeSetTier
                 )
