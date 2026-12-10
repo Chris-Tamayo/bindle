@@ -13,7 +13,6 @@ final class SearchUITests: XCTestCase {
         app.launch()
 
         app.tabBars.buttons["Search"].tap()
-        app.buttons["Cards"].tap()
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.waitForExistence(timeout: 5), "Search tab shows a search field")
         searchField.tap()
@@ -30,7 +29,6 @@ final class SearchUITests: XCTestCase {
         app.launch()
 
         app.tabBars.buttons["Search"].tap()
-        app.buttons["Cards"].tap()
         let skeleton = app.descendants(matching: .any)["skeleton"]
         XCTAssertTrue(skeleton.waitForExistence(timeout: 3), "a skeleton shows while cards load")
         XCTAssertEqual(skeleton.label, "Loading cards")
@@ -43,6 +41,7 @@ final class SearchUITests: XCTestCase {
     }
 
     /// PRD acceptance: search "Entei" and see public pages that include it.
+    /// Page search lives on Discover; the Search tab is cards only.
     @MainActor
     func testSearchEnteiShowsPages() throws {
         let app = XCUIApplication()
@@ -50,6 +49,11 @@ final class SearchUITests: XCTestCase {
         app.launch()
 
         app.tabBars.buttons["Search"].tap()
+        XCTAssertFalse(app.buttons["Pages"].exists, "the Search tab has no Cards/Pages toggle")
+        app.tabBars.buttons["Discover"].tap()
+        let open = app.buttons["discover.search"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5), "Discover has a page search bar")
+        open.tap()
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
         searchField.tap()
@@ -69,7 +73,6 @@ final class SearchUITests: XCTestCase {
         app.launch()
 
         app.tabBars.buttons["Search"].tap()
-        app.buttons["Cards"].tap()
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
         searchField.tap()
@@ -103,7 +106,6 @@ final class SearchUITests: XCTestCase {
         app.launch()
 
         app.tabBars.buttons["Search"].tap()
-        app.buttons["Cards"].tap()
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
         searchField.tap()

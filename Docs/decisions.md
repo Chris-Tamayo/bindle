@@ -175,6 +175,11 @@ applied in code plus anything decided during implementation.
 | Blank page | Search cards, Pick from my Owned, Copy a page (opens Discover). Master set stays in Binders, since it makes a whole binder | Addendum I; master set is optional there. |
 | Recommended in the picker | A strip above the Add bar: up to 6 cards, same Pokémon first (printing suffixes like ex and V ignored), then same set, each with its reason. Based on the last two picks, or the page. Hidden with nothing to go on | Addendum I and J. Evolution lines and "often saved together" need data we don't have yet. |
 
+## Page search moves to Discover (2026-12-09)
+
+- Chris approved: the Search tab is cards only, with no Cards/Pages toggle above the filters.
+- Page search lives on Discover, with the community: a search bar at the top of the feed opens "Search pages", which finds pages by Pokémon with the same sort and filter pills, and shows a creator row when the text matches a username ("@name" looks up only the creator). Creator lookup is exact, using the existing `creator_profile` function, so no backend change.
+- Card detail keeps the "On public pages" row and adds a "See pages with this card" link to the full list (any printing, or this exact printing).
 ## Skeleton loading (2026-12-09)
 
 - Loading states that fill a screen or section show grey skeletons in the shape of the real content instead of a spinner: card search results (grid or list, matching the chosen layout, also in the picker), page search results, the Discover feed, "On public pages" on card detail, a creator profile, the card price block, notifications, the leaderboard, and the master-set sheet.

@@ -12,12 +12,23 @@ struct DiscoverView: View {
         NavigationStack(path: $path) {
             ZStack {
                 BindleColor.background.ignoresSafeArea()
-                if let model { content(model) }
+                VStack(spacing: 0) {
+                    // Page search sits with the community (moved from the Search tab).
+                    DiscoverSearchBar()
+                        .padding(.horizontal, BindleSpacing.md)
+                        .padding(.top, BindleSpacing.xs)
+                    if let model {
+                        content(model)
+                    } else {
+                        Spacer(minLength: 0)
+                    }
+                }
             }
             .toolbar(.hidden, for: .navigationBar)
             // Dark-first feed so card art pops (redesign); pushed screens follow the system.
             .environment(\.colorScheme, .dark)
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
+            .navigationDestination(for: DiscoverSearchRoute.self) { _ in DiscoverSearchView() }
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
         }
         // Dark tab bar only over the feed itself; pushed screens get the normal one back.
