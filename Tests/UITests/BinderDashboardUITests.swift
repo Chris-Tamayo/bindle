@@ -63,7 +63,10 @@ final class BinderDashboardUITests: XCTestCase {
         let start = app.buttons["binder.startMasterSet"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         start.tap()
+        // Set rows carry a picture now, so 151 starts below the fold.
         let set = app.buttons["masterSet.set.151"]
+        XCTAssertTrue(app.buttons["masterSet.set.Base Set"].waitForExistence(timeout: 5))
+        for _ in 0..<5 where !set.isHittable { app.swipeUp() }
         XCTAssertTrue(set.waitForExistence(timeout: 5))
         set.tap()
 
