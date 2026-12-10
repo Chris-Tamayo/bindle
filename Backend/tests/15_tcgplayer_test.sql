@@ -113,9 +113,9 @@ insert into checks values
      and (select provider_ids->>'tcgplayer' from public.cards where tcgdex_id = 'swsh12tg-TG03') = '451003'
      and (select image_base from public.cards where tcgdex_id = 'swsh12tg-TG03') = 'https://assets.tcgdex.net/en/swsh/swsh12tg/TG03'),
   ('history imported by product id', (select n from history) = 3 and (select n from history_again) = 0
-     and exists (select 1 from public.price_snapshots s join public.cards c on c.id = s.card_id
-       where c.tcgdex_id = 'swsh12tg-TG03' and s.variant = 'reverse-holofoil' and s.market_price = 1.25
-         and s.captured_at = '2024-06-01 20:00+00')),
+     and exists (select 1 from public.price_history h join public.cards c on c.id = h.card_id
+       where c.tcgdex_id = 'swsh12tg-TG03' and h.variant = 'reverse-holofoil' and h.market_price = 1.25
+         and h.day = '2024-06-01')),
   ('history does not touch latest prices', not exists (select 1 from public.latest_prices l join public.cards c on c.id = l.card_id
      where c.tcgdex_id = 'swsh12tg-TG03')),
   ('sealed-only group skipped', (select n from sealed) = 0 and not exists (select 1 from public.card_sets where tcgdex_id = 'tcgplayer-99')),
