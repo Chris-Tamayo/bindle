@@ -206,6 +206,12 @@ applied in code plus anything decided during implementation.
 - Owner: "add sign in with google as option", and chose email sign-in with a one-time code. Sign-in now offers Apple, Google, then email, everywhere it's asked (Profile, publish, social actions).
 - Google: Supabase OAuth with PKCE in an ephemeral `ASWebAuthenticationSession`, returning to `bindle://auth-callback`. No Google SDK and no iOS client ID; Supabase holds the Google web client. Owner steps: `Docs/launch/sign-in-setup.md`.
 - Email: Supabase OTP (`/auth/v1/otp` then `/auth/v1/verify` type email), 6-digit code, no password, account created on first use. Needs the Magic Link template to show `{{ .Token }}` and a custom SMTP sender before launch.
+## 2026-12-10: Set pictures in set lists
+
+- Owner: "its kind of hard to remember what a set looks like from just text alone." The Search set filter (now a sheet instead of a text menu) and the new master set list show each set's picture, card count, year and symbol.
+- Picture order: TCGdex set logo (English; stored by the nightly English price job, which already loads every set's TCGdex record), else the set's cover card, else the grid mark. Never a broken icon.
+- Japanese sets have no logos: TCGdex has none for them and TCGplayer/tcgcsv publish no set art. So they show their cover card.
+- Cover card: the set's most valuable card by TCGplayer USD market price, else its first card. Recomputed daily at 14:30 UTC after the price jobs (`refresh_set_covers`).
 ## 2026-12-10: Binders search and Search title
 
 - Owner: "on binder page, its weird for search to pop in and out when selecting b/w binders and page. can we search cards by binder too". The Binders tab has one always-visible search bar for both segments. On Binders it filters binders by title or any card on their pages and shows the matching cards on each row ("Charizard, Charizard ex" or "Eevee and 2 more"); on Pages it is the existing "Search your pages by card". Reordering is off while a search is active.

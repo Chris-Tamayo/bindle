@@ -63,7 +63,7 @@ struct CompleteSetSheet: View {
                     Button {
                         choose(set)
                     } label: {
-                        LabeledContent(set.name, value: set.totalCards.map { "\($0) cards" } ?? "")
+                        SetPickerRow(set: set)
                     }
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityIdentifier("masterSet.set.\(set.name)")

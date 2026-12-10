@@ -14,6 +14,27 @@ struct CardSetSummary: Identifiable, Hashable, Sendable, Decodable {
     let language: CardLanguage
     var releaseDate: String?
     var totalCards: Int?
+    /// TCGdex set logo and symbol, without extension. English sets only.
+    var logoBase: String?
+    var symbolBase: String?
+    /// Image base of the set's cover card (its most valuable card, else its first).
+    var coverImageBase: String?
+
+    var logoURL: URL? { Self.assetURL(logoBase) }
+    var symbolURL: URL? { Self.assetURL(symbolBase) }
+    var coverThumbnailURL: URL? { CardRef.imageURL(base: coverImageBase, quality: "low") }
+
+    /// "207 cards · 2023"
+    var detail: String {
+        [totalCards.map { "\($0) cards" }, releaseDate.map { String($0.prefix(4)) }]
+            .compactMap { $0 }
+            .joined(separator: " · ")
+    }
+
+    private static func assetURL(_ base: String?) -> URL? {
+        guard let base, !base.isEmpty else { return nil }
+        return URL(string: "\(base).png")
+    }
 }
 
 enum CardCatalogError: Error, Equatable {
@@ -94,7 +115,9 @@ struct FixtureCardCatalog: CardCatalog {
             .filter { language == nil || $0.language == language }
             .compactMap { card in
                 guard seen.insert(card.setName).inserted else { return nil }
-                return CardSetSummary(id: card.setName, name: card.setName, language: card.language)
+                return CardSetSummary(
+                    id: card.setName, name: card.setName, language: card.language, coverImageBase: card.imageBase
+                )
             }
     }
 }
@@ -107,7 +130,8 @@ extension FixtureCardCatalog {
 /// Delays every search, so UI tests can see loading states (`-slow-catalog`).
 struct SlowCardCatalog: CardCatalog {
     let base: any CardCatalog
-    var delay: Duration = .seconds(3)
+    /// Long enough that the loading state outlasts launch and the tab switch.
+    var delay: Duration = .seconds(6)
 
     func search(_ request: CardSearchRequest) async throws -> [CardRef] {
         try await Task.sleep(for: delay)
