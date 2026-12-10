@@ -22,6 +22,7 @@ struct SaveToBinderSheet: View {
     @State private var outcome: PageSaver.Outcome?
     @State private var showUsername = false
     @State private var showPaywall = false
+    @State private var paywallReason: PaywallView.Reason = .binders
 
     private var access: BinderAccess { BinderAccess(binders: allBinders, isPro: pro.isPro) }
     /// Read-only binders can't take new pages.
@@ -43,7 +44,7 @@ struct SaveToBinderSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(outcome == nil ? "Cancel" : "Done") { dismiss() } }
             }
             .sheet(isPresented: $showUsername) { UsernameView() }
-            .sheet(isPresented: $showPaywall) { PaywallView() }
+            .sheet(isPresented: $showPaywall) { PaywallView(reason: paywallReason) }
             .task {
                 if auth.session != nil, auth.profile == nil { try? await auth.loadProfile() }
             }
@@ -70,8 +71,11 @@ struct SaveToBinderSheet: View {
             }
             Section("Choose a binder") {
                 ForEach(binders) { binder in
-                    Button { save(into: binder) } label: {
-                        LabeledContent(binder.title, value: "\(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s")")
+                    Button {
+                        // Free binders hold 40 pages; a full one opens the paywall.
+                        if access.canAddPages(to: binder) { save(into: binder) } else { openPaywall(.pages) }
+                    } label: {
+                        LabeledContent(binder.title, value: pageCountLabel(binder))
                     }
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityIdentifier("save.binder.\(binder.title)")
@@ -81,7 +85,7 @@ struct SaveToBinderSheet: View {
                         .accessibilityIdentifier("save.newBinder")
                     Button("Create") {
                         guard access.canCreate else {
-                            showPaywall = true
+                            openPaywall(.binders)
                             return
                         }
                         let binder = BinderStore(context: context).createBinder(title: newBinderTitle, layout: model.page.grid.layout)
@@ -101,6 +105,16 @@ struct SaveToBinderSheet: View {
             }
         }
         .scrollContentBackground(.hidden)
+    }
+
+    private func openPaywall(_ reason: PaywallView.Reason) {
+        paywallReason = reason
+        showPaywall = true
+    }
+
+    private func pageCountLabel(_ binder: Binder) -> String {
+        let count = binder.pages.count
+        return pro.isPro ? "\(count) page\(count == 1 ? "" : "s")" : BinderLimits.pageUsageLabel(count)
     }
 
     private func save(into binder: Binder) {

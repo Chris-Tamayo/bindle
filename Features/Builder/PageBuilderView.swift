@@ -33,6 +33,7 @@ private struct PageEditor: View {
     @State private var pendingLayout: PageLayout?
     @State private var isRenaming = false
     @State private var isPublishing = false
+    @State private var showPaywall = false
     @State private var draftTitle = ""
     @State private var buyCard: CardRef?
 
@@ -118,6 +119,7 @@ private struct PageEditor: View {
             Button("Cancel", role: .cancel) {}
         }
         .sheet(isPresented: $isPublishing) { PublishSheet(page: page) }
+        .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         .sheet(item: $buyCard) { BuySheet(card: $0) }
         .task(id: grid.cards.map(\.id)) { await prices.load(grid.cards) }
         .alert("Rename page", isPresented: $isRenaming) {
@@ -306,7 +308,13 @@ extension PageEditor {
         update { leftover = $0.fill(with: picks, startingAt: start) }
         guard newPageForRest, !leftover.isEmpty, let binder = page.binder else { return }
         let store = BinderStore(context: context)
+        let access = BinderAccess(binders: allBinders, isPro: pro.isPro)
         while !leftover.isEmpty {
+            // Free binders stop at 40 pages; the rest stays unplaced.
+            guard access.canAddPages(to: binder) else {
+                showPaywall = true
+                break
+            }
             let next = store.addPage(to: binder, layout: page.grid.layout)
             var grid = next.grid
             leftover = grid.fill(with: leftover)

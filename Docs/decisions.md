@@ -220,6 +220,7 @@ applied in code plus anything decided during implementation.
 
 - Owner: "on binder page, its weird for search to pop in and out when selecting b/w binders and page. can we search cards by binder too". The Binders tab has one always-visible search bar for both segments. On Binders it filters binders by title or any card on their pages and shows the matching cards on each row ("Charizard, Charizard ex" or "Eevee and 2 more"); on Pages it is the existing "Search your pages by card". Reordering is off while a search is active.
 - Owner: remove "Search" from the top of the Search page. The tab bar already names it; the bar stays inline.
+- Owner, 2026-12-10: free binders hold 40 pages each ("yes 40 page limit"). 3 free binders stays. The 41st page (add, duplicate, move, save/copy, a builder overflow page, or a master set that doesn't fit) opens the paywall with "This binder is full". Free binders show "X of 40 pages". A binder over 40 pages after Pro lapses keeps every page but can't take new ones. Enforced on the device, like the binder limit.
 
 ## Open (owner)
 

@@ -32,7 +32,7 @@ struct ProSection: View {
         } header: {
             Text(AppBrand.pro)
         }
-        .sheet(isPresented: $showPaywall) { PaywallView() }
+        .sheet(isPresented: $showPaywall) { PaywallView(reason: .upgrade) }
     }
 }
 

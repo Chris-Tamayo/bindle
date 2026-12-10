@@ -74,7 +74,7 @@ struct BindersView: View {
                     binderToolbar
                 }
             }
-            .sheet(isPresented: $showPaywall) { PaywallView() }
+            .sheet(isPresented: $showPaywall) { PaywallView(reason: .binders) }
             .sheet(isPresented: $isCreatingCompleteSet) {
                 CompleteSetSheet { binder in
                     analytics.track(.completeSetCreated, ["cards": "\(binder.completeSetCardCount ?? 0)"])

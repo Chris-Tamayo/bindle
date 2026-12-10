@@ -38,6 +38,34 @@ final class PaywallUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5), "Pro can make a 4th binder")
     }
 
+    /// Free binders hold 40 pages; the 41st opens the paywall, and Pro lifts it.
+    @MainActor
+    func testFortyFirstPageShowsPaywall() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+        app.tabBars.buttons["Binders"].tap()
+        createBinder("Big", in: app)
+        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        let add = app.buttons["binder.addPage"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        for _ in 0..<39 { add.tap() }
+        XCTAssertTrue(app.staticTexts["40 of 40 pages"].waitForExistence(timeout: 5))
+
+        add.tap()
+        let headline = app.staticTexts["paywall.headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 5), "the 41st page opens the paywall")
+        XCTAssertEqual(headline.label, "This binder is full")
+        app.buttons["paywall.subscribe"].tap()
+        XCTAssertFalse(headline.waitForExistence(timeout: 3))
+
+        add.tap()
+        XCTAssertFalse(app.staticTexts["paywall.headline"].waitForExistence(timeout: 2), "Pro adds a 41st page")
+        XCTAssertTrue(app.staticTexts["41"].waitForExistence(timeout: 5))
+    }
+
     @MainActor
     func testProfileShowsCommunityRules() throws {
         let app = XCUIApplication()

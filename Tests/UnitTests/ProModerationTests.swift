@@ -21,6 +21,26 @@ final class BinderLimitsTests: XCTestCase {
         XCTAssertEqual(BinderLimits.usageLabel(7), "3 of 3 free binders used")
     }
 
+    func testFreeBindersHoldFortyPages() {
+        XCTAssertTrue(BinderLimits.canAddPages(existing: 39, isPro: false))
+        XCTAssertFalse(BinderLimits.canAddPages(existing: 40, isPro: false))
+        XCTAssertTrue(BinderLimits.canAddPages(existing: 400, isPro: true))
+        XCTAssertTrue(BinderLimits.canAddPages(23, existing: 17, isPro: false), "a 23-page master set fits exactly")
+        XCTAssertFalse(BinderLimits.canAddPages(24, existing: 17, isPro: false))
+        XCTAssertFalse(BinderLimits.canAddPages(existing: 55, isPro: false), "a lapsed binder over the limit can't grow")
+    }
+
+    func testPageUsageLabel() {
+        XCTAssertEqual(BinderLimits.pageUsageLabel(12), "12 of 40 pages")
+        XCTAssertEqual(BinderLimits.pageUsageLabel(55), "40 of 40 pages")
+    }
+
+    func testPaywallHeadlineNamesTheWall() {
+        XCTAssertEqual(PaywallView.headline(.binders), "You've used your 3 free binders")
+        XCTAssertEqual(PaywallView.headline(.pages), "This binder is full")
+        XCTAssertTrue(PaywallView.pitch.contains("40 pages"))
+    }
+
     func testArchivedBindersDontCount() {
         let live = [Binder(title: "A"), Binder(title: "B"), Binder(title: "C")]
         let archived = Binder(title: "Old")

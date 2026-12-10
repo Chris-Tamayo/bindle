@@ -1,9 +1,12 @@
 import SwiftUI
 
-/// The only paywall: shown when creating a 4th binder (PRD: Paywall rules).
-/// Plain sheet, price and terms up front, visible close button, restore,
+/// The paywall: shown when creating a 4th binder or adding a 41st page to a
+/// free binder (PRD: Paywall rules), or from Profile. Plain sheet, price and terms up front, visible close button, restore,
 /// no trial, no gold styling, no dark patterns.
 struct PaywallView: View {
+    enum Reason { case binders, pages, upgrade }
+
+    var reason: Reason = .binders
     @Environment(ProStore.self) private var pro
     @Environment(\.dismiss) private var dismiss
     @Environment(\.analytics) private var analytics
@@ -13,10 +16,11 @@ struct PaywallView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: BindleSpacing.md) {
-                    Text("You've used your 3 free binders")
+                    Text(Self.headline(reason))
                         .font(BindleFont.largeTitle)
                         .foregroundStyle(BindleColor.ink)
-                    Text("\(AppBrand.pro) gives you unlimited binders and pages.")
+                        .accessibilityIdentifier("paywall.headline")
+                    Text(Self.pitch)
                         .font(BindleFont.body)
                         .foregroundStyle(BindleColor.ink)
 
@@ -27,8 +31,7 @@ struct PaywallView: View {
                             .accessibilityIdentifier("paywall.price")
                         Text("Billed monthly to your Apple ID. Renews automatically each month until you cancel. "
                              + "Cancel anytime in Settings › Apple ID › Subscriptions, at least 24 hours before renewal.")
-                        Text("If you cancel, you keep your binders. "
-                             + "The first 3 stay editable and the rest become read-only until you resubscribe.")
+                        Text(Self.cancelTerms)
                         Text("Discover, search, likes and saves stay free either way.")
                     }
                     .font(BindleFont.meta)
@@ -86,6 +89,22 @@ struct PaywallView: View {
     }
 
     private var price: String { pro.product?.displayPrice ?? "$4.99" }
+
+    static func headline(_ reason: Reason) -> String {
+        switch reason {
+        case .binders: "You've used your \(BinderLimits.freeBinders) free binders"
+        case .pages: "This binder is full"
+        case .upgrade: "Unlimited binders and pages"
+        }
+    }
+
+    static let pitch = "Free binders hold \(BinderLimits.freePagesPerBinder) pages each, and you get "
+        + "\(BinderLimits.freeBinders). \(AppBrand.pro) gives you unlimited binders and pages."
+
+    static let cancelTerms = "If you cancel, you keep every binder and page. "
+        + "The first \(BinderLimits.freeBinders) binders stay editable and the rest become read-only "
+        + "until you resubscribe. A binder over \(BinderLimits.freePagesPerBinder) pages keeps them all "
+        + "but can't take new ones."
 }
 
 /// Free-tier capacity, always visible on the Binders tab (PRD: Free tier).
