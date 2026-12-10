@@ -81,10 +81,10 @@ select vault.create_secret('<INGEST_TOKEN value>', 'ingest_token');
 ```
 
 Price history lives in `price_history`: one row per card, printing and day,
-written only when a price moves. `prune_price_history(14)` (cron 09:30 UTC)
-keeps the last 14 days daily and one row a month before that, so the free
+written only when a price moves. `prune_price_history(7)` (cron 14:30 UTC, after the English price slots end at 13:59)
+keeps the last 7 days daily and one row a month before that, so the free
 plan's 500 MB holds years of it. On Pro, keep everything daily with
-`select cron.schedule('prune-price-history', '30 9 * * *', 'select public.prune_price_history(3650)');`
+`select cron.schedule('prune-price-history', '30 14 * * *', 'select public.prune_price_history(3650)');`
 and re-run the backfill with `--every 7` or `--every 1`.
 
 Check runs with `select * from ingestion_runs order by created_at desc limit 20;`.
