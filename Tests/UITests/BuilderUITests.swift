@@ -75,6 +75,9 @@ final class BuilderUITests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: 5), "a blank page shows starting actions")
         XCTAssertTrue(app.buttons["blank.owned"].exists)
         XCTAssertTrue(app.buttons["blank.copy"].exists)
+        // The start actions sit below the page and the docked bar: scroll to them.
+        let barTop = app.buttons["builder.addCard"].frame.minY - 8
+        for _ in 0..<3 where start.frame.maxY > barTop { app.swipeUp() }
         start.tap()
 
         let searchField = app.searchFields.firstMatch
