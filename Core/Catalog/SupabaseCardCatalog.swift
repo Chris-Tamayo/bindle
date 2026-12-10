@@ -7,6 +7,8 @@ struct SupabaseCardCatalog: CardCatalog {
     let baseURL: URL
     let anonKey: String
     var session: URLSession = .shared
+    /// Wait before the one retry of a server error.
+    var retryDelay: Duration = .milliseconds(400)
 
     func search(_ request: CardSearchRequest) async throws -> [CardRef] {
         var body: [String: Any] = [
@@ -30,7 +32,18 @@ struct SupabaseCardCatalog: CardCatalog {
         return rows.map(\.cardRef)
     }
 
+    /// Retries a server error once. Under load a search can hit the database's
+    /// statement timeout (HTTP 500, Postgres 57014); a moment later it works.
     private func call<T: Decodable>(_ function: String, body: [String: Any]) async throws -> T {
+        do {
+            return try await send(function, body: body)
+        } catch CardCatalogError.server(let status) where status >= 500 {
+            try await Task.sleep(for: retryDelay)
+            return try await send(function, body: body)
+        }
+    }
+
+    private func send<T: Decodable>(_ function: String, body: [String: Any]) async throws -> T {
         var urlRequest = URLRequest(url: baseURL.appending(path: "rest/v1/rpc/\(function)"))
         urlRequest.httpMethod = "POST"
         urlRequest.timeoutInterval = 15

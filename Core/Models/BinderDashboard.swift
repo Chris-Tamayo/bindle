@@ -72,6 +72,17 @@ struct BinderDashboard: Sendable {
         missing = Wishlist.entries(pages: pages, items: [])
     }
 
+    /// The binder's headline number: the master set's progress when the
+    /// binder has one, so a Jungle set reads "4 of 64", not every card in
+    /// the binder; otherwise every card.
+    var headline: Tally { completeSetInfo?.tally ?? overall }
+
+    /// "Whole binder: 4 of 70 · 5%", only when other cards sit beside the set.
+    var wholeBinderNote: String? {
+        guard let set = completeSetInfo, set.tally.total != overall.total else { return nil }
+        return "Whole binder: \(overall.label)"
+    }
+
     /// Progress of a master set's slots at one tier. Standard counts each
     /// card once, owned when any of its printings is owned; Master leaves out
     /// printings from outside packs; Grand Master counts every slot.
