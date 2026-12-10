@@ -71,16 +71,18 @@ private struct PageEditor: View {
                         isRearranging = false
                     }
                 }
-                gridView(grid)
-                if pages.count > 1 {
-                    PageDots(count: pages.count, selected: pageIndex) { select(pages[$0]) }
-                }
-                BuilderProgress(grid: grid)
+                // On a blank page the ways to start come first, so they're never
+                // under the docked bar.
                 if grid.cards.isEmpty && !isReadOnly {
                     BlankPageStart { source in
                         pickerTarget = .add(start: 0, source: source)
                     }
                 }
+                gridView(grid)
+                if pages.count > 1 {
+                    PageDots(count: pages.count, selected: pageIndex) { select(pages[$0]) }
+                }
+                BuilderProgress(grid: grid)
             }
             .padding(.horizontal, BindleSpacing.md)
             .padding(.top, BindleSpacing.sm)
