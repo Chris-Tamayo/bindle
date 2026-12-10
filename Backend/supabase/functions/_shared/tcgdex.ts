@@ -167,6 +167,8 @@ export interface PriceRow {
 export interface CardPrices {
   tcgdexId: string;
   rarity?: string;
+  /** Printings of the card, as `parseCardVariants` names them. Left out when TCGdex sends none. */
+  variants?: string[];
   prices: PriceRow[];
 }
 
@@ -231,7 +233,59 @@ export function parseCardPrices(json: unknown): CardPrices | null {
   }
 
   const rarity = str(raw.rarity);
-  return { tcgdexId, ...(rarity ? { rarity } : {}), prices };
+  const variants = parseCardVariants(raw);
+  return { tcgdexId, ...(rarity ? { rarity } : {}), ...(variants.length ? { variants } : {}), prices };
+}
+
+// Printings (PRD v1.4 B: master-set tiers) ------------------------------------
+// Our names, shared with the app's CardVariant: normal, holo, reverse,
+// reverse-pokeball, reverse-masterball, first-edition and w-promo. Anything
+// else keeps a readable name ("holo-shadowless", "normal-stamp-set-logo",
+// "reverse-cosmos") and counts only toward Grand Master.
+
+function slug(value: unknown): string | undefined {
+  const text = str(value)?.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return text || undefined;
+}
+
+function detailedVariant(entry: Record<string, unknown>): string | undefined {
+  const type = slug(entry.type);
+  if (!type) return undefined;
+  const stamps = Array.isArray(entry.stamp) ? entry.stamp.map(slug).filter((s): s is string => !!s) : [];
+  if (stamps.includes("1st-edition")) return "first-edition";
+  if (stamps.includes("w-promo") || stamps.includes("w")) return "w-promo";
+  const foil = slug(entry.foil);
+  const subtype = slug(entry.subtype);
+  let name = type;
+  if (foil) name += `-${foil}`;
+  if (subtype && subtype !== "unlimited") name += `-${subtype}`;
+  for (const stamp of stamps) name += `-stamp-${stamp}`;
+  return name;
+}
+
+/**
+ * Reads a TCGdex card's printings: `variants_detailed` when present (it
+ * names Poké Ball and Master Ball reverses, 1st Edition stamps and the like),
+ * otherwise the plain `variants` flags. Sorted and without repeats.
+ */
+export function parseCardVariants(json: unknown): string[] {
+  const raw = (json ?? {}) as Record<string, unknown>;
+  const found = new Set<string>();
+  if (Array.isArray(raw.variants_detailed)) {
+    for (const entry of raw.variants_detailed) {
+      if (!entry || typeof entry !== "object") continue;
+      const name = detailedVariant(entry as Record<string, unknown>);
+      if (name) found.add(name);
+    }
+  }
+  if (found.size === 0 && raw.variants && typeof raw.variants === "object") {
+    const flags = raw.variants as Record<string, unknown>;
+    const names: Record<string, string> = {
+      normal: "normal", holo: "holo", reverse: "reverse", firstEdition: "first-edition", wPromo: "w-promo",
+    };
+    for (const [flag, name] of Object.entries(names)) if (flags[flag] === true) found.add(name);
+  }
+  return [...found].sort();
 }
 
 /** Runs `work` over `items` with at most `limit` in flight. */

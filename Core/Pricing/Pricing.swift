@@ -78,7 +78,7 @@ struct PageValue: Equatable, Sendable {
             guard let card = slot.card else { continue }
             filledSlots += 1
             if slot.state == .wanted { wantedSlots += 1 }
-            guard let price = prices[card.id] else { continue }
+            guard let price = prices[card.printingKey] else { continue }
             pricedSlots += 1
             switch slot.state {
             case .owned: ownedValue += price.marketPrice
@@ -134,8 +134,10 @@ protocol PriceService: Sendable {
 extension CardRef {
     /// How the server finds this card: catalog id, or TCGdex id + language.
     var priceReference: [String: String] {
-        var ref = ["key": id, "id": id, "language": language.rawValue]
+        var ref = ["key": printingKey, "id": id, "language": language.rawValue]
         if let tcgdexId { ref["tcgdexId"] = tcgdexId }
+        // A printing gets its own price only, never a substitute (PRD v1.4 B).
+        if let variant { ref["variant"] = variant }
         return ref
     }
 }

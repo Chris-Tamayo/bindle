@@ -36,16 +36,16 @@ final class BinderDashboardTests: XCTestCase {
             page([(card("1", set: "Jungle"), .owned), (card("2", set: "Jungle"), .wanted)]),
             page([(card("x"), .wanted), (card("3", set: "Jungle", language: .ja), .wanted)]),
         ]
-        let dashboard = BinderDashboard(pages: pages, prices: [:], completeSet: (name: "Jungle", language: .en))
+        let dashboard = BinderDashboard(pages: pages, prices: [:], completeSet: (name: "Jungle", language: .en, tier: .standard))
         XCTAssertEqual(dashboard.completeSetInfo?.tally.label, "1 of 2 · 50%")
         XCTAssertEqual(dashboard.completeSetInfo?.tally.costLabel, "No price data", "never $0")
-        XCTAssertEqual(dashboard.completeSetInfo?.tier, "Standard")
+        XCTAssertEqual(dashboard.completeSetInfo?.tier, .standard)
         XCTAssertEqual(dashboard.overall.total, 4)
     }
 
     func testOlderCompleteSetWithoutNameUsesWholeBinder() {
         let pages = [page([(card("1"), .owned), (card("2"), .owned)])]
-        let dashboard = BinderDashboard(pages: pages, prices: [:], completeSet: (name: nil, language: .en))
+        let dashboard = BinderDashboard(pages: pages, prices: [:], completeSet: (name: nil, language: .en, tier: .standard))
         XCTAssertEqual(dashboard.completeSetInfo?.tally.label, "2 of 2 · 100%")
         XCTAssertEqual(dashboard.completeSetInfo?.tally.costLabel, "Complete")
     }

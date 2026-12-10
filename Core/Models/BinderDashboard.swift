@@ -24,8 +24,17 @@ struct BinderDashboard: Sendable {
     struct CompleteSet: Equatable, Sendable {
         let name: String
         let language: CardLanguage
-        /// Only the main-set (Standard) tier exists until variant data is in.
-        let tier: String
+        /// The tier the set was generated at.
+        let tier: SetTier
+        /// Progress at that tier, with cost to complete.
+        let tally: Tally
+        /// Progress at each tier up to `tier`, lowest first (PRD v1.4 B:
+        /// tiers shown separately). A Master set also shows Standard.
+        let tierTallies: [TierTally]
+    }
+
+    struct TierTally: Equatable, Sendable {
+        let tier: SetTier
         let tally: Tally
     }
 
@@ -36,7 +45,7 @@ struct BinderDashboard: Sendable {
     init(
         pages: [WishlistPage],
         prices: [String: CardPrice],
-        completeSet: (name: String?, language: CardLanguage)? = nil
+        completeSet: (name: String?, language: CardLanguage, tier: SetTier)? = nil
     ) {
         overall = Self.tally(pages.flatMap(\.grid.slots), prices: prices)
         if let completeSet {
@@ -45,14 +54,41 @@ struct BinderDashboard: Sendable {
                 guard let name = completeSet.name, let card = slot.card else { return completeSet.name == nil }
                 return card.setName == name && card.language == completeSet.language
             }
+            let tallies = completeSet.tier.included.map { TierTally(tier: $0, tally: Self.tally(slots, at: $0, prices: prices)) }
             completeSetInfo = CompleteSet(
                 name: completeSet.name ?? "Master set", language: completeSet.language,
-                tier: "Standard", tally: Self.tally(slots, prices: prices)
+                tier: completeSet.tier, tally: tallies.last?.tally ?? Self.tally(slots, prices: prices), tierTallies: tallies
             )
         } else {
             completeSetInfo = nil
         }
         missing = Wishlist.entries(pages: pages, items: [])
+    }
+
+    /// Progress of a master set's slots at one tier. Standard counts each
+    /// card once, owned when any of its printings is owned; Master leaves out
+    /// printings from outside packs; Grand Master counts every slot.
+    static func tally(_ slots: [Slot], at tier: SetTier, prices: [String: CardPrice]) -> Tally {
+        let filled = slots.filter { !$0.isEmpty }
+        switch tier {
+        case .grandMaster:
+            return tally(filled, prices: prices)
+        case .master:
+            return tally(filled.filter { $0.card?.variant.map(CardVariant.fromPacks.contains) ?? true }, prices: prices)
+        case .standard:
+            var order: [String] = []
+            var byCard: [String: Slot] = [:]
+            for slot in filled {
+                guard let card = slot.card else { continue }
+                if let existing = byCard[card.id] {
+                    if existing.state != .owned, slot.state == .owned { byCard[card.id] = slot }
+                } else {
+                    order.append(card.id)
+                    byCard[card.id] = slot
+                }
+            }
+            return tally(order.compactMap { byCard[$0] }, prices: prices)
+        }
     }
 
     static func tally(_ slots: [Slot], prices: [String: CardPrice]) -> Tally {

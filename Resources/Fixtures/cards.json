@@ -222,7 +222,10 @@
   "number": "6",
   "language": "en",
   "rarity": "Double Rare",
-  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/006"
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/006",
+  "variants": [
+   "holo"
+  ]
  },
  {
   "id": "sv03.5-025",
@@ -231,7 +234,11 @@
   "number": "25",
   "language": "en",
   "rarity": "Common",
-  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/025"
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/025",
+  "variants": [
+   "normal",
+   "reverse"
+  ]
  },
  {
   "id": "sv03.5-151",
@@ -240,7 +247,10 @@
   "number": "151",
   "language": "en",
   "rarity": "Double Rare",
-  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/151"
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/151",
+  "variants": [
+   "holo"
+  ]
  },
  {
   "id": "sv03.5-054",
@@ -249,7 +259,11 @@
   "number": "54",
   "language": "en",
   "rarity": "Common",
-  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/054"
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/054",
+  "variants": [
+   "normal",
+   "reverse"
+  ]
  },
  {
   "id": "sv03.5-133",
@@ -258,7 +272,11 @@
   "number": "133",
   "language": "en",
   "rarity": "Common",
-  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/133"
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/133",
+  "variants": [
+   "normal",
+   "reverse"
+  ]
  },
  {
   "id": "sv03.5-001",
@@ -267,7 +285,13 @@
   "number": "1",
   "language": "en",
   "rarity": "Common",
-  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/001"
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/001",
+  "variants": [
+   "normal",
+   "normal-stamp-set-logo",
+   "reverse",
+   "reverse-cosmos"
+  ]
  },
  {
   "id": "sv03.5-150",
@@ -276,7 +300,11 @@
   "number": "150",
   "language": "en",
   "rarity": "Rare",
-  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/150"
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/150",
+  "variants": [
+   "holo",
+   "reverse"
+  ]
  },
  {
   "id": "sv03.5-094",
@@ -285,7 +313,11 @@
   "number": "94",
   "language": "en",
   "rarity": "Rare",
-  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/094"
+  "imageBase": "https://assets.tcgdex.net/en/sv/sv03.5/094",
+  "variants": [
+   "holo",
+   "reverse"
+  ]
  },
  {
   "id": "SV2a-006",
