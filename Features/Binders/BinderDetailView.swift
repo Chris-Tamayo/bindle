@@ -53,7 +53,7 @@ struct BinderDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: BindleSpacing.lg) {
                     if readOnly { ReadOnlyBanner() }
-                    header(dashboard.overall) {
+                    header(dashboard.headline, note: dashboard.wholeBinderNote) {
                         withAnimation { proxy.scrollTo("missing", anchor: .top) }
                     }
                     pagesSection(pages, readOnly: readOnly)
@@ -111,7 +111,7 @@ struct BinderDetailView: View {
 
     // MARK: Header
 
-    private func header(_ tally: BinderDashboard.Tally, showMissing: @escaping () -> Void) -> some View {
+    private func header(_ tally: BinderDashboard.Tally, note: String?, showMissing: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
             Text(tally.total == 0 ? "No cards yet" : tally.label)
                 .font(BindleFont.title.monospacedDigit())
@@ -135,6 +135,12 @@ struct BinderDetailView: View {
             .foregroundStyle(BindleColor.secondaryInk)
             if let note = tally.value.coverageNote {
                 Text(note).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
+            }
+            if let note {
+                Text(note)
+                    .font(BindleFont.meta.monospacedDigit())
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .accessibilityIdentifier("binder.wholeBinder")
             }
         }
         .padding(.top, BindleSpacing.xs)
