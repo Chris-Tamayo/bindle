@@ -195,7 +195,7 @@ private struct BinderRow: View {
             }
             VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
                 Text(binder.title)
-                    .font(BindleFont.body.weight(.semibold))
+                    .font(BindleFont.body(.semibold))
                     .foregroundStyle(BindleColor.ink)
                 Text("\(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s") · \(binder.progress.label)"
                      + (isReadOnly ? " · Read-only" : ""))

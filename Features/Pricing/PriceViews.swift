@@ -25,7 +25,7 @@ struct CardPriceSection: View {
                         }
                         Spacer()
                         Text(Money.format(row.marketPrice, currency: row.currency))
-                            .font(BindleFont.body.monospacedDigit().weight(.semibold))
+                            .font(BindleFont.body(.semibold).monospacedDigit())
                             .foregroundStyle(BindleColor.ink)
                     }
                     .accessibilityElement(children: .combine)

@@ -18,6 +18,9 @@ create temp table same as select public.ingest_card_prices('{"language":"en","se
 create temp table moved as select public.ingest_card_prices('{"language":"en","set":"neo3","cards":[
   {"tcgdexId":"neo3-6","prices":[{"source":"tcgplayer","currency":"USD","variant":"holofoil","market":21}]}]}') as n;
 
+select public.ingest_card_prices('{"language":"en","set":"neo3","cards":[
+  {"tcgdexId":"neo3-6","tcgplayerIds":{"reverse-pokeball":610536,"normal":610356},"prices":[]}]}');
+
 create temp table pruned as select public.prune_price_history(14) as n;
 
 create temp table checks (name text, ok boolean);
@@ -30,6 +33,8 @@ insert into checks values
          = array['2025-01-31'::date, '2025-02-10'::date]),
   ('recent days kept', (select count(*) from public.price_history where day >= current_date - 14) = 2),
   ('latest still updated', (select market_price from public.latest_prices) = 21),
+  ('tcgdex tcgplayer ids stored', (select provider_ids->>'tcgplayer' from public.cards where tcgdex_id = 'neo3-6') = '610356'
+     and (select provider_ids->'tcgplayer_printings'->>'reverse-pokeball' from public.cards where tcgdex_id = 'neo3-6') = '610536'),
   ('snapshots no longer written', not exists (select 1 from public.price_snapshots));
 
 select name, ok from checks order by ok, name;

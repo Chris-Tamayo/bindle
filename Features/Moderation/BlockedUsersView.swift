@@ -71,7 +71,7 @@ struct CommunityRulesView: View {
 
     private func rule(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
-            Text(title).font(BindleFont.body.weight(.semibold))
+            Text(title).font(BindleFont.body(.semibold))
             Text(text).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
         }
         .padding(.vertical, BindleSpacing.xxs)

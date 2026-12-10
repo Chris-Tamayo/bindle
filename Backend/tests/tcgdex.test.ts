@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  SET_LIST_QUERY, ingestBatch, ingestPriceBatch, mapLimit, parseCardPrices, parseCardVariants, parseSetList, toSetPayload,
+  SET_LIST_QUERY, ingestBatch, ingestPriceBatch, mapLimit, parseCardPrices, parseCardVariants, parseTcgplayerIds, parseSetList, toSetPayload,
   type Fetch, type PricePayload, type SetPayload,
 } from "../supabase/functions/_shared/tcgdex.ts";
 
@@ -197,6 +197,14 @@ test("parseCardVariants names printings from variants_detailed", () => {
   assert.deepEqual(parseCardVariants(fixture("sv03.5-006")), ["holo"]);
   assert.deepEqual(parseCardVariants(fixture("sv08-001")), ["normal", "reverse"]);
   assert.deepEqual(parseCardVariants(fixture("SV2a-001")), ["normal", "reverse-masterball", "reverse-pokeball"]);
+});
+
+test("parseTcgplayerIds links each printing to its TCGplayer product", () => {
+  const ids = parseTcgplayerIds(fixture("sv03.5-001"));
+  assert.equal(ids.normal, 502552);
+  assert.equal(parseCardPrices(fixture("sv03.5-001"))!.tcgplayerIds?.normal, 502552);
+  assert.deepEqual(parseTcgplayerIds({ id: "x" }), {});
+  assert.equal(parseCardPrices(enteiCard)!.tcgplayerIds, undefined);
 });
 
 test("parseCardVariants falls back to the variants flags", () => {
