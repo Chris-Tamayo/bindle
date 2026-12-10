@@ -9,11 +9,12 @@
 // Japanese cards come from TCGplayer (ingest-tcgplayer), not TCGdex.
 // Callers send the INGEST_TOKEN function secret as a bearer token. The
 // function itself writes with the project's secret key. See Backend/README.md.
-import { ingestBatch, ingestPriceBatch, isLanguage, type PricePayload, type SetPayload } from "../_shared/tcgdex.ts";
+import { ingestBatch, ingestPriceBatch, isLanguage, type PricePayload, type SetImagesPayload, type SetPayload } from "../_shared/tcgdex.ts";
 import { intParam, json, rejectUnauthorized, rpc } from "../_shared/server.ts";
 
 const writeSet = (payload: SetPayload) => rpc("ingest_tcgdex_set", payload);
 const writePrices = (payload: PricePayload) => rpc("ingest_card_prices", payload);
+const writeSetImages = (payload: SetImagesPayload) => rpc("ingest_set_images", payload);
 
 Deno.serve(async (req: Request) => {
   const rejected = rejectUnauthorized(req);
@@ -41,6 +42,7 @@ Deno.serve(async (req: Request) => {
         stopAtEnd: slot !== undefined,
         fetchImpl,
         writePrices,
+        writeSetImages,
       }));
     }
     return json(await ingestBatch({

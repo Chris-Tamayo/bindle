@@ -58,11 +58,20 @@ final class BinderDashboardUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.typeText("Kanto")
         app.alerts.buttons["Create"].tap()
+        // Wait for the builder before going back, or the tap can land mid-push.
+        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         let start = app.buttons["binder.startMasterSet"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         start.tap()
+        // Set rows carry a picture now, so 151 starts below the fold, where the
+        // sheet's search field can cover it. Find it the way a person would.
+        XCTAssertTrue(app.buttons["masterSet.set.Base Set"].waitForExistence(timeout: 5))
+        let find = app.searchFields["Find a set"]
+        XCTAssertTrue(find.waitForExistence(timeout: 5))
+        find.tap()
+        find.typeText("151")
         let set = app.buttons["masterSet.set.151"]
         XCTAssertTrue(set.waitForExistence(timeout: 5))
         set.tap()

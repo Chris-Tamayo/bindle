@@ -127,6 +127,24 @@ final class SupabaseCardCatalogTests: XCTestCase {
         XCTAssertEqual(sets.map(\.name), ["Brilliant Stars"])
     }
 
+    func testSetPicturesDecode() async throws {
+        respond(json: """
+        [{"id":"a","tcgdex_id":"sv03.5","name":"151","language":"en","release_date":"2023-09-22","total_cards":207,
+          "logo_url":"https://assets.tcgdex.net/en/sv/sv03.5/logo","symbol_url":"https://assets.tcgdex.net/univ/sv/sv03.5/symbol",
+          "cover_image":"https://assets.tcgdex.net/en/sv/sv03.5/199"},
+         {"id":"b","tcgdex_id":"tcgplayer-1","name":"ポケモンカード151","language":"ja","release_date":null,"total_cards":null,
+          "logo_url":null,"symbol_url":null,"cover_image":"https://tcgplayer-cdn.tcgplayer.com/product/500"}]
+        """)
+        let sets = try await catalog.sets(language: nil)
+        XCTAssertEqual(sets[0].logoURL?.absoluteString, "https://assets.tcgdex.net/en/sv/sv03.5/logo.png")
+        XCTAssertEqual(sets[0].symbolURL?.absoluteString, "https://assets.tcgdex.net/univ/sv/sv03.5/symbol.png")
+        XCTAssertEqual(sets[0].coverThumbnailURL?.absoluteString, "https://assets.tcgdex.net/en/sv/sv03.5/199/low.webp")
+        XCTAssertEqual(sets[0].detail, "207 cards · 2023")
+        XCTAssertNil(sets[1].logoURL)
+        XCTAssertEqual(sets[1].coverThumbnailURL?.absoluteString, "https://tcgplayer-cdn.tcgplayer.com/product/500_400w.jpg")
+        XCTAssertEqual(sets[1].detail, "")
+    }
+
     func testBackendUsedOnlyWhenConfigured() {
         let configured = AppConfiguration(
             environment: .development, supabaseURL: URL(string: "https://x.supabase.co"), supabaseAnonKey: "k"
