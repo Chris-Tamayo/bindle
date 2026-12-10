@@ -20,6 +20,20 @@ provider's current documentation and filled in before launch.
 | Rate limits | **verify** before the ingestion job ships (Phase 2) |
 | Image-use terms | **verify** in Phase 0 / before Phase 2 and record here |
 
+## TCGplayer catalog via tcgcsv.com — Japanese cards, missing English images (decided)
+
+| | |
+|---|---|
+| Use | Japanese catalog (sets, cards, images, USD prices); images for English cards TCGdex lacks |
+| API | `https://tcgcsv.com/tcgplayer/{category}/groups`, `/{category}/{groupId}/products`, `/prices`. Category 3 = Pokemon, 85 = Pokemon Japan |
+| Auth / key | None |
+| Cost | $0 |
+| Terms | tcgcsv FAQ: "permission is implicit"; send an identifiable User-Agent and pause ~0.25 s between requests. Data refreshes daily at ~20:00 UTC |
+| Why for Japanese | TCGdex Japanese had Japanese-script or lowercase romanized names, Japanese set names, 70% of cards without images and 74 empty sets. TCGplayer Japan has English card and set names ("M7: Aura Seeker"), an image for every card and USD prices |
+| Images | `https://tcgplayer-cdn.tcgplayer.com/product/{productId}` + `_400w.jpg` (grids) or `_in_1000x1000.jpg` (detail, ~716x1000). Stored as `cards.image_base`; the app picks the suffix. Same artwork terms as TCGdex: identification only |
+| IDs | Japanese sets and cards use `tcgplayer-{groupId}` / `tcgplayer-{productId}` in the `tcgdex_id` column, and `provider_ids.tcgplayer` |
+| Matching (English images) | A group's products are matched to our cards by printed number and name; a group only fills a set where most of its products line up, so a shared name + number never pulls an image from the wrong set |
+
 ## Prices — TCGdex embedded snapshot (MVP)
 
 TCGplayer USD and Cardmarket EUR values inside TCGdex card responses.
