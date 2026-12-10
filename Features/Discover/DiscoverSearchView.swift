@@ -43,7 +43,7 @@ struct DiscoverSearchBar: View {
             .foregroundStyle(BindleColor.secondaryInk)
             .padding(.horizontal, 12)
             .frame(minHeight: 40)
-            .background(Capsule().fill(BindleColor.surface))
+            .background(Rectangle().fill(BindleColor.surface))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Search pages")

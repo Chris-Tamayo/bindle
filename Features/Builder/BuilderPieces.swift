@@ -59,8 +59,8 @@ struct MoveBanner: View {
                 .frame(minHeight: BindleMetrics.minTapTarget)
         }
         .padding(.horizontal, BindleSpacing.sm)
-        .background(Capsule().fill(BindleColor.surface))
-        .overlay(Capsule().strokeBorder(BindleColor.hairline))
+        .background(Rectangle().fill(BindleColor.surface))
+        .overlay(Rectangle().strokeBorder(BindleColor.hairline))
     }
 }
 
@@ -114,8 +114,8 @@ struct BlankPageStart: View {
             }
             .padding(BindleSpacing.sm)
             .frame(minHeight: BindleMetrics.minTapTarget)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(BindleColor.surface))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(BindleColor.hairline))
+            .background(Rectangle().fill(BindleColor.surface))
+            .overlay(Rectangle().strokeBorder(BindleColor.hairline))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -155,7 +155,7 @@ struct BuilderBar: View {
                     .foregroundStyle(BindleColor.background)
                     .padding(.horizontal, 18)
                     .frame(height: 48)
-                    .background(Capsule().fill(BindleColor.accent))
+                    .background(Rectangle().fill(BindleColor.accent))
             }
             .buttonStyle(.plain)
             .disabled(!canAdd)
@@ -166,8 +166,8 @@ struct BuilderBar: View {
         .padding(.leading, 8)
         .padding(.trailing, 6)
         .frame(minHeight: 60)
-        .background(Capsule().fill(.regularMaterial))
-        .overlay(Capsule().strokeBorder(BindleColor.ink.opacity(0.08)))
+        .background(Rectangle().fill(.regularMaterial))
+        .overlay(Rectangle().strokeBorder(BindleColor.ink.opacity(0.08)))
         .padding(.horizontal, BindleSpacing.md)
         .padding(.bottom, BindleSpacing.xs)
     }
@@ -180,7 +180,7 @@ struct BuilderBar: View {
                         .font(.inter(.footnote, .semibold).monospacedDigit())
                         .foregroundStyle(layout == option ? BindleColor.ink : BindleColor.secondaryInk)
                         .frame(width: 44, height: 44)
-                        .background(Capsule().fill(layout == option ? BindleColor.ink.opacity(0.07) : .clear).frame(height: 40))
+                        .background(Rectangle().fill(layout == option ? BindleColor.ink.opacity(0.07) : .clear).frame(height: 40))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

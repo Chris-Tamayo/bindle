@@ -222,6 +222,12 @@ applied in code plus anything decided during implementation.
 - Owner: remove "Search" from the top of the Search page. The tab bar already names it; the bar stays inline.
 - Owner, 2026-12-10: free binders hold 40 pages each ("yes 40 page limit"). 3 free binders stays. The 41st page (add, duplicate, move, save/copy, a builder overflow page, or a master set that doesn't fit) opens the paywall with "This binder is full". Free binders show "X of 40 pages". A binder over 40 pages after Pro lapses keeps every page but can't take new ones. Enforced on the device, like the binder limit.
 
+## 2026-12-10: Squarespace-inspired look
+
+- Owner: "take inspiration from squarespace and try make app look like it. see login page too to copy" (with a screenshot of Squarespace's Create Account page). Our own branding and copy; the style only.
+- Stark black and white: the accent is now the ink color (black in light mode, off-white in dark). Headings are Inter Bold. Buttons, chips, badges, bars and panels have square corners; buttons have a 1pt ink outline (secondary) or solid ink (primary). Card art keeps its rounded card corners, since those are physical cards.
+- Sign-in: a centered bold "Create your account" title (or a task-specific one on publish/like prompts), a small gray terms line with underlined Terms of Service and Privacy Policy, then full-width outlined buttons with the icon on the left: Continue with Google, Continue with Apple, Continue with Email. Apple's is a custom Sign in with Apple button (Apple logo + "Continue with Apple", allowed by the HIG). No Facebook. Continue as guest stays in onboarding.
+
 ## Open (owner)
 
 - Google OAuth client and email template + SMTP for sign-in (`Docs/launch/sign-in-setup.md`).

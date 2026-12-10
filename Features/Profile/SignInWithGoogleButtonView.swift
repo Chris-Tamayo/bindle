@@ -14,22 +14,9 @@ struct SignInWithGoogleButtonView: View {
             Button {
                 Task { await signIn() }
             } label: {
-                HStack(spacing: BindleSpacing.xs) {
-                    Image("GoogleG")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 18, height: 18)
-                        .accessibilityHidden(true)
-                    Text("Sign in with Google")
-                        .font(BindleFont.body(.medium))
-                        .foregroundStyle(BindleColor.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                SignInRowLabel(title: "Continue with Google") {
+                    Image("GoogleG").resizable().scaledToFit()
                 }
-                .padding(.horizontal, BindleSpacing.md)
-                .padding(.vertical, BindleSpacing.xs)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .background(BindleColor.surface, in: SignInButtonShape())
-                .overlay(SignInButtonShape().strokeBorder(BindleColor.secondaryInk.opacity(0.5)))
             }
             .buttonStyle(.plain)
             .disabled(isWorking || !auth.isAvailable)
@@ -64,32 +51,5 @@ struct SignInWithGoogleButtonView: View {
         } catch {
             errorText = "Couldn't sign in with Google right now. Try again in a moment."
         }
-    }
-}
-
-/// Every way to sign in, stacked: Apple, Google, then an emailed code.
-struct SignInOptionsView: View {
-    var body: some View {
-        VStack(spacing: BindleSpacing.sm) {
-            SignInWithAppleButtonView()
-            SignInWithGoogleButtonView()
-            EmailSignInView()
-        }
-        // In a List row the stack otherwise gets a row height that clips its text (audit).
-        .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-/// A capsule at the normal 50pt height; at large text sizes, where the label
-/// wraps and the button grows, the corners stay 25pt so they don't cut into the text.
-struct SignInButtonShape: InsettableShape {
-    var inset: CGFloat = 0
-
-    func path(in rect: CGRect) -> Path {
-        RoundedRectangle(cornerRadius: 25, style: .continuous).inset(by: inset).path(in: rect)
-    }
-
-    func inset(by amount: CGFloat) -> SignInButtonShape {
-        SignInButtonShape(inset: inset + amount)
     }
 }

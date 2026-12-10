@@ -78,13 +78,10 @@ struct ProfileView: View {
 
     private var signedOut: some View {
         Section {
-            VStack(alignment: .leading, spacing: BindleSpacing.sm) {
-                Text("Sign in to back up your binders and use them on all your devices. You don't need an account to build pages.")
-                    .font(BindleFont.body)
-                    .foregroundStyle(BindleColor.ink)
-                SignInOptionsView()
-            }
-            .padding(.vertical, BindleSpacing.xs)
+            SignInOptionsView(
+                subtitle: "Back up your binders and use them on all your devices. You don't need an account to build pages."
+            )
+            .padding(.vertical, BindleSpacing.md)
         }
     }
 

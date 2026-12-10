@@ -142,7 +142,7 @@ struct WishlistView: View {
                     .font(BindleFont.meta(.semibold))
                     .padding(.horizontal, 12)
                     .frame(minHeight: 30)
-                    .background(Capsule().strokeBorder(BindleColor.hairline))
+                    .background(Rectangle().strokeBorder(BindleColor.hairline))
                     .frame(minHeight: BindleMetrics.minTapTarget)
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("wishlist.buy.\(entry.card.name)")

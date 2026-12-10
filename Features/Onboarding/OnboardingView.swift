@@ -129,8 +129,8 @@ struct OnboardingView: View {
                 Spacer(minLength: 0)
             }
             .padding(BindleSpacing.md)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(BindleColor.surface))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(BindleColor.hairline))
+            .background(Rectangle().fill(BindleColor.surface))
+            .overlay(Rectangle().strokeBorder(BindleColor.hairline))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -159,8 +159,8 @@ private struct ExamplePage: View {
             }
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(BindleColor.surface))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(BindleColor.hairline))
+        .background(Rectangle().fill(BindleColor.surface))
+        .overlay(Rectangle().strokeBorder(BindleColor.hairline))
         // 240, not wider: on a 6.3" iPhone at the default text size a wider
         // page pushed "Continue as guest" below the fold.
         .frame(maxWidth: 240)
@@ -190,8 +190,8 @@ private struct ChipFlow: View {
                         .foregroundStyle(isOn ? BindleColor.background : BindleColor.ink)
                         .padding(.horizontal, 14)
                         .frame(minHeight: BindleMetrics.minTapTarget)
-                        .background(Capsule().fill(isOn ? BindleColor.accent : BindleColor.surface))
-                        .overlay(Capsule().strokeBorder(isOn ? .clear : BindleColor.hairline))
+                        .background(Rectangle().fill(isOn ? BindleColor.accent : BindleColor.surface))
+                        .overlay(Rectangle().strokeBorder(isOn ? .clear : BindleColor.hairline))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -261,7 +261,7 @@ private struct PrimaryCapsuleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(BindleColor.background)
-            .background(Capsule().fill(BindleColor.accent))
+            .background(Rectangle().fill(BindleColor.accent))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

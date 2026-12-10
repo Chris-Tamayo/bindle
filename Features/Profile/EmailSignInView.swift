@@ -18,18 +18,9 @@ struct EmailSignInView: View {
                 Button {
                     isExpanded = true
                 } label: {
-                    HStack(spacing: BindleSpacing.xs) {
-                        Image(systemName: "envelope")
-                            .accessibilityHidden(true)
-                        Text("Sign in with email")
-                            .font(BindleFont.body(.medium))
-                            .fixedSize(horizontal: false, vertical: true)
+                    SignInRowLabel(title: "Continue with Email") {
+                        Image(systemName: "envelope").resizable().scaledToFit()
                     }
-                    .foregroundStyle(BindleColor.ink)
-                    .padding(.horizontal, BindleSpacing.md)
-                    .padding(.vertical, BindleSpacing.xs)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .overlay(SignInButtonShape().strokeBorder(BindleColor.secondaryInk.opacity(0.5)))
                 }
                 .buttonStyle(.plain)
                 .disabled(!auth.isAvailable)
@@ -58,8 +49,8 @@ struct EmailSignInView: View {
                 .submitLabel(.send)
                 .onSubmit { Task { await send() } }
                 .padding(BindleSpacing.sm)
-                .background(BindleColor.surface, in: RoundedRectangle(cornerRadius: BindleRadius.slot))
-                .overlay(RoundedRectangle(cornerRadius: BindleRadius.slot).strokeBorder(BindleColor.hairline))
+                .background(BindleColor.surface)
+                .overlay(Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth))
                 .accessibilityIdentifier("signIn.email.field")
                 .focused($isEmailFocused)
                 .onAppear { isEmailFocused = true }
@@ -91,8 +82,8 @@ struct EmailSignInView: View {
                 .keyboardType(.numberPad)
                 .font(BindleFont.body.monospacedDigit())
                 .padding(BindleSpacing.sm)
-                .background(BindleColor.surface, in: RoundedRectangle(cornerRadius: BindleRadius.slot))
-                .overlay(RoundedRectangle(cornerRadius: BindleRadius.slot).strokeBorder(BindleColor.hairline))
+                .background(BindleColor.surface)
+                .overlay(Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth))
                 .accessibilityIdentifier("signIn.email.code")
             HStack {
                 Button("Sign in") { Task { await verify(address) } }
