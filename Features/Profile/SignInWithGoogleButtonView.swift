@@ -21,7 +21,7 @@ struct SignInWithGoogleButtonView: View {
                         .frame(width: 18, height: 18)
                         .accessibilityHidden(true)
                     Text("Sign in with Google")
-                        .font(BindleFont.body.weight(.medium))
+                        .font(BindleFont.body(.medium))
                         .foregroundStyle(BindleColor.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }

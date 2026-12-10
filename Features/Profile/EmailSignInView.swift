@@ -18,7 +18,7 @@ struct EmailSignInView: View {
                     isExpanded = true
                 } label: {
                     Label("Sign in with email", systemImage: "envelope")
-                        .font(BindleFont.body.weight(.medium))
+                        .font(BindleFont.body(.medium))
                         .foregroundStyle(BindleColor.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, minHeight: 50)
