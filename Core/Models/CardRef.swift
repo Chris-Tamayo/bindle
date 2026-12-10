@@ -27,8 +27,16 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
     let number: String
     let language: CardLanguage
     var rarity: String?
-    /// TCGdex image base URL without extension, e.g. `https://assets.tcgdex.net/en/base/base1/4`.
+    /// Image base URL without size or extension. Either TCGdex
+    /// (`https://assets.tcgdex.net/en/base/base1/4`) or a TCGplayer product
+    /// (`https://tcgplayer-cdn.tcgplayer.com/product/735176`), used for
+    /// Japanese cards and English cards TCGdex has no image for.
     var imageBase: String?
+    /// The printing this slot holds (`CardVariant`), or nil for any printing.
+    var variant: String?
+    /// Every printing the catalog knows for this card. Only on catalog
+    /// results, never stored in a slot.
+    var variants: [String]?
 
     /// 245x337 thumbnail for grids, lists and the builder (PRD Q30).
     var thumbnailURL: URL? { imageURL(quality: "low") }
@@ -37,14 +45,22 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
 
     private func imageURL(quality: String) -> URL? {
         guard let imageBase, !imageBase.isEmpty else { return nil }
+        if imageBase.hasPrefix(Self.tcgplayerImagePrefix) {
+            // 400w for grids; "in_1000x1000" is the largest size the CDN serves (about 716x1000).
+            return URL(string: "\(imageBase)_\(quality == "low" ? "400w" : "in_1000x1000").jpg")
+        }
         return URL(string: "\(imageBase)/\(quality).webp")
     }
+
+    private static let tcgplayerImagePrefix = "https://tcgplayer-cdn.tcgplayer.com/product/"
 
     /// TCGdex ID whether or not this card came from the backend.
     var providerId: String { tcgdexId ?? id }
 
     /// "Base Set #4"
-    var subtitle: String { "\(setName) #\(number)" }
+    var subtitle: String {
+        variantLabel.map { "\(setName) #\(number) · \($0)" } ?? "\(setName) #\(number)"
+    }
 
     /// Rarity to show, or nil. TCGdex sends the word "None" for cards
     /// without a rarity, which shouldn't appear on screen.

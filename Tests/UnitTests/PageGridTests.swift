@@ -137,6 +137,15 @@ final class PageGridTests: XCTestCase {
         XCTAssertEqual(card.detailImageURL?.absoluteString, "https://assets.tcgdex.net/en/a/b/1/high.webp")
         XCTAssertNil(CardRef(id: "y", name: "No image", setName: "S", number: "2", language: .ja).thumbnailURL)
     }
+
+    func testTCGplayerImagesUseCDNSizes() {
+        let card = CardRef(
+            id: "x", name: "Accelgor", setName: "M7: Aura Seeker", number: "011", language: .ja,
+            imageBase: "https://tcgplayer-cdn.tcgplayer.com/product/735176"
+        )
+        XCTAssertEqual(card.thumbnailURL?.absoluteString, "https://tcgplayer-cdn.tcgplayer.com/product/735176_400w.jpg")
+        XCTAssertEqual(card.detailImageURL?.absoluteString, "https://tcgplayer-cdn.tcgplayer.com/product/735176_in_1000x1000.jpg")
+    }
 }
 
 final class PageProgressLabelTests: XCTestCase {

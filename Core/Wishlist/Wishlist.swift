@@ -125,7 +125,7 @@ struct WishlistFilter: Equatable, Sendable {
     func matches(_ entry: WishlistEntry, prices: [String: CardPrice]) -> Bool {
         if let language, entry.card.language != language { return false }
         if let setName, entry.card.setName != setName { return false }
-        return price.contains(prices[entry.card.id]?.marketPrice)
+        return price.contains(prices[entry.card.printingKey]?.marketPrice)
     }
 
     /// "JP · Base Set · Under $5"
@@ -183,7 +183,7 @@ enum Wishlist {
             }
         }
         return keyed.map { title, members in
-            let priced = members.compactMap { prices[$0.card.id]?.marketPrice }
+            let priced = members.compactMap { prices[$0.card.printingKey]?.marketPrice }
             return WishlistGroup(
                 title: title, entries: sorted(members, by: sort, prices: prices),
                 total: priced.reduce(0, +), priced: priced.count
@@ -202,8 +202,9 @@ enum Wishlist {
         entries.sorted { lhs, rhs in
             switch sort {
             case .priceHigh, .priceLow:
-                return priceOrder(prices[lhs.card.id]?.marketPrice, prices[rhs.card.id]?.marketPrice, descending: sort == .priceHigh)
-                    ?? (lhs.card.name < rhs.card.name)
+                let left = prices[lhs.card.printingKey]?.marketPrice
+                let right = prices[rhs.card.printingKey]?.marketPrice
+                return priceOrder(left, right, descending: sort == .priceHigh) ?? (lhs.card.name < rhs.card.name)
             case .set:
                 return lhs.card.setName == rhs.card.setName
                     ? CardRef.setOrder(lhs.card, rhs.card)
@@ -230,7 +231,7 @@ enum Wishlist {
 
     /// Total cost to complete everything with a price, and how many were priced.
     static func total(_ entries: [WishlistEntry], prices: [String: CardPrice]) -> (amount: Decimal, priced: Int) {
-        let priced = entries.compactMap { prices[$0.card.id]?.marketPrice }
+        let priced = entries.compactMap { prices[$0.card.printingKey]?.marketPrice }
         return (priced.reduce(0, +), priced.count)
     }
 
@@ -238,7 +239,7 @@ enum Wishlist {
     static func checklist(_ groups: [WishlistGroup], prices: [String: CardPrice]) -> String {
         groups.map { group in
             let lines = group.entries.map { entry in
-                let price = prices[entry.card.id].map { " — \(Money.format($0.marketPrice))" } ?? ""
+                let price = prices[entry.card.printingKey].map { " — \(Money.format($0.marketPrice))" } ?? ""
                 return "☐ \(entry.card.name) · \(entry.card.subtitle) · \(entry.card.language.shortLabel)\(price)"
             }
             return ([group.title] + lines).joined(separator: "\n")
@@ -256,7 +257,7 @@ struct WishlistActions {
     /// Wanted slots across all pages holding this exact printing.
     func matchingSlotCount(for card: CardRef) -> Int {
         allPages().reduce(0) { count, page in
-            count + page.grid.slots.filter { $0.state == .wanted && $0.card?.id == card.id }.count
+            count + page.grid.slots.filter { $0.state == .wanted && $0.card?.printingKey == card.printingKey }.count
         }
     }
 
@@ -276,7 +277,9 @@ struct WishlistActions {
         if everywhere {
             for page in pages {
                 var grid = page.grid
-                let indexes = grid.slots.indices.filter { grid.slots[$0].state == .wanted && grid.slots[$0].card?.id == entry.card.id }
+                let indexes = grid.slots.indices.filter {
+                    grid.slots[$0].state == .wanted && grid.slots[$0].card?.printingKey == entry.card.printingKey
+                }
                 guard !indexes.isEmpty else { continue }
                 for index in indexes { grid.markOwned(at: index) }
                 page.grid = grid

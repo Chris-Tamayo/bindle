@@ -193,6 +193,13 @@ applied in code plus anything decided during implementation.
 - Chris asked for "Inter, Roboto, Arial, sans-serif". On iOS a CSS fallback stack doesn't apply, so the app bundles Inter (SIL Open Font License, `Resources/Fonts/Inter-OFL.txt`): Regular, Medium, SemiBold and Bold. Roboto and Arial aren't needed; if Inter ever fails to load, iOS falls back to SF Pro at the same size.
 - Every text style keeps Dynamic Type (`Font.custom(_:size:relativeTo:)` at Apple's default sizes). Weights go through `BindleFont.body(_:)` / `meta(_:)` / `Font.inter(_:_:)`, which pick the matching bundled face. Navigation and tab bar titles use Inter too. SF Symbols icons keep the system font.
 - Prices keep tabular numbers (`monospacedDigit()`, Inter's tnum feature).
+## Master and Grand Master tiers (2026-12-10)
+
+- Tiers follow PRD v1.4 B. **Standard:** one of every numbered card, any printing. **Master:** every printing from booster packs: normal, holo, reverse holo, Poké Ball and Master Ball reverses, and 1st Edition. **Grand Master:** every printing we have data for, including W promos, stamped printings (set logo and others), cosmos reverses, shadowless and copyright variants.
+- Printings come from TCGdex `variants_detailed` (falling back to the `variants` flags), read by the daily price job that already fetches each card, and stored in `cards.variants`. Cards with no printing data get one slot at every tier, so nothing is dropped; a set with no printing data offers Standard only and says why.
+- A slot holds one printing (`CardRef.variant`, synced in the slot snapshot). Prices are per printing: a reverse holo slot gets the TCGplayer reverse-holofoil price or "No price data", never the normal price. Poké Ball, Master Ball and stamped printings have no TCGplayer variant, so they show no price.
+- A master set binder shows progress at its tier with cost to complete, plus each lower tier's progress on its own line. Standard counts a card owned when any of its printings is owned.
+- Japanese cards will come from TCGplayer (catalog thread); their printings can be filled from TCGplayer's printings later. Until then, Japanese sets offer Standard only.
 
 ## Open (owner)
 

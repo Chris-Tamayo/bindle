@@ -93,7 +93,6 @@ struct AddPageTile: View {
 /// The master set in this binder: name, language, tier, progress, cost.
 struct CompleteSetRow: View {
     let set: BinderDashboard.CompleteSet
-    let cardCount: Int?
 
     var body: some View {
         let tally = set.tally
@@ -103,7 +102,7 @@ struct CompleteSetRow: View {
                     .font(BindleFont.body(.semibold))
                     .foregroundStyle(BindleColor.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(set.tier)
+                Text(set.tier.title)
                     .font(BindleFont.meta(.semibold))
                     .foregroundStyle(BindleColor.secondaryInk)
                     .padding(.horizontal, 8)
@@ -121,7 +120,14 @@ struct CompleteSetRow: View {
             if let note = tally.value.coverageNote {
                 Text(note).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
             }
-            Text("Standard: one of every numbered card (\(cardCount ?? tally.total)). Reverse holos and other variants aren't included.")
+            // Lower tiers' progress, shown separately (PRD v1.4 B).
+            ForEach(set.tierTallies.dropLast(), id: \.tier) { lower in
+                Text("\(lower.tier.title): \(lower.tally.label)")
+                    .font(BindleFont.meta.monospacedDigit())
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .accessibilityIdentifier("masterSet.progress.\(lower.tier.rawValue)")
+            }
+            Text("\(set.tier.title): \(set.tier.summary)")
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)

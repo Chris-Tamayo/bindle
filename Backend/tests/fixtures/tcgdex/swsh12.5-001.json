@@ -1,0 +1,195 @@
+{
+  "category": "Pokemon",
+  "id": "swsh12.5-001",
+  "illustrator": "ryoma uratsuka",
+  "image": "https://assets.tcgdex.net/en/swsh/swsh12.5/001",
+  "localId": "001",
+  "name": "Oddish",
+  "rarity": "Common",
+  "set": {
+    "cardCount": {
+      "official": 159,
+      "total": 160
+    },
+    "id": "swsh12.5",
+    "logo": "https://assets.tcgdex.net/en/swsh/swsh12.5/logo",
+    "name": "Crown Zenith",
+    "symbol": "https://assets.tcgdex.net/univ/swsh/swsh12.5/symbol"
+  },
+  "variants": {
+    "firstEdition": false,
+    "holo": false,
+    "normal": true,
+    "reverse": true,
+    "wPromo": false
+  },
+  "variants_detailed": [
+    {
+      "type": "normal",
+      "size": "standard",
+      "thirdParty": {
+        "cardmarket": 691718,
+        "tcgplayer": 478033
+      },
+      "variantId": "endfynwn4n10gzq",
+      "pricing": {
+        "cardmarket": {
+          "updated": "2026-12-09T12:23:33.728Z",
+          "unit": "EUR",
+          "idProduct": 691718,
+          "avg": 0.04,
+          "low": 0.02,
+          "trend": 0.03,
+          "avg1": 0.06,
+          "avg7": 0.04,
+          "avg30": 0.04,
+          "avg-holo": 0.5,
+          "low-holo": 0.02,
+          "trend-holo": 0.63,
+          "avg1-holo": 0.3,
+          "avg7-holo": 0.66,
+          "avg30-holo": 0.44
+        },
+        "tcgplayer": {
+          "unit": "USD",
+          "updated": "2026-12-09T12:23:46.720Z",
+          "normal": {
+            "productId": 478033,
+            "lowPrice": 0.01,
+            "midPrice": 0.2,
+            "highPrice": 999,
+            "marketPrice": 0.19,
+            "directLowPrice": null
+          },
+          "reverse-holofoil": {
+            "productId": 478033,
+            "lowPrice": 0.2,
+            "midPrice": 0.44,
+            "highPrice": 999,
+            "marketPrice": 0.39,
+            "directLowPrice": null
+          }
+        }
+      }
+    },
+    {
+      "type": "reverse",
+      "size": "standard",
+      "thirdParty": {
+        "cardmarket": 691718,
+        "tcgplayer": 478033
+      },
+      "variantId": "cm4kqul3x1bwlz1f",
+      "pricing": {
+        "cardmarket": {
+          "updated": "2026-12-09T12:23:33.728Z",
+          "unit": "EUR",
+          "idProduct": 691718,
+          "avg": 0.04,
+          "low": 0.02,
+          "trend": 0.03,
+          "avg1": 0.06,
+          "avg7": 0.04,
+          "avg30": 0.04,
+          "avg-holo": 0.5,
+          "low-holo": 0.02,
+          "trend-holo": 0.63,
+          "avg1-holo": 0.3,
+          "avg7-holo": 0.66,
+          "avg30-holo": 0.44
+        },
+        "tcgplayer": {
+          "unit": "USD",
+          "updated": "2026-12-09T12:23:46.720Z",
+          "normal": {
+            "productId": 478033,
+            "lowPrice": 0.01,
+            "midPrice": 0.2,
+            "highPrice": 999,
+            "marketPrice": 0.19,
+            "directLowPrice": null
+          },
+          "reverse-holofoil": {
+            "productId": 478033,
+            "lowPrice": 0.2,
+            "midPrice": 0.44,
+            "highPrice": 999,
+            "marketPrice": 0.39,
+            "directLowPrice": null
+          }
+        }
+      }
+    }
+  ],
+  "dexId": [
+    43
+  ],
+  "hp": 50,
+  "types": [
+    "Grass"
+  ],
+  "description": "If exposed to moonlight, it starts to move. It roams far and wide at night to scatter its seeds.",
+  "stage": "Basic",
+  "attacks": [
+    {
+      "cost": [
+        "Colorless"
+      ],
+      "name": "Leaf Boomerang",
+      "effect": "Flip 2 coins. This attack does 10 damage for each heads.",
+      "damage": "10×"
+    }
+  ],
+  "weaknesses": [
+    {
+      "type": "Fire",
+      "value": "×2"
+    }
+  ],
+  "retreat": 1,
+  "regulationMark": "F",
+  "legal": {
+    "standard": false,
+    "expanded": true
+  },
+  "updated": "2026-08-20T17:19:54+01:00",
+  "pricing": {
+    "cardmarket": {
+      "updated": "2026-12-09T12:23:33.728Z",
+      "unit": "EUR",
+      "idProduct": 691718,
+      "avg": 0.04,
+      "low": 0.02,
+      "trend": 0.03,
+      "avg1": 0.06,
+      "avg7": 0.04,
+      "avg30": 0.04,
+      "avg-holo": 0.5,
+      "low-holo": 0.02,
+      "trend-holo": 0.63,
+      "avg1-holo": 0.3,
+      "avg7-holo": 0.66,
+      "avg30-holo": 0.44
+    },
+    "tcgplayer": {
+      "unit": "USD",
+      "updated": "2026-12-09T12:23:46.720Z",
+      "normal": {
+        "productId": 478033,
+        "lowPrice": 0.01,
+        "midPrice": 0.2,
+        "highPrice": 999,
+        "marketPrice": 0.19,
+        "directLowPrice": null
+      },
+      "reverse-holofoil": {
+        "productId": 478033,
+        "lowPrice": 0.2,
+        "midPrice": 0.44,
+        "highPrice": 999,
+        "marketPrice": 0.39,
+        "directLowPrice": null
+      }
+    }
+  }
+}
