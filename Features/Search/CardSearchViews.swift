@@ -256,10 +256,13 @@ struct CardGridCell: View {
                 .font(.inter(.caption, .semibold))
                 .foregroundStyle(BindleColor.ink)
                 .lineLimit(1)
+                // Inter runs a little wider than SF Pro; shrink slightly before truncating.
+                .minimumScaleFactor(0.85)
             HStack(spacing: BindleSpacing.xxs) {
                 Text("\(card.setName) · \(card.number)")
                     .foregroundStyle(BindleColor.secondaryInk)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
                 if let price {
                     Text(Money.format(price.marketPrice, currency: price.currency))
