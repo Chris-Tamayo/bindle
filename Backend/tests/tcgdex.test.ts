@@ -209,3 +209,19 @@ test("TCG Pocket sets are never ingested", async () => {
   assert.equal(result.totalSets, 1);
   assert.deepEqual(written, ["neo3"], "the daily job's newest set is the newest physical set");
 });
+
+test("ingestPriceBatch with stopAtEnd does nothing past the last set", async () => {
+  const fetchImpl = fakeFetch({
+    [`/en/sets${SET_LIST_QUERY}`]: [{ id: "neo3", name: "Neo Revelation" }],
+    "/en/sets/neo3": neo3,
+    "/en/cards/neo3-6": enteiCard,
+  });
+  let writes = 0;
+  const writePrices = async (payload: PricePayload) => { writes++; return payload.cards.length; };
+  const past = await ingestPriceBatch({ language: "en", offset: 3, limit: 3, stopAtEnd: true, fetchImpl, writePrices });
+  assert.deepEqual(past.processed, [], "slot past the end is a no-op, not a wrap-around");
+  assert.equal(past.nextOffset, null);
+  assert.equal(writes, 0);
+  const first = await ingestPriceBatch({ language: "en", offset: 0, limit: 3, stopAtEnd: true, fetchImpl, writePrices });
+  assert.deepEqual(first.processed, [{ set: "neo3", cards: 1 }]);
+});
