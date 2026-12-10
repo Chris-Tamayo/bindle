@@ -19,6 +19,8 @@ struct SignInWithAppleButtonView: View {
                 handle(result)
             }
             .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+            // The button keeps its first style; rebuild it when light/dark changes.
+            .id(colorScheme)
             .frame(height: 50)
             .clipShape(Capsule())
             .disabled(isWorking || !auth.isAvailable)

@@ -6,6 +6,17 @@ struct PillButtonStyle: ButtonStyle {
     var kind: Kind = .primary
 
     func makeBody(configuration: Configuration) -> some View {
+        PillBody(configuration: configuration, kind: kind)
+    }
+}
+
+/// The pill itself: a view, so it can read whether the button is enabled.
+private struct PillBody: View {
+    let configuration: ButtonStyleConfiguration
+    let kind: PillButtonStyle.Kind
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
         configuration.label
             .font(BindleFont.body(.semibold))
             .padding(.horizontal, BindleSpacing.sm)
@@ -20,7 +31,8 @@ struct PillButtonStyle: ButtonStyle {
                     lineWidth: BindleMetrics.hairlineWidth
                 )
             )
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            // Disabled reads as disabled (e.g. "Email me a code" before the address is valid).
+            .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.7 : 1)
     }
 }
 

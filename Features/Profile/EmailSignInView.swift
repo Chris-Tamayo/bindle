@@ -10,6 +10,7 @@ struct EmailSignInView: View {
     @State private var sentTo: String?
     @State private var errorText: String?
     @State private var isWorking = false
+    @FocusState private var isEmailFocused: Bool
 
     var body: some View {
         VStack(spacing: BindleSpacing.xs) {
@@ -25,8 +26,10 @@ struct EmailSignInView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .foregroundStyle(BindleColor.ink)
+                    .padding(.horizontal, BindleSpacing.md)
+                    .padding(.vertical, BindleSpacing.xs)
                     .frame(maxWidth: .infinity, minHeight: 50)
-                        .overlay(Capsule().strokeBorder(BindleColor.secondaryInk.opacity(0.5)))
+                    .overlay(SignInButtonShape().strokeBorder(BindleColor.secondaryInk.opacity(0.5)))
                 }
                 .buttonStyle(.plain)
                 .disabled(!auth.isAvailable)
@@ -58,10 +61,23 @@ struct EmailSignInView: View {
                 .background(BindleColor.surface, in: RoundedRectangle(cornerRadius: BindleRadius.slot))
                 .overlay(RoundedRectangle(cornerRadius: BindleRadius.slot).strokeBorder(BindleColor.hairline))
                 .accessibilityIdentifier("signIn.email.field")
-            Button("Email me a code") { Task { await send() } }
-                .buttonStyle(PillButtonStyle(kind: .primary))
-                .disabled(isWorking || !AuthService.isPlausibleEmail(email))
-                .accessibilityIdentifier("signIn.email.send")
+                .focused($isEmailFocused)
+                .onAppear { isEmailFocused = true }
+            HStack {
+                Button("Email me a code") { Task { await send() } }
+                    .buttonStyle(PillButtonStyle(kind: .primary))
+                    .disabled(isWorking || !AuthService.isPlausibleEmail(email))
+                    .accessibilityIdentifier("signIn.email.send")
+                Spacer()
+                // Back to the three sign-in buttons.
+                Button("Cancel") {
+                    isExpanded = false
+                    email = ""
+                    errorText = nil
+                }
+                .font(BindleFont.meta)
+                .accessibilityIdentifier("signIn.email.cancel")
+            }
         }
     }
 
