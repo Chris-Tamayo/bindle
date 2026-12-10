@@ -107,7 +107,7 @@ struct PageSocialActions: View {
                 .foregroundStyle(BindleColor.background)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 36)
-                .background(Capsule().fill(BindleColor.ink))
+                .background(Rectangle().fill(BindleColor.ink))
                 .frame(minHeight: BindleMetrics.minTapTarget)
                 .padding(.leading, 10)
         }
@@ -193,7 +193,7 @@ struct PageSocialActions: View {
     }
 }
 
-/// Sign in with Apple, asked only when an action needs an account.
+/// Sign in (Google, Apple or email), asked only when an action needs an account.
 struct SignInPromptSheet: View {
     /// What happens to guest data (PRD v1.4 L), said at every sign-in prompt.
     static let localDataNote = " Your binders on this iPhone are kept, and you choose whether to upload them. Nothing is overwritten."
@@ -203,14 +203,11 @@ struct SignInPromptSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: BindleSpacing.md) {
-                Text(message)
-                    .font(BindleFont.body)
-                    .foregroundStyle(BindleColor.ink)
-                SignInOptionsView()
-                Spacer()
+            ScrollView {
+                SignInOptionsView(subtitle: message)
+                    .padding(.top, BindleSpacing.lg)
+                    .padding(BindleSpacing.pageMargin)
             }
-            .padding(BindleSpacing.pageMargin)
             .background(BindleColor.background)
             .navigationTitle("Sign in")
             .navigationBarTitleDisplayMode(.inline)

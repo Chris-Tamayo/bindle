@@ -173,7 +173,7 @@ struct SkeletonFeedItem: View {
                 }
             }
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(BindleColor.surface))
+            .background(Rectangle().fill(BindleColor.surface))
             HStack(spacing: BindleSpacing.md) {
                 ForEach(0..<3, id: \.self) { _ in SkeletonBlock(width: 44, height: 20) }
             }

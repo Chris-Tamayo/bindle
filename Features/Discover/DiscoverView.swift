@@ -103,7 +103,7 @@ struct FeedItemView: View {
             NavigationLink(value: page) {
                 PagePreview(grid: page.grid)
                     .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(BindleColor.surface))
+                    .background(Rectangle().fill(BindleColor.surface))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(page.title), \(page.progress.label). Opens the page.")

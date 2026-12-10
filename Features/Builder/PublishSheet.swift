@@ -61,9 +61,10 @@ struct PublishSheet: View {
     @ViewBuilder
     private var action: some View {
         if auth.session == nil {
-            Text("Sign in to publish this page." + SignInPromptSheet.localDataNote)
-                .font(BindleFont.body)
-            SignInOptionsView()
+            SignInOptionsView(
+                title: "Sign in to publish",
+                subtitle: "Your page goes public under your username." + SignInPromptSheet.localDataNote
+            )
         } else if auth.needsUsername {
             Button("Choose a username") { showUsername = true }
                 .buttonStyle(PillButtonStyle())
