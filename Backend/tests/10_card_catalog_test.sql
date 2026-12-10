@@ -24,6 +24,12 @@ select from public.ingest_tcgdex_set('{
   "set": {"id": "SV2a", "name": "ポケモンカード151", "releaseDate": "2023-06-16"},
   "cards": [{"id": "SV2a-025", "localId": "025", "name": "ピカチュウ", "image": "https://assets.tcgdex.net/ja/SV/SV2a/025"}]}'::jsonb);
 
+-- TCG Pocket sets are refused by the database too.
+create temp table pocket_ingest as select public.ingest_tcgdex_set('{
+  "language": "en",
+  "set": {"id": "A4a", "name": "Secluded Springs", "serie": {"id": "tcgp", "name": "Pokémon TCG Pocket"}},
+  "cards": [{"id": "A4a-087", "localId": "087", "name": "Entei ex"}]}'::jsonb) as upserted;
+
 -- Re-ingest is idempotent and updates names.
 select from public.ingest_tcgdex_set('{
   "language": "en",
@@ -39,6 +45,11 @@ insert into checks values
   ('sort number from padded number', (select sort_number from public.cards where tcgdex_id = 'swsh9-022') = 22),
   ('sort number from TG number', (select sort_number from public.cards where tcgdex_id = 'swsh9-TG01') = 1),
   ('runs logged', (select count(*) from public.ingestion_runs) = 4),
+  ('pocket set refused', (select upserted from pocket_ingest) = 0
+     and not exists (select 1 from public.card_sets where tcgdex_id = 'A4a')
+     and not exists (select 1 from public.cards where tcgdex_id = 'A4a-087')),
+  ('pocket detection', public.is_digital_only_set('tcgp', null) and public.is_digital_only_set(null, 'Pokémon TCG Pocket')
+     and not public.is_digital_only_set('sv', 'Scarlet & Violet') and not public.is_digital_only_set(null, null)),
   ('entei finds both printings, exact name first',
      (select array_agg(tcgdex_id order by ord) from (select tcgdex_id, row_number() over () as ord from public.search_cards('entei')) x)
      = array['neo3-6', 'swsh9-022']),

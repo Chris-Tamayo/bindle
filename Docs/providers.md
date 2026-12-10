@@ -15,6 +15,7 @@ provider's current documentation and filled in before launch.
 | License | MIT for the database compilation. Keep the MIT copyright and licence notice with redistributed data. |
 | Artwork | Not covered by MIT. © Nintendo / Creatures / GAME FREAK. Thumbnails for identification only; no full-res download, share, print or proxies. |
 | Images | Append `/low.webp` (245x337) for grids, `/high.webp` (600x825) for card detail only. |
+| Digital-only data | TCGdex includes the Pokémon TCG Pocket phone game as series `tcgp`. Never ingested (physical cards only). |
 | SLA | None (community maintained). Ingest daily into our DB; the app never calls TCGdex at request time. |
 | Rate limits | **verify** before the ingestion job ships (Phase 2) |
 | Image-use terms | **verify** in Phase 0 / before Phase 2 and record here |

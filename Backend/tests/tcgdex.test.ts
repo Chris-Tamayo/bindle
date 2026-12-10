@@ -187,3 +187,25 @@ test("parseCardPrices carries printings for the price job to store", () => {
   assert.deepEqual(parsed.variants, ["normal", "reverse"]);
   assert.equal(parseCardPrices(enteiCard)!.variants, undefined, "no printing data, no key");
 });
+
+test("TCG Pocket sets are never ingested", async () => {
+  assert.deepEqual(
+    parseSetList([{ id: "A1", name: "Genetic Apex" }, { id: "A4a", name: "Secluded Springs" }, { id: "B2a", name: "Paldean Wonders" },
+      { id: "P-A", name: "Promos-A" }, { id: "sv04", name: "Paradox Rift" }]).map((s) => s.id),
+    ["sv04"],
+  );
+  assert.deepEqual(parseSetList([{ id: "A1", name: "Japanese set with a Pocket-like id" }], "ja").map((s) => s.id), ["A1"],
+    "ids are only matched for English");
+  assert.equal(toSetPayload("en", { id: "Z9", name: "Future Pocket", serie: { id: "tcgp", name: "Pokémon TCG Pocket" }, cards: [] }), null,
+    "a Pocket set with an unexpected id is still caught by its series");
+  assert.deepEqual(toSetPayload("en", neo3)!.set.serie, { id: "neo", name: "Neo" });
+
+  const written: string[] = [];
+  const fetchImpl = fakeFetch({
+    [`/en/sets${SET_LIST_QUERY}`]: [{ id: "neo3", name: "Neo Revelation" }, { id: "B2", name: "Fantastical Parade" }, { id: "B2a", name: "Paldean Wonders" }],
+    "/en/sets/neo3": neo3,
+  });
+  const result = await ingestBatch({ language: "en", recent: 1, fetchImpl, writeSet: async (p) => { written.push(p.set.id); return p.cards.length; } });
+  assert.equal(result.totalSets, 1);
+  assert.deepEqual(written, ["neo3"], "the daily job's newest set is the newest physical set");
+});
