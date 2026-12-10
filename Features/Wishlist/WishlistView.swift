@@ -86,7 +86,7 @@ struct WishlistView: View {
                             .foregroundStyle(BindleColor.secondaryInk)
                         Spacer()
                         Button("Clear") { filter = WishlistFilter() }
-                            .font(BindleFont.meta.weight(.semibold))
+                            .font(BindleFont.meta(.semibold))
                             .buttonStyle(.borderless)
                             .accessibilityIdentifier("wishlist.clearFilters")
                     }
@@ -123,7 +123,7 @@ struct WishlistView: View {
             CardThumbnail(card: entry.card).frame(width: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.card.name)
-                    .font(BindleFont.body.weight(.semibold))
+                    .font(BindleFont.body(.semibold))
                     .foregroundStyle(BindleColor.ink)
                 Text("\(entry.card.subtitle) · \(entry.card.language.shortLabel)")
                     .font(BindleFont.meta)
@@ -139,7 +139,7 @@ struct WishlistView: View {
                     .font((prices.price(for: entry.card) == nil ? BindleFont.meta : BindleFont.body).monospacedDigit())
                     .foregroundStyle(prices.price(for: entry.card) == nil ? BindleColor.secondaryInk : BindleColor.ink)
                 Button("Buy") { buying = entry.card }
-                    .font(BindleFont.meta.weight(.semibold))
+                    .font(BindleFont.meta(.semibold))
                     .padding(.horizontal, 12)
                     .frame(minHeight: 30)
                     .background(Capsule().strokeBorder(BindleColor.hairline))

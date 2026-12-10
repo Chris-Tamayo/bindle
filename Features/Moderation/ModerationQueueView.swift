@@ -62,7 +62,7 @@ private struct ModerationRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
             Text(item.title ?? (item.isPage ? "Page" : "Collector"))
-                .font(BindleFont.body.weight(.semibold))
+                .font(BindleFont.body(.semibold))
             Text("\(item.isPage ? "Page" : "User") · @\(item.ownerUsername ?? "unknown") · "
                  + "\(item.reportCount) report\(item.reportCount == 1 ? "" : "s")\(item.isHeld ? " · held" : "")")
                 .font(BindleFont.meta.monospacedDigit())
@@ -82,7 +82,7 @@ private struct ModerationRow: View {
                 }
                 Button("Dismiss reports") { Task { await act(.dismiss) } }
             }
-            .font(BindleFont.meta.weight(.semibold))
+            .font(BindleFont.meta(.semibold))
         }
         .padding(.vertical, BindleSpacing.xxs)
     }

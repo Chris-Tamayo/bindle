@@ -73,7 +73,7 @@ struct CardResultRow: View {
     @ViewBuilder private var badgeView: some View {
         if let badge {
             Text(badge)
-                .font(.caption2.weight(.semibold))
+                .font(.inter(.caption2, .semibold))
                 .foregroundStyle(BindleColor.secondaryInk)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
@@ -166,6 +166,8 @@ extension CardSearchResults where Cell == EmptyView {
 enum CardSearchLayout: String, CaseIterable, Identifiable {
     case two, three, list
 
+    static let storageKey = "search.cardLayout.v2"
+
     var id: String { rawValue }
 
     var columns: Int? {
@@ -253,13 +255,16 @@ struct CardGridCell: View {
                     }
                 }
             Text(card.name)
-                .font(.caption.weight(.semibold))
+                .font(.inter(.caption, .semibold))
                 .foregroundStyle(BindleColor.ink)
                 .lineLimit(1)
+                // Inter runs a little wider than SF Pro; shrink slightly before truncating.
+                .minimumScaleFactor(0.85)
             HStack(spacing: BindleSpacing.xxs) {
                 Text("\(card.setName) · \(card.number)")
                     .foregroundStyle(BindleColor.secondaryInk)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
                 if let price {
                     Text(Money.format(price.marketPrice, currency: price.currency))
@@ -269,7 +274,7 @@ struct CardGridCell: View {
                         .fixedSize()
                 }
             }
-            .font(.caption2)
+            .font(.inter(.caption2))
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)

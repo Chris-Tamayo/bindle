@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  cleanCardName, japaneseSeries, parseGroups, parsePrices, parseProducts, processGroups, toJapaneseSetPayload, toPricePayload,
+  cleanCardName, japaneseSeries, splitCardName, parseGroups, parsePrices, parseProducts, processGroups, toJapaneseSetPayload, toPricePayload,
   variantName, type Fetch,
 } from "../supabase/functions/_shared/tcgplayer.ts";
 
@@ -13,7 +13,7 @@ const m7Products = {
   success: true,
   results: [
     { productId: 735176, name: "Accelgor", imageUrl: "https://tcgplayer-cdn.tcgplayer.com/product/735176_200w.jpg", extendedData: [number("011/078"), rarity("Uncommon")] },
-    { productId: 735178, name: "Ninetales - 013/078", extendedData: [rarity("Uncommon"), number("013/078")] },
+    { productId: 735178, name: "Ninetales - 013/078", imageCount: 1, extendedData: [rarity("Uncommon"), number("013/078")] },
     { productId: 735999, name: "M7: Aura Seeker Booster Box", extendedData: [] },
     { productId: "bad", name: "Broken", extendedData: [number("1")] },
   ],
@@ -41,6 +41,32 @@ test("cleanCardName strips the number suffix only", () => {
   assert.equal(cleanCardName("Braixen - TG01", "TG01/TG30"), "Braixen");
   assert.equal(cleanCardName("Professor's Research (Professor Sada)", "240/198"), "Professor's Research (Professor Sada)");
   assert.equal(cleanCardName("Porygon-Z", "1"), "Porygon-Z");
+  assert.deepEqual(splitCardName("Watchog - 071/086 (Poke Ball Pattern)", "071/086"), { name: "Watchog (Poke Ball Pattern)", variant: "Poke Ball Pattern" });
+  assert.deepEqual(splitCardName("Blissey (Mirror Holofoil)", "011/050"), { name: "Blissey (Mirror Holofoil)", variant: "Mirror Holofoil" });
+  assert.equal(cleanCardName("Mega Heatran ex - 165/M-P (GYM)", "165"), "Mega Heatran ex (GYM)");
+  assert.deepEqual(splitCardName("Professor's Research (Professor Sada)", "240/198"), { name: "Professor's Research (Professor Sada)" });
+});
+
+test("a printing without a picture borrows the plain printing's", () => {
+  const products = parseProducts({ results: [
+    { productId: 1, name: "Farfetch'd - 083/165", imageCount: 1, extendedData: [number("083/165")] },
+    { productId: 2, name: "Farfetch'd - 083/165 (Poke Ball Pattern)", imageCount: 0, extendedData: [number("083/165")] },
+    { productId: 3, name: "Cascoon (Mirror Holofoil)", imageCount: 0, extendedData: [number("010/165")] },
+  ] });
+  const cards = toJapaneseSetPayload({ groupId: 9, name: "SV2a: Pokemon Card 151" }, products).cards;
+  assert.equal(cards[1].image, "https://tcgplayer-cdn.tcgplayer.com/product/1");
+  assert.equal(cards[2].image, undefined, "nothing to borrow");
+});
+
+test("products without a TCGplayer picture get no image, and rarity None is dropped", () => {
+  const [card] = parseProducts({ results: [
+    { productId: 90001, name: "Pikachu", imageCount: 0, imageUrl: "https://tcgplayer-cdn.tcgplayer.com/product/90001_200w.jpg",
+      extendedData: [number("5/30"), rarity("None")] },
+  ] });
+  assert.equal(card.imageBase, undefined);
+  assert.equal(card.rarity, undefined);
+  const payload = toJapaneseSetPayload({ groupId: 1, name: "Silver Deck Kit" }, [card]);
+  assert.equal("image" in payload.cards[0], false);
 });
 
 test("japaneseSeries reads the era from the group code", () => {
@@ -49,7 +75,9 @@ test("japaneseSeries reads the era from the group code", () => {
   assert.equal(series("SV2a: Pokemon Card 151"), "Scarlet & Violet");
   assert.equal(series("S12a: VSTAR Universe"), "Sword & Shield");
   assert.equal(series("SM12a: Tag All Stars"), "Sun & Moon");
-  assert.equal(series("Japanese Promos"), undefined);
+  assert.equal(series("Pt1: Galactic's Conquest"), "Platinum");
+  assert.equal(series("Japanese Promos"), "Promos");
+  assert.equal(series("Silver Deck Kit"), "Other");
 });
 
 test("toJapaneseSetPayload uses TCGplayer ids so they never collide with TCGdex ids", () => {
@@ -119,4 +147,20 @@ test("processGroups walks groups oldest first and isolates failures", async () =
   const rotated = await processGroups({ language: "ja", offset: 7, limit: 1, wrapOffset: true, fetchImpl, write, delayMs: 0 });
   assert.equal(rotated.processed[0].group, 2, "offset 7 wraps to index 1 of [1, 2, 3]");
   assert.equal(rotated.nextOffset, null);
+});
+
+test("pricesOnly fetches only /prices", async () => {
+  const requested: string[] = [];
+  const fetchImpl = fakeFetch({
+    "/85/groups": { results: [{ groupId: 3, name: "M7: Aura Seeker", publishedOn: "2026-11-28T00:00:00" }] },
+    "/85/3/prices": { results: [{ productId: 735176, subTypeName: "Normal", marketPrice: 0.18 }] },
+  }, requested);
+  const seen: [number, number][] = [];
+  const result = await processGroups({
+    language: "ja", offset: 0, limit: 25, pricesOnly: true, fetchImpl, delayMs: 0,
+    write: async (_g, products, prices) => { seen.push([products.length, prices.length]); return prices.length; },
+  });
+  assert.deepEqual(result.processed, [{ group: 3, name: "M7: Aura Seeker", cards: 1 }]);
+  assert.deepEqual(seen, [[0, 1]]);
+  assert.ok(!requested.some((u) => u.endsWith("/products")));
 });

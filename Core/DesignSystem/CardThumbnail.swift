@@ -34,10 +34,10 @@ struct CardThumbnail: View {
     private var fallback: some View {
         VStack(spacing: BindleSpacing.xxs) {
             Text(card?.name ?? "")
-                .font(BindleFont.meta.weight(.semibold))
+                .font(BindleFont.meta(.semibold))
                 .foregroundStyle(BindleColor.ink)
             Text(card?.subtitle ?? "")
-                .font(.caption2)
+                .font(.inter(.caption2))
                 .foregroundStyle(BindleColor.secondaryInk)
         }
         .multilineTextAlignment(.center)

@@ -97,7 +97,7 @@ applied in code plus anything decided during implementation.
 |---|---|---|
 | Planning price | TCGplayer USD market price of the card's main printing (normal or holofoil), never a reverse holo or another language. EUR is shown on card detail only | PRD: exact printing, no silent substitution, no mixed currencies. |
 | Missing prices | Excluded from totals with a coverage note ("Based on 5 of 6 missing cards"); shown as "No price data", never $0 | PRD: Calculation rules. |
-| Price refresh | Daily cron, newest 3 sets + rotating 3 per language, history in `price_snapshots` | TCGdex has prices only per card; this stays polite to a free service. |
+| Price refresh | Every set nightly (owner, 2026-12-10). English: 3 sets every 5 minutes, 07:00-13:55 UTC; Japanese: TCGplayer job. History in `price_snapshots` | TCGdex has prices only per card; spreading the night keeps it to 6 requests at a time for a free service. |
 | Wishlist | Derived live from wanted slots plus standalone `WishlistItem`s, on device in this phase. Group by page, binder or set; sort by price, set, page, recent; share as plain text | PRD: Wishlist. Server sync of standalone items can follow. |
 | Mark obtained | Asks; first choice is "Mark owned on <this page>", second "Mark all N matching pockets owned" | PRD: default to the selected slot. |
 | Master sets | Main set only, in set order (plain numbers, then subsets like TG01), every card wanted, labeled "Reverse holos and other variants aren't included" | TCGdex set lists don't carry variants; the label keeps progress honest. |
@@ -188,6 +188,11 @@ applied in code plus anything decided during implementation.
 - Short action spinners (saving to a binder) and the moderation tools keep a spinner.
 - UI tests can pass `-slow-catalog` to delay card search by three seconds and see the skeleton.
 
+## Inter instead of SF Pro (2026-12-10)
+
+- Chris asked for "Inter, Roboto, Arial, sans-serif". On iOS a CSS fallback stack doesn't apply, so the app bundles Inter (SIL Open Font License, `Resources/Fonts/Inter-OFL.txt`): Regular, Medium, SemiBold and Bold. Roboto and Arial aren't needed; if Inter ever fails to load, iOS falls back to SF Pro at the same size.
+- Every text style keeps Dynamic Type (`Font.custom(_:size:relativeTo:)` at Apple's default sizes). Weights go through `BindleFont.body(_:)` / `meta(_:)` / `Font.inter(_:_:)`, which pick the matching bundled face. Navigation and tab bar titles use Inter too. SF Symbols icons keep the system font.
+- Prices keep tabular numbers (`monospacedDigit()`, Inter's tnum feature).
 ## Master and Grand Master tiers (2026-12-10)
 
 - Tiers follow PRD v1.4 B. **Standard:** one of every numbered card, any printing. **Master:** every printing from booster packs: normal, holo, reverse holo, Poké Ball and Master Ball reverses, and 1st Edition. **Grand Master:** every printing we have data for, including W promos, stamped printings (set logo and others), cosmos reverses, shadowless and copyright variants.

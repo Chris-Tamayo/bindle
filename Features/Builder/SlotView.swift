@@ -26,7 +26,7 @@ struct SlotView: View {
                     .opacity(0.4)
                 if !isCompact {
                     Text("Need")
-                        .font(.caption2.weight(.semibold))
+                        .font(.inter(.caption2, .semibold))
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(BindleColor.surface))

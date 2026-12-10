@@ -64,7 +64,9 @@ TCGplayer through tcgcsv.com (`ingest-tcgplayer`, see Docs/providers.md):
 ```sh
 supabase functions deploy ingest-tcgplayer
 SUPABASE_URL=https://<ref>.supabase.co scripts/ingest-tcgplayer.sh ja        # Japanese catalog + prices
-SUPABASE_URL=https://<ref>.supabase.co scripts/ingest-tcgplayer.sh images    # fill missing English images
+SUPABASE_URL=https://<ref>.supabase.co scripts/ingest-tcgplayer.sh images    # fill missing English images, map TCGplayer ids
+# Price history from the tcgcsv archive (1st of each month since 2024-02-08), after the images pass:
+SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_KEY=... scripts/backfill-price-history.py
 ```
 
 Daily refresh of the newest sets: the `daily_ingest_schedule` migration sets
@@ -77,6 +79,13 @@ project in the SQL editor (nothing secret goes in git):
 select vault.create_secret('https://<ref>.supabase.co', 'project_url');
 select vault.create_secret('<INGEST_TOKEN value>', 'ingest_token');
 ```
+
+Price history lives in `price_history`: one row per card, printing and day,
+written only when a price moves. `prune_price_history(14)` (cron 09:30 UTC)
+keeps the last 14 days daily and one row a month before that, so the free
+plan's 500 MB holds years of it. On Pro, keep everything daily with
+`select cron.schedule('prune-price-history', '30 9 * * *', 'select public.prune_price_history(3650)');`
+and re-run the backfill with `--every 7` or `--every 1`.
 
 Check runs with `select * from ingestion_runs order by created_at desc limit 20;`.
 

@@ -180,14 +180,14 @@ struct MultiCardPicker: View {
         // while the search field is active.
         HStack(spacing: BindleSpacing.sm) {
             Button("Done") { dismiss() }
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline, .semibold))
                 .lineLimit(1)
                 .fixedSize()
                 .frame(minHeight: BindleMetrics.minTapTarget)
                 .accessibilityIdentifier("picker.done")
             VStack(alignment: .leading, spacing: 2) {
                 Text(selection.isEmpty ? "Tap cards to select" : "\(selection.count) selected")
-                    .font(BindleFont.meta.weight(.semibold))
+                    .font(BindleFont.meta(.semibold))
                     .foregroundStyle(BindleColor.ink)
                     .lineLimit(2)
                     .accessibilityIdentifier("picker.count")
@@ -200,7 +200,7 @@ struct MultiCardPicker: View {
             }
             Spacer(minLength: 0)
             Button(selection.isEmpty ? "Add" : selection.addLabel) { add() }
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline, .semibold))
                 .lineLimit(1)
                 .fixedSize()
                 .foregroundStyle(BindleColor.background)
@@ -269,7 +269,7 @@ private struct PickBadge: View {
         ZStack {
             if let number {
                 Text("\(number)")
-                    .font(.caption2.weight(.bold).monospacedDigit())
+                    .font(.inter(.caption2, .bold).monospacedDigit())
                     .foregroundStyle(BindleColor.background)
                     .frame(width: 24, height: 24)
                     .background(Circle().fill(BindleColor.accent))

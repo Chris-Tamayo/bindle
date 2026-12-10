@@ -106,7 +106,7 @@ struct PagesWithCardSection: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text("On public pages")
-                    .font(.headline)
+                    .font(.inter(.headline))
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -120,7 +120,7 @@ struct PagesWithCardSection: View {
                     Spacer()
                     Image(systemName: "chevron.right").font(.caption).accessibilityHidden(true)
                 }
-                .font(BindleFont.body.weight(.medium))
+                .font(BindleFont.body(.medium))
                 .foregroundStyle(BindleColor.ink)
                 .frame(minHeight: BindleMetrics.minTapTarget)
                 .contentShape(Rectangle())
@@ -147,7 +147,7 @@ struct PagesWithCardSection: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 PagePreview(grid: page.grid)
                                 Text(page.title)
-                                    .font(.caption2)
+                                    .font(.inter(.caption2))
                                     .foregroundStyle(BindleColor.secondaryInk)
                                     .lineLimit(1)
                             }

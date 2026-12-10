@@ -193,6 +193,8 @@ export interface CardPrices {
   rarity?: string;
   /** Printings of the card, as `parseCardVariants` names them. Left out when TCGdex sends none. */
   variants?: string[];
+  /** TCGplayer product id per printing, from variants_detailed[].thirdParty.tcgplayer. */
+  tcgplayerIds?: Record<string, number>;
   prices: PriceRow[];
 }
 
@@ -258,7 +260,14 @@ export function parseCardPrices(json: unknown): CardPrices | null {
 
   const rarity = str(raw.rarity);
   const variants = parseCardVariants(raw);
-  return { tcgdexId, ...(rarity ? { rarity } : {}), ...(variants.length ? { variants } : {}), prices };
+  const tcgplayerIds = parseTcgplayerIds(raw);
+  return {
+    tcgdexId,
+    ...(rarity ? { rarity } : {}),
+    ...(variants.length ? { variants } : {}),
+    ...(Object.keys(tcgplayerIds).length ? { tcgplayerIds } : {}),
+    prices,
+  };
 }
 
 // Printings (PRD v1.4 B: master-set tiers) ------------------------------------
@@ -312,6 +321,26 @@ export function parseCardVariants(json: unknown): string[] {
   return [...found].sort();
 }
 
+/**
+ * TCGdex links each printing to its TCGplayer product
+ * (`variants_detailed[].thirdParty.tcgplayer`), e.g. Exeggcute in 151:
+ * { normal: 610356, "reverse-pokeball": 610536, "reverse-masterball": 610637 }.
+ * That exact link beats matching by name and number (tcgplayer.ts).
+ */
+export function parseTcgplayerIds(json: unknown): Record<string, number> {
+  const raw = (json ?? {}) as Record<string, unknown>;
+  const ids: Record<string, number> = {};
+  if (!Array.isArray(raw.variants_detailed)) return ids;
+  for (const entry of raw.variants_detailed) {
+    if (!entry || typeof entry !== "object") continue;
+    const name = detailedVariant(entry as Record<string, unknown>);
+    const third = (entry as Record<string, unknown>).thirdParty as Record<string, unknown> | undefined;
+    const id = Number(third?.tcgplayer);
+    if (name && Number.isInteger(id) && id > 0 && !(name in ids)) ids[name] = id;
+  }
+  return ids;
+}
+
 /** Runs `work` over `items` with at most `limit` in flight. */
 export async function mapLimit<T, R>(items: T[], limit: number, work: (item: T) => Promise<R>): Promise<R[]> {
   const results: R[] = new Array(items.length);
@@ -330,6 +359,11 @@ export interface PriceBatchOptions extends Omit<BatchOptions, "writeSet"> {
   writePrices: WritePrices;
   /** Parallel card requests to TCGdex. Kept low out of respect for a free service. */
   concurrency?: number;
+  /**
+   * Nightly full refresh: slices past the last set do nothing instead of
+   * wrapping around, so a night of slot calls covers every set once.
+   */
+  stopAtEnd?: boolean;
 }
 
 /**
@@ -340,6 +374,9 @@ export async function ingestPriceBatch(options: PriceBatchOptions): Promise<Batc
   const base = options.base ?? TCGDEX_BASE;
   const sets = parseSetList(await getJSON(options.fetchImpl, `${base}/${options.language}/sets${SET_LIST_QUERY}`), options.language);
   const limit = Math.max(1, Math.min(options.limit ?? 3, 20));
+  if (options.stopAtEnd && !options.recent && (options.offset ?? 0) >= sets.length) {
+    return { language: options.language, totalSets: sets.length, processed: [], nextOffset: null };
+  }
   const start = options.recent ? Math.max(0, sets.length - options.recent) : Math.max(0, options.offset ?? 0) % Math.max(sets.length, 1);
   const end = options.recent ? sets.length : Math.min(sets.length, start + limit);
 
