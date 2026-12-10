@@ -90,7 +90,7 @@ function extended(product: Record<string, unknown>, field: string): string | und
  * "(Cosmos Holo)", "(Stamped)"... Character labels such as "(Professor Sada)" are kept.
  */
 const VARIANT_LABEL = /\b(holo|holofoil|foil|pattern|ball|reverse|mirror|stamp|stamped|cosmos|cracked ice|non-holo|1st edition|unlimited|shadowless|staff|prerelease)\b/i;
-const NUMBER_SUFFIX = /\s+-\s+[A-Z]{0,6}-?\d+[a-z]?(?:\/[A-Z]{0,6}-?\d+)?(?=\s|$)/gi;
+const NUMBER_SUFFIX = /\s+-\s+[A-Z]{0,6}-?\d+[a-z]?(?:\/[A-Z0-9-]{1,10})?(?=\s|$)/gi;
 
 /**
  * Cleans a TCGplayer product name and finds its printing label:
@@ -192,6 +192,12 @@ export const cardIdFor = (product: ProductCard) => `tcgplayer-${product.productI
 /** A Japanese group as the payload `ingest_tcgplayer_set` expects. */
 export function toJapaneseSetPayload(group: Group, products: ProductCard[]): JapaneseSetPayload {
   const series = japaneseSeries(group);
+  // TCGplayer often has a picture for the plain printing but not its Mirror /
+  // Poke Ball / Master Ball twin. Same artwork, so the twin borrows it.
+  const imageByNumber = new Map<string, string>();
+  for (const p of products) {
+    if (p.imageBase && (!p.variant || !imageByNumber.has(p.number))) imageByNumber.set(p.number, p.imageBase);
+  }
   return {
     language: "ja",
     source: "tcgplayer",
@@ -208,7 +214,7 @@ export function toJapaneseSetPayload(group: Group, products: ProductCard[]): Jap
       name: p.name,
       ...(p.variant ? { variant: p.variant } : {}),
       ...(p.rarity ? { rarity: p.rarity } : {}),
-      ...(p.imageBase ? { image: p.imageBase } : {}),
+      ...((p.imageBase ?? imageByNumber.get(p.number)) ? { image: p.imageBase ?? imageByNumber.get(p.number) } : {}),
       tcgplayerId: p.productId,
     })),
   };
@@ -258,6 +264,8 @@ export interface GroupBatchOptions {
   /** Called once per group with its card products and prices. Returns how many rows were written. */
   write: (group: Group, products: ProductCard[], prices: PriceRow[]) => Promise<number>;
   withPrices?: boolean;
+  /** Fetch only /prices (no products): the nightly price refresh of cards already loaded. */
+  pricesOnly?: boolean;
   base?: string;
   /** Pause between tcgcsv requests, as its FAQ asks. */
   delayMs?: number;
@@ -291,9 +299,11 @@ export async function processGroups(options: GroupBatchOptions): Promise<GroupBa
   for (const group of groups.slice(start, end)) {
     try {
       await pause(delay);
-      const products = parseProducts(await getJSON(options.fetchImpl, `${base}/${category}/${group.groupId}/products`));
+      const products = options.pricesOnly
+        ? []
+        : parseProducts(await getJSON(options.fetchImpl, `${base}/${category}/${group.groupId}/products`));
       let prices: PriceRow[] = [];
-      if (options.withPrices) {
+      if (options.withPrices || options.pricesOnly) {
         await pause(delay);
         prices = parsePrices(await getJSON(options.fetchImpl, `${base}/${category}/${group.groupId}/prices`));
       }

@@ -33,7 +33,9 @@ provider's current documentation and filled in before launch.
 | Images | `https://tcgplayer-cdn.tcgplayer.com/product/{productId}` + `_400w.jpg` (grids) or `_in_1000x1000.jpg` (detail, ~716x1000). Stored as `cards.image_base`; the app picks the suffix. Same artwork terms as TCGdex: identification only |
 | IDs | Japanese sets and cards use `tcgplayer-{groupId}` / `tcgplayer-{productId}` in the `tcgdex_id` column, and `provider_ids.tcgplayer` |
 | Fallback if tcgcsv goes away | TCGplayer's own API is closed to new developers ("We are no longer granting new API access", docs.tcgplayer.com, checked 2026-12-10). Paid resellers of TCGplayer data: Pokemon Price Tracker ($9.99/mo includes Japanese data and images; commercial-use licence only on the $99/mo Business plan), Scrydex (paid). Switching means replacing `_shared/tcgplayer.ts` fetching/parsing only; DB functions and the app stay |
-| Matching (English images) | A group's products are matched to our cards by printed number and name; a group only fills a set where most of its products line up, so a shared name + number never pulls an image from the wrong set |
+| Price history | Daily archive since 2024-02-08: `https://tcgcsv.com/archive/tcgplayer/prices-YYYY-MM-DD.ppmd.7z` (7z; `{date}/{category}/{group}/prices`). `scripts/backfill-price-history.py` loads a sample (weekly by default) into `price_snapshots` through `import_price_history`, matched by `provider_ids.tcgplayer`. History rows never change `latest_prices` |
+| Japanese prices | Every Japanese group's `/prices` nightly, 07:00-08:55 UTC in 24 slots of 25 groups (`ingest-tcgplayer?prices=1`) |
+| Matching (English images) | A group's products are matched to our cards by printed number and name; a group only fills a set where most of its products line up, so a shared name + number never pulls an image from the wrong set. The same pass records `provider_ids.tcgplayer` on every matched English card (for price history), keeping its TCGdex image |
 
 ## Prices — TCGdex embedded snapshot (MVP)
 

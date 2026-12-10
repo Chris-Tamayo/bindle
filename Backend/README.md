@@ -64,7 +64,9 @@ TCGplayer through tcgcsv.com (`ingest-tcgplayer`, see Docs/providers.md):
 ```sh
 supabase functions deploy ingest-tcgplayer
 SUPABASE_URL=https://<ref>.supabase.co scripts/ingest-tcgplayer.sh ja        # Japanese catalog + prices
-SUPABASE_URL=https://<ref>.supabase.co scripts/ingest-tcgplayer.sh images    # fill missing English images
+SUPABASE_URL=https://<ref>.supabase.co scripts/ingest-tcgplayer.sh images    # fill missing English images, map TCGplayer ids
+# Price history from the tcgcsv archive (weekly since 2024-02-08), after the images pass:
+SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_KEY=... scripts/backfill-price-history.py --every 7
 ```
 
 Daily refresh of the newest sets: the `daily_ingest_schedule` migration sets
