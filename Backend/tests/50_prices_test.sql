@@ -26,8 +26,8 @@ select public.ingest_card_prices('{"language":"en","set":"neo3","cards":[
 
 insert into checks values ('rarity filled from card detail',
   (select rarity from public.cards where tcgdex_id = 'neo3-6') = 'Rare Holo');
-insert into checks values ('snapshots keep history with source',
-  (select count(*) from public.price_snapshots) = 4);
+insert into checks values ('history kept per card, source and printing',
+  (select count(*) from public.price_history) = 4);
 
 -- A second refresh updates latest, keeps history.
 select public.ingest_card_prices('{"language":"en","set":"neo3","cards":[
@@ -35,7 +35,10 @@ select public.ingest_card_prices('{"language":"en","set":"neo3","cards":[
 insert into checks values ('latest price updated',
   (select market_price from public.latest_prices l join public.cards c on c.id = l.card_id
     where c.tcgdex_id = 'neo3-6' and l.variant = 'holofoil') = 55);
-insert into checks values ('history kept', (select count(*) from public.price_snapshots) = 5);
+insert into checks values ('same-day refresh updates the day''s history row',
+  (select count(*) from public.price_history) = 4
+  and (select h.market_price from public.price_history h join public.cards c on c.id = h.card_id
+        where c.tcgdex_id = 'neo3-6' and h.variant = 'holofoil') = 55);
 insert into checks values ('price run logged',
   (select count(*) from public.ingestion_runs where source = 'tcgdex-prices') = 2);
 
