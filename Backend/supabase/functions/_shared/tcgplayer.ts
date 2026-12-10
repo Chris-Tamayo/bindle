@@ -25,12 +25,19 @@ export interface Group {
 
 export interface ProductCard {
   productId: number;
-  /** Card name without the " - 013/078" suffix TCGplayer adds. */
+  /**
+   * Card name without the " - 013/078" number TCGplayer adds. A printing label
+   * stays ("Blissey (Mirror Holofoil)"): TCGplayer lists each printing as its own
+   * product, so the label is what tells two cards with the same number apart.
+   */
   name: string;
+  /** That printing label on its own, e.g. "Mirror Holofoil", "Poke Ball Pattern"; stored in cards.variant. */
+  variant?: string;
   /** Printed number without the set total: "013", "TG01", "SV001". */
   number: string;
   rarity?: string;
-  imageBase: string;
+  /** Missing when TCGplayer has no picture (imageCount 0); its CDN then answers 403. */
+  imageBase?: string;
 }
 
 export interface PriceRow {
@@ -77,16 +84,34 @@ function extended(product: Record<string, unknown>, field: string): string | und
   return undefined;
 }
 
-/** "Ninetales - 013/078" -> "Ninetales"; "Pikachu ex - 132/106" -> "Pikachu ex". */
-export function cleanCardName(name: string, printed?: string): string {
+/**
+ * Parenthesized printing labels TCGplayer adds to names of separate printings:
+ * "(Mirror Holofoil)", "(Poke Ball Pattern)", "(Master Ball Pattern)", "(Reverse Holofoil)",
+ * "(Cosmos Holo)", "(Stamped)"... Character labels such as "(Professor Sada)" are kept.
+ */
+const VARIANT_LABEL = /\b(holo|holofoil|foil|pattern|ball|reverse|mirror|stamp|stamped|cosmos|cracked ice|non-holo|1st edition|unlimited|shadowless|staff|prerelease)\b/i;
+const NUMBER_SUFFIX = /\s+-\s+[A-Z]{0,6}-?\d+[a-z]?(?:\/[A-Z]{0,6}-?\d+)?(?=\s|$)/gi;
+
+/**
+ * Cleans a TCGplayer product name and finds its printing label:
+ * "Ninetales - 013/078" -> "Ninetales"; "Watchog - 071/086 (Poke Ball Pattern)" ->
+ * "Watchog (Poke Ball Pattern)", variant "Poke Ball Pattern".
+ */
+export function splitCardName(name: string, printed?: string): { name: string; variant?: string } {
   let out = name.trim();
   if (printed) {
     const escaped = printed.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    out = out.replace(new RegExp(`\\s*-\\s*${escaped}\\s*$`, "i"), "");
+    out = out.replace(new RegExp(`\\s*-\\s*${escaped}(?=\\s|$)`, "i"), "");
   }
-  // Number suffix that doesn't exactly match extendedData ("- 013", "- SV001/SV122").
-  out = out.replace(/\s+-\s+[A-Z]{0,6}\d+[a-z]?(?:\/[A-Z]{0,6}\d+)?\s*$/i, "");
-  return out.trim() || name.trim();
+  out = out.replace(NUMBER_SUFFIX, "");
+  const labels = [...out.matchAll(/\(([^()]*)\)/g)].map((m) => m[1].trim()).filter((inner) => VARIANT_LABEL.test(inner));
+  out = out.replace(/\s{2,}/g, " ").trim() || name.trim();
+  return labels.length ? { name: out, variant: labels.join(", ") } : { name: out };
+}
+
+/** Card name; see splitCardName. */
+export function cleanCardName(name: string, printed?: string): string {
+  return splitCardName(name, printed).name;
 }
 
 /** Products that are single cards (they have a printed number), with name, number, rarity and image. */
@@ -99,12 +124,16 @@ export function parseProducts(json: unknown): ProductCard[] {
     const number = printed.split("/")[0].trim();
     if (!number) return [];
     const rarity = extended(p, "Rarity");
+    const { name, variant } = splitCardName(rawName, printed);
+    // tcgcsv lists an imageUrl even when TCGplayer has no picture; imageCount says whether one exists.
+    const hasImage = typeof p.imageCount === "number" ? p.imageCount > 0 : Boolean(str(p.imageUrl));
     return [{
       productId,
-      name: cleanCardName(rawName, printed),
+      name,
+      ...(variant ? { variant } : {}),
       number,
-      ...(rarity ? { rarity } : {}),
-      imageBase: `${TCGPLAYER_IMAGE_BASE}${productId}`,
+      ...(rarity && rarity.toLowerCase() !== "none" ? { rarity } : {}),
+      ...(hasImage ? { imageBase: `${TCGPLAYER_IMAGE_BASE}${productId}` } : {}),
     }];
   });
 }
@@ -135,13 +164,18 @@ export function parsePrices(json: unknown): PriceRow[] {
  */
 export function japaneseSeries(group: Group): string | undefined {
   const code = (group.name.split(":")[0] ?? "").trim().toUpperCase();
-  if (!group.name.includes(":")) return undefined;
+  if (!group.name.includes(":")) return /promo/i.test(group.name) ? "Promos" : "Other";
   if (/^M(\d|[A-Z]|$)/.test(code) || code.startsWith("MEGA")) return "Mega Evolution";
   if (/^SV/.test(code)) return "Scarlet & Violet";
   if (/^SM/.test(code)) return "Sun & Moon";
   if (/^S(\d|[A-Z]|$)/.test(code)) return "Sword & Shield";
   if (/^(XY|CP)/.test(code)) return "XY";
   if (/^BW/.test(code)) return "Black & White";
+  if (/^(PT|DPT)/.test(code)) return "Platinum";
+  if (/^DP/.test(code)) return "Diamond & Pearl";
+  if (/^(L|LL)\d/.test(code)) return "HeartGold & SoulSilver";
+  if (/^(ADV|PCG)/.test(code)) return "EX";
+  if (/^E\d/.test(code)) return "e-Card";
   return undefined;
 }
 
@@ -149,7 +183,7 @@ export interface JapaneseSetPayload {
   language: "ja";
   source: "tcgplayer";
   set: { id: string; name: string; serie?: { name: string }; releaseDate?: string; cardCount?: { total: number } };
-  cards: { id: string; localId: string; name: string; rarity?: string; image: string; tcgplayerId: number }[];
+  cards: { id: string; localId: string; name: string; variant?: string; rarity?: string; image?: string; tcgplayerId: number }[];
 }
 
 export const setIdFor = (group: Group) => `tcgplayer-${group.groupId}`;
@@ -172,8 +206,9 @@ export function toJapaneseSetPayload(group: Group, products: ProductCard[]): Jap
       id: cardIdFor(p),
       localId: p.number,
       name: p.name,
+      ...(p.variant ? { variant: p.variant } : {}),
       ...(p.rarity ? { rarity: p.rarity } : {}),
-      image: p.imageBase,
+      ...(p.imageBase ? { image: p.imageBase } : {}),
       tcgplayerId: p.productId,
     })),
   };

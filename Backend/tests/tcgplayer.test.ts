@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  cleanCardName, japaneseSeries, parseGroups, parsePrices, parseProducts, processGroups, toJapaneseSetPayload, toPricePayload,
+  cleanCardName, japaneseSeries, splitCardName, parseGroups, parsePrices, parseProducts, processGroups, toJapaneseSetPayload, toPricePayload,
   variantName, type Fetch,
 } from "../supabase/functions/_shared/tcgplayer.ts";
 
@@ -13,7 +13,7 @@ const m7Products = {
   success: true,
   results: [
     { productId: 735176, name: "Accelgor", imageUrl: "https://tcgplayer-cdn.tcgplayer.com/product/735176_200w.jpg", extendedData: [number("011/078"), rarity("Uncommon")] },
-    { productId: 735178, name: "Ninetales - 013/078", extendedData: [rarity("Uncommon"), number("013/078")] },
+    { productId: 735178, name: "Ninetales - 013/078", imageCount: 1, extendedData: [rarity("Uncommon"), number("013/078")] },
     { productId: 735999, name: "M7: Aura Seeker Booster Box", extendedData: [] },
     { productId: "bad", name: "Broken", extendedData: [number("1")] },
   ],
@@ -41,6 +41,20 @@ test("cleanCardName strips the number suffix only", () => {
   assert.equal(cleanCardName("Braixen - TG01", "TG01/TG30"), "Braixen");
   assert.equal(cleanCardName("Professor's Research (Professor Sada)", "240/198"), "Professor's Research (Professor Sada)");
   assert.equal(cleanCardName("Porygon-Z", "1"), "Porygon-Z");
+  assert.deepEqual(splitCardName("Watchog - 071/086 (Poke Ball Pattern)", "071/086"), { name: "Watchog (Poke Ball Pattern)", variant: "Poke Ball Pattern" });
+  assert.deepEqual(splitCardName("Blissey (Mirror Holofoil)", "011/050"), { name: "Blissey (Mirror Holofoil)", variant: "Mirror Holofoil" });
+  assert.deepEqual(splitCardName("Professor's Research (Professor Sada)", "240/198"), { name: "Professor's Research (Professor Sada)" });
+});
+
+test("products without a TCGplayer picture get no image, and rarity None is dropped", () => {
+  const [card] = parseProducts({ results: [
+    { productId: 90001, name: "Pikachu", imageCount: 0, imageUrl: "https://tcgplayer-cdn.tcgplayer.com/product/90001_200w.jpg",
+      extendedData: [number("5/30"), rarity("None")] },
+  ] });
+  assert.equal(card.imageBase, undefined);
+  assert.equal(card.rarity, undefined);
+  const payload = toJapaneseSetPayload({ groupId: 1, name: "Silver Deck Kit" }, [card]);
+  assert.equal("image" in payload.cards[0], false);
 });
 
 test("japaneseSeries reads the era from the group code", () => {
@@ -49,7 +63,9 @@ test("japaneseSeries reads the era from the group code", () => {
   assert.equal(series("SV2a: Pokemon Card 151"), "Scarlet & Violet");
   assert.equal(series("S12a: VSTAR Universe"), "Sword & Shield");
   assert.equal(series("SM12a: Tag All Stars"), "Sun & Moon");
-  assert.equal(series("Japanese Promos"), undefined);
+  assert.equal(series("Pt1: Galactic's Conquest"), "Platinum");
+  assert.equal(series("Japanese Promos"), "Promos");
+  assert.equal(series("Silver Deck Kit"), "Other");
 });
 
 test("toJapaneseSetPayload uses TCGplayer ids so they never collide with TCGdex ids", () => {

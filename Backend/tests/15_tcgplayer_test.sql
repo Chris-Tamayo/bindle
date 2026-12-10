@@ -51,6 +51,15 @@ select from public.ingest_tcgplayer_set('{
   "language": "ja",
   "set": {"id": "tcgplayer-24567", "name": "M7: Aura Seeker", "cardCount": {"total": 2}},
   "cards": [{"id": "tcgplayer-735176", "localId": "011", "name": "Accelgor", "tcgplayerId": 735176}]}'::jsonb);
+-- Variant label stored; a product that lost its picture loses its image.
+select from public.ingest_tcgplayer_set('{
+  "language": "ja",
+  "set": {"id": "tcgplayer-24567", "name": "M7: Aura Seeker", "cardCount": {"total": 3}},
+  "cards": [
+    {"id": "tcgplayer-735176", "localId": "011", "name": "Accelgor", "rarity": "Uncommon", "image": "https://tcgplayer-cdn.tcgplayer.com/product/735176", "tcgplayerId": 735176},
+    {"id": "tcgplayer-735178", "localId": "013", "name": "Ninetales", "tcgplayerId": 735178},
+    {"id": "tcgplayer-735179", "localId": "013", "name": "Ninetales (Master Ball Pattern)", "variant": "Master Ball Pattern", "image": "https://tcgplayer-cdn.tcgplayer.com/product/735179", "tcgplayerId": 735179}
+  ]}'::jsonb);
 create temp table sealed as select public.ingest_tcgplayer_set('{
   "language": "ja", "set": {"id": "tcgplayer-99", "name": "Sealed only"}, "cards": []}'::jsonb) as n;
 
@@ -81,6 +90,9 @@ insert into checks values
      and (select rarity from public.cards where tcgdex_id = 'tcgplayer-735176') = 'Uncommon'
      and (select count(*) from public.cards where tcgdex_id = 'tcgplayer-735176') = 1
      and (select release_date from public.card_sets where tcgdex_id = 'tcgplayer-24567') is not null),
+  ('variant stored', (select variant from public.cards where tcgdex_id = 'tcgplayer-735179') = 'Master Ball Pattern'
+     and (select variant from public.cards where tcgdex_id = 'tcgplayer-735176') = 'normal'),
+  ('dropped picture cleared', (select image_base from public.cards where tcgdex_id = 'tcgplayer-735178') is null),
   ('sealed-only group skipped', (select n from sealed) = 0 and not exists (select 1 from public.card_sets where tcgdex_id = 'tcgplayer-99')),
   ('japanese search in english', exists (select 1 from public.search_cards('accelgor', 'ja'))),
   ('japanese price', exists (select 1 from public.latest_prices l join public.cards c on c.id = l.card_id
