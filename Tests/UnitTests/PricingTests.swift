@@ -274,3 +274,14 @@ final class WishlistActionsTests: XCTestCase {
         XCTAssertEqual(binder.progress.owned, 0)
     }
 }
+
+extension PageValueTests {
+    func testListingsFromLabelNamesTheCheapestListing() {
+        let row = PriceDetail(
+            source: "tcgplayer", variant: "holofoil", currency: "USD", marketPrice: 299.35, lowPrice: 150, updatedAt: .now
+        )
+        XCTAssertEqual(row.listingsFromLabel, "Listings from $150, any condition")
+        let none = PriceDetail(source: "tcgplayer", variant: "holofoil", currency: "USD", marketPrice: 1, lowPrice: nil, updatedAt: .now)
+        XCTAssertNil(none.listingsFromLabel)
+    }
+}

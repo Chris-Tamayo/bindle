@@ -22,6 +22,12 @@ struct CardPriceSection: View {
                             Text("Market price, updated \(row.updatedAt.formatted(date: .abbreviated, time: .omitted))")
                                 .font(BindleFont.meta)
                                 .foregroundStyle(BindleColor.secondaryInk)
+                            if let from = row.listingsFromLabel {
+                                Text(from)
+                                    .font(BindleFont.meta.monospacedDigit())
+                                    .foregroundStyle(BindleColor.secondaryInk)
+                                    .accessibilityIdentifier("price.listingsFrom")
+                            }
                         }
                         Spacer()
                         Text(Money.format(row.marketPrice, currency: row.currency))

@@ -23,6 +23,13 @@ struct PriceDetail: Decodable, Equatable, Identifiable, Sendable {
 
     var sourceLabel: String { source == "tcgplayer" ? "TCGplayer" : "Cardmarket" }
 
+    /// "Listings from $150, any condition": TCGplayer's cheapest listing, which
+    /// is often a played or damaged copy, so it's never the headline price.
+    var listingsFromLabel: String? {
+        guard let lowPrice, lowPrice > 0 else { return nil }
+        return "Listings from \(Money.format(lowPrice, currency: currency)), any condition"
+    }
+
     /// "holofoil" -> "Holofoil", "reverse-holofoil" -> "Reverse holofoil".
     var variantLabel: String {
         let spaced = variant.replacingOccurrences(of: "-", with: " ")
