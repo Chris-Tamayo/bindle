@@ -4,6 +4,7 @@ import SwiftUI
 struct CardPickerSheet: View {
     /// Cards already on the page, marked so duplicates are a choice, not an accident.
     var cardsOnPage: Set<String> = []
+    var title = "Add card"
     let onPick: (CardRef) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -25,7 +26,7 @@ struct CardPickerSheet: View {
                 }
             }
             .background(BindleColor.background)
-            .navigationTitle("Add card")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -283,7 +283,7 @@ extension PageEditor {
     private func picker(for target: PickerTarget, grid: PageGrid) -> some View {
         switch target {
         case .replace(let index):
-            CardPickerSheet(cardsOnPage: Set(grid.cards.map(\.id))) { card in
+            CardPickerSheet(cardsOnPage: Set(grid.cards.map(\.id)), title: "Replace card") { card in
                 update { $0.setCard(card, at: index) }
             }
         case .add(let start, let source):
