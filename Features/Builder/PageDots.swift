@@ -24,7 +24,7 @@ struct PageDots: View {
             }
             if count > window.upperBound {
                 Text("+\(count - window.upperBound)")
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundStyle(BindleColor.secondaryInk)
             }
         }

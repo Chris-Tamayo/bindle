@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  SET_LIST_QUERY, ingestBatch, ingestPriceBatch, mapLimit, parseCardPrices, parseCardVariants, parseSetList, toSetPayload,
+  SET_LIST_QUERY, ingestBatch, ingestPriceBatch, mapLimit, parseCardPrices, parseCardVariants, parseTcgplayerIds, parseSetList, toSetPayload,
   type Fetch, type PricePayload, type SetPayload,
 } from "../supabase/functions/_shared/tcgdex.ts";
 
@@ -174,6 +174,14 @@ test("parseCardVariants names printings from variants_detailed", () => {
   assert.deepEqual(parseCardVariants(fixture("SV2a-001")), ["normal", "reverse-masterball", "reverse-pokeball"]);
 });
 
+test("parseTcgplayerIds links each printing to its TCGplayer product", () => {
+  const ids = parseTcgplayerIds(fixture("sv03.5-001"));
+  assert.equal(ids.normal, 502552);
+  assert.equal(parseCardPrices(fixture("sv03.5-001"))!.tcgplayerIds?.normal, 502552);
+  assert.deepEqual(parseTcgplayerIds({ id: "x" }), {});
+  assert.equal(parseCardPrices(enteiCard)!.tcgplayerIds, undefined);
+});
+
 test("parseCardVariants falls back to the variants flags", () => {
   assert.deepEqual(
     parseCardVariants({ variants: { normal: true, reverse: true, holo: false, firstEdition: true, wPromo: true } }),
@@ -208,4 +216,20 @@ test("TCG Pocket sets are never ingested", async () => {
   const result = await ingestBatch({ language: "en", recent: 1, fetchImpl, writeSet: async (p) => { written.push(p.set.id); return p.cards.length; } });
   assert.equal(result.totalSets, 1);
   assert.deepEqual(written, ["neo3"], "the daily job's newest set is the newest physical set");
+});
+
+test("ingestPriceBatch with stopAtEnd does nothing past the last set", async () => {
+  const fetchImpl = fakeFetch({
+    [`/en/sets${SET_LIST_QUERY}`]: [{ id: "neo3", name: "Neo Revelation" }],
+    "/en/sets/neo3": neo3,
+    "/en/cards/neo3-6": enteiCard,
+  });
+  let writes = 0;
+  const writePrices = async (payload: PricePayload) => { writes++; return payload.cards.length; };
+  const past = await ingestPriceBatch({ language: "en", offset: 3, limit: 3, stopAtEnd: true, fetchImpl, writePrices });
+  assert.deepEqual(past.processed, [], "slot past the end is a no-op, not a wrap-around");
+  assert.equal(past.nextOffset, null);
+  assert.equal(writes, 0);
+  const first = await ingestPriceBatch({ language: "en", offset: 0, limit: 3, stopAtEnd: true, fetchImpl, writePrices });
+  assert.deepEqual(first.processed, [{ set: "neo3", cards: 1 }]);
 });

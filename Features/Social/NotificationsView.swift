@@ -24,7 +24,7 @@ struct NotificationsView: View {
                 ForEach(items) { item in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.text)
-                            .font(BindleFont.body.weight(item.isUnread ? .semibold : .regular))
+                            .font(BindleFont.body(item.isUnread ? .semibold : .regular))
                             .foregroundStyle(BindleColor.ink)
                         Text(item.updatedAt.formatted(.relative(presentation: .named)))
                             .font(BindleFont.meta)
@@ -99,7 +99,7 @@ struct LeaderboardView: View {
                 .foregroundStyle(BindleColor.secondaryInk)
                 .frame(minWidth: 28, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                Text("@\(entry.username)").font(BindleFont.body.weight(.semibold)).foregroundStyle(BindleColor.ink)
+                Text("@\(entry.username)").font(BindleFont.body(.semibold)).foregroundStyle(BindleColor.ink)
                 Text("\(entry.saves) saves · \(entry.likes) likes\(entry.bestPageTitle.map { " · \($0)" } ?? "")")
                     .font(BindleFont.meta.monospacedDigit())
                     .foregroundStyle(BindleColor.secondaryInk)

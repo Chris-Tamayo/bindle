@@ -102,7 +102,7 @@ struct PageSocialActions: View {
     private var copyPill: some View {
         Button { request(.save) } label: {
             Text(isOwnPage ? "Duplicate" : "Copy to my binder")
-                .font(.footnote.weight(.semibold))
+                .font(.inter(.footnote, .semibold))
                 .fixedSize()
                 .foregroundStyle(BindleColor.background)
                 .padding(.horizontal, 14)
@@ -144,7 +144,7 @@ struct PageSocialActions: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: symbol).font(.title3)
-                Text(Self.compact(count)).font(BindleFont.meta.weight(.medium).monospacedDigit())
+                Text(Self.compact(count)).font(BindleFont.meta(.medium).monospacedDigit())
             }
             .padding(.horizontal, 10)
             .frame(minHeight: BindleMetrics.minTapTarget)

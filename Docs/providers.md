@@ -35,16 +35,17 @@ provider's current documentation and filled in before launch.
 | Fallback if tcgcsv goes away | TCGplayer's own API is closed to new developers ("We are no longer granting new API access", docs.tcgplayer.com, checked 2026-12-10). Paid resellers of TCGplayer data: Pokemon Price Tracker ($9.99/mo includes Japanese data and images; commercial-use licence only on the $99/mo Business plan), Scrydex (paid). Switching means replacing `_shared/tcgplayer.ts` fetching/parsing only; DB functions and the app stay |
 | Price history | Daily archive since 2024-02-08: `https://tcgcsv.com/archive/tcgplayer/prices-YYYY-MM-DD.ppmd.7z` (7z; `{date}/{category}/{group}/prices`). `scripts/backfill-price-history.py` loads the 1st of each month (free plan; `--every 7` on Pro) into `price_history` through `import_price_history`, matched by `provider_ids.tcgplayer`. History rows never change `latest_prices` |
 | Japanese prices | Every Japanese group's `/prices` nightly, 07:00-08:55 UTC in 24 slots of 25 groups (`ingest-tcgplayer?prices=1`) |
-| Matching (English images) | A group's products are matched to our cards by printed number and name; a group only fills a set where most of its products line up, so a shared name + number never pulls an image from the wrong set. The same pass records `provider_ids.tcgplayer` on every matched English card (for price history), keeping its TCGdex image |
+| Matching (English images) | A group's products are matched to our cards by printed number and name; a group only fills a set where most of its products line up, so a shared name + number never pulls an image from the wrong set. The same pass records `provider_ids.tcgplayer` on every matched English card (for price history), keeping its TCGdex image. TCGdex's own link wins when present: the price job stores `variants_detailed[].thirdParty.tcgplayer` per printing (`provider_ids.tcgplayer_printings`), which also covers reprint sets like 30th Classic Collection where TCGplayer uses the original numbers |
 
 ## Prices — TCGdex embedded snapshot (MVP)
 
 TCGplayer USD and Cardmarket EUR values inside TCGdex card responses.
 USD by default, EUR only as a labeled fallback, never mixed in one total.
 Only single-card responses carry prices, so the job fetches each card of a
-set (6 in parallel): the newest 3 sets per language daily plus a rotating
-slice of 3 older sets, so every set refreshes every few weeks. Every refresh
-is kept in `price_snapshots` with source and timestamp.
+set (6 in parallel). Every English set refreshes every night: the job runs
+every 5 minutes from 07:00 to 13:55 UTC, 3 sets per run (84 runs, room for
+252 sets). Every refresh is kept in `price_snapshots` with source and
+timestamp, which builds a daily price history.
 Paid aggregator (JustTCG, Pokemon Price Tracker) only if history,
 per-condition or graded prices are needed later.
 

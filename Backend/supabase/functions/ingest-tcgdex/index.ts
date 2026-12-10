@@ -4,6 +4,7 @@
 //   POST /functions/v1/ingest-tcgdex?lang=en&recent=3            daily: newest 3 sets
 //   POST ...?lang=en&prices=1&recent=3                           prices of the newest 3 sets
 //   POST ...?lang=en&prices=1&rotate=3                           prices of a different 3 sets each day
+//   POST ...?lang=en&prices=1&slot=7&limit=3                     nightly: sets 21-23; past the end does nothing
 //
 // Japanese cards come from TCGplayer (ingest-tcgplayer), not TCGdex.
 // Callers send the INGEST_TOKEN function secret as a bearer token. The
@@ -27,12 +28,17 @@ Deno.serve(async (req: Request) => {
     const fetchImpl = (url: string) => fetch(url);
     if (params.get("prices") === "1") {
       const rotate = num("rotate");
+      // Slot 0 is valid, so not intParam (which treats 0 as missing).
+      const slotValue = Number(params.get("slot"));
+      const slot = params.has("slot") && Number.isFinite(slotValue) && slotValue >= 0 ? Math.trunc(slotValue) : undefined;
+      const limit = num("limit");
       const today = Math.floor(Date.now() / 86_400_000);
       return json(await ingestPriceBatch({
         language,
-        offset: rotate ? today * rotate : num("offset"),
-        limit: rotate ?? num("limit"),
+        offset: rotate ? today * rotate : slot !== undefined ? slot * (limit ?? 3) : num("offset"),
+        limit: rotate ?? limit,
         recent: num("recent"),
+        stopAtEnd: slot !== undefined,
         fetchImpl,
         writePrices,
       }));

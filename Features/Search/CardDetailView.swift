@@ -78,18 +78,18 @@ struct CardDetailView: View {
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(card.name)
-                .font(.title2.weight(.bold))
+                .font(.inter(.title2, .bold))
                 .foregroundStyle(BindleColor.ink)
                 .accessibilityAddTraits(.isHeader)
             Text("\(card.setName) · \(card.number) · \(card.language == .en ? "English" : "Japanese")")
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundStyle(BindleColor.secondaryInk)
             if rarity != nil || binderCount > 0 {
                 (Text(rarity.map { "\($0)\(binderCount > 0 ? " · " : "")" } ?? "")
                     .foregroundStyle(BindleColor.secondaryInk)
                  + Text(binderCount > 0 ? "In \(binderCount) of your binders" : "")
                     .foregroundStyle(BindleColor.ink)
-                    .fontWeight(.semibold))
+                    .font(BindleFont.meta(.semibold)))
                     .font(BindleFont.meta)
                     .accessibilityIdentifier("cardDetail.binders")
             }
@@ -110,11 +110,11 @@ struct CardDetailView: View {
                 HStack(alignment: .lastTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Market price")
-                            .font(.caption)
+                            .font(.inter(.caption))
                             .foregroundStyle(BindleColor.secondaryInk)
                         if let price = prices.price(for: card) {
                             Text(Money.format(price.marketPrice, currency: price.currency))
-                                .font(.title2.weight(.semibold).monospacedDigit())
+                                .font(.inter(.title2, .semibold).monospacedDigit())
                                 .foregroundStyle(BindleColor.ink)
                                 .accessibilityIdentifier("cardDetail.price")
                         } else {
@@ -126,7 +126,7 @@ struct CardDetailView: View {
                     }
                     Spacer()
                     Text(showPriceDetails ? "Hide details" : "Details")
-                        .font(BindleFont.meta.weight(.medium))
+                        .font(BindleFont.meta(.medium))
                         .foregroundStyle(BindleColor.accent)
                 }
                 .padding(.vertical, 10)
@@ -148,7 +148,7 @@ struct CardDetailView: View {
                 if let onAdd { onAdd() } else { isAddingToPage = true }
             } label: {
                 Label("Add to page", systemImage: "plus")
-                    .font(.body.weight(.semibold))
+                    .font(.inter(.body, .semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .foregroundStyle(BindleColor.background)
                     .background(Capsule().fill(BindleColor.accent))
