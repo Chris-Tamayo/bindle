@@ -130,7 +130,8 @@ extension FixtureCardCatalog {
 /// Delays every search, so UI tests can see loading states (`-slow-catalog`).
 struct SlowCardCatalog: CardCatalog {
     let base: any CardCatalog
-    var delay: Duration = .seconds(3)
+    /// Long enough that the loading state outlasts launch and the tab switch.
+    var delay: Duration = .seconds(6)
 
     func search(_ request: CardSearchRequest) async throws -> [CardRef] {
         try await Task.sleep(for: delay)
