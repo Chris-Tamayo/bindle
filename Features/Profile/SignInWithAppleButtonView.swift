@@ -41,7 +41,10 @@ struct SignInWithAppleButtonView: View {
         do {
             authorization = try await request.run(nonceHash: AppleNonce.sha256(rawNonce))
         } catch {
-            if (error as? ASAuthorizationError)?.code != .canceled {
+            // Closing Apple's sheet, or its "Sign in to your Apple Account"
+            // prompt (which reports .unknown), is the person backing out.
+            let code = (error as? ASAuthorizationError)?.code
+            if code != .canceled && code != .unknown {
                 errorText = "Sign in with Apple didn't finish. Try again."
             }
             return
