@@ -43,17 +43,17 @@ struct OnboardingView: View {
     private var welcome: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.lg) {
             Text(AppBrand.name)
-                .font(BindleFont.meta.weight(.semibold))
+                .font(BindleFont.meta(.semibold))
                 .foregroundStyle(BindleColor.secondaryInk)
             Text(AppBrand.valueProposition)
-                .font(.largeTitle.weight(.bold))
+                .font(.inter(.largeTitle, .bold))
                 .foregroundStyle(BindleColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             ExamplePage()
             Button { step = 1 } label: {
                 Text("Continue as guest")
-                    .font(.headline)
+                    .font(.inter(.headline))
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(PrimaryCapsuleStyle())
@@ -70,7 +70,7 @@ struct OnboardingView: View {
     private var preferences: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.lg) {
             Text("What do you collect?")
-                .font(.title.weight(.bold))
+                .font(.inter(.title, .bold))
                 .foregroundStyle(BindleColor.ink)
                 .accessibilityAddTraits(.isHeader)
             Text("Optional. This only sets your starting filters; change them any time.")
@@ -78,7 +78,7 @@ struct OnboardingView: View {
                 .foregroundStyle(BindleColor.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-                Text("Card language").font(BindleFont.meta.weight(.semibold)).foregroundStyle(BindleColor.ink)
+                Text("Card language").font(BindleFont.meta(.semibold)).foregroundStyle(BindleColor.ink)
                 Picker("Card language", selection: $languageFocus) {
                     ForEach(LanguageFocus.allCases) { Text($0.title).tag($0) }
                 }
@@ -86,14 +86,14 @@ struct OnboardingView: View {
                 .accessibilityIdentifier("onboarding.language")
             }
             VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-                Text("Interests").font(BindleFont.meta.weight(.semibold)).foregroundStyle(BindleColor.ink)
+                Text("Interests").font(BindleFont.meta(.semibold)).foregroundStyle(BindleColor.ink)
                 ChipFlow(items: CollectingPreferences.interestChoices, selected: $interests)
             }
             Button {
                 storedInterests = CollectingPreferences.encode(interests)
                 step = 2
             } label: {
-                Text("Continue").font(.headline).frame(maxWidth: .infinity, minHeight: 52)
+                Text("Continue").font(.inter(.headline)).frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(PrimaryCapsuleStyle())
             .accessibilityIdentifier("onboarding.next")
@@ -105,7 +105,7 @@ struct OnboardingView: View {
     private var startingActions: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.md) {
             Text("Where do you want to start?")
-                .font(.title.weight(.bold))
+                .font(.inter(.title, .bold))
                 .foregroundStyle(BindleColor.ink)
                 .accessibilityAddTraits(.isHeader)
             start("Build a page", detail: "Plan a binder page and mark what you own", image: "square.grid.3x3", tab: .binders)
@@ -123,7 +123,7 @@ struct OnboardingView: View {
                     .frame(width: 32)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.headline).foregroundStyle(BindleColor.ink)
+                    Text(title).font(.inter(.headline)).foregroundStyle(BindleColor.ink)
                     Text(detail).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
                 }
                 Spacer(minLength: 0)
@@ -186,7 +186,7 @@ private struct ChipFlow: View {
                     if isOn { selected.remove(item) } else { selected.insert(item) }
                 } label: {
                     Text(item)
-                        .font(.subheadline.weight(.medium))
+                        .font(.inter(.subheadline, .medium))
                         .foregroundStyle(isOn ? BindleColor.background : BindleColor.ink)
                         .padding(.horizontal, 14)
                         .frame(minHeight: BindleMetrics.minTapTarget)

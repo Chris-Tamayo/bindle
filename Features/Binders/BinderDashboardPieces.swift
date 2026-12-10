@@ -23,7 +23,7 @@ struct SectionTitle: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .font(.headline)
+                .font(.inter(.headline))
                 .foregroundStyle(BindleColor.ink)
                 .accessibilityAddTraits(.isHeader)
             if let detail {
@@ -55,11 +55,11 @@ struct BinderPageTile: View {
                     }
                 }
             Text(page.title)
-                .font(.caption.weight(.semibold))
+                .font(.inter(.caption, .semibold))
                 .foregroundStyle(BindleColor.ink)
                 .lineLimit(1)
             Text("\(progress.owned)/\(progress.capacity)")
-                .font(.caption2.monospacedDigit())
+                .font(.inter(.caption2).monospacedDigit())
                 .foregroundStyle(BindleColor.secondaryInk)
         }
         .accessibilityElement(children: .ignore)
@@ -81,7 +81,7 @@ struct AddPageTile: View {
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
             Text("Add page")
-                .font(.caption.weight(.semibold))
+                .font(.inter(.caption, .semibold))
                 .foregroundStyle(BindleColor.secondaryInk)
         }
         .accessibilityElement(children: .ignore)
@@ -100,11 +100,11 @@ struct CompleteSetRow: View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
             AdaptiveStack(spacing: BindleSpacing.xxs) {
                 Text("\(set.name) · \(set.language.shortLabel)")
-                    .font(BindleFont.body.weight(.semibold))
+                    .font(BindleFont.body(.semibold))
                     .foregroundStyle(BindleColor.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(set.tier)
-                    .font(BindleFont.meta.weight(.semibold))
+                    .font(BindleFont.meta(.semibold))
                     .foregroundStyle(BindleColor.secondaryInk)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
@@ -146,7 +146,7 @@ struct MissingCardRow: View {
                     CardThumbnail(card: entry.card).frame(width: 40)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(entry.card.name)
-                            .font(BindleFont.body.weight(.semibold))
+                            .font(BindleFont.body(.semibold))
                             .foregroundStyle(BindleColor.ink)
                         Text("\(entry.card.subtitle) · \(entry.pageTitle ?? "")")
                             .font(BindleFont.meta)
@@ -163,7 +163,7 @@ struct MissingCardRow: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("binder.missing.\(entry.card.name)")
             Button("Buy", action: buy)
-                .font(BindleFont.meta.weight(.semibold))
+                .font(BindleFont.meta(.semibold))
                 .padding(.horizontal, 12)
                 .frame(minHeight: BindleMetrics.minTapTarget)
                 .background(Capsule().strokeBorder(BindleColor.hairline).frame(height: 30))

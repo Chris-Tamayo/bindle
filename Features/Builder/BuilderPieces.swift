@@ -11,7 +11,7 @@ struct BuilderProgress: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(progress.pageLabel)
-                    .font(BindleFont.meta.weight(.semibold))
+                    .font(BindleFont.meta(.semibold))
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityIdentifier("builder.progress")
                 Spacer()
@@ -55,7 +55,7 @@ struct MoveBanner: View {
                 .foregroundStyle(BindleColor.ink)
             Spacer()
             Button("Done", action: done)
-                .font(BindleFont.meta.weight(.semibold))
+                .font(BindleFont.meta(.semibold))
                 .frame(minHeight: BindleMetrics.minTapTarget)
         }
         .padding(.horizontal, BindleSpacing.sm)
@@ -74,7 +74,7 @@ struct BlankPageStart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
             Text("Start this page")
-                .font(BindleFont.meta.weight(.semibold))
+                .font(BindleFont.meta(.semibold))
                 .foregroundStyle(BindleColor.secondaryInk)
                 .accessibilityAddTraits(.isHeader)
             action("Search cards", detail: "Add from every card, as wanted", image: "magnifyingglass", id: "blank.search") {
@@ -100,7 +100,7 @@ struct BlankPageStart: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline, .semibold))
                         .foregroundStyle(BindleColor.ink)
                     Text(detail)
                         .font(BindleFont.meta)
@@ -150,7 +150,7 @@ struct BuilderBar: View {
             Spacer(minLength: BindleSpacing.xs)
             Button(action: addCard) {
                 Label("Add cards", systemImage: "plus")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline, .semibold))
                     .fixedSize()
                     .foregroundStyle(BindleColor.background)
                     .padding(.horizontal, 18)
@@ -177,7 +177,7 @@ struct BuilderBar: View {
             ForEach(PageLayout.allCases) { option in
                 Button { changeLayout(option) } label: {
                     Text("\(option.capacity)")
-                        .font(.footnote.weight(.semibold).monospacedDigit())
+                        .font(.inter(.footnote, .semibold).monospacedDigit())
                         .foregroundStyle(layout == option ? BindleColor.ink : BindleColor.secondaryInk)
                         .frame(width: 44, height: 44)
                         .background(Capsule().fill(layout == option ? BindleColor.ink.opacity(0.07) : .clear).frame(height: 40))

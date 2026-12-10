@@ -188,6 +188,12 @@ applied in code plus anything decided during implementation.
 - Short action spinners (saving to a binder) and the moderation tools keep a spinner.
 - UI tests can pass `-slow-catalog` to delay card search by three seconds and see the skeleton.
 
+## Inter instead of SF Pro (2026-12-10)
+
+- Chris asked for "Inter, Roboto, Arial, sans-serif". On iOS a CSS fallback stack doesn't apply, so the app bundles Inter (SIL Open Font License, `Resources/Fonts/Inter-OFL.txt`): Regular, Medium, SemiBold and Bold. Roboto and Arial aren't needed; if Inter ever fails to load, iOS falls back to SF Pro at the same size.
+- Every text style keeps Dynamic Type (`Font.custom(_:size:relativeTo:)` at Apple's default sizes). Weights go through `BindleFont.body(_:)` / `meta(_:)` / `Font.inter(_:_:)`, which pick the matching bundled face. Navigation and tab bar titles use Inter too. SF Symbols icons keep the system font.
+- Prices keep tabular numbers (`monospacedDigit()`, Inter's tnum feature).
+
 ## Open (owner)
 
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.

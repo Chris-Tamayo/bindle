@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import Bindle
 
@@ -35,5 +36,16 @@ final class DesignTokenTests: XCTestCase {
 
     func testFiveTabsInOrder() {
         XCTAssertEqual(AppTab.allCases.map(\.title), ["Discover", "Search", "Binders", "Wishlist", "Profile"])
+    }
+
+    /// Inter ships in the app and every face the type scale uses loads.
+    func testInterFacesAreBundled() {
+        for name in [InterFace.regular, InterFace.medium, InterFace.semibold, InterFace.bold] {
+            XCTAssertNotNil(UIFont(name: name, size: 15), "\(name) is registered")
+        }
+        XCTAssertEqual(InterFace.name(for: .semibold), "Inter-SemiBold")
+        XCTAssertEqual(InterFace.name(for: .light), "Inter-Regular", "lighter weights use Regular")
+        XCTAssertEqual(InterFace.name(for: .black), "Inter-Bold")
+        XCTAssertEqual(InterFace.size(for: .subheadline), 15)
     }
 }

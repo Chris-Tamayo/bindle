@@ -98,7 +98,7 @@ struct DiscoverSearchView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("@\(creator.username)")
-                        .font(BindleFont.body.weight(.semibold))
+                        .font(BindleFont.body(.semibold))
                         .foregroundStyle(BindleColor.ink)
                     Text("\(creator.pageCount) page\(creator.pageCount == 1 ? "" : "s") · \(creator.savesReceived) saves")
                         .font(BindleFont.meta)

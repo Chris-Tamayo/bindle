@@ -187,7 +187,7 @@ struct BinderDetailView: View {
         } else if !readOnly {
             Button { isStartingSet = true } label: {
                 Label("Start a master set from this binder", systemImage: "square.stack.3d.up")
-                    .font(BindleFont.meta.weight(.semibold))
+                    .font(BindleFont.meta(.semibold))
                     .frame(minHeight: BindleMetrics.minTapTarget)
             }
             .accessibilityIdentifier("binder.startMasterSet")
@@ -212,7 +212,7 @@ struct BinderDetailView: View {
                 if missingOrder == .set {
                     ForEach(Wishlist.groups(entries, by: .set, sort: .set, prices: prices.prices)) { group in
                         Text(group.title)
-                            .font(BindleFont.meta.weight(.semibold))
+                            .font(BindleFont.meta(.semibold))
                             .foregroundStyle(BindleColor.secondaryInk)
                             .padding(.top, BindleSpacing.xs)
                         ForEach(group.entries) { missingRow($0, byID: byID) }

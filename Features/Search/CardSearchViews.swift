@@ -73,7 +73,7 @@ struct CardResultRow: View {
     @ViewBuilder private var badgeView: some View {
         if let badge {
             Text(badge)
-                .font(.caption2.weight(.semibold))
+                .font(.inter(.caption2, .semibold))
                 .foregroundStyle(BindleColor.secondaryInk)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
@@ -253,7 +253,7 @@ struct CardGridCell: View {
                     }
                 }
             Text(card.name)
-                .font(.caption.weight(.semibold))
+                .font(.inter(.caption, .semibold))
                 .foregroundStyle(BindleColor.ink)
                 .lineLimit(1)
             HStack(spacing: BindleSpacing.xxs) {
@@ -269,7 +269,7 @@ struct CardGridCell: View {
                         .fixedSize()
                 }
             }
-            .font(.caption2)
+            .font(.inter(.caption2))
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
