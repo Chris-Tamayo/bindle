@@ -42,21 +42,12 @@ enum InterFace {
 
     /// Apple's default (Large) point size for each text style; `relativeTo`
     /// scales it with Dynamic Type.
-    static func size(for style: Font.TextStyle) -> CGFloat {
-        switch style {
-        case .largeTitle: 34
-        case .title: 28
-        case .title2: 22
-        case .title3: 20
-        case .headline, .body: 17
-        case .callout: 16
-        case .subheadline: 15
-        case .footnote: 13
-        case .caption: 12
-        case .caption2: 11
-        @unknown default: 17
-        }
-    }
+    static func size(for style: Font.TextStyle) -> CGFloat { sizes[style] ?? 17 }
+
+    private static let sizes: [Font.TextStyle: CGFloat] = [
+        .largeTitle: 34, .title: 28, .title2: 22, .title3: 20, .headline: 17, .body: 17,
+        .callout: 16, .subheadline: 15, .footnote: 13, .caption: 12, .caption2: 11,
+    ]
 
     /// UIKit font for bars, scaled for the current text size.
     static func uiFont(_ style: UIFont.TextStyle, size: CGFloat, weight: Font.Weight) -> UIFont {
