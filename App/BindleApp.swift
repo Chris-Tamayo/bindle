@@ -15,6 +15,7 @@ struct BindleApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        InterFace.applyToBars()
         // Card thumbnails are cached on disk so grids stay fast and work offline (PRD Q30).
         URLCache.shared = URLCache(memoryCapacity: 32 * 1024 * 1024, diskCapacity: 256 * 1024 * 1024)
         let uiTesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
@@ -46,6 +47,8 @@ struct BindleApp: App {
         WindowGroup {
             // Environment values flow down, so the sync modifier sits inside them.
             RootView()
+                // Inter for any text without its own font (list rows, alerts' fields, menus).
+                .font(.inter(.body))
                 .syncsWhileSignedIn()
                 .environment(\.appConfiguration, configuration)
                 .environment(\.cardCatalog, configuration.makeCardCatalog(isUITesting: isUITesting))

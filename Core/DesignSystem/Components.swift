@@ -7,7 +7,7 @@ struct PillButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(BindleFont.body.weight(.semibold))
+            .font(BindleFont.body(.semibold))
             .padding(.horizontal, BindleSpacing.sm)
             .frame(minHeight: BindleMetrics.minTapTarget)
             .foregroundStyle(kind == .primary ? BindleColor.background : BindleColor.ink)

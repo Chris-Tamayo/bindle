@@ -73,7 +73,7 @@ struct RecommendedStrip: View {
             if !suggestions.isEmpty {
                 VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
                     Text("Recommended for this page")
-                        .font(BindleFont.meta.weight(.semibold))
+                        .font(BindleFont.meta(.semibold))
                         .foregroundStyle(BindleColor.secondaryInk)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.horizontal, BindleSpacing.md)
@@ -120,7 +120,7 @@ struct RecommendedStrip: View {
                     .overlay(alignment: .topTrailing) {
                         if let picked {
                             Text("\(picked)")
-                                .font(.caption2.weight(.bold).monospacedDigit())
+                                .font(.inter(.caption2, .bold).monospacedDigit())
                                 .foregroundStyle(BindleColor.background)
                                 .frame(width: 20, height: 20)
                                 .background(Circle().fill(BindleColor.accent))
@@ -128,7 +128,7 @@ struct RecommendedStrip: View {
                         }
                     }
                 Text(suggestion.reason)
-                    .font(.caption2)
+                    .font(.inter(.caption2))
                     .foregroundStyle(BindleColor.secondaryInk)
                     .lineLimit(2)
                     .frame(width: 72, alignment: .leading)

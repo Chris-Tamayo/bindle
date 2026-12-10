@@ -8,7 +8,7 @@ struct PublicPageCell: View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
             PagePreview(grid: page.grid)
             Text(page.title)
-                .font(BindleFont.body.weight(.semibold))
+                .font(BindleFont.body(.semibold))
                 .foregroundStyle(BindleColor.ink)
                 .lineLimit(1)
             Text("\(page.creatorLabel) · \(page.saveCount) save\(page.saveCount == 1 ? "" : "s")")
