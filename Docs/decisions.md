@@ -196,6 +196,11 @@ applied in code plus anything decided during implementation.
 - A master set binder shows progress at its tier with cost to complete, plus each lower tier's progress on its own line. Standard counts a card owned when any of its printings is owned.
 - Japanese cards will come from TCGplayer (catalog thread); their printings can be filled from TCGplayer's printings later. Until then, Japanese sets offer Standard only.
 
+## 2026-12-10: Whole app follows the phone's light/dark mode
+
+- Owner: "follow phones dark mode setting across whole app". Discover was forced dark (PRD: feed dark-first); it now follows the system like every other screen, and its tab bar is no longer forced dark. Every color token already has a light and dark value with WCAG AA contrast (DesignTokenTests).
+- UI tests can pass `-dark` (only with `-ui-testing`) to run the accessibility audit on every tab in dark mode.
+
 ## Open (owner)
 
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.

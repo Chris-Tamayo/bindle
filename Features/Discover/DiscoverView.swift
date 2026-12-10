@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Discover tab: a vertical, full-screen, swipeable feed of public pages
-/// (PRD: Shuffle feed, Per-screen design). Dark-first so card art pops.
+/// (PRD: Shuffle feed, Per-screen design). Follows the phone's light or dark
+/// mode like the rest of the app (owner, 2026-12-10).
 struct DiscoverView: View {
     @Environment(\.discovery) private var discovery
     @Environment(\.analytics) private var analytics
@@ -25,15 +26,10 @@ struct DiscoverView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
-            // Dark-first feed so card art pops (redesign); pushed screens follow the system.
-            .environment(\.colorScheme, .dark)
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .navigationDestination(for: DiscoverSearchRoute.self) { _ in DiscoverSearchView() }
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
         }
-        // Dark tab bar only over the feed itself; pushed screens get the normal one back.
-        .toolbarColorScheme(path.isEmpty ? .dark : nil, for: .tabBar)
-        .toolbarBackground(path.isEmpty ? .visible : .automatic, for: .tabBar)
         .onAppear {
             if model == nil { model = FeedModel(discovery: discovery) }
             analytics.track(.feedViewed)
