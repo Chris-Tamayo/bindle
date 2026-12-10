@@ -43,7 +43,19 @@ test("cleanCardName strips the number suffix only", () => {
   assert.equal(cleanCardName("Porygon-Z", "1"), "Porygon-Z");
   assert.deepEqual(splitCardName("Watchog - 071/086 (Poke Ball Pattern)", "071/086"), { name: "Watchog (Poke Ball Pattern)", variant: "Poke Ball Pattern" });
   assert.deepEqual(splitCardName("Blissey (Mirror Holofoil)", "011/050"), { name: "Blissey (Mirror Holofoil)", variant: "Mirror Holofoil" });
+  assert.equal(cleanCardName("Mega Heatran ex - 165/M-P (GYM)", "165"), "Mega Heatran ex (GYM)");
   assert.deepEqual(splitCardName("Professor's Research (Professor Sada)", "240/198"), { name: "Professor's Research (Professor Sada)" });
+});
+
+test("a printing without a picture borrows the plain printing's", () => {
+  const products = parseProducts({ results: [
+    { productId: 1, name: "Farfetch'd - 083/165", imageCount: 1, extendedData: [number("083/165")] },
+    { productId: 2, name: "Farfetch'd - 083/165 (Poke Ball Pattern)", imageCount: 0, extendedData: [number("083/165")] },
+    { productId: 3, name: "Cascoon (Mirror Holofoil)", imageCount: 0, extendedData: [number("010/165")] },
+  ] });
+  const cards = toJapaneseSetPayload({ groupId: 9, name: "SV2a: Pokemon Card 151" }, products).cards;
+  assert.equal(cards[1].image, "https://tcgplayer-cdn.tcgplayer.com/product/1");
+  assert.equal(cards[2].image, undefined, "nothing to borrow");
 });
 
 test("products without a TCGplayer picture get no image, and rarity None is dropped", () => {
@@ -135,4 +147,20 @@ test("processGroups walks groups oldest first and isolates failures", async () =
   const rotated = await processGroups({ language: "ja", offset: 7, limit: 1, wrapOffset: true, fetchImpl, write, delayMs: 0 });
   assert.equal(rotated.processed[0].group, 2, "offset 7 wraps to index 1 of [1, 2, 3]");
   assert.equal(rotated.nextOffset, null);
+});
+
+test("pricesOnly fetches only /prices", async () => {
+  const requested: string[] = [];
+  const fetchImpl = fakeFetch({
+    "/85/groups": { results: [{ groupId: 3, name: "M7: Aura Seeker", publishedOn: "2026-11-28T00:00:00" }] },
+    "/85/3/prices": { results: [{ productId: 735176, subTypeName: "Normal", marketPrice: 0.18 }] },
+  }, requested);
+  const seen: [number, number][] = [];
+  const result = await processGroups({
+    language: "ja", offset: 0, limit: 25, pricesOnly: true, fetchImpl, delayMs: 0,
+    write: async (_g, products, prices) => { seen.push([products.length, prices.length]); return prices.length; },
+  });
+  assert.deepEqual(result.processed, [{ group: 3, name: "M7: Aura Seeker", cards: 1 }]);
+  assert.deepEqual(seen, [[0, 1]]);
+  assert.ok(!requested.some((u) => u.endsWith("/products")));
 });
