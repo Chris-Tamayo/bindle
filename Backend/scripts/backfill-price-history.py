@@ -32,7 +32,7 @@ import urllib.request
 ARCHIVE = "https://tcgcsv.com/archive/tcgplayer/prices-{date}.ppmd.7z"
 CATEGORIES = ("3", "85")
 USER_AGENT = "BindleCatalog/1.0 (Pokemon binder app; price history backfill)"
-CHUNK = 15000
+CHUNK = 5000  # bigger batches hit the statement timeout once price_history is large
 
 
 def money(value):
