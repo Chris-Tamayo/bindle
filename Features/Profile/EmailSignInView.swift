@@ -17,11 +17,15 @@ struct EmailSignInView: View {
                 Button {
                     isExpanded = true
                 } label: {
-                    Label("Sign in with email", systemImage: "envelope")
-                        .font(BindleFont.body(.medium))
-                        .foregroundStyle(BindleColor.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, minHeight: 50)
+                    HStack(spacing: BindleSpacing.xs) {
+                        Image(systemName: "envelope")
+                            .accessibilityHidden(true)
+                        Text("Sign in with email")
+                            .font(BindleFont.body(.medium))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundStyle(BindleColor.ink)
+                    .frame(maxWidth: .infinity, minHeight: 50)
                         .overlay(Capsule().strokeBorder(BindleColor.secondaryInk.opacity(0.5)))
                 }
                 .buttonStyle(.plain)
