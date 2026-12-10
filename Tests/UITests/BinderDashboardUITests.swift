@@ -44,6 +44,44 @@ final class BinderDashboardUITests: XCTestCase {
         XCTAssertTrue(app.buttons["page.Page 2"].waitForExistence(timeout: 5))
     }
 
+    /// PRD v1.4 B: a Master set lays out every pack printing and shows
+    /// Standard progress separately.
+    @MainActor
+    func testStartMasterTierSet() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+
+        app.tabBars.buttons["Binders"].tap()
+        app.buttons["binders.new"].tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("Kanto")
+        app.alerts.buttons["Create"].tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        let start = app.buttons["binder.startMasterSet"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        let set = app.buttons["masterSet.set.151"]
+        XCTAssertTrue(set.waitForExistence(timeout: 5))
+        set.tap()
+
+        let master = app.buttons["Master · 14"]
+        XCTAssertTrue(master.waitForExistence(timeout: 5), "tiers show how many cards each lays out")
+        XCTAssertTrue(app.buttons["Grand Master · 16"].exists)
+        master.tap()
+        XCTAssertEqual(app.staticTexts["masterSet.count"].label,
+                       "14 cards on 2 pages, in set order. Every card starts as wanted.")
+        app.buttons["masterSet.create"].tap()
+
+        let progress = app.staticTexts["masterSet.progress"]
+        for _ in 0..<3 where !progress.exists { app.swipeUp() }
+        XCTAssertTrue(progress.waitForExistence(timeout: 5))
+        XCTAssertEqual(progress.label, "0 of 14 · 0%")
+        XCTAssertEqual(app.staticTexts["masterSet.progress.standard"].label, "Standard: 0 of 8 · 0%")
+    }
+
     /// Works with both the single and the multi-select card picker.
     @MainActor
     private static func pickEntei(in app: XCUIApplication) -> Bool {

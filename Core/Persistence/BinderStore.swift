@@ -52,22 +52,29 @@ struct BinderStore {
     /// A master set: one binder, pages in set order, every card wanted
     /// (PRD: Master sets). Japanese sets are their own sets, never translations.
     @discardableResult
-    func createCompleteSet(_ set: CardSetSummary, cards: [CardRef], layout: PageLayout = .pocket9) -> Binder {
-        let binder = createBinder(title: "\(set.name) master set", layout: layout)
-        addCompleteSet(set, cards: cards, to: binder, layout: layout)
+    func createCompleteSet(
+        _ set: CardSetSummary, cards: [CardRef], tier: SetTier = .standard, layout: PageLayout = .pocket9
+    ) -> Binder {
+        let suffix = tier == .standard ? "master set" : "\(tier.title.lowercased()) set"
+        let binder = createBinder(title: "\(set.name) \(suffix)", layout: layout)
+        addCompleteSet(set, cards: cards, tier: tier, to: binder, layout: layout)
         return binder
     }
 
     /// Adds a master set's pages, in set order with every card wanted, to the
     /// end of an existing binder ("Start a master set from this binder").
-    func addCompleteSet(_ set: CardSetSummary, cards: [CardRef], to binder: Binder, layout: PageLayout = .pocket9) {
+    func addCompleteSet(
+        _ set: CardSetSummary, cards: [CardRef], tier: SetTier = .standard, to binder: Binder, layout: PageLayout = .pocket9
+    ) {
+        // Each card once per printing the tier collects, in set order (PRD v1.4 B).
+        let ordered = tier.slots(for: cards)
         binder.languageFocusRaw = set.language.rawValue
         binder.completeSetID = set.id
-        binder.completeSetCardCount = cards.count
+        binder.completeSetCardCount = ordered.count
         binder.completeSetName = set.name
+        binder.completeSetTier = tier
         binder.touch()
         let first = (binder.pages.map(\.sortOrder).max() ?? -1) + 1
-        let ordered = cards.sorted(by: CardRef.setOrder)
         for (pageIndex, start) in stride(from: 0, to: ordered.count, by: layout.capacity).enumerated() {
             let chunk = ordered[start..<min(start + layout.capacity, ordered.count)]
             let title = chunk.count == 1

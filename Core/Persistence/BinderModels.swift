@@ -22,6 +22,13 @@ final class Binder {
     /// The master set's name, so its progress can be told apart from other
     /// pages in the same binder. Nil on master sets made before v1.4.
     var completeSetName: String?
+    /// The master set's tier (`SetTier`). Nil on sets made before tiers: Standard.
+    var completeSetTierRaw: String?
+
+    var completeSetTier: SetTier {
+        get { completeSetTierRaw.flatMap(SetTier.init(rawValue:)) ?? .standard }
+        set { completeSetTierRaw = newValue.rawValue }
+    }
 
     @Relationship(deleteRule: .cascade, inverse: \Page.binder)
     var pages: [Page] = []

@@ -1,8 +1,9 @@
 // Run with: node --experimental-strip-types --test Backend/tests/tcgdex.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
-  SET_LIST_QUERY, ingestBatch, ingestPriceBatch, mapLimit, parseCardPrices, parseSetList, toSetPayload,
+  SET_LIST_QUERY, ingestBatch, ingestPriceBatch, mapLimit, parseCardPrices, parseCardVariants, parseSetList, toSetPayload,
   type Fetch, type PricePayload, type SetPayload,
 } from "../supabase/functions/_shared/tcgdex.ts";
 
@@ -157,6 +158,34 @@ test("ingestPriceBatch fetches each card and skips ones that fail", async () => 
   assert.deepEqual(result.processed, [{ set: "neo3", cards: 1 }], "offset wraps around the set list");
   assert.equal(written[0].set, "neo3");
   assert.deepEqual(written[0].cards.map((c) => c.tcgdexId), ["neo3-6"]);
+});
+
+// Real TCGdex responses, fetched 2026-12-09.
+function fixture(id: string): unknown {
+  return JSON.parse(readFileSync(new URL(`./fixtures/tcgdex/${id}.json`, import.meta.url), "utf8"));
+}
+
+test("parseCardVariants names printings from variants_detailed", () => {
+  assert.deepEqual(parseCardVariants(fixture("base1-4")),
+    ["first-edition", "holo", "holo-1999-2000-copyright", "holo-shadowless"]);
+  assert.deepEqual(parseCardVariants(fixture("sv03.5-001")), ["normal", "normal-stamp-set-logo", "reverse", "reverse-cosmos"]);
+  assert.deepEqual(parseCardVariants(fixture("sv03.5-006")), ["holo"]);
+  assert.deepEqual(parseCardVariants(fixture("sv08-001")), ["normal", "reverse"]);
+  assert.deepEqual(parseCardVariants(fixture("SV2a-001")), ["normal", "reverse-masterball", "reverse-pokeball"]);
+});
+
+test("parseCardVariants falls back to the variants flags", () => {
+  assert.deepEqual(
+    parseCardVariants({ variants: { normal: true, reverse: true, holo: false, firstEdition: true, wPromo: true } }),
+    ["first-edition", "normal", "reverse", "w-promo"],
+  );
+  assert.deepEqual(parseCardVariants({ id: "x" }), []);
+});
+
+test("parseCardPrices carries printings for the price job to store", () => {
+  const parsed = parseCardPrices(fixture("swsh12.5-001"))!;
+  assert.deepEqual(parsed.variants, ["normal", "reverse"]);
+  assert.equal(parseCardPrices(enteiCard)!.variants, undefined, "no printing data, no key");
 });
 
 test("TCG Pocket sets are never ingested", async () => {
