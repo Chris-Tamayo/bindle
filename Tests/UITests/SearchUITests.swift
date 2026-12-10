@@ -115,4 +115,22 @@ final class SearchUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["search.grid"].exists, "grid falls back to the list")
         XCTAssertFalse(app.buttons["search.layout.three"].exists, "layout toggle is hidden")
     }
+
+    /// The set filter opens a list of sets with pictures; picking one filters results.
+    @MainActor
+    func testSetFilterPicksFromSetList() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+
+        app.tabBars.buttons["Search"].tap()
+        let filter = app.buttons["search.setFilter"]
+        XCTAssertTrue(filter.waitForExistence(timeout: 5))
+        filter.tap()
+        let neo = app.buttons["setPicker.set.Neo Revelation"]
+        XCTAssertTrue(neo.waitForExistence(timeout: 5), "set list shows each set")
+        neo.tap()
+        XCTAssertTrue(app.buttons["search.card.neo3-6"].waitForExistence(timeout: 5), "Entei is in Neo Revelation")
+        XCTAssertEqual(filter.label, "Set filter, Neo Revelation")
+    }
 }

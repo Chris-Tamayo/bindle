@@ -160,6 +160,31 @@ test("ingestPriceBatch fetches each card and skips ones that fail", async () => 
   assert.deepEqual(written[0].cards.map((c) => c.tcgdexId), ["neo3-6"]);
 });
 
+test("ingestPriceBatch stores the set logo and symbol", async () => {
+  const images: unknown[] = [];
+  const fetchImpl = fakeFetch({
+    [`/en/sets${SET_LIST_QUERY}`]: [{ id: "neo3", name: "Neo Revelation" }],
+    "/en/sets/neo3": { ...(neo3 as object), logo: "https://assets.tcgdex.net/en/neo/neo3/logo", symbol: "https://assets.tcgdex.net/univ/neo/neo3/symbol" },
+    "/en/cards/neo3-6": enteiCard,
+  });
+  const result = await ingestPriceBatch({
+    language: "en", limit: 1, fetchImpl,
+    writePrices: async (payload) => payload.cards.length,
+    writeSetImages: async (payload) => { images.push(payload); throw new Error("ignored"); },
+  });
+  assert.deepEqual(images, [{
+    language: "en", set: "neo3",
+    logo: "https://assets.tcgdex.net/en/neo/neo3/logo", symbol: "https://assets.tcgdex.net/univ/neo/neo3/symbol",
+  }]);
+  assert.deepEqual(result.processed, [{ set: "neo3", cards: 1 }], "a failed image write doesn't fail the set");
+});
+
+test("toSetPayload keeps the logo and symbol", () => {
+  const set = toSetPayload("en", { id: "sv03.5", name: "151", logo: "https://assets.tcgdex.net/en/sv/sv03.5/logo", cards: [] });
+  assert.equal(set?.set.logo, "https://assets.tcgdex.net/en/sv/sv03.5/logo");
+  assert.equal(set?.set.symbol, undefined);
+});
+
 // Real TCGdex responses, fetched 2026-12-09.
 function fixture(id: string): unknown {
   return JSON.parse(readFileSync(new URL(`./fixtures/tcgdex/${id}.json`, import.meta.url), "utf8"));

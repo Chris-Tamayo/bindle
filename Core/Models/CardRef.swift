@@ -44,8 +44,14 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
     var detailImageURL: URL? { imageURL(quality: "high") }
 
     private func imageURL(quality: String) -> URL? {
+        Self.imageURL(base: imageBase, quality: quality)
+    }
+
+    /// Card image URL for an image base, from TCGdex or the TCGplayer CDN.
+    /// `quality` is "low" (grids) or "high" (card detail).
+    static func imageURL(base imageBase: String?, quality: String) -> URL? {
         guard let imageBase, !imageBase.isEmpty else { return nil }
-        if imageBase.hasPrefix(Self.tcgplayerImagePrefix) {
+        if imageBase.hasPrefix(tcgplayerImagePrefix) {
             // 400w for grids; "in_1000x1000" is the largest size the CDN serves (about 716x1000).
             return URL(string: "\(imageBase)_\(quality == "low" ? "400w" : "in_1000x1000").jpg")
         }

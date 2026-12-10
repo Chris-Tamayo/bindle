@@ -196,6 +196,13 @@ applied in code plus anything decided during implementation.
 - A master set binder shows progress at its tier with cost to complete, plus each lower tier's progress on its own line. Standard counts a card owned when any of its printings is owned.
 - Japanese cards will come from TCGplayer (catalog thread); their printings can be filled from TCGplayer's printings later. Until then, Japanese sets offer Standard only.
 
+## 2026-12-10: Set pictures in set lists
+
+- Owner: "its kind of hard to remember what a set looks like from just text alone." The Search set filter (now a sheet instead of a text menu) and the new master set list show each set's picture, card count, year and symbol.
+- Picture order: TCGdex set logo (English; stored by the nightly English price job, which already loads every set's TCGdex record), else the set's cover card, else the grid mark. Never a broken icon.
+- Japanese sets have no logos: TCGdex has none for them and TCGplayer/tcgcsv publish no set art. So they show their cover card.
+- Cover card: the set's most valuable card by TCGplayer USD market price, else its first card. Recomputed daily at 14:30 UTC after the price jobs (`refresh_set_covers`).
+
 ## Open (owner)
 
 - Apply to TCGplayer affiliate (Impact) and eBay Partner Network; record rates in `providers.md`.
