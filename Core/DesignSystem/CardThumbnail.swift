@@ -111,14 +111,25 @@ struct NoPhotoCardFace: View {
 /// A card's outline: corners about 4.5% of its width (a printed card's 3mm on
 /// 63mm), so a 44pt row thumbnail and a 190pt hero look like the same object.
 /// Use this for anything card-shaped instead of a fixed corner radius.
-struct CardShape: Shape {
+struct CardShape: InsettableShape {
     var cornerRadius: CGFloat?
+    var insetAmount: CGFloat = 0
 
     init(cornerRadius: CGFloat? = nil) {
         self.cornerRadius = cornerRadius
     }
 
     func path(in rect: CGRect) -> Path {
-        RoundedRectangle(cornerRadius: cornerRadius ?? rect.width * 0.045, style: .continuous).path(in: rect)
+        // Corner radius follows the full card width, so an inset stroke keeps
+        // the same curve as the card it outlines.
+        let radius = max(0, (cornerRadius ?? rect.width * 0.045) - insetAmount)
+        return RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .path(in: rect.insetBy(dx: insetAmount, dy: insetAmount))
+    }
+
+    func inset(by amount: CGFloat) -> CardShape {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
     }
 }
