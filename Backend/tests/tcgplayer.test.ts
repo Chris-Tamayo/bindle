@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   cleanCardName, ENGLISH_EXTRA_GROUPS, japaneseSeries, numberlessOrder, splitCardName, parseGroups, parsePrices, parseProducts,
-  processGroups, toEnglishExtraPayload, toJapaneseSetPayload, toPricePayload, uniqueLetterNumbers, variantName, withRetry, type Fetch,
+  parseGroupIds, processGroups, sendInSlices, toEnglishExtraPayload, toJapaneseSetPayload, toPricePayload, uniqueLetterNumbers, variantName, withRetry, type Fetch,
 } from "../supabase/functions/_shared/tcgplayer.ts";
 import { rotationOffset } from "../supabase/functions/_shared/rotation.ts";
 
@@ -304,4 +304,25 @@ test("English extras keep bare cards only where asked and never sealed product",
   const kit = ENGLISH_EXTRA_GROUPS.find((g) => g.groupId === 2069)!;
   assert.deepEqual(kit.exclude, ["tk-sm-r"]);
   assert.equal(new Set(ENGLISH_EXTRA_GROUPS.map((g) => g.groupId)).size, ENGLISH_EXTRA_GROUPS.length);
+});
+
+test("sendInSlices splits a slice that fails until it goes through", async () => {
+  const sent: number[] = [];
+  // The database times out on anything over 60 products.
+  const send = async (slice: number[]) => {
+    if (slice.length > 60) throw new Error("57014 statement timeout");
+    sent.push(slice.length);
+    return slice.length;
+  };
+  const items = Array.from({ length: 300 }, (_, i) => i);
+  assert.equal(await sendInSlices(items, send, 250, 25), 300);
+  assert.deepEqual(sent, [32, 31, 31, 31, 32, 31, 31, 31, 50], "250 halves until each piece fits; the last 50 goes whole");
+  // Below the smallest slice the error stops the group, so the run records it.
+  await assert.rejects(sendInSlices(items, async () => { throw new Error("down"); }, 250, 25), /down/);
+});
+
+test("parseGroupIds reads a comma list and rejects anything else", () => {
+  assert.deepEqual(parseGroupIds("24837, 1938"), [24837, 1938]);
+  assert.deepEqual(parseGroupIds("1938,x"), []);
+  assert.deepEqual(parseGroupIds(null), []);
 });

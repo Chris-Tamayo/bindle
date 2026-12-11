@@ -113,6 +113,12 @@ cards, pictures and links going missing:
   Lycanroc trainer kit, e-Reader sample) come from their TCGplayer groups:
   `ENGLISH_EXTRA_GROUPS` in `functions/_shared/tcgplayer.ts`, run by
   `ingest-tcgplayer?lang=en&extras=1` nightly.
+- **Duplicate listings.** When TCGplayer lists one card twice in a group, the
+  later product is kept but hidden (`cards.duplicate_of`), so search and set
+  lists show it once and nothing that names either id breaks.
+- **Re-running groups.** The backfill script reports a failed call and carries
+  on; re-run just the groups that failed with
+  `scripts/ingest-tcgplayer.sh images 24837,1938` (TCGplayer group ids).
 - **Links no rule can make** live in `card_link_overrides` (set, number,
   TCGplayer product id), checked by hand.
 - **Coverage.** `set_coverage` holds, per set, our cards against what the
