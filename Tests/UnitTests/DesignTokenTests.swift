@@ -11,7 +11,9 @@ final class DesignTokenTests: XCTestCase {
     }
 
     func testSpacingIsOnTheFourPointGrid() {
-        for value in [BindleSpacing.xxs, BindleSpacing.xs, BindleSpacing.row, BindleSpacing.sm, BindleSpacing.md, BindleSpacing.lg, BindleSpacing.xl, BindleSpacing.pageMargin] {
+        let steps = [BindleSpacing.xxs, BindleSpacing.xs, BindleSpacing.row, BindleSpacing.sm,
+                     BindleSpacing.md, BindleSpacing.lg, BindleSpacing.xl, BindleSpacing.pageMargin]
+        for value in steps {
             XCTAssertEqual(value.truncatingRemainder(dividingBy: 4), 0, "\(value) is off the 4pt grid")
         }
     }

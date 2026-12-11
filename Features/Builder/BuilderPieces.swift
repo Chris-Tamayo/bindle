@@ -184,7 +184,8 @@ struct BuilderBar: View {
                         .background(Rectangle().fill(layout == option ? BindleColor.accentFill : BindleColor.surface))
                         .overlay(
                             Rectangle()
-                                .strokeBorder(layout == option ? BindleColor.ink : BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth)
+                                .strokeBorder(layout == option ? BindleColor.ink : BindleColor.fieldBorder,
+                                              lineWidth: BindleMetrics.hairlineWidth)
                         )
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())

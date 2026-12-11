@@ -5,7 +5,7 @@ import SwiftUI
 struct CardThumbnail: View {
     let card: CardRef?
     /// Leave nil: corners scale with the card's width, as a real card's do.
-    var cornerRadius: CGFloat? = nil
+    var cornerRadius: CGFloat?
 
     static let aspectRatio: CGFloat = 245.0 / 337.0
 
