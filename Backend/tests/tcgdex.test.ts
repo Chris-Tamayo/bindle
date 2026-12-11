@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  SET_LIST_QUERY, ingestBatch, ingestPriceBatch, mapLimit, parseCardPrices, parseCardVariants, parseTcgplayerIds, parseSetList, toSetPayload,
+  SET_LIST_QUERY, ingestBatch, ingestPriceBatch, mapLimit, selectSlice, parseCardPrices, parseCardVariants, parseTcgplayerIds, parseSetList, toSetPayload,
   type Fetch, type PricePayload, type SetPayload,
 } from "../supabase/functions/_shared/tcgdex.ts";
 
@@ -257,4 +257,45 @@ test("ingestPriceBatch with stopAtEnd does nothing past the last set", async () 
   assert.equal(writes, 0);
   const first = await ingestPriceBatch({ language: "en", offset: 0, limit: 3, stopAtEnd: true, fetchImpl, writePrices });
   assert.deepEqual(first.processed, [{ set: "neo3", cards: 1 }]);
+});
+
+test("selectSlice wraps the nightly rotation around the set list", () => {
+  const sets = ["a", "b", "c", "d", "e"];
+  assert.deepEqual(selectSlice(sets, { offset: 4, limit: 3, wrapOffset: true }), ["e", "a", "b"]);
+  assert.deepEqual(selectSlice(sets, { offset: 12, limit: 2, wrapOffset: true }), ["c", "d"]);
+  assert.deepEqual(selectSlice(sets, { offset: 0, limit: 9, wrapOffset: true }), sets, "never repeats a set in one call");
+  assert.deepEqual(selectSlice(sets, { offset: 4, limit: 3 }), ["e"]);
+  assert.deepEqual(selectSlice(sets, { limit: 3, recent: 2 }), ["d", "e"]);
+  assert.deepEqual(selectSlice([], { offset: 3, limit: 3, wrapOffset: true }), []);
+});
+
+test("ingestBatch retries a failed set once and reports it", async () => {
+  let calls = 0;
+  const fetchImpl: Fetch = async (url) => {
+    if (url.includes("/sets?")) return { ok: true, status: 200, json: async () => [{ id: "base1", name: "Base Set" }, { id: "gone", name: "Gone" }] };
+    if (url.endsWith("/gone")) return { ok: false, status: 500, json: async () => ({}) };
+    calls += 1;
+    if (calls === 1) return { ok: false, status: 502, json: async () => ({}) };
+    return { ok: true, status: 200, json: async () => ({ id: "base1", name: "Base Set", cards: [{ id: "base1-1", localId: "1", name: "Alakazam" }] }) };
+  };
+  const reports: string[] = [];
+  const result = await ingestBatch({
+    language: "en", fetchImpl, writeSet: async (p) => p.cards.length, retryDelayMs: 0,
+    report: async (set, status) => { reports.push(`${set} ${status}`); },
+  });
+  assert.deepEqual(result.processed.map((p) => [p.set, p.cards, Boolean(p.retried), Boolean(p.error)]),
+    [["base1", 1, true, false], ["gone", 0, true, true]]);
+  assert.deepEqual(reports, ["base1 retried", "gone error"]);
+});
+
+test("ingestBatch rotation wraps and has no next offset", async () => {
+  const list = ["s1", "s2", "s3"].map((id) => ({ id, name: id }));
+  const fetchImpl: Fetch = async (url) => {
+    if (url.includes("/sets?")) return { ok: true, status: 200, json: async () => list };
+    const id = url.split("/").pop()!;
+    return { ok: true, status: 200, json: async () => ({ id, name: id, cards: [] }) };
+  };
+  const result = await ingestBatch({ language: "en", offset: 5, limit: 2, wrapOffset: true, fetchImpl, writeSet: async () => 0 });
+  assert.deepEqual(result.processed.map((p) => p.set), ["s3", "s1"]);
+  assert.equal(result.nextOffset, null);
 });

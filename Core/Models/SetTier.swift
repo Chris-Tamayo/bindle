@@ -87,7 +87,7 @@ enum SetTier: String, CaseIterable, Identifiable, Codable, Sendable {
 
     /// A set's cards laid out for this tier: each card once per printing, in set order.
     func slots(for cards: [CardRef]) -> [CardRef] {
-        cards.sorted(by: CardRef.setOrder).flatMap { card in
+        CardRef.inSetOrder(cards).flatMap { card in
             printings(of: card).map { card.printing($0) }
         }
     }

@@ -17,31 +17,92 @@ struct CardThumbnail: View {
                     case .success(let image):
                         image.resizable().scaledToFill()
                     case .failure:
-                        fallback
+                        NoPhotoCardFace(card: card, reason: .failedToLoad)
                     default:
                         BindleColor.hairline.modifier(SkeletonShimmer())
                     }
                 }
-            } else if card != nil {
-                fallback
+            } else if let card {
+                NoPhotoCardFace(card: card, reason: .noPhoto)
             }
         }
         .aspectRatio(Self.aspectRatio, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
+}
 
-    /// Shown when an image is missing or fails to load: the card name, never a broken icon.
-    private var fallback: some View {
+/// Card face for a card without a photo: its name, set and number on a plain
+/// card, never a broken icon. Japanese cards TCGplayer has no photo for show
+/// this until the nightly refresh finds one. Scales from a 40pt wishlist
+/// thumbnail to the card detail hero by dropping lines that don't fit.
+struct NoPhotoCardFace: View {
+    enum Reason {
+        /// The catalog has no photo for this card.
+        case noPhoto
+        /// The photo exists but didn't load (offline, server error).
+        case failedToLoad
+
+        var label: String {
+            switch self {
+            case .noPhoto: "No photo yet"
+            case .failedToLoad: "Photo didn't load"
+            }
+        }
+    }
+
+    let card: CardRef?
+    var reason: Reason = .noPhoto
+
+    var body: some View {
+        ZStack {
+            BindleColor.well
+            RoundedRectangle(cornerRadius: BindleRadius.slot, style: .continuous)
+                .strokeBorder(BindleColor.hairline, lineWidth: BindleMetrics.hairlineWidth)
+                .padding(3)
+            ViewThatFits(in: .vertical) {
+                face(showsSet: true, showsIcon: true)
+                face(showsSet: true, showsIcon: false)
+                face(showsSet: false, showsIcon: false)
+                Image(systemName: "photo")
+                    .font(.inter(.caption2))
+                    .foregroundStyle(BindleColor.secondaryInk)
+            }
+            .padding(BindleSpacing.xxs + 2)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.accessibilityText(card: card, reason: reason))
+        .accessibilityIdentifier("card.noPhoto")
+    }
+
+    private func face(showsSet: Bool, showsIcon: Bool) -> some View {
         VStack(spacing: BindleSpacing.xxs) {
+            if showsIcon {
+                Image(systemName: "photo")
+                    .font(.inter(.title3))
+                    .foregroundStyle(BindleColor.secondaryInk)
+            }
             Text(card?.name ?? "")
                 .font(BindleFont.meta(.semibold))
                 .foregroundStyle(BindleColor.ink)
-            Text(card?.subtitle ?? "")
-                .font(.inter(.caption2))
+                .lineLimit(3)
+            if showsSet, let card {
+                Text(card.setAndNumber)
+                    .font(.inter(.caption2))
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .lineLimit(2)
+            }
+            Text(reason.label)
+                .font(.inter(.caption2, .medium))
                 .foregroundStyle(BindleColor.secondaryInk)
+                .lineLimit(1)
         }
         .multilineTextAlignment(.center)
-        .minimumScaleFactor(0.6)
-        .padding(BindleSpacing.xxs)
+        .minimumScaleFactor(0.7)
+    }
+
+    /// "Bellsprout, Pokemon Jungle, no photo yet"
+    static func accessibilityText(card: CardRef?, reason: Reason) -> String {
+        guard let card else { return reason.label }
+        return "\(card.name), \(card.setAndNumber), \(reason.label.lowercased())"
     }
 }

@@ -88,6 +88,43 @@ plan's 500 MB holds years of it. On Pro, keep everything daily with
 and re-run the backfill with `--every 7` or `--every 1`.
 
 Check runs with `select * from ingestion_runs order by created_at desc limit 20;`.
+A set that needed a second try is logged with `status = 'retried'`, one that
+failed twice with `status = 'error'` and the error text.
+
+### Keeping the catalog complete
+
+The `catalog_completeness` migration (audit of 2026-12-10) guards against
+cards, pictures and links going missing:
+
+- **Every set comes round again.** Besides the newest sets, a nightly rotation
+  re-reads older ones: 9 TCGdex sets (05:00-05:20 UTC, three calls), 20
+  Japanese TCGplayer groups (05:30-05:40) and 10 English picture groups
+  (05:50), so each set is refreshed every 3-4 weeks. A set that fails is
+  retried once, then logged.
+- **Cards printed without a number** (vintage Japanese sets, My First Battle)
+  are kept, ordered Pokémon by name, then Trainers, then Energy. Promos
+  printed only with a code ("M-P") are numbered "M-P 1", "M-P 2"... in
+  TCGplayer product order, which never changes for a card.
+- **Pictures** come from the exact TCGplayer product TCGdex links a card to
+  before any name + number guessing; a printing without a picture shows its
+  plain twin's (`cards.borrowed_from_card_id`). `cards.image_source` says
+  where each picture comes from.
+- **English cards TCGdex doesn't list** (Jumbo cards, My First Battle, the
+  Lycanroc trainer kit, e-Reader sample) come from their TCGplayer groups:
+  `ENGLISH_EXTRA_GROUPS` in `functions/_shared/tcgplayer.ts`, run by
+  `ingest-tcgplayer?lang=en&extras=1` nightly.
+- **Links no rule can make** live in `card_link_overrides` (set, number,
+  TCGplayer product id), checked by hand.
+- **Coverage.** `set_coverage` holds, per set, our cards against what the
+  source listed and counted, and cards without a picture or a link. The
+  `health` function returns `catalog_health()` and says `degraded` when a set
+  has fewer cards than its source lists, an ingest failed twice in the last
+  day, or a set hasn't been re-read in 35 days. The sets with gaps are in
+  `worst_sets`:
+
+```sh
+curl -s https://<ref>.supabase.co/functions/v1/health | python3 -m json.tool
+```
 
 ## Tests
 

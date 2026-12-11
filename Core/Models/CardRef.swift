@@ -63,9 +63,21 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
     /// TCGdex ID whether or not this card came from the backend.
     var providerId: String { tcgdexId ?? id }
 
-    /// "Base Set #4"
+    /// "Base Set #4", or "Pokemon Jungle" for a card printed without a number.
     var subtitle: String {
-        variantLabel.map { "\(setName) #\(number) · \($0)" } ?? "\(setName) #\(number)"
+        let base = number.isEmpty ? setName : "\(setName) #\(number)"
+        return variantLabel.map { "\(base) · \($0)" } ?? base
+    }
+
+    /// "Base Set · 4", or the set alone for a card printed without a number.
+    var setAndNumber: String {
+        number.isEmpty ? setName : "\(setName) · \(number)"
+    }
+
+    /// "#4" for page titles, or the card's name when it has no number
+    /// (vintage Japanese sets).
+    var shortLabel: String {
+        number.isEmpty ? name : "#\(number)"
     }
 
     /// Rarity to show, or nil. TCGdex sends the word "None" for cards

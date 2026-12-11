@@ -57,8 +57,7 @@ protocol CardCatalog: Sendable {
 
 extension CardCatalog {
     func cards(inSet set: CardSetSummary) async throws -> [CardRef] {
-        try await search(CardSearchRequest(query: "", language: set.language, setID: set.id, limit: 1000))
-            .sorted(by: CardRef.setOrder)
+        CardRef.inSetOrder(try await search(CardSearchRequest(query: "", language: set.language, setID: set.id, limit: 1000)))
     }
 }
 
@@ -71,6 +70,17 @@ extension CardRef {
         case (nil, .some): false
         case (nil, nil): lhs.number.localizedStandardCompare(rhs.number) == .orderedAscending
         }
+    }
+
+    /// Cards in set order. Cards `setOrder` can't tell apart (printed without
+    /// a number, as in vintage Japanese sets) keep the catalog's order, which
+    /// `set_cards` gives as Pokémon, then Trainers, then Energy.
+    static func inSetOrder(_ cards: [CardRef]) -> [CardRef] {
+        cards.enumerated().sorted { lhs, rhs in
+            if setOrder(lhs.element, rhs.element) { return true }
+            if setOrder(rhs.element, lhs.element) { return false }
+            return lhs.offset < rhs.offset
+        }.map(\.element)
     }
 }
 

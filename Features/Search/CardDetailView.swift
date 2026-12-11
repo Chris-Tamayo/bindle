@@ -69,7 +69,8 @@ struct CardDetailView: View {
         .aspectRatio(CardThumbnail.aspectRatio, contentMode: .fit)
         .frame(width: 190)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(card.name) card image")
+        .accessibilityLabel(card.detailImageURL == nil ? "\(card.name) card, no photo yet" : "\(card.name) card image")
+        .accessibilityIdentifier(card.detailImageURL == nil ? "cardDetail.noPhoto" : "cardDetail.image")
         .frame(maxWidth: .infinity)
         .padding(.vertical, BindleSpacing.md)
         .background(BindleColor.well)
@@ -81,7 +82,7 @@ struct CardDetailView: View {
                 .font(.inter(.title2, .bold))
                 .foregroundStyle(BindleColor.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("\(card.setName) · \(card.number) · \(card.language == .en ? "English" : "Japanese")")
+            Text("\(card.setAndNumber) · \(card.language == .en ? "English" : "Japanese")")
                 .font(.inter(.subheadline))
                 .foregroundStyle(BindleColor.secondaryInk)
             if rarity != nil || binderCount > 0 {
