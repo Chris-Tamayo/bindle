@@ -126,6 +126,8 @@ struct BuySheet: View {
             }
         }
         .presentationDetents([.medium])
+        // Solid, so a blue action button behind a half-height sheet never shows through.
+        .presentationBackground(BindleColor.background)
         .task { await store.load([card]) }
     }
 }

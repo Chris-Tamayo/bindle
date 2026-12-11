@@ -41,6 +41,8 @@ struct CardPickerSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // Solid, so a blue action button behind a half-height sheet never shows through.
+        .presentationBackground(BindleColor.background)
         .presentationDragIndicator(.visible)
         .onAppear {
             if model == nil { model = CardSearchModel(catalog: catalog) }
