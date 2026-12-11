@@ -53,7 +53,9 @@ private struct PillBody: View {
     }
 }
 
-/// Empty state that always names the next action (PRD Q29).
+/// Empty state that always names the next action (PRD Q29). Left-aligned and
+/// near the top, like the rest of the screen it sits in (owner, 2026-12-11:
+/// centered blocks made screens look like "two different apps").
 struct EmptyStateView: View {
     let title: String
     let message: String
@@ -61,27 +63,24 @@ struct EmptyStateView: View {
     var action: (() -> Void)?
 
     var body: some View {
-        // Centered when it fits; scrolls at large Dynamic Type sizes so the
-        // text never runs under the navigation title or the tab bar.
-        ViewThatFits(in: .vertical) {
-            content.frame(maxWidth: .infinity, maxHeight: .infinity)
-            ScrollView { content.frame(maxWidth: .infinity) }
+        ScrollView {
+            content.frame(maxWidth: .infinity, alignment: .leading)
         }
+        .scrollBounceBehavior(.basedOnSize)
         .background(BindleColor.background)
     }
 
     private var content: some View {
-        VStack(spacing: BindleSpacing.sm) {
+        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
             Text(title)
                 .font(BindleFont.title)
                 .tracking(BindleTracking.title)
                 .foregroundStyle(BindleColor.ink)
-                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             Text(message)
                 .font(BindleFont.body)
                 .foregroundStyle(BindleColor.secondaryInk)
-                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
@@ -90,7 +89,9 @@ struct EmptyStateView: View {
                     .padding(.top, BindleSpacing.xs)
             }
         }
-        .padding(BindleSpacing.pageMargin)
+        .padding(.horizontal, BindleSpacing.pageMargin)
+        .padding(.top, BindleSpacing.lg)
+        .padding(.bottom, BindleSpacing.pageMargin)
     }
 }
 

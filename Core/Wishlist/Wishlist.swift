@@ -58,14 +58,16 @@ struct WishlistPage: Sendable {
     let updatedAt: Date
 }
 
+/// How the wishlist is laid out, picked with tabs under the header
+/// (owner, 2026-12-11): by binder, by page, or one list of every card.
 enum WishlistGrouping: String, CaseIterable, Identifiable, Sendable {
-    case page, binder, set
+    case binder, page, all
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .page: "Page"
-        case .binder: "Binder"
-        case .set: "Set"
+        case .binder: "By binder"
+        case .page: "By page"
+        case .all: "All cards"
         }
     }
 }
@@ -179,7 +181,7 @@ enum Wishlist {
             switch grouping {
             case .page: entry.pageTitle.map { "\(entry.binderTitle ?? "") › \($0)" } ?? "Standalone cards"
             case .binder: entry.binderTitle ?? "Standalone cards"
-            case .set: entry.card.setName
+            case .all: "All cards"
             }
         }
         return keyed.map { title, members in

@@ -124,17 +124,11 @@ struct BindersView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: BindleSpacing.md) {
-            Spacer()
-            GridMark(size: 72)
-            EmptyStateView(
-                title: "Start your first binder",
-                message: "Plan a 4, 9 or 12-pocket page. No account needed.",
-                actionTitle: "New binder"
-            ) { startCreate() }
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer()
-        }
+        EmptyStateView(
+            title: "Start your first binder",
+            message: "Plan a 4, 9 or 12-pocket page. No account needed.",
+            actionTitle: "New binder"
+        ) { startCreate() }
     }
 
     private var list: some View {

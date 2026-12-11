@@ -14,9 +14,10 @@ struct DiscoverView: View {
             ZStack {
                 BindleColor.background.ignoresSafeArea()
                 VStack(spacing: 0) {
+                    ScreenHeader("Discover")
                     // Page search sits with the community (moved from the Search tab).
                     DiscoverSearchBar()
-                        .padding(.horizontal, BindleSpacing.md)
+                        .padding(.horizontal, BindleSpacing.pageMargin)
                         .padding(.top, BindleSpacing.xs)
                     if let model {
                         content(model)
