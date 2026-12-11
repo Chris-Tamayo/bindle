@@ -23,7 +23,7 @@ Tokens live in `Core/DesignSystem/` (`ColorTokens.swift`, `Typography.swift`,
    its meta line. Page margin is 24. Card grid gap is 8.
 6. Borders are 1pt. Selected or focused borders are 2pt. `hairline` is only for
    dividers between rows; anything you tap or type in uses `fieldBorder`.
-7. One primary action per screen: ink fill, background-colored text, 48pt tall,
+7. One primary action per screen: baby blue `accentFill`, black `onAccent` text, 48pt tall,
    `PillButtonStyle()`. Everything else is secondary (1pt ink outline), a small
    outline button (`PillButtonStyle(kind: .secondary, compact: true)`), or a text link.
 8. Toolbar and header buttons are plain: 20pt ink icon or Body Medium ink text,
@@ -41,20 +41,34 @@ Tokens live in `Core/DesignSystem/` (`ColorTokens.swift`, `Typography.swift`,
 | `secondaryInk` | #575E6B | #9CA3AF | Meta text, unselected tabs |
 | `hairline` | #E5E5E0 | #262626 | Row dividers only |
 | `fieldBorder` | #858585 | #747474 | Outlines of controls (3:1) |
-| `accentFill` | #89CFF0 baby blue | #89CFF0 baby blue | Owned badge, selected option or chip; always with `onAccent` text |
-| `onAccent` | #1E2A5A midnight | #121212 | Text and glyphs on `accentFill` (8.0:1 / 10.9:1) |
-| `accent` | #1E2A5A midnight | #89CFF0 baby blue | Links, progress fill, selected tab underline, selection rings, app tint |
+| `accent` | #111111 | #F5F5F2 | Same as ink: links, progress, selected tab underline, app tint |
+| `accentFill` | #89CFF0 baby blue | #89CFF0 baby blue | Action buttons only: the primary button and Buy |
+| `onAccent` | #111111 | #121212 | Text on `accentFill` (11.0:1 / 10.9:1); never white (1.7:1) |
+| `actionBorder` | #111111 | #89CFF0 | 1pt edge of an action button |
 | `error` | #C2261F | #FF8A80 | Error text, invalid field outline |
 | `success` | #1E7A3C | #6CCB8A | Saved / synced confirmations |
 
-Accent: midnight blue + baby blue (owner, 2026-12-11). Accent rules:
+Color (owner, 2026-12-11): the app is black and white, and the card art is the
+color. Baby blue appears in one place only, on buttons that do something:
 
-- Accent marks **state** (owned, selected, progress, links). It is never the
-  primary button, a large background, or body text.
-- `accentFill` is never text, an icon or a thin line on `background` or `surface`
-  in light mode (1.6:1). Put `onAccent` text on it, or give it a 1pt ink border.
+- `accentFill` (baby blue, black text) is for action buttons only: the screen's
+  primary button (Add cards, Add to page, New binder, Subscribe, Copy to my
+  binder) and Buy. Nothing else is blue.
+- Checkmarks, owned badges, selected chips and options, tabs, progress bars and
+  links are ink. Selected = solid ink with background-colored text.
+- One primary (blue) button per screen; Buy may repeat down a list.
+- Errors are red (`error`) with words or an icon.
 - At most one accent-filled element per row, and accent is never the only signal:
   owned cards also say "Owned" to VoiceOver; selected options say "Selected".
+
+## Layout
+
+- Every root tab (Discover, Search, Binders, Wishlist, Profile) starts with the
+  same left-aligned `ScreenHeader`. One header per screen: no second big
+  centered title under it.
+- Text blocks are left-aligned, including empty states and sign-in. Only button
+  labels and the title of a pushed screen's bar are centered.
+- Search shows a hint, not cards, until the user types or picks a set.
 
 ## Type (Inter, every style scales with Dynamic Type)
 
@@ -77,15 +91,15 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
 - **Screen header**: `ScreenHeader` on root tabs, title left, plain actions right.
   Pushed screens: inline title, plain back chevron.
 - **Search field**: `BindleSearchField`, 48pt, surface fill, 1pt `fieldBorder`.
-- **Tabs**: `UnderlineTabs`. Selected: ink SemiBold label, 2pt `accent` underline.
+- **Tabs**: `UnderlineTabs`. Selected: ink SemiBold label, 2pt ink underline.
 - **Options and filter chips**: `OptionBox`, square, 44pt, 1pt `fieldBorder`;
-  selected = `accentFill` + `onAccent` text + 1pt ink border. Chips that open
+  selected = solid ink with background-colored text. Chips that open
   something show a trailing chevron.
 - **List row**: 16pt vertical padding, 12pt gap, 44pt thumbnail, Body SemiBold
   title over Meta, hairline divider, chevron when it navigates.
-- **Owned badge**: 18pt `accentFill` circle, `onAccent` check, 2pt background ring.
+- **Owned badge**: 18pt ink circle, background-colored check, 2pt background ring.
 - **Need tag**: `badge` font, surface fill, 1pt `fieldBorder`.
-- **Progress**: `BindleProgressBar`, 4pt square, hairline track, `accent` fill,
+- **Progress**: 4pt square bar, hairline track, ink fill,
   always beside a text value.
 - **Empty pocket**: 8pt corner, 1pt dashed (4, 3) `fieldBorder`, 17pt plus.
 - **Sheets**: inline title, Cancel leading, confirm trailing (Body SemiBold).

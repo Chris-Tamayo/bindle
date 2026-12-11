@@ -139,9 +139,9 @@ struct BuilderBar: View {
             Button(action: rearrange) {
                 Image(systemName: "arrow.up.arrow.down")
                     .font(BindleIcon.row)
-                    .foregroundStyle(isRearranging ? BindleColor.onAccent : BindleColor.ink)
+                    .foregroundStyle(isRearranging ? BindleColor.background : BindleColor.ink)
                     .frame(width: 44, height: 44)
-                    .background(Rectangle().fill(isRearranging ? BindleColor.accentFill : .clear))
+                    .background(Rectangle().fill(isRearranging ? BindleColor.ink : .clear))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -152,10 +152,11 @@ struct BuilderBar: View {
                 Label("Add cards", systemImage: "plus")
                     .font(.inter(.subheadline, .semibold))
                     .fixedSize()
-                    .foregroundStyle(BindleColor.background)
+                    .foregroundStyle(BindleColor.onAccent)
                     .padding(.horizontal, 18)
                     .frame(height: 48)
-                    .background(Rectangle().fill(BindleColor.ink))
+                    .background(Rectangle().fill(BindleColor.accentFill))
+                    .overlay(Rectangle().strokeBorder(BindleColor.actionBorder, lineWidth: BindleMetrics.hairlineWidth))
             }
             .buttonStyle(.plain)
             .disabled(!canAdd)
@@ -179,9 +180,9 @@ struct BuilderBar: View {
                 Button { changeLayout(option) } label: {
                     Text("\(option.capacity)")
                         .font(.inter(.footnote, .semibold).monospacedDigit())
-                        .foregroundStyle(layout == option ? BindleColor.onAccent : BindleColor.ink)
+                        .foregroundStyle(layout == option ? BindleColor.background : BindleColor.ink)
                         .frame(width: 40, height: 40)
-                        .background(Rectangle().fill(layout == option ? BindleColor.accentFill : BindleColor.surface))
+                        .background(Rectangle().fill(layout == option ? BindleColor.ink : BindleColor.surface))
                         .overlay(
                             Rectangle()
                                 .strokeBorder(layout == option ? BindleColor.ink : BindleColor.fieldBorder,

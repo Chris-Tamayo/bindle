@@ -169,10 +169,11 @@ struct WishlistView: View {
                     .foregroundStyle(prices.price(for: entry.card) == nil ? BindleColor.secondaryInk : BindleColor.ink)
                 Button("Buy") { buying = entry.card }
                     .font(BindleFont.meta(.semibold))
-                    .foregroundStyle(BindleColor.ink)
+                    .foregroundStyle(BindleColor.onAccent)
                     .padding(.horizontal, 14)
                     .frame(minHeight: 32)
-                    .background(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
+                    .background(Rectangle().fill(BindleColor.accentFill))
+                    .overlay(Rectangle().strokeBorder(BindleColor.actionBorder, lineWidth: BindleMetrics.hairlineWidth))
                     .frame(minHeight: BindleMetrics.minTapTarget)
                     .contentShape(Rectangle())
                     .buttonStyle(.borderless)

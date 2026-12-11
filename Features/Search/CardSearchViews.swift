@@ -267,9 +267,9 @@ struct CardGridCell: View {
                     if isOwned {
                         Image(systemName: "checkmark")
                             .font(BindleIcon.badge)
-                            .foregroundStyle(BindleColor.onAccent)
+                            .foregroundStyle(BindleColor.background)
                             .frame(width: 20, height: 20)
-                            .background(Circle().fill(BindleColor.accentFill))
+                            .background(Circle().fill(BindleColor.ink))
                             .overlay(Circle().strokeBorder(BindleColor.background, lineWidth: 2))
                             .padding(6)
                     }

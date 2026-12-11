@@ -154,8 +154,9 @@ struct CardDetailView: View {
                 Label("Add to page", systemImage: "plus")
                     .font(.inter(.body, .semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundStyle(BindleColor.background)
-                    .background(Rectangle().fill(BindleColor.ink))
+                    .foregroundStyle(BindleColor.onAccent)
+                    .background(Rectangle().fill(BindleColor.accentFill))
+                    .overlay(Rectangle().strokeBorder(BindleColor.actionBorder, lineWidth: BindleMetrics.hairlineWidth))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("cardDetail.add")

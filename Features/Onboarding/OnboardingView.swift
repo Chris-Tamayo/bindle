@@ -183,10 +183,10 @@ private struct ChipFlow: View {
                 } label: {
                     Text(item)
                         .font(.inter(.subheadline, .medium))
-                        .foregroundStyle(isOn ? BindleColor.onAccent : BindleColor.ink)
+                        .foregroundStyle(isOn ? BindleColor.background : BindleColor.ink)
                         .padding(.horizontal, 14)
                         .frame(minHeight: BindleMetrics.minTapTarget)
-                        .background(Rectangle().fill(isOn ? BindleColor.accentFill : BindleColor.surface))
+                        .background(Rectangle().fill(isOn ? BindleColor.ink : BindleColor.surface))
                         .overlay(Rectangle().strokeBorder(isOn ? BindleColor.ink : BindleColor.fieldBorder,
                                                           lineWidth: BindleMetrics.hairlineWidth))
                 }

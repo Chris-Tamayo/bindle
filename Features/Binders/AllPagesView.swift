@@ -130,7 +130,7 @@ struct AllPagesView: View {
                         if progress.isComplete && progress.filled == progress.capacity {
                             Image(systemName: "checkmark.circle.fill")
                                 .symbolRenderingMode(.palette)
-                                .foregroundStyle(BindleColor.onAccent, BindleColor.accentFill)
+                                .foregroundStyle(BindleColor.background, BindleColor.ink)
                                 .background(Circle().fill(BindleColor.background))
                                 .padding(4)
                         }

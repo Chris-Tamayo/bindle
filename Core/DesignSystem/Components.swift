@@ -1,10 +1,10 @@
 import SwiftUI
 
 /// The app's button: square corners, 44pt minimum height. Primary is solid
-/// ink with background-colored text; secondary is a 1pt ink outline
+/// accent with `onAccent` text; secondary is a 1pt ink outline
 /// (owner, 2026-12-10: Squarespace-inspired). The name predates the square look.
 struct PillButtonStyle: ButtonStyle {
-    /// `selected` is a chip or toggle that is on: baby blue fill, midnight text.
+    /// `selected` is a chip or toggle that is on: solid ink. Only `primary` is blue.
     enum Kind { case primary, secondary, selected }
     var kind: Kind = .primary
     /// Filter chips and small row buttons: 44pt instead of 48pt.
@@ -30,7 +30,8 @@ private struct PillBody: View {
             .foregroundStyle(foreground)
             .background(Rectangle().fill(fill))
             .overlay(
-                Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth)
+                Rectangle().strokeBorder(kind == .primary ? BindleColor.actionBorder : BindleColor.ink,
+                                         lineWidth: BindleMetrics.hairlineWidth)
             )
             // Disabled reads as disabled (e.g. "Email me a code" before the address is valid).
             .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.7 : 1)
@@ -38,17 +39,17 @@ private struct PillBody: View {
 
     private var foreground: Color {
         switch kind {
-        case .primary: BindleColor.background
+        case .primary: BindleColor.onAccent
         case .secondary: BindleColor.ink
-        case .selected: BindleColor.onAccent
+        case .selected: BindleColor.background
         }
     }
 
     private var fill: Color {
         switch kind {
-        case .primary: BindleColor.ink
+        case .primary: BindleColor.accentFill
         case .secondary: BindleColor.surface
-        case .selected: BindleColor.accentFill
+        case .selected: BindleColor.ink
         }
     }
 }
@@ -107,7 +108,7 @@ struct GridMark: View {
                 HStack(spacing: gap) {
                     ForEach(0..<3, id: \.self) { column in
                         RoundedRectangle(cornerRadius: cell * 0.2)
-                            .fill(row == 1 && column == 1 ? BindleColor.accentFill : BindleColor.hairline)
+                            .fill(row == 1 && column == 1 ? BindleColor.ink : BindleColor.hairline)
                             .frame(width: cell, height: cell)
                     }
                 }
