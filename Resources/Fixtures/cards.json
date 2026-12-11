@@ -363,5 +363,13 @@
   "language": "ja",
   "rarity": "C",
   "imageBase": "https://assets.tcgdex.net/ja/SV/SV2a/054"
+ },
+ {
+  "id": "tcgplayer-576610",
+  "name": "Bellsprout",
+  "setName": "Pokemon Jungle",
+  "number": "",
+  "language": "ja",
+  "rarity": "Common"
  }
 ]

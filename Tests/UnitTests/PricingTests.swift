@@ -212,6 +212,15 @@ final class WishlistTests: XCTestCase {
         XCTAssertEqual(CardRef.inSetOrder(cards).map(\.id), ["5", "3", "1", "2", "4"])
     }
 
+    func testNoPhotoCardFaceReadsNameSetAndState() {
+        let numberless = card("1", "Bellsprout", set: "Pokemon Jungle", number: "")
+        XCTAssertEqual(NoPhotoCardFace.accessibilityText(card: numberless, reason: .noPhoto), "Bellsprout, Pokemon Jungle, no photo yet")
+        let numbered = card("2", "Entei", number: "6")
+        XCTAssertEqual(NoPhotoCardFace.accessibilityText(card: numbered, reason: .failedToLoad),
+                       "Entei, Neo Revelation · 6, photo didn't load")
+        XCTAssertNil(numberless.thumbnailURL, "no image base, so the face shows instead of a download")
+    }
+
     func testLabelsForCardsWithoutNumbers() {
         let numberless = card("1", "Bellsprout", set: "Pokemon Jungle", number: "")
         XCTAssertEqual(numberless.subtitle, "Pokemon Jungle")
