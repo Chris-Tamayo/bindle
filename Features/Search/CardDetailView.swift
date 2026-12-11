@@ -264,6 +264,9 @@ struct AddCardToPageSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // A half-height sheet is see-through glass on iOS 26, so the blue
+        // Add to page button behind it bled into the rows. Keep it solid.
+        .presentationBackground(BindleColor.background)
     }
 
     private var editableBinders: [Binder] {
