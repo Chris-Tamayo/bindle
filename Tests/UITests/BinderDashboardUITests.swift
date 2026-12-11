@@ -21,6 +21,7 @@ final class BinderDashboardUITests: XCTestCase {
         app.alerts.buttons["Create"].tap()
 
         // Add a wanted card on the first page, then go back to the binder.
+        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
         app.descendants(matching: .any)["slot.0"].firstMatch.tap()
         let picked = Self.pickEntei(in: app)
         XCTAssertTrue(picked)
