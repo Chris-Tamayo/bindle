@@ -19,6 +19,10 @@ final class BinderDashboardUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.typeText("Johto")
         app.alerts.buttons["Create"].tap()
+        // A tap right after typing can be dropped while the keyboard settles.
+        if !app.staticTexts["builder.progress"].waitForExistence(timeout: 3), app.alerts.buttons["Create"].exists {
+            app.alerts.buttons["Create"].tap()
+        }
 
         // Add a wanted card on the first page, then go back to the binder.
         XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
