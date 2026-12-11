@@ -505,3 +505,33 @@ export function toEnglishExtraPayload(group: Group, extra: ExtraGroup, products:
     })),
   };
 }
+
+/**
+ * Sends `items` in slices of `size`. A slice that fails (a database statement
+ * timeout on a big multi-set group) is split in half and each half sent on
+ * its own, down to `minSize`; only then does the error stop the group. Returns
+ * the sum of what each send returned.
+ */
+export async function sendInSlices<T>(
+  items: readonly T[], send: (slice: T[]) => Promise<number>, size = 250, minSize = 25,
+): Promise<number> {
+  const sendOne = async (slice: T[]): Promise<number> => {
+    try {
+      return await send(slice);
+    } catch (error) {
+      if (slice.length <= minSize) throw error;
+      const half = Math.ceil(slice.length / 2);
+      return (await sendOne(slice.slice(0, half))) + (await sendOne(slice.slice(half)));
+    }
+  };
+  let total = 0;
+  for (let i = 0; i < items.length; i += size) total += await sendOne(items.slice(i, i + size));
+  return total;
+}
+
+/** Group ids from a "groups=1938,24837" query value; empty when absent or malformed. */
+export function parseGroupIds(value: string | null): number[] {
+  if (!value) return [];
+  const ids = value.split(",").map((v) => Number(v.trim()));
+  return ids.every((id) => Number.isInteger(id) && id > 0) ? ids : [];
+}

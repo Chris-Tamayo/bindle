@@ -9,12 +9,13 @@
 //   POST ...?lang=ja&rotate=10&parts=2&part=0..1                    nightly: a different 20 groups a day over 2 calls
 //   POST ...?lang=en&images=1&rotate=10                              nightly: a different 10 English picture groups a day
 //                                                                    (every group is re-read every 3-4 weeks)
+//   POST ...?lang=en&images=1&groups=24837,1938                     just these groups (re-run ones that failed)
 //   POST ...?lang=en&extras=1                                        English cards TCGdex lists none of (ENGLISH_EXTRA_GROUPS)
 //
 // Same INGEST_TOKEN bearer auth as ingest-tcgdex.
 import {
-  ENGLISH_EXTRA_GROUPS, type Group, parseProducts, type PriceRow, type ProductCard, processGroups, setIdFor,
-  toEnglishExtraPayload, toJapaneseSetPayload, toPricePayload, USER_AGENT,
+  ENGLISH_EXTRA_GROUPS, type Group, parseGroupIds, parseProducts, type PriceRow, type ProductCard, processGroups, setIdFor,
+  sendInSlices, toEnglishExtraPayload, toJapaneseSetPayload, toPricePayload, USER_AGENT,
 } from "../_shared/tcgplayer.ts";
 import { intParam, json, rejectUnauthorized, reporter, rpc } from "../_shared/server.ts";
 import { rotationOffset } from "../_shared/rotation.ts";
@@ -40,16 +41,11 @@ async function writePricesOnly(group: Group, _products: ProductCard[], prices: P
 const IMAGE_SLICE = 250;
 
 async function fillImages(group: Group, products: ProductCard[], exactOnly: boolean): Promise<number> {
-  let filled = 0;
-  for (let i = 0; i < products.length; i += IMAGE_SLICE) {
-    filled += await rpc("fill_card_images", {
-      group: group.groupId,
-      ...(exactOnly ? { exactOnly: true } : {}),
-      products: products.slice(i, i + IMAGE_SLICE)
-        .map((p) => ({ productId: p.productId, name: p.name, number: p.number, image: p.imageBase })),
-    });
-  }
-  return filled;
+  return await sendInSlices(products, (slice) => rpc("fill_card_images", {
+    group: group.groupId,
+    ...(exactOnly ? { exactOnly: true } : {}),
+    products: slice.map((p) => ({ productId: p.productId, name: p.name, number: p.number, image: p.imageBase })),
+  }), IMAGE_SLICE);
 }
 
 const writeImages = (group: Group, products: ProductCard[]) => fillImages(group, products, false);
@@ -100,6 +96,8 @@ Deno.serve(async (req: Request) => {
       // The extras groups are read by extras=1 (exact links only); guessing by name and
       // number would match jumbo and kit printings to the regular cards.
       skipGroupIds: images ? ENGLISH_EXTRA_GROUPS.map((g) => g.groupId) : undefined,
+      // groups=1938,24837 re-runs just those groups (one that failed in a full pass).
+      groupIds: parseGroupIds(params.get("groups")).length ? parseGroupIds(params.get("groups")) : undefined,
       offset: rotate ? rotationOffset(params, rotate) : num("offset"),
       limit: rotate ?? num("limit"),
       recent: num("recent"),
