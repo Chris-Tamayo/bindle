@@ -33,7 +33,7 @@ struct CardFilterBar: View {
                 Image(systemName: "chevron.down").font(BindleIcon.disclosure)
             }
         }
-        .buttonStyle(PillButtonStyle(kind: model.selectedSet == nil ? .secondary : .primary, compact: true))
+        .buttonStyle(PillButtonStyle(kind: model.selectedSet == nil ? .secondary : .selected, compact: true))
         .accessibilityLabel(model.selectedSet.map { "Set filter, \($0.name)" } ?? "Set filter, all sets")
         .accessibilityIdentifier("search.setFilter")
         .sheet(isPresented: $isPickingSet) {

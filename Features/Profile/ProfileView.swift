@@ -89,16 +89,17 @@ struct ProfileView: View {
     /// One header per screen: the sign-in block sits under a small "Account"
     /// label like every other Profile section, not under a second big title.
     private var signedOut: some View {
-        Section {
+        // The label sits in the row, not as a section header, so it doesn't
+        // pin to the top on its own once the sign-in block scrolls away.
+        VStack(alignment: .leading, spacing: BindleSpacing.sm) {
+            EyebrowLabel("Account")
             SignInOptionsView(
                 subtitle: "Sign in to back up your binders and use them on all your devices. You don't need an account to build pages."
             )
-            .padding(.vertical, BindleSpacing.xs)
-            .bindleRow()
-            .listRowSeparator(.hidden)
-        } header: {
-            ListSectionLabel("Account")
         }
+        .padding(.vertical, BindleSpacing.xs)
+        .bindleRow()
+        .listRowSeparator(.hidden)
     }
 
     /// Who you are: a square monogram, your username, and a way to change it.

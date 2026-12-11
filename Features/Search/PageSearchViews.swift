@@ -15,7 +15,7 @@ struct PageFilterBar: View {
                 } label: {
                     Text(model.sort.title)
                 }
-                .buttonStyle(PillButtonStyle(kind: .primary, compact: true))
+                .buttonStyle(PillButtonStyle(kind: .secondary, compact: true))
 
                 toggle("EN", isOn: model.language == .en) { model.language = model.language == .en ? nil : .en }
                 toggle("JP", isOn: model.language == .ja) { model.language = model.language == .ja ? nil : .ja }
@@ -27,7 +27,7 @@ struct PageFilterBar: View {
                 } label: {
                     Text(model.layout?.title ?? "Size")
                 }
-                .buttonStyle(PillButtonStyle(kind: model.layout == nil ? .secondary : .primary, compact: true))
+                .buttonStyle(PillButtonStyle(kind: model.layout == nil ? .secondary : .selected, compact: true))
                 toggle("Complete", isOn: model.completeOnly) { model.completeOnly.toggle() }
             }
             .padding(.horizontal, BindleSpacing.pageMargin)

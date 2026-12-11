@@ -137,12 +137,13 @@ struct BinderDetailView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(tally.missing) missing. Show missing cards")
-            HStack {
-                if tally.value.hasPrices { Text("Owned \(Money.format(tally.value.ownedValue))") }
-                Spacer()
+            // One left-aligned line under the bar, like every other meta line.
+            HStack(spacing: BindleSpacing.xxs) {
+                if tally.value.hasPrices { Text("Owned \(Money.format(tally.value.ownedValue)) ·") }
                 Text(tally.total == 0 ? "" : tally.costLabel)
                     .accessibilityIdentifier("binder.cost")
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .font(BindleFont.meta.monospacedDigit())
             .foregroundStyle(BindleColor.secondaryInk)
             if let note = tally.value.coverageNote {

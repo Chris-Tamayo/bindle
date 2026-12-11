@@ -108,7 +108,7 @@ struct AllPagesView: View {
                 } label: {
                     Text(filter.setName ?? "Set").lineLimit(1)
                 }
-                .buttonStyle(PillButtonStyle(kind: filter.setName == nil ? .secondary : .primary, compact: true))
+                .buttonStyle(PillButtonStyle(kind: filter.setName == nil ? .secondary : .selected, compact: true))
             }
             .padding(.horizontal, BindleSpacing.pageMargin)
             .padding(.vertical, BindleSpacing.xs)
