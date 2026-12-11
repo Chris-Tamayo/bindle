@@ -267,11 +267,17 @@ extension ToolbarContent {
     /// toolbar buttons are plain glyphs and text, so hide it.
     @ToolbarContentBuilder
     func plainToolbarItem() -> some ToolbarContent {
+        // CI builds with the iOS 18 SDK (Swift 6.1), which lacks this API;
+        // Xcode 26+ (Swift 6.2+) compiles it in.
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             sharedBackgroundVisibility(.hidden)
         } else {
             self
         }
+        #else
+        self
+        #endif
     }
 }
 
