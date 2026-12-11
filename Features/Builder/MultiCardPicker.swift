@@ -209,7 +209,7 @@ struct MultiCardPicker: View {
                 .foregroundStyle(BindleColor.background)
                 .padding(.horizontal, 18)
                 .frame(minHeight: 48)
-                .background(Rectangle().fill(BindleColor.accent))
+                .background(Rectangle().fill(BindleColor.ink))
                 .opacity(selection.isEmpty ? 0.5 : 1)
                 .disabled(selection.isEmpty)
                 .accessibilityIdentifier("picker.add")
@@ -273,9 +273,10 @@ private struct PickBadge: View {
             if let number {
                 Text("\(number)")
                     .font(.inter(.caption2, .bold).monospacedDigit())
-                    .foregroundStyle(BindleColor.background)
+                    .foregroundStyle(BindleColor.onAccent)
                     .frame(width: 24, height: 24)
-                    .background(Circle().fill(BindleColor.accent))
+                    .background(Circle().fill(BindleColor.accentFill))
+                    .overlay(Circle().strokeBorder(BindleColor.background, lineWidth: 2))
             } else {
                 Circle()
                     .strokeBorder(BindleColor.surface, lineWidth: 2)

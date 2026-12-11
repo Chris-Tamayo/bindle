@@ -121,9 +121,10 @@ struct RecommendedStrip: View {
                         if let picked {
                             Text("\(picked)")
                                 .font(.inter(.caption2, .bold).monospacedDigit())
-                                .foregroundStyle(BindleColor.background)
+                                .foregroundStyle(BindleColor.onAccent)
                                 .frame(width: 20, height: 20)
-                                .background(Circle().fill(BindleColor.accent))
+                                .background(Circle().fill(BindleColor.accentFill))
+                                .overlay(Circle().strokeBorder(BindleColor.background, lineWidth: 2))
                                 .padding(3)
                         }
                     }

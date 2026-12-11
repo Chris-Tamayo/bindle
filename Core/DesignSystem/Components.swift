@@ -4,7 +4,8 @@ import SwiftUI
 /// ink with background-colored text; secondary is a 1pt ink outline
 /// (owner, 2026-12-10: Squarespace-inspired). The name predates the square look.
 struct PillButtonStyle: ButtonStyle {
-    enum Kind { case primary, secondary }
+    /// `selected` is a chip or toggle that is on: baby blue fill, midnight text.
+    enum Kind { case primary, secondary, selected }
     var kind: Kind = .primary
     /// Filter chips and small row buttons: 44pt instead of 48pt.
     var compact = false
@@ -26,15 +27,29 @@ private struct PillBody: View {
             .font(compact ? BindleFont.body(.medium) : BindleFont.body(.semibold))
             .padding(.horizontal, compact ? 14 : BindleSpacing.md)
             .frame(minHeight: compact ? BindleMetrics.minTapTarget : BindleMetrics.fieldHeight)
-            .foregroundStyle(kind == .primary ? BindleColor.background : BindleColor.ink)
-            .background(
-                Rectangle().fill(kind == .primary ? BindleColor.accent : BindleColor.surface)
-            )
+            .foregroundStyle(foreground)
+            .background(Rectangle().fill(fill))
             .overlay(
                 Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth)
             )
             // Disabled reads as disabled (e.g. "Email me a code" before the address is valid).
             .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.7 : 1)
+    }
+
+    private var foreground: Color {
+        switch kind {
+        case .primary: BindleColor.background
+        case .secondary: BindleColor.ink
+        case .selected: BindleColor.onAccent
+        }
+    }
+
+    private var fill: Color {
+        switch kind {
+        case .primary: BindleColor.ink
+        case .secondary: BindleColor.surface
+        case .selected: BindleColor.accentFill
+        }
     }
 }
 
@@ -91,7 +106,7 @@ struct GridMark: View {
                 HStack(spacing: gap) {
                     ForEach(0..<3, id: \.self) { column in
                         RoundedRectangle(cornerRadius: cell * 0.2)
-                            .fill(row == 1 && column == 1 ? BindleColor.accent : BindleColor.hairline)
+                            .fill(row == 1 && column == 1 ? BindleColor.accentFill : BindleColor.hairline)
                             .frame(width: cell, height: cell)
                     }
                 }

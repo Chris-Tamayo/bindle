@@ -139,9 +139,9 @@ struct BuilderBar: View {
             Button(action: rearrange) {
                 Image(systemName: "arrow.up.arrow.down")
                     .font(BindleIcon.row)
-                    .foregroundStyle(isRearranging ? BindleColor.background : BindleColor.ink)
+                    .foregroundStyle(isRearranging ? BindleColor.onAccent : BindleColor.ink)
                     .frame(width: 44, height: 44)
-                    .background(Rectangle().fill(isRearranging ? BindleColor.accent : .clear))
+                    .background(Rectangle().fill(isRearranging ? BindleColor.accentFill : .clear))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -155,7 +155,7 @@ struct BuilderBar: View {
                     .foregroundStyle(BindleColor.background)
                     .padding(.horizontal, 18)
                     .frame(height: 48)
-                    .background(Rectangle().fill(BindleColor.accent))
+                    .background(Rectangle().fill(BindleColor.ink))
             }
             .buttonStyle(.plain)
             .disabled(!canAdd)
@@ -179,13 +179,14 @@ struct BuilderBar: View {
                 Button { changeLayout(option) } label: {
                     Text("\(option.capacity)")
                         .font(.inter(.footnote, .semibold).monospacedDigit())
-                        .foregroundStyle(layout == option ? BindleColor.ink : BindleColor.secondaryInk)
-                        .frame(width: 44, height: 44)
+                        .foregroundStyle(layout == option ? BindleColor.onAccent : BindleColor.ink)
+                        .frame(width: 40, height: 40)
+                        .background(Rectangle().fill(layout == option ? BindleColor.accentFill : BindleColor.surface))
                         .overlay(
                             Rectangle()
-                                .strokeBorder(layout == option ? BindleColor.ink : .clear, lineWidth: BindleMetrics.hairlineWidth)
-                                .frame(width: 40, height: 40)
+                                .strokeBorder(layout == option ? BindleColor.ink : BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth)
                         )
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

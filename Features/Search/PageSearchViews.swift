@@ -37,7 +37,7 @@ struct PageFilterBar: View {
 
     private func toggle(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
-            .buttonStyle(PillButtonStyle(kind: isOn ? .primary : .secondary, compact: true))
+            .buttonStyle(PillButtonStyle(kind: isOn ? .selected : .secondary, compact: true))
             .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

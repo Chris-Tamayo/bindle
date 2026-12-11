@@ -117,7 +117,7 @@ struct AllPagesView: View {
 
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
-            .buttonStyle(PillButtonStyle(kind: selected ? .primary : .secondary, compact: true))
+            .buttonStyle(PillButtonStyle(kind: selected ? .selected : .secondary, compact: true))
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -129,8 +129,9 @@ struct AllPagesView: View {
                     .overlay(alignment: .topTrailing) {
                         if progress.isComplete && progress.filled == progress.capacity {
                             Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(BindleColor.accent)
-                                .background(Circle().fill(BindleColor.surface))
+                                .symbolRenderingMode(.palette)
+                                .foregroundStyle(BindleColor.onAccent, BindleColor.accentFill)
+                                .background(Circle().fill(BindleColor.background))
                                 .padding(4)
                         }
                     }

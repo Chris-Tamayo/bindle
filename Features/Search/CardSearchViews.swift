@@ -43,7 +43,7 @@ struct CardFilterBar: View {
 
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
-            .buttonStyle(PillButtonStyle(kind: selected ? .primary : .secondary, compact: true))
+            .buttonStyle(PillButtonStyle(kind: selected ? .selected : .secondary, compact: true))
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -254,9 +254,10 @@ struct CardGridCell: View {
                     if isOwned {
                         Image(systemName: "checkmark")
                             .font(BindleIcon.badge)
-                            .foregroundStyle(BindleColor.background)
+                            .foregroundStyle(BindleColor.onAccent)
                             .frame(width: 20, height: 20)
-                            .background(Circle().fill(BindleColor.ink))
+                            .background(Circle().fill(BindleColor.accentFill))
+                            .overlay(Circle().strokeBorder(BindleColor.background, lineWidth: 2))
                             .padding(6)
                     }
                 }
