@@ -186,10 +186,11 @@ final class WishlistTests: XCTestCase {
         XCTAssertEqual(Wishlist.sorted(entries(), by: .set, prices: [:]).map(\.card.name), ["Celebi", "Entei", "Lugia"])
     }
 
-    func testGroupBySet() {
-        let groups = Wishlist.groups(entries(), by: .set, sort: .set, prices: [:])
-        XCTAssertEqual(groups.map(\.title), ["Neo Discovery", "Neo Revelation"])
-        XCTAssertEqual(groups[1].totalLabel, "No price data")
+    func testAllCardsIsOneGroup() {
+        let groups = Wishlist.groups(entries(), by: .all, sort: .set, prices: [:])
+        XCTAssertEqual(groups.map(\.title), ["All cards"])
+        XCTAssertEqual(groups[0].entries.map(\.card.name), ["Celebi", "Entei", "Lugia"])
+        XCTAssertEqual(groups[0].totalLabel, "No price data")
     }
 
     func testChecklistText() {

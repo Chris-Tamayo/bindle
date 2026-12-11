@@ -104,10 +104,11 @@ struct PageSocialActions: View {
             Text(isOwnPage ? "Duplicate" : "Copy to my binder")
                 .font(.inter(.footnote, .semibold))
                 .fixedSize()
-                .foregroundStyle(BindleColor.background)
+                .foregroundStyle(BindleColor.onAccent)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 36)
-                .background(Rectangle().fill(BindleColor.ink))
+                .background(Rectangle().fill(BindleColor.accentFill))
+                .overlay(Rectangle().strokeBorder(BindleColor.actionBorder, lineWidth: BindleMetrics.hairlineWidth))
                 .frame(minHeight: BindleMetrics.minTapTarget)
                 .padding(.leading, 10)
         }
@@ -216,5 +217,7 @@ struct SignInPromptSheet: View {
             }
         }
         .presentationDetents([.medium])
+        // Solid, so a blue action button behind a half-height sheet never shows through.
+        .presentationBackground(BindleColor.background)
     }
 }

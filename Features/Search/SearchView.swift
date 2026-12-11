@@ -17,7 +17,8 @@ struct SearchView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // No title (owner, 2026-12-10): the tab bar already says Search.
+                // Every tab gets the same left-aligned header (owner, 2026-12-11).
+                ScreenHeader("Search")
                 BindleSearchField(text: $text, prompt: "Card, set or number")
                     .padding(.horizontal, BindleSpacing.pageMargin)
                     .padding(.top, BindleSpacing.xs)
@@ -54,7 +55,10 @@ extension SearchView {
     private func cardResults(_ model: CardSearchModel) -> some View {
         let owned = ownedCardIDs
         let layout = cardLayout.effective(accessibilitySize: typeSize.isAccessibilitySize)
-        return CardSearchResults(model: model, layout: layout) { card in
+        return CardSearchResults(
+            model: model, layout: layout,
+            idleHint: "Type a card name, set or number, like Charizard, Neo Genesis or 4/102. Or pick a set."
+        ) { card in
             NavigationLink(value: card) { CardResultRow(card: card) }
                 .accessibilityIdentifier("search.card.\(card.providerId)")
         } cell: { card in

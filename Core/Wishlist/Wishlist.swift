@@ -58,14 +58,16 @@ struct WishlistPage: Sendable {
     let updatedAt: Date
 }
 
+/// How the wishlist is laid out, picked with tabs under the header
+/// (owner, 2026-12-11): by binder, by page, or one list of every card.
 enum WishlistGrouping: String, CaseIterable, Identifiable, Sendable {
-    case page, binder, set
+    case binder, page, all
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .page: "Page"
-        case .binder: "Binder"
-        case .set: "Set"
+        case .binder: "By binder"
+        case .page: "By page"
+        case .all: "All cards"
         }
     }
 }
@@ -175,13 +177,24 @@ enum Wishlist {
     static func groups(
         _ entries: [WishlistEntry], by grouping: WishlistGrouping, sort: WishlistSort, prices: [String: CardPrice]
     ) -> [WishlistGroup] {
-        let keyed = Dictionary(grouping: entries) { entry -> String in
+        groups(entries, sort: sort, prices: prices) { entry in
             switch grouping {
             case .page: entry.pageTitle.map { "\(entry.binderTitle ?? "") › \($0)" } ?? "Standalone cards"
             case .binder: entry.binderTitle ?? "Standalone cards"
-            case .set: entry.card.setName
+            case .all: "All cards"
             }
         }
+    }
+
+    /// Groups by card set, for a binder's Missing list (not a wishlist tab).
+    static func groupsBySet(_ entries: [WishlistEntry], sort: WishlistSort, prices: [String: CardPrice]) -> [WishlistGroup] {
+        groups(entries, sort: sort, prices: prices) { $0.card.setName }
+    }
+
+    private static func groups(
+        _ entries: [WishlistEntry], sort: WishlistSort, prices: [String: CardPrice], key: (WishlistEntry) -> String
+    ) -> [WishlistGroup] {
+        let keyed = Dictionary(grouping: entries, by: key)
         return keyed.map { title, members in
             let priced = members.compactMap { prices[$0.card.printingKey]?.marketPrice }
             return WishlistGroup(

@@ -50,7 +50,7 @@ struct BinderPageTile: View {
                     if finished {
                         Image(systemName: "checkmark.circle.fill")
                             .symbolRenderingMode(.palette)
-                            .foregroundStyle(BindleColor.onAccent, BindleColor.accentFill)
+                            .foregroundStyle(BindleColor.background, BindleColor.ink)
                             .background(Circle().fill(BindleColor.background))
                             .padding(4)
                     }
@@ -173,8 +173,12 @@ struct MissingCardRow: View {
                 .font(BindleFont.meta(.semibold))
                 .padding(.horizontal, 12)
                 .frame(minHeight: BindleMetrics.minTapTarget)
-                .foregroundStyle(BindleColor.ink)
-                .background(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth).frame(height: 32))
+                .foregroundStyle(BindleColor.onAccent)
+                .background(
+                    Rectangle().fill(BindleColor.accentFill)
+                        .overlay(Rectangle().strokeBorder(BindleColor.actionBorder, lineWidth: BindleMetrics.hairlineWidth))
+                        .frame(height: 32)
+                )
                 .contentShape(Rectangle())
                 .buttonStyle(.plain)
                 .accessibilityLabel("Buy \(entry.card.name)")

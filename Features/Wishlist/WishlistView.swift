@@ -12,7 +12,7 @@ struct WishlistView: View {
     @Query private var pages: [Page]
     @Query(sort: \WishlistItem.createdAt, order: .reverse) private var items: [WishlistItem]
 
-    @AppStorage("wishlist.grouping") private var grouping: WishlistGrouping = .page
+    @AppStorage("wishlist.grouping") private var grouping: WishlistGrouping = .binder
     @AppStorage("wishlist.sort") private var sort: WishlistSort = .priceHigh
     @State private var obtaining: WishlistEntry?
     @State private var buying: CardRef?
@@ -36,6 +36,9 @@ struct WishlistView: View {
                         actionTitle: "Add a card"
                     ) { isAdding = true }
                 } else {
+                    UnderlineTabs(options: WishlistGrouping.allCases, selection: $grouping, title: \.title,
+                                  identifier: "wishlist.grouping")
+                        .padding(.horizontal, BindleSpacing.pageMargin)
                     list(entries: entries, groups: groups)
                 }
             }
@@ -107,7 +110,8 @@ struct WishlistView: View {
                         row(entry).bindleRow()
                     }
                 } header: {
-                    groupHeader(group)
+                    // One list needs no "All cards" label over it.
+                    if grouping != .all { groupHeader(group) }
                 }
             }
         }
@@ -165,10 +169,11 @@ struct WishlistView: View {
                     .foregroundStyle(prices.price(for: entry.card) == nil ? BindleColor.secondaryInk : BindleColor.ink)
                 Button("Buy") { buying = entry.card }
                     .font(BindleFont.meta(.semibold))
-                    .foregroundStyle(BindleColor.ink)
+                    .foregroundStyle(BindleColor.onAccent)
                     .padding(.horizontal, 14)
                     .frame(minHeight: 32)
-                    .background(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
+                    .background(Rectangle().fill(BindleColor.accentFill))
+                    .overlay(Rectangle().strokeBorder(BindleColor.actionBorder, lineWidth: BindleMetrics.hairlineWidth))
                     .frame(minHeight: BindleMetrics.minTapTarget)
                     .contentShape(Rectangle())
                     .buttonStyle(.borderless)
@@ -240,12 +245,6 @@ struct WishlistView: View {
                     ForEach(WishlistPriceRange.allCases) { Text($0.title).tag($0) }
                 }
             }
-            // Submenus, so each shows its name: inline, both lists read
-            // Set, Binder, Page with no title.
-            Picker("Group by", selection: $grouping) {
-                ForEach(WishlistGrouping.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.menu)
             Picker("Sort", selection: $sort) {
                 ForEach(WishlistSort.allCases) { Text($0.title).tag($0) }
             }

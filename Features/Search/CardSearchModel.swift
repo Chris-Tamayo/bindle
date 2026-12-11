@@ -42,6 +42,11 @@ final class CardSearchModel {
         CardSearchRequest(query: query, language: language, setID: selectedSet?.id)
     }
 
+    /// Nothing typed and no set picked: the Search tab shows its hint, not cards.
+    var isBlank: Bool {
+        query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedSet == nil
+    }
+
     var hasActiveFilters: Bool {
         !query.isEmpty || language != nil || selectedSet != nil
     }

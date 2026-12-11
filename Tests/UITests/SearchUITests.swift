@@ -29,13 +29,16 @@ final class SearchUITests: XCTestCase {
         app.launch()
 
         app.tabBars.buttons["Search"].tap()
+        // Nothing loads until you type: the tab opens on a hint.
+        XCTAssertTrue(app.staticTexts["Find a card"].waitForExistence(timeout: 3), "search starts empty")
         let skeleton = app.descendants(matching: .any)["skeleton"]
-        XCTAssertTrue(skeleton.waitForExistence(timeout: 3), "a skeleton shows while cards load")
-        XCTAssertEqual(skeleton.label, "Loading cards")
+        XCTAssertFalse(skeleton.exists)
 
         let searchField = app.searchFields.firstMatch
         searchField.tap()
         searchField.typeText("Entei")
+        XCTAssertTrue(skeleton.waitForExistence(timeout: 3), "a skeleton shows while cards load")
+        XCTAssertEqual(skeleton.label, "Loading cards")
         XCTAssertTrue(app.buttons["search.card.neo3-6"].waitForExistence(timeout: 10), "results replace the skeleton")
         XCTAssertFalse(skeleton.exists)
     }

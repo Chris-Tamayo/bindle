@@ -1,21 +1,22 @@
 import SwiftUI
 
-/// The sign-in block (owner, 2026-12-10: "take inspiration from squarespace"):
-/// a bold centered title, the terms line, then full-width outlined buttons with
-/// the icon on the left: Google, Apple, Email.
+/// The sign-in block: an optional title, a line on why, the terms line, then
+/// full-width outlined buttons with the icon on the left: Google, Apple, Email.
+/// Left-aligned like every other block in the app (owner, 2026-12-11: centered
+/// text next to left-aligned screens "looks like two different apps").
 struct SignInOptionsView: View {
-    var title: String? = "Create your account"
+    var title: String?
     var subtitle: String?
     @Environment(AuthService.self) private var auth
 
     var body: some View {
-        VStack(spacing: BindleSpacing.md) {
+        VStack(alignment: .leading, spacing: BindleSpacing.md) {
             if title != nil || subtitle != nil {
-                VStack(spacing: BindleSpacing.xs) {
+                VStack(alignment: .leading, spacing: BindleSpacing.xs) {
                     if let title {
                         Text(title)
-                            .font(BindleFont.headline)
-                            .tracking(BindleTracking.headline)
+                            .font(BindleFont.title)
+                            .tracking(BindleTracking.title)
                             .foregroundStyle(BindleColor.ink)
                             .accessibilityAddTraits(.isHeader)
                     }
@@ -25,7 +26,6 @@ struct SignInOptionsView: View {
                             .foregroundStyle(BindleColor.secondaryInk)
                     }
                 }
-                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             }
             TermsLine()
@@ -41,8 +41,8 @@ struct SignInOptionsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: 480)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: 480, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         // In a List row the stack otherwise gets a row height that clips its text (audit).
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -59,7 +59,6 @@ struct TermsLine: View {
             .font(BindleFont.meta)
             .foregroundStyle(BindleColor.secondaryInk)
             .tint(BindleColor.secondaryInk)
-            .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("signIn.terms")
     }

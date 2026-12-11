@@ -28,7 +28,6 @@ struct SignInWithAppleButtonView: View {
                 Text(errorText)
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.error)
-                    .multilineTextAlignment(.center)
             }
         }
     }

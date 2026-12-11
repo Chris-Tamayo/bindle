@@ -108,7 +108,7 @@ struct AllPagesView: View {
                 } label: {
                     Text(filter.setName ?? "Set").lineLimit(1)
                 }
-                .buttonStyle(PillButtonStyle(kind: filter.setName == nil ? .secondary : .primary, compact: true))
+                .buttonStyle(PillButtonStyle(kind: filter.setName == nil ? .secondary : .selected, compact: true))
             }
             .padding(.horizontal, BindleSpacing.pageMargin)
             .padding(.vertical, BindleSpacing.xs)
@@ -130,7 +130,7 @@ struct AllPagesView: View {
                         if progress.isComplete && progress.filled == progress.capacity {
                             Image(systemName: "checkmark.circle.fill")
                                 .symbolRenderingMode(.palette)
-                                .foregroundStyle(BindleColor.onAccent, BindleColor.accentFill)
+                                .foregroundStyle(BindleColor.background, BindleColor.ink)
                                 .background(Circle().fill(BindleColor.background))
                                 .padding(4)
                         }

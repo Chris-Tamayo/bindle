@@ -33,7 +33,7 @@ struct CardFilterBar: View {
                 Image(systemName: "chevron.down").font(BindleIcon.disclosure)
             }
         }
-        .buttonStyle(PillButtonStyle(kind: model.selectedSet == nil ? .secondary : .primary, compact: true))
+        .buttonStyle(PillButtonStyle(kind: model.selectedSet == nil ? .secondary : .selected, compact: true))
         .accessibilityLabel(model.selectedSet.map { "Set filter, \($0.name)" } ?? "Set filter, all sets")
         .accessibilityIdentifier("search.setFilter")
         .sheet(isPresented: $isPickingSet) {
@@ -94,6 +94,9 @@ struct CardResultRow: View {
 struct CardSearchResults<Row: View, Cell: View>: View {
     @Bindable var model: CardSearchModel
     var layout: CardSearchLayout = .list
+    /// When set, nothing shows until you type or pick a set; this hint shows
+    /// instead (owner, 2026-12-11: the Search tab starts empty).
+    var idleHint: String?
     @ViewBuilder let row: (CardRef) -> Row
     /// Grid cell for the 2- and 3-across layouts.
     @ViewBuilder var cell: (CardRef) -> Cell
@@ -102,6 +105,23 @@ struct CardSearchResults<Row: View, Cell: View>: View {
     var body: some View {
         // ZStack, not Group: a Group would copy .task onto every branch.
         ZStack {
+            if let idleHint, model.isBlank {
+                EmptyStateView(title: "Find a card", message: idleHint)
+            } else {
+                phaseView
+            }
+        }
+        .task(id: model.request) {
+            if idleHint != nil, model.isBlank { return }
+            await model.run()
+            // Counted once the debounce settles on a typed query.
+            guard !Task.isCancelled, !model.query.isEmpty else { return }
+            analytics.track(.cardSearched, ["query": String(model.query.prefix(60)), "language": model.language?.rawValue ?? "any"])
+        }
+    }
+
+    @ViewBuilder
+    private var phaseView: some View {
             switch model.phase {
             case .idle, .loading:
                 SkeletonCardResults(columns: layout.columns, spacing: layout.spacing)
@@ -143,13 +163,6 @@ struct CardSearchResults<Row: View, Cell: View>: View {
                     .listStyle(.plain)
                 }
             }
-        }
-        .task(id: model.request) {
-            await model.run()
-            // Counted once the debounce settles on a typed query.
-            guard !Task.isCancelled, !model.query.isEmpty else { return }
-            analytics.track(.cardSearched, ["query": String(model.query.prefix(60)), "language": model.language?.rawValue ?? "any"])
-        }
     }
 
     private var emptyMessage: String {
@@ -164,7 +177,7 @@ struct CardSearchResults<Row: View, Cell: View>: View {
 extension CardSearchResults where Cell == EmptyView {
     /// List only (the builder's card picker).
     init(model: CardSearchModel, @ViewBuilder row: @escaping (CardRef) -> Row) {
-        self.init(model: model, layout: .list, row: row) { _ in EmptyView() }
+        self.init(model: model, layout: .list, idleHint: nil, row: row) { _ in EmptyView() }
     }
 }
 
@@ -254,9 +267,9 @@ struct CardGridCell: View {
                     if isOwned {
                         Image(systemName: "checkmark")
                             .font(BindleIcon.badge)
-                            .foregroundStyle(BindleColor.onAccent)
+                            .foregroundStyle(BindleColor.background)
                             .frame(width: 20, height: 20)
-                            .background(Circle().fill(BindleColor.accentFill))
+                            .background(Circle().fill(BindleColor.ink))
                             .overlay(Circle().strokeBorder(BindleColor.background, lineWidth: 2))
                             .padding(6)
                     }
