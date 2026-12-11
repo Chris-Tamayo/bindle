@@ -29,6 +29,7 @@ struct BindersView: View {
     @State private var segment: BindersSegment = .binders
     /// One search bar for both segments, so it doesn't come and go on switch.
     @State private var searchText = ""
+    @State private var editMode: EditMode = .inactive
 
     private var access: BinderAccess { BinderAccess(binders: binders, isPro: pro.isPro) }
 
@@ -37,13 +38,16 @@ struct BindersView: View {
     var body: some View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
-                Picker("Show", selection: $segment) {
-                    ForEach(BindersSegment.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, BindleSpacing.md)
-                .padding(.vertical, BindleSpacing.xs)
-                .accessibilityIdentifier("binders.segment")
+                ScreenHeader("Binders") { headerActions }
+                BindleSearchField(
+                    text: $searchText,
+                    prompt: segment == .binders ? "Search binders by card" : "Search your pages by card"
+                )
+                .padding(.horizontal, BindleSpacing.pageMargin)
+                .padding(.top, BindleSpacing.xs)
+                UnderlineTabs(options: BindersSegment.allCases, selection: $segment, title: \.title, identifier: "binders.segment")
+                    .padding(.horizontal, BindleSpacing.pageMargin)
+                    .padding(.top, BindleSpacing.xs)
                 switch segment {
                 case .binders:
                     if binders.isEmpty { emptyState } else { list }
@@ -53,27 +57,11 @@ struct BindersView: View {
             }
             .frame(maxHeight: .infinity, alignment: .top)
             .background(BindleColor.background)
-            .navigationTitle("Binders")
-            .searchable(
-                text: $searchText,
-                placement: .navigationBarDrawer(displayMode: .always),
-                prompt: segment == .binders ? "Search binders by card" : "Search your pages by card"
-            )
+            .environment(\.editMode, $editMode)
+            .rootScreen(title: "Binders")
             .navigationDestination(for: Binder.self) { BinderDetailView(binder: $0) }
             .navigationDestination(for: Page.self) { PageBuilderView(page: $0) }
-            .toolbar {
-                if segment == .pages {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button("New blank page", systemImage: "doc.badge.plus") {
-                            path.append(store.createDraftPage())
-                            analytics.track(.pageCreated, ["draft": "true"])
-                        }
-                        .accessibilityIdentifier("pages.new")
-                    }
-                } else {
-                    binderToolbar
-                }
-            }
+            .onChange(of: segment) { _, _ in editMode = .inactive }
             .sheet(isPresented: $showPaywall) { PaywallView(reason: .binders) }
             .sheet(isPresented: $isCreatingCompleteSet) {
                 CompleteSetSheet { binder in
@@ -110,19 +98,27 @@ struct BindersView: View {
         }
     }
 
-    @ToolbarContentBuilder
-    private var binderToolbar: some ToolbarContent {
-        if !binders.isEmpty {
-            ToolbarItem(placement: .topBarLeading) { EditButton() }
-        }
-        ToolbarItem(placement: .primaryAction) {
-            Button("New master set", systemImage: "square.stack.3d.up") {
+    /// The header's actions, on the title's row (owner: never above the title).
+    @ViewBuilder
+    private var headerActions: some View {
+        if segment == .pages {
+            HeaderIconButton("New blank page", systemImage: "doc.badge.plus") {
+                path.append(store.createDraftPage())
+                analytics.track(.pageCreated, ["draft": "true"])
+            }
+            .accessibilityIdentifier("pages.new")
+        } else {
+            if !binders.isEmpty {
+                HeaderTextButton(title: editMode.isEditing ? "Done" : "Edit") {
+                    withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                }
+                .accessibilityIdentifier("binders.edit")
+            }
+            HeaderIconButton("New master set", systemImage: "square.stack.3d.up") {
                 if access.canCreate { isCreatingCompleteSet = true } else { showPaywall = true }
             }
             .accessibilityIdentifier("binders.newMasterSet")
-        }
-        ToolbarItem(placement: .primaryAction) {
-            Button("New binder", systemImage: "plus") { startCreate() }
+            HeaderIconButton("New binder", systemImage: "plus") { startCreate() }
                 .accessibilityIdentifier("binders.new")
         }
     }
@@ -149,12 +145,14 @@ struct BindersView: View {
         return List {
             if !access.isPro, searchText.isEmpty {
                 BinderUsageView(count: binders.count)
+                    .bindleRow()
                     .listRowSeparator(.hidden)
             }
             if matches.isEmpty {
                 Text("No binders match.")
                     .font(BindleFont.body)
                     .foregroundStyle(BindleColor.secondaryInk)
+                    .bindleRow()
                     .listRowSeparator(.hidden)
                     .accessibilityIdentifier("binders.noMatches")
             }
@@ -162,6 +160,7 @@ struct BindersView: View {
                 NavigationLink(value: binder) {
                     BinderRow(binder: binder, isReadOnly: access.isReadOnly(binder), matchSummary: match.summary)
                 }
+                .bindleRow()
                 .accessibilityIdentifier("binders.row.\(binder.title)")
                 .contextMenu {
                     Button("Rename", systemImage: "pencil") {
@@ -176,8 +175,7 @@ struct BindersView: View {
             }
             .onMove(perform: moveAction)
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
+        .bindleList()
     }
 
     /// Reordering a filtered list would move binders the user can't see.

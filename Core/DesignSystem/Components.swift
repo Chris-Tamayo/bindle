@@ -6,9 +6,11 @@ import SwiftUI
 struct PillButtonStyle: ButtonStyle {
     enum Kind { case primary, secondary }
     var kind: Kind = .primary
+    /// Filter chips and small row buttons: 44pt instead of 48pt.
+    var compact = false
 
     func makeBody(configuration: Configuration) -> some View {
-        PillBody(configuration: configuration, kind: kind)
+        PillBody(configuration: configuration, kind: kind, compact: compact)
     }
 }
 
@@ -16,13 +18,14 @@ struct PillButtonStyle: ButtonStyle {
 private struct PillBody: View {
     let configuration: ButtonStyleConfiguration
     let kind: PillButtonStyle.Kind
+    let compact: Bool
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         configuration.label
-            .font(BindleFont.body(.semibold))
-            .padding(.horizontal, BindleSpacing.sm)
-            .frame(minHeight: BindleMetrics.minTapTarget)
+            .font(compact ? BindleFont.body(.medium) : BindleFont.body(.semibold))
+            .padding(.horizontal, compact ? 14 : BindleSpacing.md)
+            .frame(minHeight: compact ? BindleMetrics.minTapTarget : BindleMetrics.fieldHeight)
             .foregroundStyle(kind == .primary ? BindleColor.background : BindleColor.ink)
             .background(
                 Rectangle().fill(kind == .primary ? BindleColor.accent : BindleColor.surface)

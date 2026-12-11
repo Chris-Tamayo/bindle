@@ -15,7 +15,7 @@ struct PageFilterBar: View {
                 } label: {
                     Text(model.sort.title)
                 }
-                .buttonStyle(PillButtonStyle(kind: .primary))
+                .buttonStyle(PillButtonStyle(kind: .primary, compact: true))
 
                 toggle("EN", isOn: model.language == .en) { model.language = model.language == .en ? nil : .en }
                 toggle("JP", isOn: model.language == .ja) { model.language = model.language == .ja ? nil : .ja }
@@ -27,17 +27,17 @@ struct PageFilterBar: View {
                 } label: {
                     Text(model.layout?.title ?? "Size")
                 }
-                .buttonStyle(PillButtonStyle(kind: model.layout == nil ? .secondary : .primary))
+                .buttonStyle(PillButtonStyle(kind: model.layout == nil ? .secondary : .primary, compact: true))
                 toggle("Complete", isOn: model.completeOnly) { model.completeOnly.toggle() }
             }
-            .padding(.horizontal, BindleSpacing.sm)
+            .padding(.horizontal, BindleSpacing.pageMargin)
             .padding(.vertical, BindleSpacing.xs)
         }
     }
 
     private func toggle(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
-            .buttonStyle(PillButtonStyle(kind: isOn ? .primary : .secondary))
+            .buttonStyle(PillButtonStyle(kind: isOn ? .primary : .secondary, compact: true))
             .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
@@ -191,12 +191,14 @@ struct PagesWithCardList: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("Match", selection: $exact) {
-                Text("Any \(SpeciesName.from(cardName: card.name))").tag(false)
-                Text("This exact printing").tag(true)
-            }
-            .pickerStyle(.segmented)
-            .padding(BindleSpacing.sm)
+            UnderlineTabs(
+                options: [false, true],
+                selection: $exact,
+                title: { $0 ? "This exact printing" : "Any \(SpeciesName.from(cardName: card.name))" },
+                identifier: "pages.match"
+            )
+            .padding(.horizontal, BindleSpacing.pageMargin)
+            .padding(.vertical, BindleSpacing.xs)
             if let model {
                 PageSearchResults(model: model)
             }

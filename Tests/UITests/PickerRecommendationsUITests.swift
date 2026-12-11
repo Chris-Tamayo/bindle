@@ -22,6 +22,9 @@ final class PickerRecommendationsUITests: XCTestCase {
 
         let start = app.buttons["blank.search"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
+        // The start actions sit below the page and the docked bar: scroll to them.
+        let barTop = app.buttons["builder.addCard"].frame.minY - 8
+        for _ in 0..<3 where start.frame.maxY > barTop { app.swipeUp() }
         start.tap()
         XCTAssertFalse(app.descendants(matching: .any)["picker.recommended"].exists, "no suggestions before anything is picked")
 

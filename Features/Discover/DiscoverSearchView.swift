@@ -33,17 +33,8 @@ struct DiscoverQuery: Equatable {
 struct DiscoverSearchBar: View {
     var body: some View {
         NavigationLink(value: DiscoverSearchRoute()) {
-            HStack(spacing: BindleSpacing.xs) {
-                Image(systemName: "magnifyingglass")
-                // Short so it never truncates; the full hint is spoken.
-                Text("Search pages")
-                Spacer(minLength: 0)
-            }
-            .font(BindleFont.body)
-            .foregroundStyle(BindleColor.secondaryInk)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 40)
-            .background(Rectangle().fill(BindleColor.surface))
+            // Short so it never truncates; the full hint is spoken.
+            SearchFieldLook(prompt: "Search pages")
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Search pages")
@@ -63,6 +54,9 @@ struct DiscoverSearchView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            BindleSearchField(text: $text, prompt: "Pokémon or @creator", isFocused: $searching)
+                .padding(.horizontal, BindleSpacing.pageMargin)
+                .padding(.top, BindleSpacing.xs)
             if let model {
                 PageFilterBar(model: model)
                 if let creator { creatorRow(creator) }
@@ -73,10 +67,6 @@ struct DiscoverSearchView: View {
         .background(BindleColor.background)
         .navigationTitle("Search pages")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(
-            text: $text, isPresented: $searching,
-            placement: .navigationBarDrawer(displayMode: .always), prompt: "Pokémon or @creator"
-        )
         .onAppear {
             // Only the first time, so coming back from a page keeps the keyboard down.
             guard model == nil else { return }

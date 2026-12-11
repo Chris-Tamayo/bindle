@@ -172,7 +172,9 @@ struct MissingCardRow: View {
                 .font(BindleFont.meta(.semibold))
                 .padding(.horizontal, 12)
                 .frame(minHeight: BindleMetrics.minTapTarget)
-                .background(Rectangle().strokeBorder(BindleColor.hairline).frame(height: 30))
+                .foregroundStyle(BindleColor.ink)
+                .background(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth).frame(height: 32))
+                .contentShape(Rectangle())
                 .buttonStyle(.plain)
                 .accessibilityLabel("Buy \(entry.card.name)")
         }

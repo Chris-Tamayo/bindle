@@ -161,8 +161,8 @@ struct CardDetailView: View {
                     .font(.body.weight(.medium))
                     .foregroundStyle(BindleColor.ink)
                     .frame(width: 50, height: 50)
-                    .background(Circle().fill(BindleColor.surface))
-                    .overlay(Circle().strokeBorder(BindleColor.hairline))
+                    .background(Rectangle().fill(BindleColor.surface))
+                    .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isWishlisted ? "Remove from wishlist" : "Add to wishlist")

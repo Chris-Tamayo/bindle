@@ -75,6 +75,9 @@ final class BuilderUITests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: 5), "a blank page shows starting actions")
         XCTAssertTrue(app.buttons["blank.owned"].exists)
         XCTAssertTrue(app.buttons["blank.copy"].exists)
+        // The start actions sit below the page and the docked bar: scroll to them.
+        let barTop = app.buttons["builder.addCard"].frame.minY - 8
+        for _ in 0..<3 where start.frame.maxY > barTop { app.swipeUp() }
         start.tap()
 
         let searchField = app.searchFields.firstMatch
@@ -88,11 +91,11 @@ final class BuilderUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["picker.count"].label, "2 selected")
 
         // Switching tabs keeps the selection.
-        app.segmentedControls["picker.source"].buttons["Owned"].tap()
+        app.buttons["picker.source.Owned"].tap()
         // The search text carries over and filters your owned cards (none yet).
         XCTAssertTrue(app.staticTexts["No matches"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["picker.count"].label, "2 selected")
-        app.segmentedControls["picker.source"].buttons["Search"].tap()
+        app.buttons["picker.source.Search"].tap()
         XCTAssertEqual(app.buttons["pick.base2-51"].value as? String, "Selected, 1")
 
         app.buttons["picker.add"].tap()

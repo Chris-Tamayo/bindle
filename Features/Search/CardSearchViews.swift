@@ -13,7 +13,7 @@ struct CardFilterBar: View {
                 chip("All", selected: model.language == nil) { model.setLanguage(nil) }
                 setMenu
             }
-            .padding(.horizontal, BindleSpacing.sm)
+            .padding(.horizontal, BindleSpacing.pageMargin)
             .padding(.vertical, BindleSpacing.xs)
         }
         .task(id: model.language) { await model.loadSets() }
@@ -33,7 +33,7 @@ struct CardFilterBar: View {
                 Image(systemName: "chevron.down").font(.caption2)
             }
         }
-        .buttonStyle(PillButtonStyle(kind: model.selectedSet == nil ? .secondary : .primary))
+        .buttonStyle(PillButtonStyle(kind: model.selectedSet == nil ? .secondary : .primary, compact: true))
         .accessibilityLabel(model.selectedSet.map { "Set filter, \($0.name)" } ?? "Set filter, all sets")
         .accessibilityIdentifier("search.setFilter")
         .sheet(isPresented: $isPickingSet) {
@@ -43,7 +43,7 @@ struct CardFilterBar: View {
 
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
-            .buttonStyle(PillButtonStyle(kind: selected ? .primary : .secondary))
+            .buttonStyle(PillButtonStyle(kind: selected ? .primary : .secondary, compact: true))
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

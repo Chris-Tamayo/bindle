@@ -48,33 +48,40 @@ struct CompleteSetSheet: View {
     }
 
     private var setList: some View {
-        List {
-            Section {
-                Picker("Language", selection: $language) {
-                    ForEach(CardLanguage.allCases) { Text($0 == .en ? "English" : "Japanese").tag($0) }
+        VStack(spacing: 0) {
+            BindleSearchField(text: $filter, prompt: "Find a set")
+                .padding(.horizontal, BindleSpacing.pageMargin)
+                .padding(.top, BindleSpacing.xs)
+            List {
+                Section {
+                    OptionBoxes(
+                        options: CardLanguage.allCases,
+                        selection: $language,
+                        title: { $0 == .en ? "English" : "Japanese" },
+                        identifier: "masterSet.language"
+                    )
+                    .listRowBackground(Color.clear)
+                } footer: {
+                    Text("Japanese sets are their own sets with their own numbering.")
                 }
-                .pickerStyle(.segmented)
-            } footer: {
-                Text("Japanese sets are their own sets with their own numbering.")
-            }
-            if let errorText {
-                Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
-            }
-            Section("Sets") {
-                if sets.isEmpty, errorText == nil { SkeletonTextRows(count: 6) }
-                ForEach(filteredSets) { set in
-                    Button {
-                        choose(set)
-                    } label: {
-                        SetPickerRow(set: set)
+                if let errorText {
+                    Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
+                }
+                Section("Sets") {
+                    if sets.isEmpty, errorText == nil { SkeletonTextRows(count: 6) }
+                    ForEach(filteredSets) { set in
+                        Button {
+                            choose(set)
+                        } label: {
+                            SetPickerRow(set: set)
+                        }
+                        .foregroundStyle(BindleColor.ink)
+                        .accessibilityIdentifier("masterSet.set.\(set.name)")
                     }
-                    .foregroundStyle(BindleColor.ink)
-                    .accessibilityIdentifier("masterSet.set.\(set.name)")
                 }
             }
+            .scrollContentBackground(.hidden)
         }
-        .searchable(text: $filter, prompt: "Find a set")
-        .scrollContentBackground(.hidden)
     }
 
     private var filteredSets: [CardSetSummary] {

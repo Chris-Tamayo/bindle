@@ -30,8 +30,9 @@ struct ProSection: View {
                 Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
             }
         } header: {
-            Text(AppBrand.pro)
+            ListSectionLabel(AppBrand.pro)
         }
+        .bindleRow()
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .upgrade) }
     }
 }
@@ -41,13 +42,16 @@ struct LegalSection: View {
     private let legal = LegalLinks.current
 
     var body: some View {
-        Section("About") {
+        Section {
             NavigationLink("Community rules") { CommunityRulesView() }
                 .accessibilityIdentifier("profile.rules")
             if let terms = legal.terms { Link("Terms of Use", destination: terms) }
             if let privacy = legal.privacy { Link("Privacy Policy", destination: privacy) }
             if let support = legal.supportURL { Link("Contact support", destination: support) }
+        } header: {
+            ListSectionLabel("About")
         }
+        .bindleRow()
     }
 }
 
@@ -67,10 +71,18 @@ struct UsageDataSection: View {
                     Task { await analytics.setEnabled(value) }
                 }))
                 .accessibilityIdentifier("profile.usageData")
+            } header: {
+                ListSectionLabel("Privacy")
             } footer: {
                 Text("Anonymous app events and crash reports help us fix bugs and decide what to build. "
                      + "Never sold, never used for ads.")
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .padding(.horizontal, BindleSpacing.pageMargin)
+                    .listRowInsets(EdgeInsets())
             }
+            .bindleRow()
+            .tint(BindleColor.ink)
         } else {
             Color.clear.frame(height: 0)
                 .task {

@@ -16,6 +16,8 @@ final class LaunchTests: XCTestCase {
             XCTAssertTrue(app.tabBars.buttons[title].waitForExistence(timeout: 5), "Missing tab \(title)")
         }
         app.tabBars.buttons["Binders"].tap()
-        XCTAssertTrue(app.navigationBars["Binders"].waitForExistence(timeout: 5))
+        // Root tabs draw their own header (Docs/design/SPEC.md), not a navigation bar.
+        let header = app.staticTexts.matching(identifier: "screen.title").matching(NSPredicate(format: "label == 'Binders'"))
+        XCTAssertTrue(header.firstMatch.waitForExistence(timeout: 5))
     }
 }

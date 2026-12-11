@@ -96,7 +96,7 @@ struct AllPagesView: View {
                 } label: {
                     Label(sort.title, systemImage: "arrow.up.arrow.down")
                 }
-                .buttonStyle(PillButtonStyle(kind: .secondary))
+                .buttonStyle(PillButtonStyle(kind: .secondary, compact: true))
                 .accessibilityIdentifier("pages.sort")
                 chip("EN", selected: filter.language == .en) { filter.language = filter.language == .en ? nil : .en }
                 chip("JP", selected: filter.language == .ja) { filter.language = filter.language == .ja ? nil : .ja }
@@ -108,16 +108,16 @@ struct AllPagesView: View {
                 } label: {
                     Text(filter.setName ?? "Set").lineLimit(1)
                 }
-                .buttonStyle(PillButtonStyle(kind: filter.setName == nil ? .secondary : .primary))
+                .buttonStyle(PillButtonStyle(kind: filter.setName == nil ? .secondary : .primary, compact: true))
             }
-            .padding(.horizontal, BindleSpacing.md)
+            .padding(.horizontal, BindleSpacing.pageMargin)
             .padding(.vertical, BindleSpacing.xs)
         }
     }
 
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
-            .buttonStyle(PillButtonStyle(kind: selected ? .primary : .secondary))
+            .buttonStyle(PillButtonStyle(kind: selected ? .primary : .secondary, compact: true))
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 

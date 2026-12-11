@@ -11,8 +11,12 @@ enum BindleColor {
     static let secondaryInk = Color(BindleHex.secondaryInk)
     static let hairline = Color(BindleHex.hairline)
     static let accent = Color(BindleHex.accent)
-    /// Quiet band behind hero art (card detail).
+    /// Quiet band behind hero art (card detail) and between sections.
     static let well = Color(BindleHex.well)
+    /// The outline of anything you tap or type in: search and text fields,
+    /// chips, option boxes. Meets 3:1 against background and surface (WCAG
+    /// 1.4.11). `hairline` is only for dividers between rows.
+    static let fieldBorder = Color(BindleHex.fieldBorder)
 }
 
 /// The raw light/dark values behind `BindleColor`, so contrast can be unit tested.
@@ -29,6 +33,7 @@ enum BindleHex {
     static let hairline = HexPair(light: 0xE5E5E0, dark: 0x262626)
     static let accent = HexPair(light: 0x111111, dark: 0xF5F5F2)
     static let well = HexPair(light: 0xF0EFEB, dark: 0x1A1A1A)
+    static let fieldBorder = HexPair(light: 0x858585, dark: 0x747474)
 }
 
 /// An RGB color parsed from a 24-bit hex value such as `0xFAFAF8`.
@@ -59,6 +64,15 @@ struct RGB: Equatable {
 
     var uiColor: UIColor {
         UIColor(red: red, green: green, blue: blue, alpha: 1)
+    }
+}
+
+extension UIColor {
+    /// A UIKit color that follows the system light/dark appearance.
+    convenience init(_ pair: HexPair) {
+        let lightColor = RGB(hex: pair.light).uiColor
+        let darkColor = RGB(hex: pair.dark).uiColor
+        self.init { traits in traits.userInterfaceStyle == .dark ? darkColor : lightColor }
     }
 }
 

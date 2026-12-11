@@ -30,6 +30,18 @@ final class DesignTokenTests: XCTestCase {
         }
     }
 
+    /// WCAG 1.4.11: field, chip and option outlines are at least 3:1 against
+    /// the page and the field fill, light and dark. Dividers (`hairline`) are exempt.
+    func testControlOutlinesMeetNonTextContrast() {
+        let border = BindleHex.fieldBorder
+        for back in [BindleHex.background, BindleHex.surface] {
+            let light = RGB(hex: border.light).contrast(with: RGB(hex: back.light))
+            let dark = RGB(hex: border.dark).contrast(with: RGB(hex: back.dark))
+            XCTAssertGreaterThanOrEqual(light, 3, String(format: "light %06X on %06X", border.light, back.light))
+            XCTAssertGreaterThanOrEqual(dark, 3, String(format: "dark %06X on %06X", border.dark, back.dark))
+        }
+    }
+
     func testMinimumTapTarget() {
         XCTAssertGreaterThanOrEqual(BindleMetrics.minTapTarget, 44)
     }

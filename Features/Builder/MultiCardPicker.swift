@@ -39,20 +39,23 @@ struct MultiCardPicker: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("Pick from", selection: Binding(get: { current }, set: { source = $0 })) {
-                    ForEach(PickerSource.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, BindleSpacing.md)
-                .padding(.vertical, BindleSpacing.xs)
-                .accessibilityIdentifier("picker.source")
+                BindleSearchField(text: $text, prompt: prompt)
+                    .padding(.horizontal, BindleSpacing.pageMargin)
+                    .padding(.top, BindleSpacing.xs)
+                UnderlineTabs(
+                    options: PickerSource.allCases,
+                    selection: Binding(get: { current }, set: { source = $0 }),
+                    title: \.title,
+                    identifier: "picker.source"
+                )
+                .padding(.horizontal, BindleSpacing.pageMargin)
+                .padding(.top, BindleSpacing.xxs)
                 content
                     .frame(maxHeight: .infinity)
             }
             .background(BindleColor.background)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: prompt)
             .safeAreaInset(edge: .bottom) { bottomArea }
             .navigationDestination(item: $detailCard) { CardDetailView(card: $0) }
             .confirmationDialog(
