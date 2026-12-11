@@ -49,4 +49,18 @@ final class BinderDashboardTests: XCTestCase {
         XCTAssertEqual(dashboard.completeSetInfo?.tally.label, "2 of 2 · 100%")
         XCTAssertEqual(dashboard.completeSetInfo?.tally.costLabel, "Complete")
     }
+
+    func testHeadlineIsTheMasterSetWhenOtherCardsShareTheBinder() {
+        let pages = [
+            page([(card("x"), .owned), (card("y"), .wanted)], title: "Before"),
+            page([(card("1", set: "Jungle"), .owned), (card("2", set: "Jungle"), .wanted), (card("3", set: "Jungle"), .wanted)]),
+        ]
+        let dashboard = BinderDashboard(pages: pages, prices: [:], completeSet: .init(name: "Jungle", language: .en, tier: .standard))
+        XCTAssertEqual(dashboard.headline.label, "1 of 3 · 33%")
+        XCTAssertEqual(dashboard.wholeBinderNote, "Whole binder: 2 of 5 · 40%")
+
+        let plain = BinderDashboard(pages: pages, prices: [:])
+        XCTAssertEqual(plain.headline.label, "2 of 5 · 40%")
+        XCTAssertNil(plain.wholeBinderNote)
+    }
 }

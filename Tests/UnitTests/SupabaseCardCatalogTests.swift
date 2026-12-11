@@ -42,6 +42,7 @@ final class StubURLProtocol: URLProtocol {
 
 final class SupabaseCardCatalogTests: XCTestCase {
     private var catalog: SupabaseCardCatalog!
+    nonisolated(unsafe) private static var calls = 0
 
     override func setUp() {
         let config = URLSessionConfiguration.ephemeral
@@ -49,7 +50,8 @@ final class SupabaseCardCatalogTests: XCTestCase {
         catalog = SupabaseCardCatalog(
             baseURL: URL(string: "https://example.supabase.co")!,
             anonKey: "anon-key",
-            session: URLSession(configuration: config)
+            session: URLSession(configuration: config),
+            retryDelay: .zero
         )
     }
 
@@ -96,6 +98,29 @@ final class SupabaseCardCatalogTests: XCTestCase {
         } catch {
             XCTAssertEqual(error as? CardCatalogError, .server(status: 500))
         }
+    }
+
+    func testServerErrorIsRetriedOnce() async throws {
+        Self.calls = 0
+        StubURLProtocol.handler = { request in
+            Self.calls += 1
+            let status = Self.calls == 1 ? 500 : 200
+            let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
+            return (response, Data((status == 200 ? "[]" : #"{"code":"57014"}"#).utf8))
+        }
+        let cards = try await catalog.search(CardSearchRequest(query: "pikachu"))
+        XCTAssertEqual(cards, [])
+        XCTAssertEqual(Self.calls, 2, "a statement timeout gets one more try")
+    }
+
+    func testClientErrorIsNotRetried() async {
+        Self.calls = 0
+        StubURLProtocol.handler = { request in
+            Self.calls += 1
+            return (HTTPURLResponse(url: request.url!, statusCode: 400, httpVersion: nil, headerFields: nil)!, Data("{}".utf8))
+        }
+        _ = try? await catalog.search(CardSearchRequest())
+        XCTAssertEqual(Self.calls, 1)
     }
 
     func testOfflineIsReported() async {
