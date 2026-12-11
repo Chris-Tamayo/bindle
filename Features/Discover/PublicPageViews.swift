@@ -77,11 +77,13 @@ struct PublicPageView: View {
         }
         .background(BindleColor.background)
         .navigationBarTitleDisplayMode(.inline)
+        .plainBackButton()
         .toolbar {
             if !page.isSeed {
                 ToolbarItem(placement: .primaryAction) {
                     SafetyMenu(creatorID: page.creatorId, creatorUsername: page.creatorUsername, pageID: page.id)
                 }
+                .plainToolbarItem()
             }
         }
     }
@@ -154,11 +156,13 @@ struct CreatorProfileView: View {
         }
         .background(BindleColor.background)
         .navigationTitle("@\(username)")
+        .plainBackButton()
         .toolbar {
             if let profile {
                 ToolbarItem(placement: .primaryAction) {
                     SafetyMenu(creatorID: profile.id, creatorUsername: profile.username)
                 }
+                .plainToolbarItem()
             }
         }
         .task {

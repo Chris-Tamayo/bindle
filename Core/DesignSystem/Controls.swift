@@ -75,7 +75,7 @@ struct HeaderIcon: View {
 
     var body: some View {
         Image(systemName: systemImage)
-            .font(.system(size: 19, weight: .regular))
+            .font(BindleIcon.large)
             .foregroundStyle(BindleColor.ink)
             .frame(minWidth: BindleMetrics.minTapTarget, minHeight: BindleMetrics.minTapTarget)
             .contentShape(Rectangle())
@@ -157,7 +157,7 @@ struct UnderlineTabs<Value: Hashable>: View {
                         .overlay(alignment: .bottom) {
                             if isSelected {
                                 Rectangle()
-                                    .fill(BindleColor.ink)
+                                    .fill(BindleColor.accent)
                                     .frame(height: 2)
                                     .matchedGeometryEffect(id: "underline", in: underline)
                             }
@@ -178,7 +178,7 @@ struct UnderlineTabs<Value: Hashable>: View {
 // MARK: - Option boxes
 
 /// A choice among a few values (language, tier): square boxes with a 1pt
-/// outline; the selected one is solid ink.
+/// outline; the selected one is baby blue with an ink outline.
 struct OptionBoxes<Value: Hashable>: View {
     let options: [Value]
     @Binding var selection: Value
@@ -194,9 +194,9 @@ struct OptionBoxes<Value: Hashable>: View {
                         .font(BindleFont.body(isSelected ? .semibold : .regular))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .foregroundStyle(isSelected ? BindleColor.background : BindleColor.ink)
+                        .foregroundStyle(isSelected ? BindleColor.onAccent : BindleColor.ink)
                         .frame(maxWidth: .infinity, minHeight: BindleMetrics.minTapTarget)
-                        .background(Rectangle().fill(isSelected ? BindleColor.ink : BindleColor.surface))
+                        .background(Rectangle().fill(isSelected ? BindleColor.accentFill : BindleColor.surface))
                         .overlay(Rectangle().strokeBorder(isSelected ? BindleColor.ink : BindleColor.fieldBorder,
                                                           lineWidth: BindleMetrics.hairlineWidth))
                         .contentShape(Rectangle())
@@ -257,5 +257,67 @@ struct ListSectionLabel: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .listRowInsets(EdgeInsets())
         .background(BindleColor.background)
+    }
+}
+
+// MARK: - Plain toolbars (DESIGN.md rule 8)
+
+extension ToolbarContent {
+    /// iOS 26 draws toolbar items on a round glass background. MyBinder's
+    /// toolbar buttons are plain glyphs and text, so hide it.
+    @ToolbarContentBuilder
+    func plainToolbarItem() -> some ToolbarContent {
+        // CI builds with the iOS 18 SDK (Swift 6.1), which lacks this API;
+        // Xcode 26+ (Swift 6.2+) compiles it in.
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            sharedBackgroundVisibility(.hidden)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+}
+
+extension View {
+    /// A pushed screen's back button as a plain chevron (no glass circle),
+    /// 44pt target, spoken "Back". Swipe-from-edge still goes back.
+    func plainBackButton() -> some View {
+        modifier(PlainBackButton())
+    }
+}
+
+private struct PlainBackButton: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content
+            .navigationBarBackButtonHidden(true)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { dismiss() } label: {
+                        HeaderIcon(systemImage: "chevron.backward")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Back")
+                    .accessibilityIdentifier("nav.back")
+                }
+                .plainToolbarItem()
+            }
+    }
+}
+
+/// Hiding the system back button also turns off swipe-to-go-back; this
+/// turns it back on for every navigation stack in the app.
+extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
+    override open func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
+    }
+
+    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        viewControllers.count > 1
     }
 }

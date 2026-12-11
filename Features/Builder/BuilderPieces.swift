@@ -94,7 +94,7 @@ struct BlankPageStart: View {
         Button(action: run) {
             HStack(spacing: BindleSpacing.sm) {
                 Image(systemName: image)
-                    .font(.body.weight(.medium))
+                    .font(BindleIcon.row)
                     .foregroundStyle(BindleColor.accent)
                     .frame(width: 28)
                     .accessibilityHidden(true)
@@ -108,7 +108,7 @@ struct BlankPageStart: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                    .font(BindleIcon.chevron)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .accessibilityHidden(true)
             }
@@ -138,10 +138,10 @@ struct BuilderBar: View {
             Spacer(minLength: BindleSpacing.xs)
             Button(action: rearrange) {
                 Image(systemName: "arrow.up.arrow.down")
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(isRearranging ? BindleColor.background : BindleColor.ink)
+                    .font(BindleIcon.row)
+                    .foregroundStyle(isRearranging ? BindleColor.onAccent : BindleColor.ink)
                     .frame(width: 44, height: 44)
-                    .background(Rectangle().fill(isRearranging ? BindleColor.accent : .clear))
+                    .background(Rectangle().fill(isRearranging ? BindleColor.accentFill : .clear))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -155,7 +155,7 @@ struct BuilderBar: View {
                     .foregroundStyle(BindleColor.background)
                     .padding(.horizontal, 18)
                     .frame(height: 48)
-                    .background(Rectangle().fill(BindleColor.accent))
+                    .background(Rectangle().fill(BindleColor.ink))
             }
             .buttonStyle(.plain)
             .disabled(!canAdd)
@@ -179,13 +179,15 @@ struct BuilderBar: View {
                 Button { changeLayout(option) } label: {
                     Text("\(option.capacity)")
                         .font(.inter(.footnote, .semibold).monospacedDigit())
-                        .foregroundStyle(layout == option ? BindleColor.ink : BindleColor.secondaryInk)
-                        .frame(width: 44, height: 44)
+                        .foregroundStyle(layout == option ? BindleColor.onAccent : BindleColor.ink)
+                        .frame(width: 40, height: 40)
+                        .background(Rectangle().fill(layout == option ? BindleColor.accentFill : BindleColor.surface))
                         .overlay(
                             Rectangle()
-                                .strokeBorder(layout == option ? BindleColor.ink : .clear, lineWidth: BindleMetrics.hairlineWidth)
-                                .frame(width: 40, height: 40)
+                                .strokeBorder(layout == option ? BindleColor.ink : BindleColor.fieldBorder,
+                                              lineWidth: BindleMetrics.hairlineWidth)
                         )
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

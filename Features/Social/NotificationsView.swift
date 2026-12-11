@@ -37,6 +37,7 @@ struct NotificationsView: View {
         .scrollContentBackground(.hidden)
         .background(BindleColor.background)
         .navigationTitle("Notifications")
+        .plainBackButton()
         .task { await load() }
         .refreshable { await load() }
     }
@@ -83,6 +84,7 @@ struct LeaderboardView: View {
         .scrollContentBackground(.hidden)
         .background(BindleColor.background)
         .navigationTitle(board.map { $0.month.formatted(.dateTime.month(.wide)) } ?? "Leaderboard")
+        .plainBackButton()
         .task {
             do {
                 board = try await social.leaderboard()

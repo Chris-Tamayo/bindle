@@ -33,7 +33,7 @@ struct PublishSheet: View {
                     if let errorText {
                         Text(errorText)
                             .font(BindleFont.meta)
-                            .foregroundStyle(BindleColor.ink)
+                            .foregroundStyle(BindleColor.error)
                     }
                 }
                 .padding(BindleSpacing.pageMargin)

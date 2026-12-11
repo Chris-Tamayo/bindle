@@ -91,6 +91,7 @@ private struct PageEditor: View {
         .simultaneousGesture(swipeBetweenPages)
         .background(BindleColor.background)
         .navigationBarTitleDisplayMode(.inline)
+        .plainBackButton()
         .toolbar { toolbar }
         .safeAreaInset(edge: .bottom) {
             if !isReadOnly {
@@ -166,18 +167,21 @@ extension PageEditor {
                         isRenaming = true
                     }
                 } label: {
+                    // Compact secondary button (DESIGN.md): 1pt ink outline, no fill.
                     Text(page.isPublic ? "Published" : "Publish")
-                        .font(.inter(.subheadline, .semibold))
+                        .font(BindleFont.body(.semibold))
                         .foregroundStyle(BindleColor.ink)
-                        .padding(.horizontal, 14)
+                        .padding(.horizontal, BindleSpacing.row)
                         .frame(height: 34)
-                        .background(Rectangle().fill(BindleColor.hairline))
+                        .overlay(Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth))
+                        .frame(minHeight: BindleMetrics.minTapTarget)
                 } primaryAction: {
                     isPublishing = true
                 }
                 .accessibilityIdentifier("builder.options")
                 .accessibilityHint("Hold for rename")
             }
+            .plainToolbarItem()
         }
     }
 

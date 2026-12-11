@@ -4,7 +4,8 @@ import SwiftUI
 /// Never distorted: fixed 245:337 aspect ratio, consistent crop.
 struct CardThumbnail: View {
     let card: CardRef?
-    var cornerRadius: CGFloat = BindleRadius.card
+    /// Leave nil: corners scale with the card's width, as a real card's do.
+    var cornerRadius: CGFloat?
 
     static let aspectRatio: CGFloat = 245.0 / 337.0
 
@@ -27,7 +28,7 @@ struct CardThumbnail: View {
             }
         }
         .aspectRatio(Self.aspectRatio, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .clipShape(CardShape(cornerRadius: cornerRadius))
     }
 }
 
@@ -104,5 +105,31 @@ struct NoPhotoCardFace: View {
     static func accessibilityText(card: CardRef?, reason: Reason) -> String {
         guard let card else { return reason.label }
         return "\(card.name), \(card.setAndNumber), \(reason.label.lowercased())"
+    }
+}
+
+/// A card's outline: corners about 4.5% of its width (a printed card's 3mm on
+/// 63mm), so a 44pt row thumbnail and a 190pt hero look like the same object.
+/// Use this for anything card-shaped instead of a fixed corner radius.
+struct CardShape: InsettableShape {
+    var cornerRadius: CGFloat?
+    var insetAmount: CGFloat = 0
+
+    init(cornerRadius: CGFloat? = nil) {
+        self.cornerRadius = cornerRadius
+    }
+
+    func path(in rect: CGRect) -> Path {
+        // Corner radius follows the full card width, so an inset stroke keeps
+        // the same curve as the card it outlines.
+        let radius = max(0, (cornerRadius ?? rect.width * 0.045) - insetAmount)
+        return RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .path(in: rect.insetBy(dx: insetAmount, dy: insetAmount))
+    }
+
+    func inset(by amount: CGFloat) -> CardShape {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
     }
 }

@@ -10,9 +10,11 @@ final class DesignTokenTests: XCTestCase {
         XCTAssertEqual(rgb.blue, 0x55 / 255.0, accuracy: 0.0001)
     }
 
-    func testSpacingIsOnTheEightPointGrid() {
-        for value in [BindleSpacing.xs, BindleSpacing.sm, BindleSpacing.md, BindleSpacing.lg, BindleSpacing.xl, BindleSpacing.pageMargin] {
-            XCTAssertEqual(value.truncatingRemainder(dividingBy: 8), 0, "\(value) is off the 8pt grid")
+    func testSpacingIsOnTheFourPointGrid() {
+        let steps = [BindleSpacing.xxs, BindleSpacing.xs, BindleSpacing.row, BindleSpacing.sm,
+                     BindleSpacing.md, BindleSpacing.lg, BindleSpacing.xl, BindleSpacing.pageMargin]
+        for value in steps {
+            XCTAssertEqual(value.truncatingRemainder(dividingBy: 4), 0, "\(value) is off the 4pt grid")
         }
     }
 
@@ -20,7 +22,7 @@ final class DesignTokenTests: XCTestCase {
     /// The UI accessibility audit's pixel-sampled contrast check is excluded
     /// in favor of this exact check.
     func testTextContrastMeetsWCAGAA() {
-        for text in [BindleHex.ink, BindleHex.secondaryInk, BindleHex.accent] {
+        for text in [BindleHex.ink, BindleHex.secondaryInk, BindleHex.accent, BindleHex.error, BindleHex.success] {
             for back in [BindleHex.background, BindleHex.surface] {
                 let light = RGB(hex: text.light).contrast(with: RGB(hex: back.light))
                 let dark = RGB(hex: text.dark).contrast(with: RGB(hex: back.dark))
@@ -59,5 +61,12 @@ final class DesignTokenTests: XCTestCase {
         XCTAssertEqual(InterFace.name(for: .light), "Inter-Regular", "lighter weights use Regular")
         XCTAssertEqual(InterFace.name(for: .black), "Inter-Bold")
         XCTAssertEqual(InterFace.size(for: .subheadline), 15)
+    }
+
+    /// Text on the accent fill (owned badges, selected options) meets 4.5:1.
+    func testTextOnAccentFillMeetsWCAGAA() {
+        let fill = BindleHex.accentFill, text = BindleHex.onAccent
+        XCTAssertGreaterThanOrEqual(RGB(hex: text.light).contrast(with: RGB(hex: fill.light)), 4.5)
+        XCTAssertGreaterThanOrEqual(RGB(hex: text.dark).contrast(with: RGB(hex: fill.dark)), 4.5)
     }
 }

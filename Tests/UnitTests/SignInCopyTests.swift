@@ -20,7 +20,9 @@ final class SignInCopyTests: XCTestCase {
         XCTAssertEqual(line.runs.filter { $0.underlineStyle != nil }.count, 2, "still reads as the two documents")
     }
 
-    func testAccentIsInk() {
-        XCTAssertEqual(BindleHex.accent, BindleHex.ink, "stark black and white")
+    func testAccentIsMidnightAndBabyBlue() {
+        XCTAssertEqual(BindleHex.accent, HexPair(light: 0x1E2A5A, dark: 0x89CFF0), "midnight lines, baby blue in dark mode")
+        XCTAssertEqual(BindleHex.accentFill, HexPair(light: 0x89CFF0, dark: 0x89CFF0), "baby blue fills")
+        XCTAssertNotEqual(BindleHex.accent, BindleHex.ink, "primary buttons stay ink, not accent")
     }
 }

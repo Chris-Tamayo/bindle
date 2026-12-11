@@ -66,6 +66,7 @@ struct DiscoverSearchView: View {
         }
         .background(BindleColor.background)
         .navigationTitle("Search pages")
+        .plainBackButton()
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             // Only the first time, so coming back from a page keeps the keyboard down.
@@ -83,7 +84,7 @@ struct DiscoverSearchView: View {
         NavigationLink(value: CreatorRoute(username: creator.username)) {
             HStack(spacing: BindleSpacing.xs) {
                 Image(systemName: "person.crop.circle")
-                    .font(.title3)
+                    .font(BindleIcon.large)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
@@ -96,7 +97,7 @@ struct DiscoverSearchView: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.caption)
+                    .font(BindleIcon.chevron)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .accessibilityHidden(true)
             }

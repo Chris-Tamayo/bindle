@@ -29,9 +29,10 @@ struct OnboardingView: View {
             .background(BindleColor.background)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Skip") { finish(.discover) }
+                    HeaderTextButton(title: "Skip") { finish(.discover) }
                         .accessibilityIdentifier("onboarding.skip")
                 }
+                .plainToolbarItem()
             }
             .animation(.easeInOut(duration: 0.2), value: step)
         }
@@ -52,11 +53,9 @@ struct OnboardingView: View {
                 .accessibilityAddTraits(.isHeader)
             ExamplePage()
             Button { step = 1 } label: {
-                Text("Continue as guest")
-                    .font(.inter(.headline))
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                Text("Continue as guest").frame(maxWidth: .infinity)
             }
-            .buttonStyle(PrimaryCapsuleStyle())
+            .buttonStyle(PillButtonStyle())
             .accessibilityIdentifier("onboarding.guest")
             Text("No account needed. Your binders are saved on this iPhone. Sign in later only to publish, like, save or sync.")
                 .font(BindleFont.meta)
@@ -90,9 +89,9 @@ struct OnboardingView: View {
                 storedInterests = CollectingPreferences.encode(interests)
                 step = 2
             } label: {
-                Text("Continue").font(.inter(.headline)).frame(maxWidth: .infinity, minHeight: 52)
+                Text("Continue").frame(maxWidth: .infinity)
             }
-            .buttonStyle(PrimaryCapsuleStyle())
+            .buttonStyle(PillButtonStyle())
             .accessibilityIdentifier("onboarding.next")
         }
     }
@@ -115,7 +114,7 @@ struct OnboardingView: View {
         Button { finish(tab) } label: {
             HStack(spacing: BindleSpacing.sm) {
                 Image(systemName: image)
-                    .font(.title3)
+                    .font(BindleIcon.large)
                     .foregroundStyle(BindleColor.accent)
                     .frame(width: 32)
                     .accessibilityHidden(true)
@@ -184,11 +183,11 @@ private struct ChipFlow: View {
                 } label: {
                     Text(item)
                         .font(.inter(.subheadline, .medium))
-                        .foregroundStyle(isOn ? BindleColor.background : BindleColor.ink)
+                        .foregroundStyle(isOn ? BindleColor.onAccent : BindleColor.ink)
                         .padding(.horizontal, 14)
                         .frame(minHeight: BindleMetrics.minTapTarget)
-                        .background(Rectangle().fill(isOn ? BindleColor.accent : BindleColor.surface))
-                        .overlay(Rectangle().strokeBorder(isOn ? BindleColor.accent : BindleColor.fieldBorder,
+                        .background(Rectangle().fill(isOn ? BindleColor.accentFill : BindleColor.surface))
+                        .overlay(Rectangle().strokeBorder(isOn ? BindleColor.ink : BindleColor.fieldBorder,
                                                           lineWidth: BindleMetrics.hairlineWidth))
                 }
                 .buttonStyle(.plain)
@@ -251,15 +250,5 @@ private struct WrapLayout: Layout {
         let natural = subview.sizeThatFits(.unspecified)
         guard width.isFinite, natural.width > width else { return natural }
         return subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
-    }
-}
-
-/// Filled accent capsule for onboarding's main buttons.
-private struct PrimaryCapsuleStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(BindleColor.background)
-            .background(Rectangle().fill(BindleColor.accent))
-            .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

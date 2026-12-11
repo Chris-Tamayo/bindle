@@ -49,8 +49,9 @@ struct BinderPageTile: View {
                 .overlay(alignment: .topTrailing) {
                     if finished {
                         Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(BindleColor.accent)
-                            .background(Circle().fill(BindleColor.surface))
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(BindleColor.onAccent, BindleColor.accentFill)
+                            .background(Circle().fill(BindleColor.background))
                             .padding(4)
                     }
                 }
@@ -72,12 +73,12 @@ struct BinderPageTile: View {
 struct AddPageTile: View {
     var body: some View {
         VStack(spacing: BindleSpacing.xxs) {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(BindleColor.hairline, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+            RoundedRectangle(cornerRadius: BindleRadius.slot, style: .continuous)
+                .strokeBorder(BindleColor.fieldBorder, style: StrokeStyle(lineWidth: BindleMetrics.hairlineWidth, dash: [4, 3]))
                 .aspectRatio(0.75, contentMode: .fit)
                 .overlay {
                     Image(systemName: "plus")
-                        .font(.title3)
+                        .font(BindleIcon.large)
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
             Text("Add page")

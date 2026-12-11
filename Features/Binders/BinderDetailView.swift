@@ -67,14 +67,16 @@ struct BinderDetailView: View {
         }
         .background(BindleColor.background)
         .navigationTitle(binder.title)
+        .plainBackButton()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
             if !readOnly {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Add page", systemImage: "plus") { addPage() }
+                    HeaderIconButton("Add page", systemImage: "plus") { addPage() }
                         .accessibilityIdentifier("binder.addPage")
                 }
+                .plainToolbarItem()
             }
         }
         .task(id: pages.flatMap(\.grid.cards).map(\.id)) {

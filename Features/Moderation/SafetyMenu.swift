@@ -109,7 +109,7 @@ struct ReportSheet: View {
                             .lineLimit(3...6)
                     }
                     if let errorText {
-                        Text(errorText).font(BindleFont.meta)
+                        Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.error)
                     }
                 }
             }

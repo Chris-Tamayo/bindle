@@ -101,7 +101,7 @@ struct SaveToBinderSheet: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
             if let errorText {
-                Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.ink)
+                Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.error)
             }
         }
         .scrollContentBackground(.hidden)

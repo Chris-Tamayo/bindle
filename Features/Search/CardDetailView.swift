@@ -35,15 +35,18 @@ struct CardDetailView: View {
         }
         .background(BindleColor.background)
         .navigationTitle("")
+        .plainBackButton()
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(BindleColor.well, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 ShareLink(item: "\(card.name) · \(card.subtitle) on \(AppBrand.name)") {
-                    Label("Share card", systemImage: "square.and.arrow.up")
+                    HeaderIcon(systemImage: "square.and.arrow.up")
                 }
+                .accessibilityLabel("Share card")
             }
+            .plainToolbarItem()
         }
         .safeAreaInset(edge: .bottom) { actionBar }
         .sheet(isPresented: $isAddingToPage) {
@@ -56,12 +59,12 @@ struct CardDetailView: View {
 
     private var hero: some View {
         ZStack {
-            CardThumbnail(card: card, cornerRadius: 10)
+            CardThumbnail(card: card)
             if let url = card.detailImageURL {
                 AsyncImage(url: url) { phase in
                     if case .success(let image) = phase {
                         image.resizable().scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .clipShape(CardShape())
                     }
                 }
             }
@@ -152,14 +155,14 @@ struct CardDetailView: View {
                     .font(.inter(.body, .semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .foregroundStyle(BindleColor.background)
-                    .background(Rectangle().fill(BindleColor.accent))
+                    .background(Rectangle().fill(BindleColor.ink))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("cardDetail.add")
 
             Button(action: toggleWishlist) {
                 Image(systemName: isWishlisted ? "bookmark.fill" : "bookmark")
-                    .font(.body.weight(.medium))
+                    .font(BindleIcon.row)
                     .foregroundStyle(BindleColor.ink)
                     .frame(width: 50, height: 50)
                     .background(Rectangle().fill(BindleColor.surface))

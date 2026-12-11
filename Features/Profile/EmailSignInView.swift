@@ -33,7 +33,7 @@ struct EmailSignInView: View {
             if let errorText {
                 Text(errorText)
                     .font(BindleFont.meta)
-                    .foregroundStyle(BindleColor.ink)
+                    .foregroundStyle(BindleColor.error)
                     .multilineTextAlignment(.center)
             }
         }

@@ -75,7 +75,7 @@ struct PageSocialActions: View {
             }
             .padding(.leading, -10)
             if let error = model.errorText {
-                Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.ink)
+                Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.error)
             }
         }
     }
@@ -92,7 +92,7 @@ struct PageSocialActions: View {
             .accessibilityIdentifier("page.saveCount")
         ShareLink(item: "\(page.title) by \(page.creatorLabel) on \(AppBrand.name)") {
             Image(systemName: "square.and.arrow.up")
-                .font(.title3)
+                .font(BindleIcon.large)
                 .frame(width: BindleMetrics.minTapTarget, height: BindleMetrics.minTapTarget)
         }
         .foregroundStyle(BindleColor.ink)
@@ -135,7 +135,7 @@ struct PageSocialActions: View {
                 }
             }
             if let error = model.errorText {
-                Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.ink)
+                Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.error)
             }
         }
     }
@@ -143,7 +143,7 @@ struct PageSocialActions: View {
     private func iconButton(_ symbol: String, count: Int, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: symbol).font(.title3)
+                Image(systemName: symbol).font(BindleIcon.large)
                 Text(Self.compact(count)).font(BindleFont.meta(.medium).monospacedDigit())
             }
             .padding(.horizontal, 10)

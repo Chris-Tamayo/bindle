@@ -65,7 +65,7 @@ struct CompleteSetSheet: View {
                     Text("Japanese sets are their own sets with their own numbering.")
                 }
                 if let errorText {
-                    Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
+                    Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.error)
                 }
                 Section("Sets") {
                     if sets.isEmpty, errorText == nil { SkeletonTextRows(count: 6) }

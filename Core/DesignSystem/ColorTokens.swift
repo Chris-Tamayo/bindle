@@ -1,15 +1,19 @@
 import SwiftUI
 import UIKit
 
-/// Bindle color tokens (PRD: Design system). Feature views must use these,
-/// never hard-coded colors. Stark black and white (owner, 2026-12-10: Squarespace-
-/// inspired): the accent is the ink color; card art is the only saturated color.
+/// Bindle color tokens (PRD: Design system; rules in DESIGN.md). Feature views
+/// must use these, never hard-coded colors. Black and white (owner, 2026-12-10:
+/// Squarespace-inspired) with one accent that marks state: owned, selected,
+/// progress, links. Card art stays the loudest color on screen.
 enum BindleColor {
     static let background = Color(BindleHex.background)
     static let surface = Color(BindleHex.surface)
     static let ink = Color(BindleHex.ink)
     static let secondaryInk = Color(BindleHex.secondaryInk)
     static let hairline = Color(BindleHex.hairline)
+    /// Text and thin lines that mark state: links, progress, the selected
+    /// tab's underline, selection rings. Midnight in light, baby blue in dark.
+    /// Never the primary button; that is `ink`.
     static let accent = Color(BindleHex.accent)
     /// Quiet band behind hero art (card detail) and between sections.
     static let well = Color(BindleHex.well)
@@ -17,6 +21,15 @@ enum BindleColor {
     /// chips, option boxes. Meets 3:1 against background and surface (WCAG
     /// 1.4.11). `hairline` is only for dividers between rows.
     static let fieldBorder = Color(BindleHex.fieldBorder)
+    /// Fill for owned badges and the selected option. Always carries
+    /// `onAccent` text or glyphs; never text or a thin line itself.
+    static let accentFill = Color(BindleHex.accentFill)
+    /// Text and glyphs on `accentFill`.
+    static let onAccent = Color(BindleHex.onAccent)
+    /// Error text and invalid field outlines.
+    static let error = Color(BindleHex.error)
+    /// Saved and synced confirmations.
+    static let success = Color(BindleHex.success)
 }
 
 /// The raw light/dark values behind `BindleColor`, so contrast can be unit tested.
@@ -31,9 +44,15 @@ enum BindleHex {
     static let ink = HexPair(light: 0x111111, dark: 0xF5F5F2)
     static let secondaryInk = HexPair(light: 0x575E6B, dark: 0x9CA3AF)
     static let hairline = HexPair(light: 0xE5E5E0, dark: 0x262626)
-    static let accent = HexPair(light: 0x111111, dark: 0xF5F5F2)
+    /// Midnight blue in light, baby blue in dark (owner, 2026-12-11).
+    static let accent = HexPair(light: 0x1E2A5A, dark: 0x89CFF0)
     static let well = HexPair(light: 0xF0EFEB, dark: 0x1A1A1A)
     static let fieldBorder = HexPair(light: 0x858585, dark: 0x747474)
+    /// Baby blue in both modes.
+    static let accentFill = HexPair(light: 0x89CFF0, dark: 0x89CFF0)
+    static let onAccent = HexPair(light: 0x1E2A5A, dark: 0x121212)
+    static let error = HexPair(light: 0xC2261F, dark: 0xFF8A80)
+    static let success = HexPair(light: 0x1E7A3C, dark: 0x6CCB8A)
 }
 
 /// An RGB color parsed from a 24-bit hex value such as `0xFAFAF8`.

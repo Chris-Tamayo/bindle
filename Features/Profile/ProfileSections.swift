@@ -27,7 +27,7 @@ struct ProSection: View {
             }
                 .disabled(pro.isWorking)
             if let error = pro.errorText {
-                Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
+                Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.error)
             }
         } header: {
             ListSectionLabel(AppBrand.pro)

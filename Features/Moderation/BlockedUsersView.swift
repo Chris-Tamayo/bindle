@@ -20,11 +20,12 @@ struct BlockedUsersView: View {
                 }
             }
             if let errorText {
-                Text(errorText).font(BindleFont.meta)
+                Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.error)
             }
         }
         .overlay { if blocked == nil, errorText == nil { ProgressView() } }
         .navigationTitle("Blocked collectors")
+        .plainBackButton()
         .task { await load() }
         .refreshable { await load() }
     }
@@ -67,6 +68,7 @@ struct CommunityRulesView: View {
             }
         }
         .navigationTitle("Community rules")
+        .plainBackButton()
     }
 
     private func rule(_ title: String, _ text: String) -> some View {

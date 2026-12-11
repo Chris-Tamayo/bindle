@@ -117,7 +117,7 @@ struct ProfileView: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
+                    .font(BindleIcon.chevron)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .accessibilityHidden(true)
             }
@@ -163,7 +163,7 @@ struct ProfileView: View {
             Button("Sign out") { confirmSignOut = true }
             Button("Delete account", role: .destructive) { confirmDelete = true }
             if let errorText {
-                Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
+                Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.error)
             }
         } header: {
             ListSectionLabel("Account")

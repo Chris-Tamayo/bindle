@@ -22,8 +22,8 @@ final class AllPagesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
         // Back from the builder to the binder, then to the Binders tab.
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.navigationBars.buttons["Binders"].waitForExistence(timeout: 5))
-        app.navigationBars.buttons["Binders"].tap()
+        XCTAssertTrue(app.navigationBars.buttons["nav.back"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons["nav.back"].tap()
 
         app.buttons["binders.segment.Pages"].tap()
         let binderPage = app.buttons["pages.item.Page 1"]
@@ -54,8 +54,8 @@ final class AllPagesUITests: XCTestCase {
         app.alerts.buttons["Create"].tap()
         XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.navigationBars.buttons["Binders"].waitForExistence(timeout: 5))
-        app.navigationBars.buttons["Binders"].tap()
+        XCTAssertTrue(app.navigationBars.buttons["nav.back"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons["nav.back"].tap()
 
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5), "Binders shows the search bar")
