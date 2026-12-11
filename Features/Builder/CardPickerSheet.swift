@@ -103,7 +103,7 @@ struct CardPickerSheet: View {
 private struct OnPageBadge: View {
     var body: some View {
         Text("On this page")
-            .font(.caption2.weight(.semibold))
+            .font(BindleFont.badge)
             .foregroundStyle(BindleColor.ink)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)

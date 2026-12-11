@@ -17,7 +17,7 @@ struct SlotView: View {
             case .empty:
                 if !isCompact {
                     Image(systemName: "plus")
-                        .font(.title3.weight(.light))
+                        .font(BindleIcon.large)
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
             case .wanted:
@@ -26,11 +26,11 @@ struct SlotView: View {
                     .opacity(0.4)
                 if !isCompact {
                     Text("Need")
-                        .font(.inter(.caption2, .semibold))
+                        .font(BindleFont.badge)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
                         .background(Rectangle().fill(BindleColor.surface))
-                        .overlay(Rectangle().strokeBorder(BindleColor.hairline))
+                        .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder))
                         .foregroundStyle(BindleColor.ink)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                         .padding(6)

@@ -1,9 +1,13 @@
 import CoreGraphics
 
-/// 8pt spacing grid and shape tokens (PRD: Shape and spacing).
+/// 4pt spacing grid and shape tokens (PRD: Shape and spacing; DESIGN.md).
 enum BindleSpacing {
+    /// Between a title and its meta line, the one off-grid value.
+    static let tight: CGFloat = 2
     static let xxs: CGFloat = 4
     static let xs: CGFloat = 8
+    /// Gaps inside a row: icon to text, thumbnail to title.
+    static let row: CGFloat = 12
     static let sm: CGFloat = 16
     static let md: CGFloat = 24
     static let lg: CGFloat = 32

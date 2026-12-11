@@ -63,7 +63,7 @@ struct PaywallView: View {
                     .disabled(pro.isWorking)
 
                     if let error = pro.errorText {
-                        Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.ink)
+                        Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.error)
                     }
 
                     HStack(spacing: BindleSpacing.md) {
@@ -79,8 +79,9 @@ struct PaywallView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }.accessibilityIdentifier("paywall.close")
+                    HeaderTextButton(title: "Close") { dismiss() }.accessibilityIdentifier("paywall.close")
                 }
+                .plainToolbarItem()
             }
             .task {
                 analytics.track(.paywallViewed)
@@ -133,7 +134,8 @@ struct ReadOnlyBanner: View {
             .foregroundStyle(BindleColor.ink)
             .padding(BindleSpacing.sm)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: BindleRadius.slot).fill(BindleColor.surface))
+            .background(Rectangle().fill(BindleColor.surface))
+            .overlay(Rectangle().strokeBorder(BindleColor.hairline))
             .accessibilityIdentifier("binder.readOnly")
     }
 }

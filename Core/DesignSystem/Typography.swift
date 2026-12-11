@@ -28,12 +28,32 @@ enum BindleFont {
     static let meta = Font.inter(.footnote)
     /// Prices: right-aligned, tabular numbers.
     static let price = Font.inter(.footnote).monospacedDigit()
+    /// Small tags on cards and rows ("Need", "On this page"), 11pt.
+    static let badge = Font.inter(.caption2, .semibold)
 
     /// Body copy at another weight. Use this, not `.weight(_:)`, which a
     /// bundled font can't always honor.
     static func body(_ weight: Font.Weight) -> Font { .inter(.subheadline, weight) }
     /// Metadata at another weight.
     static func meta(_ weight: Font.Weight) -> Font { .inter(.footnote, weight) }
+}
+
+/// SF Symbol sizes (DESIGN.md: icons). Symbols stay in SF so they match the
+/// system's glyph metrics; the size comes from a text style so they scale
+/// with Dynamic Type. Use these, never `.font(.title3)` on an `Image`.
+enum BindleIcon {
+    /// Header and toolbar buttons, tab-like actions, empty pocket plus: 20pt.
+    static let large = Font.system(.title3)
+    /// Icons at the start of a row or inside a button: 17pt medium.
+    static let row = Font.system(.body, weight: .medium)
+    /// Small toggles such as the search layout switcher: 13pt medium.
+    static let small = Font.system(.footnote, weight: .medium)
+    /// Trailing chevrons on rows that open something.
+    static let chevron = Font.system(.footnote, weight: .semibold)
+    /// The chevron after a filter chip's label that opens a menu or sheet.
+    static let disclosure = Font.system(.caption2, weight: .semibold)
+    /// Glyphs inside status badges, such as the owned checkmark: 11pt bold.
+    static let badge = Font.system(.caption2, weight: .bold)
 }
 
 /// Headings run slightly tight, as Squarespace's do (owner, 2026-12-10):

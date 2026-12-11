@@ -30,7 +30,7 @@ struct CardFilterBar: View {
                     // Long set names truncate instead of running under the layout buttons.
                     .frame(maxWidth: 140, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
-                Image(systemName: "chevron.down").font(.caption2)
+                Image(systemName: "chevron.down").font(BindleIcon.disclosure)
             }
         }
         .buttonStyle(PillButtonStyle(kind: model.selectedSet == nil ? .secondary : .primary, compact: true))
@@ -56,7 +56,7 @@ struct CardResultRow: View {
 
     var body: some View {
         HStack(spacing: BindleSpacing.sm) {
-            CardThumbnail(card: card, cornerRadius: 4)
+            CardThumbnail(card: card)
                 .frame(width: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(card.name)
@@ -221,11 +221,11 @@ struct CardLayoutToggle: View {
                     layout = option
                 } label: {
                     Image(systemName: option.systemImage)
-                        .font(.footnote.weight(.medium))
+                        .font(BindleIcon.small)
                         .foregroundStyle(layout == option ? BindleColor.ink : BindleColor.secondaryInk)
                         .frame(width: 36, height: BindleMetrics.minTapTarget)
                         .background(
-                            RoundedRectangle(cornerRadius: 8)
+                            Rectangle()
                                 .fill(layout == option ? BindleColor.hairline : .clear)
                                 .frame(height: 28)
                         )
@@ -249,11 +249,11 @@ struct CardGridCell: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
-            CardThumbnail(card: card, cornerRadius: 7)
+            CardThumbnail(card: card)
                 .overlay(alignment: .bottomTrailing) {
                     if isOwned {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(BindleIcon.badge)
                             .foregroundStyle(BindleColor.background)
                             .frame(width: 20, height: 20)
                             .background(Circle().fill(BindleColor.ink))

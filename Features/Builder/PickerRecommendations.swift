@@ -115,7 +115,7 @@ struct RecommendedStrip: View {
         let picked = number(suggestion.card)
         return Button { toggle(suggestion.card) } label: {
             VStack(alignment: .leading, spacing: 2) {
-                CardThumbnail(card: suggestion.card, cornerRadius: 6)
+                CardThumbnail(card: suggestion.card)
                     .frame(width: 64)
                     .overlay(alignment: .topTrailing) {
                         if let picked {

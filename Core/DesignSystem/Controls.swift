@@ -75,7 +75,7 @@ struct HeaderIcon: View {
 
     var body: some View {
         Image(systemName: systemImage)
-            .font(.system(size: 19, weight: .regular))
+            .font(BindleIcon.large)
             .foregroundStyle(BindleColor.ink)
             .frame(minWidth: BindleMetrics.minTapTarget, minHeight: BindleMetrics.minTapTarget)
             .contentShape(Rectangle())
@@ -257,5 +257,61 @@ struct ListSectionLabel: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .listRowInsets(EdgeInsets())
         .background(BindleColor.background)
+    }
+}
+
+// MARK: - Plain toolbars (DESIGN.md rule 8)
+
+extension ToolbarContent {
+    /// iOS 26 draws toolbar items on a round glass background. MyBinder's
+    /// toolbar buttons are plain glyphs and text, so hide it.
+    @ToolbarContentBuilder
+    func plainToolbarItem() -> some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            sharedBackgroundVisibility(.hidden)
+        } else {
+            self
+        }
+    }
+}
+
+extension View {
+    /// A pushed screen's back button as a plain chevron (no glass circle),
+    /// 44pt target, spoken "Back". Swipe-from-edge still goes back.
+    func plainBackButton() -> some View {
+        modifier(PlainBackButton())
+    }
+}
+
+private struct PlainBackButton: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content
+            .navigationBarBackButtonHidden(true)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { dismiss() } label: {
+                        HeaderIcon(systemImage: "chevron.backward")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Back")
+                    .accessibilityIdentifier("nav.back")
+                }
+                .plainToolbarItem()
+            }
+    }
+}
+
+/// Hiding the system back button also turns off swipe-to-go-back; this
+/// turns it back on for every navigation stack in the app.
+extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
+    override open func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
+    }
+
+    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        viewControllers.count > 1
     }
 }

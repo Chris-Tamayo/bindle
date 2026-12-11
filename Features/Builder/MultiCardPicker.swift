@@ -155,7 +155,7 @@ struct MultiCardPicker: View {
             CardGridCell(card: card, isOwned: ownedIDs.contains(card.id), price: prices.price(for: card))
                 .overlay(alignment: .topTrailing) { PickBadge(number: number) }
                 .overlay {
-                    RoundedRectangle(cornerRadius: 9)
+                    CardShape()
                         .strokeBorder(BindleColor.accent, lineWidth: number == nil ? 0 : 3)
                         .padding(-3)
                         .accessibilityHidden(true)

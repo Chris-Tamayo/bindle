@@ -15,11 +15,12 @@ struct ModerationQueueView: View {
                 ModerationRow(item: item) { await perform($0, on: item) }
             }
             if let errorText {
-                Text(errorText).font(BindleFont.meta)
+                Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.error)
             }
         }
         .overlay { if items == nil, errorText == nil { ProgressView() } }
         .navigationTitle("Moderation")
+        .plainBackButton()
         .task { await load() }
         .refreshable { await load() }
     }

@@ -33,7 +33,7 @@ struct SetArtwork: View {
                 case .success(let image):
                     image.resizable().scaledToFill()
                         .frame(width: height * CardThumbnail.aspectRatio, height: height)
-                        .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                        .clipShape(CardShape())
                 case .failure: mark
                 default: placeholder.modifier(SkeletonShimmer())
                 }
@@ -44,7 +44,7 @@ struct SetArtwork: View {
     }
 
     private var placeholder: some View {
-        RoundedRectangle(cornerRadius: 3, style: .continuous)
+        CardShape()
             .fill(BindleColor.hairline)
             .frame(width: height * CardThumbnail.aspectRatio, height: height)
     }

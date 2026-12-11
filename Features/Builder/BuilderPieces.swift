@@ -94,7 +94,7 @@ struct BlankPageStart: View {
         Button(action: run) {
             HStack(spacing: BindleSpacing.sm) {
                 Image(systemName: image)
-                    .font(.body.weight(.medium))
+                    .font(BindleIcon.row)
                     .foregroundStyle(BindleColor.accent)
                     .frame(width: 28)
                     .accessibilityHidden(true)
@@ -108,7 +108,7 @@ struct BlankPageStart: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                    .font(BindleIcon.chevron)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .accessibilityHidden(true)
             }
@@ -138,7 +138,7 @@ struct BuilderBar: View {
             Spacer(minLength: BindleSpacing.xs)
             Button(action: rearrange) {
                 Image(systemName: "arrow.up.arrow.down")
-                    .font(.body.weight(.medium))
+                    .font(BindleIcon.row)
                     .foregroundStyle(isRearranging ? BindleColor.background : BindleColor.ink)
                     .frame(width: 44, height: 44)
                     .background(Rectangle().fill(isRearranging ? BindleColor.accent : .clear))
