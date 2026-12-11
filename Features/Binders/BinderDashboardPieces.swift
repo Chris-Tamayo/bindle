@@ -49,8 +49,9 @@ struct BinderPageTile: View {
                 .overlay(alignment: .topTrailing) {
                     if finished {
                         Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(BindleColor.accent)
-                            .background(Circle().fill(BindleColor.surface))
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(BindleColor.onAccent, BindleColor.accentFill)
+                            .background(Circle().fill(BindleColor.background))
                             .padding(4)
                     }
                 }

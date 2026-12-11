@@ -157,7 +157,7 @@ struct UnderlineTabs<Value: Hashable>: View {
                         .overlay(alignment: .bottom) {
                             if isSelected {
                                 Rectangle()
-                                    .fill(BindleColor.ink)
+                                    .fill(BindleColor.accent)
                                     .frame(height: 2)
                                     .matchedGeometryEffect(id: "underline", in: underline)
                             }
@@ -178,7 +178,7 @@ struct UnderlineTabs<Value: Hashable>: View {
 // MARK: - Option boxes
 
 /// A choice among a few values (language, tier): square boxes with a 1pt
-/// outline; the selected one is solid ink.
+/// outline; the selected one is baby blue with an ink outline.
 struct OptionBoxes<Value: Hashable>: View {
     let options: [Value]
     @Binding var selection: Value
@@ -194,9 +194,9 @@ struct OptionBoxes<Value: Hashable>: View {
                         .font(BindleFont.body(isSelected ? .semibold : .regular))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .foregroundStyle(isSelected ? BindleColor.background : BindleColor.ink)
+                        .foregroundStyle(isSelected ? BindleColor.onAccent : BindleColor.ink)
                         .frame(maxWidth: .infinity, minHeight: BindleMetrics.minTapTarget)
-                        .background(Rectangle().fill(isSelected ? BindleColor.ink : BindleColor.surface))
+                        .background(Rectangle().fill(isSelected ? BindleColor.accentFill : BindleColor.surface))
                         .overlay(Rectangle().strokeBorder(isSelected ? BindleColor.ink : BindleColor.fieldBorder,
                                                           lineWidth: BindleMetrics.hairlineWidth))
                         .contentShape(Rectangle())

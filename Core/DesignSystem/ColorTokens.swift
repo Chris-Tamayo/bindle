@@ -11,6 +11,9 @@ enum BindleColor {
     static let ink = Color(BindleHex.ink)
     static let secondaryInk = Color(BindleHex.secondaryInk)
     static let hairline = Color(BindleHex.hairline)
+    /// Text and thin lines that mark state: links, progress, the selected
+    /// tab's underline, selection rings. Midnight in light, baby blue in dark.
+    /// Never the primary button; that is `ink`.
     static let accent = Color(BindleHex.accent)
     /// Quiet band behind hero art (card detail) and between sections.
     static let well = Color(BindleHex.well)
@@ -41,11 +44,13 @@ enum BindleHex {
     static let ink = HexPair(light: 0x111111, dark: 0xF5F5F2)
     static let secondaryInk = HexPair(light: 0x575E6B, dark: 0x9CA3AF)
     static let hairline = HexPair(light: 0xE5E5E0, dark: 0x262626)
-    static let accent = HexPair(light: 0x111111, dark: 0xF5F5F2)
+    /// Midnight blue in light, baby blue in dark (owner, 2026-12-11).
+    static let accent = HexPair(light: 0x1E2A5A, dark: 0x89CFF0)
     static let well = HexPair(light: 0xF0EFEB, dark: 0x1A1A1A)
     static let fieldBorder = HexPair(light: 0x858585, dark: 0x747474)
-    static let accentFill = HexPair(light: 0x111111, dark: 0xF5F5F2)
-    static let onAccent = HexPair(light: 0xFAFAF8, dark: 0x121212)
+    /// Baby blue in both modes.
+    static let accentFill = HexPair(light: 0x89CFF0, dark: 0x89CFF0)
+    static let onAccent = HexPair(light: 0x1E2A5A, dark: 0x121212)
     static let error = HexPair(light: 0xC2261F, dark: 0xFF8A80)
     static let success = HexPair(light: 0x1E7A3C, dark: 0x6CCB8A)
 }

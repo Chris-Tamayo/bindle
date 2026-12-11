@@ -41,13 +41,13 @@ Tokens live in `Core/DesignSystem/` (`ColorTokens.swift`, `Typography.swift`,
 | `secondaryInk` | #575E6B | #9CA3AF | Meta text, unselected tabs |
 | `hairline` | #E5E5E0 | #262626 | Row dividers only |
 | `fieldBorder` | #858585 | #747474 | Outlines of controls (3:1) |
-| `accentFill` | #89CFF0 | #89CFF0 | Owned badge, selected option; always with `onAccent` text |
-| `onAccent` | #111111 | #121212 | Text and glyphs on `accentFill` |
-| `accent` | #1F6FB5 | #89CFF0 | Links, progress fill, selected tab underline and tab bar icon |
+| `accentFill` | #89CFF0 baby blue | #89CFF0 baby blue | Owned badge, selected option or chip; always with `onAccent` text |
+| `onAccent` | #1E2A5A midnight | #121212 | Text and glyphs on `accentFill` (8.0:1 / 10.9:1) |
+| `accent` | #1E2A5A midnight | #89CFF0 baby blue | Links, progress fill, selected tab underline, selection rings, app tint |
 | `error` | #C2261F | #FF8A80 | Error text, invalid field outline |
 | `success` | #1E7A3C | #6CCB8A | Saved / synced confirmations |
 
-Accent rules:
+Accent: midnight blue + baby blue (owner, 2026-12-11). Accent rules:
 
 - Accent marks **state** (owned, selected, progress, links). It is never the
   primary button, a large background, or body text.
