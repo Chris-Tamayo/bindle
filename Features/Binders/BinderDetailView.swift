@@ -19,6 +19,13 @@ struct BinderDetailView: View {
     @State private var isStartingSet = false
     @State private var showPaywall = false
     @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
+    /// The eye: every page in full color with no owned or missing marks.
+    @AppStorage private var isDesignView: Bool
+
+    init(binder: Binder) {
+        self.binder = binder
+        _isDesignView = AppStorage(wrappedValue: false, DesignViewSetting.key(for: binder.id))
+    }
 
     enum MissingOrder: String, CaseIterable, Identifiable {
         case set, price
@@ -53,13 +60,22 @@ struct BinderDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: BindleSpacing.lg) {
                     if readOnly { ReadOnlyBanner() }
-                    header(dashboard.headline, note: dashboard.wholeBinderNote) {
-                        withAnimation { proxy.scrollTo("missing", anchor: .top) }
+                    if isDesignView {
+                        // Design view: just the binder's name and its pages.
+                        titleText
+                        pagesSection(pages, readOnly: readOnly)
+                    } else {
+                        header(
+                            dashboard.headline, note: dashboard.wholeBinderNote,
+                            pricesLoading: dashboard.missing.contains { prices.isLoading($0.card) }
+                        ) {
+                            withAnimation { proxy.scrollTo("missing", anchor: .top) }
+                        }
+                        pagesSection(pages, readOnly: readOnly)
+                        completeSetSection(dashboard.completeSetInfo, readOnly: readOnly)
+                        missingSection(dashboard.missing, pages: pages)
+                            .id("missing")
                     }
-                    pagesSection(pages, readOnly: readOnly)
-                    completeSetSection(dashboard.completeSetInfo, readOnly: readOnly)
-                    missingSection(dashboard.missing, pages: pages)
-                        .id("missing")
                 }
                 .padding(.horizontal, BindleSpacing.md)
                 .padding(.bottom, BindleSpacing.xl)
@@ -71,6 +87,10 @@ struct BinderDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+            ToolbarItem(placement: .primaryAction) {
+                DesignViewButton(isOn: $isDesignView, identifier: "binder.designView")
+            }
+            .plainToolbarItem()
             if !readOnly {
                 ToolbarItem(placement: .primaryAction) {
                     HeaderIconButton("Add page", systemImage: "plus") { addPage() }
@@ -115,16 +135,22 @@ struct BinderDetailView: View {
 
     // MARK: Header
 
-    private func header(_ tally: BinderDashboard.Tally, note: String?, showMissing: @escaping () -> Void) -> some View {
+    /// The title sits in the content, on the page margin like the root
+    /// headers; the bar above keeps only back and actions.
+    private var titleText: some View {
+        Text(binder.title)
+            .font(BindleFont.screenTitle)
+            .tracking(BindleFont.screenTitleTracking)
+            .foregroundStyle(BindleColor.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func header(
+        _ tally: BinderDashboard.Tally, note: String?, pricesLoading: Bool, showMissing: @escaping () -> Void
+    ) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            // The title sits in the content, on the page margin like the root
-            // headers; the bar above keeps only back and actions.
-            Text(binder.title)
-                .font(BindleFont.screenTitle)
-                .tracking(BindleFont.screenTitleTracking)
-                .foregroundStyle(BindleColor.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            titleText
             Text(tally.total == 0 ? "No cards yet" : tally.label)
                 .font(BindleFont.title.monospacedDigit())
                 .foregroundStyle(BindleColor.ink)
@@ -140,8 +166,12 @@ struct BinderDetailView: View {
             // One left-aligned line under the bar, like every other meta line.
             HStack(spacing: BindleSpacing.xxs) {
                 if tally.value.hasPrices { Text("Owned \(Money.format(tally.value.ownedValue)) ·") }
-                Text(tally.total == 0 ? "" : tally.costLabel)
-                    .accessibilityIdentifier("binder.cost")
+                if pricesLoading, !tally.value.hasPrices, tally.missing > 0 {
+                    SkeletonBlock(width: 96, height: 12).skeleton(label: "Loading prices")
+                } else {
+                    Text(tally.total == 0 ? "" : tally.costLabel)
+                        .accessibilityIdentifier("binder.cost")
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .font(BindleFont.meta.monospacedDigit())
@@ -165,7 +195,7 @@ struct BinderDetailView: View {
             SectionTitle(title: "Pages", detail: pro.isPro ? "\(pages.count)" : BinderLimits.pageUsageLabel(pages.count))
             LazyVGrid(columns: columns, spacing: BindleSpacing.md) {
                 ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
-                    NavigationLink(value: page) { BinderPageTile(page: page) }
+                    NavigationLink(value: page) { BinderPageTile(page: page).environment(\.isDesignView, isDesignView) }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("page.\(page.title)")
                         .contextMenu { pageMenu(page, index: index, pages: pages, readOnly: readOnly) }
@@ -201,6 +231,22 @@ struct BinderDetailView: View {
         Button("Delete", systemImage: "trash", role: .destructive) { deleting = page }
     }
 
+    /// Free binders hold 40 pages; past that, show the paywall instead.
+    private func canAddPage() -> Bool {
+        let fits = BinderAccess(binders: allBinders, isPro: pro.isPro).canAddPages(to: binder)
+        if !fits { showPaywall = true }
+        return fits
+    }
+
+    private func addPage() {
+        guard canAddPage() else { return }
+        store.addPage(to: binder)
+        analytics.track(.pageCreated)
+    }
+}
+
+/// The master set and Missing sections, apart from the view to keep its body short.
+extension BinderDetailView {
     // MARK: Master set
 
     @ViewBuilder
@@ -267,22 +313,12 @@ struct BinderDetailView: View {
     @ViewBuilder
     private func missingRow(_ entry: WishlistEntry, byID: [UUID: Page]) -> some View {
         if case .slot(let pageID, _) = entry.source, let page = byID[pageID] {
-            MissingCardRow(entry: entry, price: prices.price(for: entry.card), page: page, showsPage: byID.count > 1) {
+            MissingCardRow(
+                entry: entry, price: prices.price(for: entry.card), page: page,
+                showsPage: byID.count > 1, isLoadingPrice: prices.isLoading(entry.card)
+            ) {
                 buying = entry.card
             }
         }
-    }
-
-    /// Free binders hold 40 pages; past that, show the paywall instead.
-    private func canAddPage() -> Bool {
-        let fits = BinderAccess(binders: allBinders, isPro: pro.isPro).canAddPages(to: binder)
-        if !fits { showPaywall = true }
-        return fits
-    }
-
-    private func addPage() {
-        guard canAddPage() else { return }
-        store.addPage(to: binder)
-        analytics.track(.pageCreated)
     }
 }

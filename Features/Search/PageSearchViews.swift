@@ -45,7 +45,7 @@ struct PageFilterBar: View {
 /// Page results: full pages, not a card list (PRD: Per-screen design).
 struct PageSearchResults: View {
     @Bindable var model: PageSearchModel
-    var emptyHint = "Search a Pokémon, like Entei, to see pages that include it."
+    var emptyHint = "Search a Pokémon to see pages that include it."
 
     var body: some View {
         // ZStack, not Group: a Group would copy .task onto every branch.
@@ -60,7 +60,8 @@ struct PageSearchResults: View {
                 EmptyStateView(
                     title: offline ? "You're offline" : "Search isn't working right now",
                     message: offline ? "Page search needs a connection." : "Try again in a moment.",
-                    actionTitle: "Retry"
+                    actionTitle: "Retry",
+                    actionKind: .secondary
                 ) {
                     Task { await model.run(debounce: .zero) }
                 }
@@ -70,7 +71,8 @@ struct PageSearchResults: View {
                     message: model.hasFilters
                         ? "No public pages match with \(model.filterDescription)."
                         : "Nobody has published a page with this card yet. Yours could be the first.",
-                    actionTitle: model.hasFilters ? "Clear filters" : nil
+                    actionTitle: model.hasFilters ? "Clear filters" : nil,
+                    actionKind: .secondary
                 ) {
                     model.clearFilters()
                 }
