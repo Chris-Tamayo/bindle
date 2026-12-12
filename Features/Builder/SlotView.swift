@@ -5,7 +5,6 @@ import SwiftUI
 struct SlotView: View {
     let slot: Slot
     let position: Int
-    var isMoveSource = false
     var isCompact = false
 
     var body: some View {
@@ -55,9 +54,7 @@ struct SlotView: View {
     @ViewBuilder
     private var border: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        if isMoveSource {
-            shape.strokeBorder(BindleColor.accent, lineWidth: 2)
-        } else if slot.state == .empty {
+        if slot.state == .empty {
             shape.strokeBorder(BindleColor.secondaryInk.opacity(0.35), style: StrokeStyle(lineWidth: isCompact ? 0.5 : 1.5, dash: [4, 3]))
         } else {
             EmptyView()

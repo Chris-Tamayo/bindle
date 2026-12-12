@@ -80,6 +80,19 @@ final class PageGridTests: XCTestCase {
         XCTAssertEqual(grid.slots[1].state, .owned)
     }
 
+    /// Drag and drop keys pockets by card, so a committed swap keeps each card's identity.
+    func testPocketKeysFollowCardsAcrossASwap() {
+        var grid = PageGrid(layout: .pocket4)
+        grid.setCard(card("a"), at: 0)
+        grid.setCard(card("b"), at: 1)
+        grid.setCard(card("a"), at: 2)
+        let before = pocketKeys(for: grid.slots)
+        XCTAssertEqual(before, ["a#0", "b#0", "a#1", "empty-3"])
+        XCTAssertEqual(Set(before).count, before.count, "keys are unique even with a repeated card")
+        grid.move(from: 0, to: 1)
+        XCTAssertEqual(pocketKeys(for: grid.slots), ["b#0", "a#0", "a#1", "empty-3"])
+    }
+
     func testOutOfRangeActionsAreIgnored() {
         var grid = filled(.pocket4, count: 1)
         let before = grid

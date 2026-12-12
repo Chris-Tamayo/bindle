@@ -3,8 +3,9 @@ import SwiftUI
 
 /// The binder page (PRD: Builder), redesigned to the minimalist mock: the
 /// grid on a white sheet, page dots to move through the binder, a progress
-/// line, and a floating bar with pockets per page, rearrange and Add card.
-/// Swipe sideways or tap a dot to change page.
+/// line, and a docked bar with pockets per page and Add card. Press and hold
+/// a card, then drag it to another pocket to move it. Swipe sideways or tap a
+/// dot to change page.
 struct PageBuilderView: View {
     let page: Page
     @State private var current: Page?
@@ -28,8 +29,7 @@ private struct PageEditor: View {
 
     @State private var pickerTarget: PickerTarget?
     @State private var actionSlot: Int?
-    @State private var moveSource: Int?
-    @State private var isRearranging = false
+    @State private var isDraggingCard = false
     @State private var pendingLayout: PageLayout?
     @State private var isRenaming = false
     @State private var isPublishing = false
@@ -65,12 +65,6 @@ private struct PageEditor: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("builder.credit")
                 }
-                if isRearranging || moveSource != nil {
-                    MoveBanner(source: moveSource) {
-                        moveSource = nil
-                        isRearranging = false
-                    }
-                }
                 // On a blank page the ways to start come first, so they're never
                 // under the docked bar.
                 if grid.cards.isEmpty && !isReadOnly {
@@ -88,6 +82,7 @@ private struct PageEditor: View {
             .padding(.top, BindleSpacing.sm)
             .padding(.bottom, BindleSpacing.lg)
         }
+        .scrollDisabled(isDraggingCard)
         .simultaneousGesture(swipeBetweenPages)
         .background(BindleColor.background)
         .navigationBarTitleDisplayMode(.inline)
@@ -96,11 +91,8 @@ private struct PageEditor: View {
         .safeAreaInset(edge: .bottom) {
             if !isReadOnly {
                 // One row at every text size, like the tab bar.
-                BuilderBar(layout: grid.layout, canAdd: grid.openPocketCount > 0, isRearranging: isRearranging) { layout in
+                BuilderBar(layout: grid.layout, canAdd: grid.openPocketCount > 0) { layout in
                     requestLayout(layout, grid: grid)
-                } rearrange: {
-                    moveSource = nil
-                    isRearranging.toggle()
                 } addCard: {
                     if let index = grid.slots.firstIndex(where: \.isEmpty) { pickerTarget = .add(start: index, source: .search) }
                 }
@@ -186,44 +178,19 @@ extension PageEditor {
     }
 
     private func gridView(_ grid: PageGrid) -> some View {
-        Grid(horizontalSpacing: BindleSpacing.xs, verticalSpacing: BindleSpacing.xs) {
-            ForEach(0..<grid.layout.rows, id: \.self) { row in
-                GridRow {
-                    ForEach(0..<grid.layout.columns, id: \.self) { column in
-                        let index = row * grid.layout.columns + column
-                        slotCell(index, slot: grid.slots[index])
-                    }
-                }
-            }
-        }
+        PocketGrid(
+            grid: grid,
+            canMove: !isReadOnly,
+            isDragging: $isDraggingCard,
+            actionSlot: $actionSlot,
+            onTap: tapped,
+            onMove: { source, destination in update { $0.move(from: source, to: destination) } },
+            actions: slotActions
+        )
         .padding(12)
         .background(Rectangle().fill(BindleColor.surface))
         .overlay(Rectangle().strokeBorder(BindleColor.hairline))
         .frame(maxWidth: 520)
-        .animation(.easeInOut(duration: 0.2), value: grid)
-    }
-
-    private func slotCell(_ index: Int, slot: Slot) -> some View {
-        SlotView(slot: slot, position: index, isMoveSource: moveSource == index)
-            .onTapGesture { tapped(index, slot: slot) }
-            // Attached per slot so the action sheet points at the tapped card.
-            .confirmationDialog(
-                slot.card.map { "\($0.name) · \($0.subtitle)" } ?? "",
-                isPresented: Binding(get: { actionSlot == index }, set: { if !$0 { actionSlot = nil } }),
-                titleVisibility: .visible
-            ) {
-                slotActions(index, slot: slot)
-            }
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { tapped(index, slot: slot) }
-            .draggable("\(index)") {
-                SlotView(slot: slot, position: index).frame(width: 80)
-            }
-            .dropDestination(for: String.self) { items, _ in
-                guard !isReadOnly, let source = items.first.flatMap(Int.init) else { return false }
-                update { $0.move(from: source, to: index) }
-                return true
-            }
     }
 
     @ViewBuilder
@@ -243,7 +210,6 @@ extension PageEditor {
             EmptyView()
         }
         Button("Replace card") { pickerTarget = .replace(index) }
-        Button("Move") { moveSource = index }
         Button("Clear pocket", role: .destructive) { update { $0.clear(at: index) } }
         Button("Cancel", role: .cancel) {}
     }
@@ -260,7 +226,8 @@ extension PageEditor {
         DragGesture(minimumDistance: 40)
             .onEnded { value in
                 let distance = value.translation.width
-                guard pages.count > 1, abs(distance) > 80, abs(distance) > abs(value.translation.height) * 2 else { return }
+                // A card being dragged isn't a page turn.
+                guard !isDraggingCard, pages.count > 1, abs(distance) > 80, abs(distance) > abs(value.translation.height) * 2 else { return }
                 let next = pageIndex + (distance < 0 ? 1 : -1)
                 guard pages.indices.contains(next) else { return }
                 select(pages[next])
@@ -275,12 +242,7 @@ extension PageEditor {
 
     private func tapped(_ index: Int, slot: Slot) {
         guard !isReadOnly else { return }
-        if let source = moveSource {
-            update { $0.move(from: source, to: index) }
-            moveSource = nil
-        } else if isRearranging, !slot.isEmpty {
-            moveSource = index
-        } else if slot.isEmpty {
+        if slot.isEmpty {
             pickerTarget = .add(start: index, source: .search)
         } else {
             actionSlot = index
