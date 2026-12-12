@@ -213,11 +213,7 @@ struct BinderDetailView: View {
         } else if !readOnly {
             // A quiet text link, like the app's other inline actions (e.g. Wishlist's "Clear").
             Button("Start a master set from this binder") { isStartingSet = true }
-                .font(BindleFont.meta(.semibold))
-                .foregroundStyle(BindleColor.ink)
-                .underline()
-                .frame(minHeight: BindleMetrics.minTapTarget)
-                .buttonStyle(.borderless)
+                .buttonStyle(InlineLinkButtonStyle())
                 .accessibilityIdentifier("binder.startMasterSet")
         }
     }
@@ -271,10 +267,9 @@ struct BinderDetailView: View {
     @ViewBuilder
     private func missingRow(_ entry: WishlistEntry, byID: [UUID: Page]) -> some View {
         if case .slot(let pageID, _) = entry.source, let page = byID[pageID] {
-            MissingCardRow(
-                entry: entry, price: prices.price(for: entry.card), page: page,
-                showsPage: byID.count > 1
-            ) { buying = entry.card }
+            MissingCardRow(entry: entry, price: prices.price(for: entry.card), page: page, showsPage: byID.count > 1) {
+                buying = entry.card
+            }
         }
     }
 

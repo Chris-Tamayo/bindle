@@ -321,3 +321,16 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
         viewControllers.count > 1
     }
 }
+
+/// A quiet underlined text action, for inline links such as "Start a master set".
+struct InlineLinkButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(BindleFont.meta(.semibold))
+            .foregroundStyle(BindleColor.ink)
+            .underline()
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .frame(minHeight: BindleMetrics.minTapTarget)
+            .contentShape(Rectangle())
+    }
+}
