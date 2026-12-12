@@ -7,8 +7,9 @@
 #   scripts/test.sh unit                  # lint + unit tests only
 #   scripts/test.sh ui SearchUITests ...  # only these UI test classes
 #
-# Env: TEST_SIM (simulator name, default iPhone 18 Pro), UI_WORKERS (parallel
-# UI test simulators, default from the Mac's performance cores).
+# Env: TEST_SIM (simulator name, default "Bindle Test (<checkout folder>)",
+# created from TEST_DEVICE_TYPE, default iPhone 18 Pro, if missing),
+# UI_WORKERS (parallel UI test simulators, default from the performance cores).
 source "$(dirname "$0")/lib.sh"
 
 MODE="${1:-all}"; [ $# -gt 0 ] && shift
@@ -16,11 +17,13 @@ START=$(now)
 SUMMARY=""
 note() { SUMMARY="$SUMMARY\n$*"; }
 
-TEST_SIM="${TEST_SIM:-iPhone 18 Pro}"
+# Each checkout tests on its own simulator, so two sessions testing at once
+# don't install over each other's test runner (that kills it mid-run).
+TEST_SIM="${TEST_SIM:-Bindle Test ($(basename "$ROOT"))}"
 UDID=$(sim_udid "$TEST_SIM")
 if [ -z "$UDID" ]; then
-  echo "No simulator named \"$TEST_SIM\". Set TEST_SIM to one from: xcrun simctl list devices available" >&2
-  exit 1
+  step "Create simulator \"$TEST_SIM\" (once per checkout)"
+  UDID=$(xcrun simctl create "$TEST_SIM" "${TEST_DEVICE_TYPE:-iPhone 18 Pro}")
 fi
 ( boot_sim "$UDID" ) & BOOT_PID=$!
 
@@ -39,7 +42,7 @@ generate_project
 
 step "Build for testing"
 T=$(now)
-xcb "$LOGS/test-build.log" build-for-testing "${BUILD_FLAGS[@]}" -destination "id=$UDID"
+xcb "$LOGS/test-build.log" build-for-testing "${TEST_FLAGS[@]}" -destination "id=$UDID"
 note "build      ok   $(elapsed "$T")"
 wait "$BOOT_PID"
 
@@ -52,26 +55,50 @@ run_tests() {
   local bundle="$RESULTS/$label-$(date +%H%M%S).xcresult"
   local T; T=$(now)
   set +e
-  xcodebuild test-without-building "${BUILD_FLAGS[@]}" -destination "id=$UDID" \
+  xcodebuild test-without-building "${TEST_FLAGS[@]}" -destination "id=$UDID" \
     -resultBundlePath "$bundle" "$@" >"$log" 2>&1
   local rc=$?
   set -e
   local counts
-  counts=$(grep -E "Executed [0-9]+ tests?" "$log" | tail -1 | sed -E 's/.*(Executed [0-9]+ tests?, with [0-9]+ failures?).*/\1/')
+  counts=$(tally "$bundle" "$log")
   if [ $rc -ne 0 ]; then
     FAILED=1
     note "$(printf '%-10s FAIL %s  %s' "$label" "$(elapsed "$T")" "$counts")"
-    grep -E "error: |Test Case .* failed|\*\* TEST .* FAILED" "$log" | head -30 || true
+    grep -E "error: |Test [Cc]ase .* failed|\*\* TEST .* FAILED" "$log" | head -30 || true
     echo "full log: $log"
   else
     note "$(printf '%-10s ok   %s  %s' "$label" "$(elapsed "$T")" "$counts")"
   fi
-  # Flaky: failed once, then passed on the retry.
-  grep -oE "Test Case '-\[[A-Za-z.]+ [A-Za-z0-9_]+\]' failed" "$log" | sort -u | while read -r line; do
-    name=$(echo "$line" | sed -E "s/Test Case '-\[(.*)\]' failed/\1/")
-    grep -q "Test Case '-\[$name\]' passed" "$log" && echo "FLAKY: $name failed, then passed on retry"
-  done || true
+  flaky "$log"
   slowest "$bundle"
+}
+
+# Test outcomes from a log, in both xcodebuild formats:
+#   serial:   Test Case '-[BindleTests.FooTests testBar]' passed (0.1 seconds).
+#   parallel: Test case 'FooTests.testBar()' passed on 'Clone 1 of ...' (3.2 seconds)
+# Prints "<name> <passed|failed>" per run of a test, retries included.
+outcomes() {
+  { grep -oE "Test [Cc]ase '[^']+' (passed|failed)" "$1" || true; } | sed -E \
+    -e "s/Test [Cc]ase '-?\[?([^]']*)\]?' (passed|failed)/\1 \2/" \
+    -e 's/^[A-Za-z]+Tests\.([A-Za-z]+Tests) /\1./' -e 's/\(\)//'
+}
+
+# "N tests, M failed" from the result bundle, else from the log (where a test
+# counts as failed only if no run of it passed).
+tally() {
+  xcrun xcresulttool get test-results summary --path "$1" 2>/dev/null | /usr/bin/python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+print("%d tests, %d failed" % (d["totalTestCount"], d["failedTests"]), end="")
+' 2>/dev/null && return
+  outcomes "$2" | awk '{ seen[$1]=1; if ($2=="passed") ok[$1]=1 }
+    END { n=0; f=0; for (t in seen) { n++; if (!ok[t]) f++ }; printf "%d tests, %d failed", n, f }'
+}
+
+# Flaky: failed once, then passed on the retry.
+flaky() {
+  outcomes "$1" | awk '$2=="failed"{bad[$1]=1} $2=="passed"{ok[$1]=1}
+    END { for (t in bad) if (ok[t]) print "FLAKY: " t " failed, then passed on retry" }'
 }
 
 # The five slowest tests in a result bundle, so slow tests get noticed.

@@ -18,10 +18,12 @@ BUILD_FLAGS=(
   -scheme Bindle
   -configuration Debug
   -derivedDataPath "$DD"
-  -enableCodeCoverage NO
   ONLY_ACTIVE_ARCH=YES
   COMPILER_INDEX_STORE_ENABLE=NO
 )
+# The scheme gathers coverage, which would rebuild everything instrumented.
+# xcodebuild only accepts -enableCodeCoverage on test actions, so add it there.
+TEST_FLAGS=("${BUILD_FLAGS[@]}" -enableCodeCoverage NO)
 
 now() { date +%s; }
 step() { printf '\n==> %s\n' "$*"; }
@@ -31,6 +33,12 @@ elapsed() { echo "$(( $(now) - $1 ))s"; }
 generate_project() {
   if ! command -v xcodegen >/dev/null; then echo "xcodegen missing: brew install xcodegen" >&2; exit 1; fi
   if [ -d Bindle.xcodeproj ]; then xcodegen generate --use-cache --quiet; else xcodegen generate --quiet; fi
+  # A symlinked xcodegen can't find its SettingPresets and writes a project
+  # whose app is named ".app". Catch that here instead of in the build.
+  if ! grep -q PRODUCT_NAME Bindle.xcodeproj/project.pbxproj; then
+    echo "xcodegen made a project without its presets. Put xcodegen's real bin folder on PATH (don't symlink the binary), then: rm -rf Bindle.xcodeproj" >&2
+    exit 1
+  fi
 }
 
 # Prints the UDID of the available simulator with this exact name, or nothing.

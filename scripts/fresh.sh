@@ -29,7 +29,8 @@ BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.pli
 
 step "Install $BUNDLE_ID on $SIM_NAME (data kept)"
 wait "$BOOT_PID"
-open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
+# Bring the device forward if a Simulator app is installed (Xcode 27 has none).
+open -b com.apple.iphonesimulator --args -CurrentDeviceUDID "$UDID" 2>/dev/null || true
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 xcrun simctl install "$UDID" "$APP"
 xcrun simctl launch "$UDID" "$BUNDLE_ID" >/dev/null

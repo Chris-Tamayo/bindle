@@ -15,33 +15,33 @@ final class BuilderUITests: XCTestCase {
         app.tabBars.buttons["Binders"].tap()
         app.buttons["binders.new"].tap()
         let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.appears(timeout: 5))
         field.typeText("Legendary beasts")
         app.alerts.buttons["Create"].tap()
 
         // Lands in the builder for the binder's first (3x3) page.
-        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         XCTAssertEqual(app.staticTexts["builder.progress"].label, "0 of 9 owned")
 
         // "Add card" fills the first empty pocket; tapping a pocket picks that one.
         XCTAssertTrue(app.buttons["builder.addCard"].exists)
         app.descendants(matching: .any)["slot.4"].firstMatch.tap()
         let searchField = app.searchFields.firstMatch
-        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        XCTAssertTrue(searchField.appears(timeout: 5))
         searchField.tap()
         searchField.typeText("Entei")
         let result = app.buttons["pick.neo3-6"]
-        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        XCTAssertTrue(result.appears(timeout: 5))
         result.tap()
         app.buttons["picker.add"].tap()
         app.buttons["picker.done"].tap()
 
-        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         XCTAssertEqual(app.staticTexts["builder.progress"].label, "0 of 9 owned")
 
         app.descendants(matching: .any)["slot.4"].firstMatch.tap()
         let markOwned = app.buttons["Mark owned"]
-        XCTAssertTrue(markOwned.waitForExistence(timeout: 5))
+        XCTAssertTrue(markOwned.appears(timeout: 5))
         markOwned.tap()
         // The label updates after the menu closes, so wait for it instead of reading it at once.
         let owned = NSPredicate(format: "label == %@", "1 of 9 owned")
@@ -67,12 +67,12 @@ final class BuilderUITests: XCTestCase {
         app.tabBars.buttons["Binders"].tap()
         app.buttons["binders.new"].tap()
         let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.appears(timeout: 5))
         field.typeText("Eeveelutions")
         app.alerts.buttons["Create"].tap()
 
         let start = app.buttons["blank.search"]
-        XCTAssertTrue(start.waitForExistence(timeout: 5), "a blank page shows starting actions")
+        XCTAssertTrue(start.appears(timeout: 5), "a blank page shows starting actions")
         XCTAssertTrue(app.buttons["blank.owned"].exists)
         XCTAssertTrue(app.buttons["blank.copy"].exists)
         // The start actions sit below the page and the docked bar: scroll to them.
@@ -81,11 +81,11 @@ final class BuilderUITests: XCTestCase {
         start.tap()
 
         let searchField = app.searchFields.firstMatch
-        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        XCTAssertTrue(searchField.appears(timeout: 5))
         searchField.tap()
         searchField.typeText("Eevee")
         let eevee = app.buttons["pick.base2-51"]
-        XCTAssertTrue(eevee.waitForExistence(timeout: 5))
+        XCTAssertTrue(eevee.appears(timeout: 5))
         eevee.tap()
         app.buttons["pick.sv03.5-133"].tap()
         XCTAssertEqual(app.staticTexts["picker.count"].label, "2 selected")
@@ -93,18 +93,18 @@ final class BuilderUITests: XCTestCase {
         // Switching tabs keeps the selection.
         app.buttons["picker.source.Owned"].tap()
         // The search text carries over and filters your owned cards (none yet).
-        XCTAssertTrue(app.staticTexts["No matches"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["No matches"].appears(timeout: 5))
         XCTAssertEqual(app.staticTexts["picker.count"].label, "2 selected")
         app.buttons["picker.source.Search"].tap()
         XCTAssertEqual(app.buttons["pick.base2-51"].value as? String, "Selected, 1")
 
         app.buttons["picker.add"].tap()
-        XCTAssertTrue(app.staticTexts["picker.added"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["picker.added"].appears(timeout: 5))
         XCTAssertEqual(app.staticTexts["picker.count"].label, "Tap cards to select", "the picker stays open, selection cleared")
         app.buttons["picker.done"].tap()
 
         let progress = app.staticTexts["builder.progress"]
-        XCTAssertTrue(progress.waitForExistence(timeout: 5))
+        XCTAssertTrue(progress.appears(timeout: 5))
         XCTAssertEqual(progress.label, "0 of 9 owned")
         XCTAssertTrue(app.staticTexts["2 needed · 7 open pockets"].exists)
         XCTAssertFalse(app.buttons["blank.search"].exists, "starting actions leave once the page has cards")

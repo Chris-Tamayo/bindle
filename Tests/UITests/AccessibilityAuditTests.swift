@@ -22,10 +22,10 @@ final class AccessibilityAuditTests: XCTestCase {
         app.tabBars.buttons["Binders"].tap()
         app.buttons["binders.new"].tap()
         let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.appears(timeout: 5))
         field.typeText("Audit")
         app.alerts.buttons["Create"].tap()
-        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         try audit(app, screen: "Builder")
     }
 
@@ -58,7 +58,7 @@ final class AccessibilityAuditTests: XCTestCase {
         // The audit doesn't catch text running under the bars, so check the
         // Wishlist empty state's layout directly.
         let title = app.staticTexts["Your wishlist is empty"]
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.appears(timeout: 5))
         let header = app.staticTexts.matching(identifier: "screen.title").matching(NSPredicate(format: "label == 'Wishlist'")).firstMatch
         XCTAssertGreaterThanOrEqual(
             title.frame.minY, header.frame.maxY - 1,

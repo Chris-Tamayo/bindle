@@ -22,6 +22,8 @@ struct BindleApp: App {
         // UI tests start from the same blank slate as the in-memory store,
         // whatever language a person last picked on this simulator.
         if uiTesting {
+            // XCUITest waits for every transition to finish before each step.
+            UIView.setAnimationsEnabled(false)
             CollectingPreferences.reset()
             UserDefaults.standard.removeObject(forKey: CardSearchLayout.storageKey)
         }
