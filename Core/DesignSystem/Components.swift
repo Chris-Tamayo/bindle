@@ -4,7 +4,8 @@ import SwiftUI
 /// accent with `onAccent` text; secondary is a 1pt ink outline
 /// (owner, 2026-12-10: Squarespace-inspired). The name predates the square look.
 struct PillButtonStyle: ButtonStyle {
-    /// `selected` is a chip or toggle that is on: solid ink. Only `primary` is blue.
+    /// `selected` is solid ink: a chip or toggle that is on, and utility
+    /// actions like Retry and Refresh (owner, 2026-12-12). Only `primary` is blue.
     enum Kind { case primary, secondary, selected }
     var kind: Kind = .primary
     /// Filter chips and small row buttons: 44pt instead of 48pt.
@@ -62,7 +63,7 @@ struct EmptyStateView: View {
     let message: String
     var actionTitle: String?
     /// Blue only for creating something (New binder, Add a card). Retry,
-    /// Refresh and Clear filters stay black and white.
+    /// Refresh and Clear filters are solid black (`.selected`).
     var actionKind: PillButtonStyle.Kind = .primary
     var action: (() -> Void)?
 
