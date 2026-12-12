@@ -107,6 +107,8 @@ final class SyncEngine {
         if remote.deletedAt != nil {
             guard let local else { return nil }
             if local.needsSync { return local }
+            // Explicit, since the cascade rule leaves pages behind on iOS 17.x.
+            for page in local.pages { context.delete(page) }
             context.delete(local)
             return nil
         }

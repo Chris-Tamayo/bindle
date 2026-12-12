@@ -31,6 +31,9 @@ struct BinderStore {
     /// Leaves a tombstone so signed-in devices delete it too.
     func delete(_ binder: Binder) {
         context.insert(SyncTombstone(kind: .binder, targetID: binder.id))
+        // The cascade rule alone leaves the pages behind on iOS 17.x SwiftData,
+        // so delete them explicitly. The server drops them with the binder.
+        for page in binder.pages { context.delete(page) }
         context.delete(binder)
         persist()
     }
