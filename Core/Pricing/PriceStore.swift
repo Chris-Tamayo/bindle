@@ -28,8 +28,14 @@ final class PriceStore {
             requested.insert(card.printingKey)
             resolved.remove(card.printingKey)
         }
+        // The fetch runs on its own task: when the screen that asked goes
+        // away (switching tabs cancels its .task), the fetch still finishes,
+        // so the card isn't shown as "No price data" while its price is
+        // still on the way.
+        let service = service
+        let fetch = Task { try await service.prices(for: missing) }
         do {
-            let found = try await service.prices(for: missing)
+            let found = try await fetch.value
             prices.merge(found) { _, new in new }
         } catch {
             for card in missing { requested.remove(card.printingKey) }
