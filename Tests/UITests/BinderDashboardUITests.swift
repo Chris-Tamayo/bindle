@@ -48,6 +48,16 @@ final class BinderDashboardUITests: XCTestCase {
         addTile.tap()
         XCTAssertTrue(app.buttons["page.Page 2"].appears(timeout: 5))
 
+        // Pages open as spreads: the inside cover beside page 1, page 2 on the next row's left.
+        let cover = app.descendants(matching: .any)["binder.insideCover"].firstMatch
+        XCTAssertTrue(cover.exists, "page 1 faces the inside cover")
+        let page1 = app.buttons["page.Page 1"].frame
+        let page2 = app.buttons["page.Page 2"].frame
+        XCTAssertGreaterThan(page1.minX, cover.frame.maxX, "page 1 is on the right")
+        XCTAssertEqual(page1.minY, cover.frame.minY, accuracy: 2, "cover and page 1 share a row")
+        XCTAssertGreaterThan(page2.minY, page1.maxY, "page 2 starts the next spread")
+        XCTAssertEqual(page2.minX, cover.frame.minX, accuracy: 2, "page 2 is on the left")
+
         // The binder's eye shows the design alone and carries into its pages.
         let binderEye = app.buttons["binder.designView"]
         XCTAssertEqual(binderEye.value as? String, "Off")
