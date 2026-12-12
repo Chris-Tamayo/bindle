@@ -11,7 +11,7 @@ struct SetArtwork: View {
     var body: some View {
         Group {
             if let logo = set.logoURL {
-                AsyncImage(url: logo) { phase in
+                CachedImage(url: logo) { phase in
                     switch phase {
                     case .success(let image): image.resizable().scaledToFit()
                     case .failure: cover
@@ -28,7 +28,7 @@ struct SetArtwork: View {
 
     @ViewBuilder private var cover: some View {
         if let url = set.coverThumbnailURL {
-            AsyncImage(url: url) { phase in
+            CachedImage(url: url) { phase in
                 switch phase {
                 case .success(let image):
                     image.resizable().scaledToFill()
@@ -66,10 +66,12 @@ struct SetPickerRow: View {
                     .foregroundStyle(BindleColor.ink)
                 HStack(spacing: BindleSpacing.xxs) {
                     if let symbol = set.symbolURL {
-                        AsyncImage(url: symbol) { image in
-                            image.resizable().scaledToFit()
-                        } placeholder: {
-                            Color.clear
+                        CachedImage(url: symbol) { phase in
+                            if case .success(let image) = phase {
+                                image.resizable().scaledToFit()
+                            } else {
+                                Color.clear
+                            }
                         }
                         .frame(width: 14, height: 14)
                         .accessibilityHidden(true)

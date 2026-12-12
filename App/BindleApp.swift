@@ -6,6 +6,8 @@ struct BindleApp: App {
     private let configuration = AppConfiguration.current
     /// UI tests launch with `-ui-testing` to get a fresh in-memory store.
     private let isUITesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
+    /// Made once, so its cache of recent searches lasts the whole session.
+    private let cardCatalog: any CardCatalog
     @State private var auth: AuthService
     @State private var sync = SyncEngine()
     @State private var prices: PriceStore
@@ -25,6 +27,7 @@ struct BindleApp: App {
             CollectingPreferences.reset()
             UserDefaults.standard.removeObject(forKey: CardSearchLayout.storageKey)
         }
+        cardCatalog = AppConfiguration.current.makeCardCatalog(isUITesting: uiTesting)
         let http = uiTesting ? nil : AppConfiguration.current.supabaseHTTP
         let authService = AuthService(http: http, store: uiTesting ? MemorySessionStore() : KeychainSessionStore())
         _auth = State(initialValue: authService)
@@ -54,7 +57,7 @@ struct BindleApp: App {
                 .font(.inter(.body))
                 .syncsWhileSignedIn()
                 .environment(\.appConfiguration, configuration)
-                .environment(\.cardCatalog, configuration.makeCardCatalog(isUITesting: isUITesting))
+                .environment(\.cardCatalog, cardCatalog)
                 .environment(\.discovery, makeDiscovery())
                 .environment(\.social, makeSocial())
                 .environment(\.moderation, makeModeration())
