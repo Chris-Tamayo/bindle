@@ -38,6 +38,7 @@ using the same worktree for a branch: a second run builds only what changed.
 number of parallel UI test simulators (3 measured fastest on the M3 Pro; 5 was
 slower). In UI tests wait with `appears(timeout:)`, not `waitForExistence`,
 and don't add endless animations under `-ui-testing`: both cost seconds a test.
+Both scripts keep the Mac awake (`caffeinate -i -s`, which also holds through maintenance wakes on AC power) only while they run.
 Delete a finished worktree's test simulator with
 `xcrun simctl delete "Bindle Test (<folder>)"`.
 
