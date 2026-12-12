@@ -190,3 +190,15 @@ struct NoPriceService: PriceService {
     func buyLinks(for card: CardRef) async throws -> [BuyLink] { [] }
     func recordClick(_ link: BuyLink, card: CardRef) async {}
 }
+
+/// UI tests only (`-slow-prices`): prices stay loading for a minute, so the
+/// price skeletons can be seen and tested.
+struct SlowPriceService: PriceService {
+    func prices(for cards: [CardRef]) async throws -> [String: CardPrice] {
+        try await Task.sleep(for: .seconds(60))
+        return [:]
+    }
+    func detail(for card: CardRef) async throws -> [PriceDetail] { [] }
+    func buyLinks(for card: CardRef) async throws -> [BuyLink] { [] }
+    func recordClick(_ link: BuyLink, card: CardRef) async {}
+}
