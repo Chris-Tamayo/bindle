@@ -47,6 +47,18 @@ final class BinderDashboardUITests: XCTestCase {
         XCTAssertTrue(addTile.waitForExistence(timeout: 5))
         addTile.tap()
         XCTAssertTrue(app.buttons["page.Page 2"].waitForExistence(timeout: 5))
+
+        // The binder's eye shows the design alone and carries into its pages.
+        let binderEye = app.buttons["binder.designView"]
+        XCTAssertEqual(binderEye.value as? String, "Off")
+        binderEye.tap()
+        XCTAssertEqual(binderEye.value as? String, "On")
+        app.buttons["page.Page 1"].tap()
+        let pageEye = app.buttons["builder.designView"]
+        XCTAssertTrue(pageEye.waitForExistence(timeout: 5))
+        XCTAssertEqual(pageEye.value as? String, "On", "a page opened in design view stays in design view")
+        pageEye.tap()
+        XCTAssertEqual(pageEye.value as? String, "Off")
     }
 
     /// PRD v1.4 B: a Master set lays out every pack printing and shows
