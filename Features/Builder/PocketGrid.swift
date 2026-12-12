@@ -142,9 +142,9 @@ func pocketKeys(for slots: [Slot]) -> [String] {
     var seen: [String: Int] = [:]
     return slots.enumerated().map { index, slot in
         guard let card = slot.card else { return "empty-\(index)" }
-        let n = seen[card.id, default: 0]
-        seen[card.id] = n + 1
-        return "\(card.id)#\(n)"
+        let count = seen[card.id, default: 0]
+        seen[card.id] = count + 1
+        return "\(card.id)#\(count)"
     }
 }
 

@@ -288,7 +288,8 @@ extension PageEditor {
             .onEnded { value in
                 let distance = value.translation.width
                 // A card being dragged isn't a page turn.
-                guard !drag.isDragging, pages.count > 1, abs(distance) > 80, abs(distance) > abs(value.translation.height) * 2 else { return }
+                guard !drag.isDragging, pages.count > 1, abs(distance) > 80,
+                      abs(distance) > abs(value.translation.height) * 2 else { return }
                 let next = pageIndex + (distance < 0 ? 1 : -1)
                 guard pages.indices.contains(next) else { return }
                 select(pages[next])
