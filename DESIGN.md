@@ -102,7 +102,8 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
 - **Missing card on a page**: the art 60% greyscale at 60% opacity, no tag or
   check, so the page still reads as a design.
 - **Design view**: an eye in the header (page and binder) shows every card in
-  full color with no owned or missing marks. The binder's eye is remembered
+  full color with no owned or missing marks, and hides progress, cost,
+  master set and the Missing list, leaving just the title and pages. The binder's eye is remembered
   per binder and carries into its pages.
 - **Progress**: 4pt square bar, hairline track, ink fill,
   always beside a text value.

@@ -60,13 +60,19 @@ struct BinderDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: BindleSpacing.lg) {
                     if readOnly { ReadOnlyBanner() }
-                    header(dashboard.headline, note: dashboard.wholeBinderNote) {
-                        withAnimation { proxy.scrollTo("missing", anchor: .top) }
+                    if isDesignView {
+                        // Design view: just the binder's name and its pages.
+                        titleText
+                        pagesSection(pages, readOnly: readOnly)
+                    } else {
+                        header(dashboard.headline, note: dashboard.wholeBinderNote) {
+                            withAnimation { proxy.scrollTo("missing", anchor: .top) }
+                        }
+                        pagesSection(pages, readOnly: readOnly)
+                        completeSetSection(dashboard.completeSetInfo, readOnly: readOnly)
+                        missingSection(dashboard.missing, pages: pages)
+                            .id("missing")
                     }
-                    pagesSection(pages, readOnly: readOnly)
-                    completeSetSection(dashboard.completeSetInfo, readOnly: readOnly)
-                    missingSection(dashboard.missing, pages: pages)
-                        .id("missing")
                 }
                 .padding(.horizontal, BindleSpacing.md)
                 .padding(.bottom, BindleSpacing.xl)
@@ -126,16 +132,20 @@ struct BinderDetailView: View {
 
     // MARK: Header
 
+    /// The title sits in the content, on the page margin like the root
+    /// headers; the bar above keeps only back and actions.
+    private var titleText: some View {
+        Text(binder.title)
+            .font(BindleFont.screenTitle)
+            .tracking(BindleFont.screenTitleTracking)
+            .foregroundStyle(BindleColor.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     private func header(_ tally: BinderDashboard.Tally, note: String?, showMissing: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            // The title sits in the content, on the page margin like the root
-            // headers; the bar above keeps only back and actions.
-            Text(binder.title)
-                .font(BindleFont.screenTitle)
-                .tracking(BindleFont.screenTitleTracking)
-                .foregroundStyle(BindleColor.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            titleText
             Text(tally.total == 0 ? "No cards yet" : tally.label)
                 .font(BindleFont.title.monospacedDigit())
                 .foregroundStyle(BindleColor.ink)
