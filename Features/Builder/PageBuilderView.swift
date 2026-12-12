@@ -46,6 +46,7 @@ private struct PageEditor: View {
     @State private var pendingLayout: PageLayout?
     @State private var isRenaming = false
     @State private var isPublishing = false
+    @State private var isSharing = false
     @State private var showPaywall = false
     @State private var draftTitle = ""
     @State private var buyCard: CardRef?
@@ -148,6 +149,7 @@ private struct PageEditor: View {
             Button("Cancel", role: .cancel) {}
         }
         .sheet(isPresented: $isPublishing) { PublishSheet(page: page) }
+        .sheet(isPresented: $isSharing) { ShareLinkSheet(target: .page(page)) }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         .sheet(item: $buyCard) { BuySheet(card: $0) }
         .task(id: grid.cards.map(\.id)) { await prices.load(grid.cards) }
@@ -187,6 +189,7 @@ extension PageEditor {
             DesignViewButton(isOn: $isDesignView, identifier: "builder.designView")
         }
         .plainToolbarItem()
+        ShareToolbarItem(title: "Share page", identifier: "builder.share") { isSharing = true }
         if !isReadOnly {
             ToolbarItem(placement: .primaryAction) {
                 Menu {

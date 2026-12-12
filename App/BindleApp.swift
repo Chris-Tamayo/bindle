@@ -69,6 +69,7 @@ struct BindleApp: App {
                 .environment(\.discovery, makeDiscovery())
                 .environment(\.social, makeSocial())
                 .environment(\.moderation, makeModeration())
+                .environment(\.sharing, makeSharing())
                 .environment(auth)
                 .environment(sync)
                 .environment(prices)
@@ -120,6 +121,17 @@ extension BindleApp {
     private func makeModeration() -> any ModerationService {
         guard !isUITesting, let http = configuration.supabaseHTTP else { return UnavailableModerationService() }
         return SupabaseModerationService(http: http) { [auth] in try await auth.validAccessToken() }
+    }
+}
+
+extension BindleApp {
+    /// Share links go to the backend when configured; sample links otherwise.
+    private func makeSharing() -> any ShareService {
+        guard !isUITesting, let http = configuration.supabaseHTTP else { return FixtureShareService() }
+        return SupabaseShareService(http: http) { [auth] in
+            let signedIn = await auth.session != nil
+            return signedIn ? try? await auth.validAccessToken() : nil
+        }
     }
 }
 

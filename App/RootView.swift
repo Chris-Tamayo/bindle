@@ -45,9 +45,17 @@ extension EnvironmentValues {
     }
 }
 
+/// A share link's token, as a sheet item.
+struct SharedLinkToken: Identifiable, Equatable {
+    let token: String
+    var id: String { token }
+}
+
 struct RootView: View {
     @State private var selection: AppTab = .discover
     @State private var showsOnboarding = RootView.needsOnboarding
+    /// A share link the app was opened with (universal link or mybinder://).
+    @State private var sharedLink: SharedLinkToken?
     @Environment(\.analytics) private var analytics
 
     /// First launch only. UI tests skip it unless launched with `-onboarding`.
@@ -73,6 +81,10 @@ struct RootView: View {
                 showsOnboarding = false
                 analytics.track(.onboardingCompleted, ["start": tab.rawValue])
             }
+        }
+        .sheet(item: $sharedLink) { SharedItemView(token: $0.token) }
+        .onOpenURL { url in
+            if let token = ShareURL.token(in: url) { sharedLink = SharedLinkToken(token: token) }
         }
         .environment(\.openTab, OpenTabAction { selection = $0 })
     }

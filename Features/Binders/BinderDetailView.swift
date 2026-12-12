@@ -18,6 +18,7 @@ struct BinderDetailView: View {
     @State private var buying: CardRef?
     @State private var isStartingSet = false
     @State private var showPaywall = false
+    @State private var isSharing = false
     @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
     /// The eye: every page in full color with no owned or missing marks.
     @AppStorage private var isDesignView: Bool
@@ -91,6 +92,7 @@ struct BinderDetailView: View {
                 DesignViewButton(isOn: $isDesignView, identifier: "binder.designView")
             }
             .plainToolbarItem()
+            ShareToolbarItem(title: "Share binder", identifier: "binder.share") { isSharing = true }
             if !readOnly {
                 ToolbarItem(placement: .primaryAction) {
                     HeaderIconButton("Add page", systemImage: "plus") { addPage() }
@@ -113,6 +115,7 @@ struct BinderDetailView: View {
             .sheet(item: $buying) { BuySheet(card: $0) }
             .sheet(isPresented: $isStartingSet) { CompleteSetSheet(into: binder) { _ in } }
             .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
+            .sheet(isPresented: $isSharing) { ShareLinkSheet(target: .binder(binder)) }
             .alert("Rename page", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("Title", text: $draftTitle)
                 Button("Save") {

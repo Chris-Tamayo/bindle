@@ -42,10 +42,18 @@ targets:
         BindleTermsURL: $(BINDLE_TERMS_URL)
         BindlePrivacyURL: $(BINDLE_PRIVACY_URL)
         BindleSupportEmail: $(BINDLE_SUPPORT_EMAIL)
+        # mybinder://s?t=<token>: the web viewer's "Open in MyBinder" button.
+        # Universal links (associated domains) can't open from their own site.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.tamagostudio.bindle.share
+            CFBundleURLSchemes: [mybinder]
     entitlements:
       path: App/Bindle.entitlements
       properties:
         com.apple.developer.applesignin: [Default]
+        # Share links (https://mybinder.tamago.studio/s/?t=...) open in the app.
+        # The site serves website/.well-known/apple-app-site-association.
+        com.apple.developer.associated-domains: [applinks:mybinder.tamago.studio]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BINDLE_BUNDLE_ID)
