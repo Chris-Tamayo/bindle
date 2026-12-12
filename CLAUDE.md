@@ -18,7 +18,9 @@ checkout, another thread may be using it):
    then launches it. Tell Chris it's installed right away, before testing.
 2. **Test:** `scripts/test.sh`
    SwiftLint, then a build that reuses step 1's build, then unit tests, then
-   all UI tests spread over parallel clones of the `iPhone 18 Pro` simulator,
+   all UI tests spread over 3 parallel clones of this worktree's own test
+   simulator ("Bindle Test (<folder>)", made on the first run, so threads
+   testing at once don't kill each other's runs),
    with one retry for a flaky UI test. It ends with a summary, the slowest
    tests and any flaky ones. It never touches MyBinder Fresh.
    - While fixing a failure, re-run only what failed:
@@ -33,7 +35,11 @@ checkout, another thread may be using it):
 Both scripts share `build/dd` (derived data) inside the worktree, so keep
 using the same worktree for a branch: a second run builds only what changed.
 `TEST_SIM`, `FRESH_SIM` and `UI_WORKERS` override the simulator names and the
-number of parallel UI test simulators.
+number of parallel UI test simulators (3 measured fastest on the M3 Pro; 5 was
+slower). In UI tests wait with `appears(timeout:)`, not `waitForExistence`,
+and don't add endless animations under `-ui-testing`: both cost seconds a test.
+Delete a finished worktree's test simulator with
+`xcrun simctl delete "Bindle Test (<folder>)"`.
 
 ## CI
 
