@@ -155,7 +155,8 @@ struct PocketGrid<Actions: View>: View {
     /// The pocket whose center is nearest the lifted card's center.
     private func nearestPocket() -> Int? {
         let point = CGPoint(x: finger.x - gridGlobal.minX - grab.width, y: finger.y - gridGlobal.minY - grab.height)
-        return pocketFrames.min { hypot($0.value.midX - point.x, $0.value.midY - point.y) < hypot($1.value.midX - point.x, $1.value.midY - point.y) }?.key
+        func distance(_ frame: CGRect) -> CGFloat { hypot(frame.midX - point.x, frame.midY - point.y) }
+        return pocketFrames.min { distance($0.value) < distance($1.value) }?.key
     }
 
     private func handleLongPress(_ state: UIGestureRecognizer.State, at global: CGPoint) {
@@ -207,9 +208,9 @@ func pocketKeys(for slots: [Slot]) -> [String] {
     var seen: [String: Int] = [:]
     return slots.enumerated().map { index, slot in
         guard let card = slot.card else { return "empty-\(index)" }
-        let n = seen[card.id, default: 0]
-        seen[card.id] = n + 1
-        return "\(card.id)#\(n)"
+        let count = seen[card.id, default: 0]
+        seen[card.id] = count + 1
+        return "\(card.id)#\(count)"
     }
 }
 
