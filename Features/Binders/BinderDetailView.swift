@@ -222,6 +222,22 @@ struct BinderDetailView: View {
         Button("Delete", systemImage: "trash", role: .destructive) { deleting = page }
     }
 
+    /// Free binders hold 40 pages; past that, show the paywall instead.
+    private func canAddPage() -> Bool {
+        let fits = BinderAccess(binders: allBinders, isPro: pro.isPro).canAddPages(to: binder)
+        if !fits { showPaywall = true }
+        return fits
+    }
+
+    private func addPage() {
+        guard canAddPage() else { return }
+        store.addPage(to: binder)
+        analytics.track(.pageCreated)
+    }
+}
+
+/// The master set and Missing sections, apart from the view to keep its body short.
+extension BinderDetailView {
     // MARK: Master set
 
     @ViewBuilder
@@ -292,18 +308,5 @@ struct BinderDetailView: View {
                 buying = entry.card
             }
         }
-    }
-
-    /// Free binders hold 40 pages; past that, show the paywall instead.
-    private func canAddPage() -> Bool {
-        let fits = BinderAccess(binders: allBinders, isPro: pro.isPro).canAddPages(to: binder)
-        if !fits { showPaywall = true }
-        return fits
-    }
-
-    private func addPage() {
-        guard canAddPage() else { return }
-        store.addPage(to: binder)
-        analytics.track(.pageCreated)
     }
 }
