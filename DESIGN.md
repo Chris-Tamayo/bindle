@@ -42,7 +42,7 @@ Tokens live in `Core/DesignSystem/` (`ColorTokens.swift`, `Typography.swift`,
 | `hairline` | #E5E5E0 | #262626 | Row dividers only |
 | `fieldBorder` | #858585 | #747474 | Outlines of controls (3:1) |
 | `accent` | #111111 | #F5F5F2 | Same as ink: links, progress, selected tab underline, app tint |
-| `accentFill` | #89CFF0 baby blue | #89CFF0 baby blue | Action buttons only: the primary button and Buy |
+| `accentFill` | #89CFF0 baby blue | #89CFF0 baby blue | Action buttons only: the primary button |
 | `onAccent` | #111111 | #121212 | Text on `accentFill` (11.0:1 / 10.9:1); never white (1.7:1) |
 | `actionBorder` | #111111 | #89CFF0 | 1pt edge of an action button |
 | `error` | #C2261F | #FF8A80 | Error text, invalid field outline |
@@ -53,10 +53,12 @@ color. Baby blue appears in one place only, on buttons that do something:
 
 - `accentFill` (baby blue, black text) is for action buttons only: the screen's
   primary button (Add cards, Add to page, New binder, Subscribe, Copy to my
-  binder) and Buy. Nothing else is blue.
+  binder). Nothing else is blue.
+- Buy, Retry, Refresh and Clear filters are solid ink with background-colored
+  text (owner, 2026-12-12: the blue Buy didn't look good).
 - Checkmarks, owned badges, selected chips and options, tabs, progress bars and
   links are ink. Selected = solid ink with background-colored text.
-- One primary (blue) button per screen; Buy may repeat down a list.
+- One primary (blue) button per screen; the black Buy may repeat down a list.
 - Errors are red (`error`) with words or an icon.
 - At most one accent-filled element per row, and accent is never the only signal:
   owned cards also say "Owned" to VoiceOver; selected options say "Selected".
