@@ -156,6 +156,7 @@ extension EnvironmentValues {
 /// Saves what a link shows into the viewer's own binders, on this device.
 /// Someone else's cards all start as wanted (PRD: Save/copy) and the copy says
 /// who it came from; your own link copies as-is.
+@MainActor
 struct SharedCopier {
     let context: ModelContext
 
