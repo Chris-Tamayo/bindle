@@ -211,12 +211,10 @@ struct BinderDetailView: View {
                 CompleteSetRow(set: set)
             }
         } else if !readOnly {
-            Button { isStartingSet = true } label: {
-                Label("Start a master set from this binder", systemImage: "square.stack.3d.up")
-                    .font(BindleFont.meta(.semibold))
-                    .frame(minHeight: BindleMetrics.minTapTarget)
-            }
-            .accessibilityIdentifier("binder.startMasterSet")
+            // A quiet text link, like the app's other inline actions (e.g. Wishlist's "Clear").
+            Button("Start a master set from this binder") { isStartingSet = true }
+                .buttonStyle(InlineLinkButtonStyle())
+                .accessibilityIdentifier("binder.startMasterSet")
         }
     }
 
@@ -224,19 +222,38 @@ struct BinderDetailView: View {
 
     private func missingSection(_ entries: [WishlistEntry], pages: [Page]) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.sm) {
-            SectionTitle(title: "Missing", detail: "\(entries.count)")
+            // Two levels only: the section title (with its sort on the same row)
+            // and, by set, each set's small label (owner, 2026-12-11: calmer).
+            HStack(alignment: .firstTextBaseline) {
+                SectionTitle(title: "Missing", detail: "\(entries.count)")
+                if !entries.isEmpty {
+                    Menu {
+                        Picker("Sort", selection: $missingOrder) {
+                            ForEach(MissingOrder.allCases) { Text($0.title).tag($0) }
+                        }
+                    } label: {
+                        HStack(spacing: BindleSpacing.xxs) {
+                            Text(missingOrder.title)
+                            Image(systemName: "chevron.down").font(BindleIcon.disclosure)
+                        }
+                        .font(BindleFont.meta(.semibold))
+                        .foregroundStyle(BindleColor.ink)
+                        .frame(minHeight: BindleMetrics.minTapTarget)
+                        .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Sort missing cards, \(missingOrder.title)")
+                    .accessibilityIdentifier("missing.order")
+                }
+            }
             if entries.isEmpty {
                 Text("Nothing missing. Every card on these pages is owned.")
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
             } else {
-                UnderlineTabs(options: MissingOrder.allCases, selection: $missingOrder, title: \.title, identifier: "missing.order")
                 let byID = Dictionary(uniqueKeysWithValues: pages.map { ($0.id, $0) })
                 if missingOrder == .set {
                     ForEach(Wishlist.groupsBySet(entries, sort: .set, prices: prices.prices)) { group in
-                        Text(group.title)
-                            .font(BindleFont.meta(.semibold))
-                            .foregroundStyle(BindleColor.secondaryInk)
+                        EyebrowLabel(group.title)
                             .padding(.top, BindleSpacing.xs)
                         ForEach(group.entries) { missingRow($0, byID: byID) }
                     }
@@ -250,7 +267,9 @@ struct BinderDetailView: View {
     @ViewBuilder
     private func missingRow(_ entry: WishlistEntry, byID: [UUID: Page]) -> some View {
         if case .slot(let pageID, _) = entry.source, let page = byID[pageID] {
-            MissingCardRow(entry: entry, price: prices.price(for: entry.card), page: page) { buying = entry.card }
+            MissingCardRow(entry: entry, price: prices.price(for: entry.card), page: page, showsPage: byID.count > 1) {
+                buying = entry.card
+            }
         }
     }
 

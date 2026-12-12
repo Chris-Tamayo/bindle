@@ -66,8 +66,9 @@ color. Baby blue appears in one place only, on buttons that do something:
 - Every root tab (Discover, Search, Binders, Wishlist, Profile) starts with the
   same left-aligned `ScreenHeader`. One header per screen: no second big
   centered title under it.
-- Text blocks are left-aligned, including empty states and sign-in. Only button
-  labels and the title of a pushed screen's bar are centered.
+- Text blocks are left-aligned, including sign-in. Empty states are the
+  exception: centered, both ways, in the space under the header. Button labels
+  and the title of a pushed screen's bar are centered too.
 - Search shows a hint, not cards, until the user types or picks a set.
 
 ## Type (Inter, every style scales with Dynamic Type)

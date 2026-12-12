@@ -144,7 +144,14 @@ struct MissingCardRow: View {
     let entry: WishlistEntry
     let price: CardPrice?
     let page: Page
+    /// The page name only helps when the binder has more than one page.
+    var showsPage = true
     let buy: () -> Void
+
+    private var subtitle: String {
+        guard showsPage, let title = entry.pageTitle, !title.isEmpty else { return entry.card.subtitle }
+        return "\(entry.card.subtitle) · \(title)"
+    }
 
     var body: some View {
         AdaptiveStack {
@@ -155,15 +162,18 @@ struct MissingCardRow: View {
                         Text(entry.card.name)
                             .font(BindleFont.body(.semibold))
                             .foregroundStyle(BindleColor.ink)
-                        Text("\(entry.card.subtitle) · \(entry.pageTitle ?? "")")
+                        Text(subtitle)
                             .font(BindleFont.meta)
                             .foregroundStyle(BindleColor.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(price.map { Money.format($0.marketPrice, currency: $0.currency) } ?? "No price data")
-                        .font((price == nil ? BindleFont.meta : BindleFont.body).monospacedDigit())
-                        .foregroundStyle(price == nil ? BindleColor.secondaryInk : BindleColor.ink)
+                    // No price: say nothing rather than repeat "No price data" on every row.
+                    if let price {
+                        Text(Money.format(price.marketPrice, currency: price.currency))
+                            .font(BindleFont.body.monospacedDigit())
+                            .foregroundStyle(BindleColor.ink)
+                    }
                 }
                 .contentShape(Rectangle())
             }
