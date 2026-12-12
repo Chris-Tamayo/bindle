@@ -131,7 +131,8 @@ struct CardSearchResults<Row: View, Cell: View>: View {
                     message: error == .offline
                         ? "Card search needs a connection. Your binders still work offline."
                         : "Something went wrong on our side. Try again in a moment.",
-                    actionTitle: "Retry"
+                    actionTitle: "Retry",
+                    actionKind: .secondary
                 ) {
                     Task { await model.run(debounced: false) }
                 }
@@ -139,7 +140,8 @@ struct CardSearchResults<Row: View, Cell: View>: View {
                 EmptyStateView(
                     title: "No cards found",
                     message: emptyMessage,
-                    actionTitle: model.hasActiveFilters ? "Clear filters" : nil
+                    actionTitle: model.hasActiveFilters ? "Clear filters" : nil,
+                    actionKind: .secondary
                 ) {
                     model.clearFilters()
                 }

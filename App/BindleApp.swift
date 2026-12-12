@@ -6,6 +6,8 @@ struct BindleApp: App {
     private let configuration = AppConfiguration.current
     /// UI tests launch with `-ui-testing` to get a fresh in-memory store.
     private let isUITesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
+    /// Made once, so its cache of recent searches lasts the whole session.
+    private let cardCatalog: any CardCatalog
     @State private var auth: AuthService
     @State private var sync = SyncEngine()
     @State private var prices: PriceStore
@@ -22,9 +24,12 @@ struct BindleApp: App {
         // UI tests start from the same blank slate as the in-memory store,
         // whatever language a person last picked on this simulator.
         if uiTesting {
+            // XCUITest waits for every transition to finish before each step.
+            UIView.setAnimationsEnabled(false)
             CollectingPreferences.reset()
             UserDefaults.standard.removeObject(forKey: CardSearchLayout.storageKey)
         }
+        cardCatalog = AppConfiguration.current.makeCardCatalog(isUITesting: uiTesting)
         let http = uiTesting ? nil : AppConfiguration.current.supabaseHTTP
         let authService = AuthService(http: http, store: uiTesting ? MemorySessionStore() : KeychainSessionStore())
         _auth = State(initialValue: authService)
@@ -37,9 +42,15 @@ struct BindleApp: App {
         }
         _analytics = State(initialValue: tracker)
         _crashReporter = State(initialValue: http == nil ? nil : CrashReporter(analytics: tracker))
-        let priceService: any PriceService = if let http { SupabasePriceService(http: http) } else { NoPriceService() }
-        _prices = State(initialValue: PriceStore(service: priceService))
         let arguments = ProcessInfo.processInfo.arguments
+        let priceService: any PriceService = if let http {
+            SupabasePriceService(http: http)
+        } else if uiTesting && arguments.contains("-slow-prices") {
+            SlowPriceService()
+        } else {
+            NoPriceService()
+        }
+        _prices = State(initialValue: PriceStore(service: priceService))
         let purchases: any PurchaseBackend = uiTesting
             ? FakePurchaseBackend(subscribed: arguments.contains("-pro"))
             : StoreKitBackend()
@@ -54,7 +65,7 @@ struct BindleApp: App {
                 .font(.inter(.body))
                 .syncsWhileSignedIn()
                 .environment(\.appConfiguration, configuration)
-                .environment(\.cardCatalog, configuration.makeCardCatalog(isUITesting: isUITesting))
+                .environment(\.cardCatalog, cardCatalog)
                 .environment(\.discovery, makeDiscovery())
                 .environment(\.social, makeSocial())
                 .environment(\.moderation, makeModeration())
@@ -84,7 +95,11 @@ struct BindleApp: App {
 extension BindleApp {
     /// Backend discovery when configured, sample seed pages otherwise.
     private func makeDiscovery() -> any DiscoveryService {
-        guard !isUITesting, let http = configuration.supabaseHTTP else { return FixtureDiscoveryService() }
+        guard !isUITesting, let http = configuration.supabaseHTTP else {
+            // `-empty-feed`: no pages, to see Discover's empty state in UI tests.
+            let emptyFeed = ProcessInfo.processInfo.arguments.contains("-empty-feed")
+            return emptyFeed ? FixtureDiscoveryService(pages: []) : FixtureDiscoveryService()
+        }
         return SupabaseDiscoveryService(http: http) { [auth] in
             let signedIn = await auth.session != nil
             return signedIn ? try? await auth.validAccessToken() : nil

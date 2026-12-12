@@ -13,7 +13,7 @@ struct CardThumbnail: View {
         ZStack {
             BindleColor.surface
             if let url = card?.thumbnailURL {
-                AsyncImage(url: url, transaction: Transaction(animation: .easeOut(duration: 0.15))) { phase in
+                CachedImage(url: url, transaction: Transaction(animation: .easeOut(duration: 0.15))) { phase in
                     switch phase {
                     case .success(let image):
                         image.resizable().scaledToFill()

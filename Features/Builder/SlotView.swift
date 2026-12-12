@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// One pocket. Empty: quiet plus. Wanted: desaturated ~40% opacity, dashed
-/// outline, "Wanted" label. Owned: full color with a small check (PRD: Design).
+/// One pocket. Empty: quiet plus. Wanted: greyed out a little. Owned: full
+/// color. In design view every card is full color with no marks.
 struct SlotView: View {
+    @Environment(\.isDesignView) private var isDesignView
     let slot: Slot
     let position: Int
     var isCompact = false
@@ -20,20 +21,12 @@ struct SlotView: View {
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
             case .wanted:
-                // Planned but not owned: faded art and a "Need" tag (redesign).
+                // Planned but not owned: the art a little greyed out, no tag,
+                // so the page still reads as a design. Design view shows it
+                // in full color like an owned card.
                 CardThumbnail(card: slot.card, cornerRadius: radius)
-                    .opacity(0.4)
-                if !isCompact {
-                    Text("Need")
-                        .font(BindleFont.badge)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
-                        .background(Rectangle().fill(BindleColor.surface))
-                        .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder))
-                        .foregroundStyle(BindleColor.ink)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                        .padding(6)
-                }
+                    .grayscale(isDesignView ? 0 : 0.6)
+                    .opacity(isDesignView ? 1 : 0.6)
             case .owned:
                 CardThumbnail(card: slot.card, cornerRadius: radius)
             }

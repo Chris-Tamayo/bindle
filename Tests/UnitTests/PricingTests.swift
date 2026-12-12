@@ -88,9 +88,11 @@ final class PageValueTests: XCTestCase {
 final class CountingPrices: PriceService, @unchecked Sendable {
     var requests: [[String]] = []
     var table: [String: Decimal] = [:]
+    var delay: Duration?
 
     func prices(for cards: [CardRef]) async throws -> [String: CardPrice] {
         requests.append(cards.map(\.id))
+        if let delay { try await Task.sleep(for: delay) }
         return Dictionary(uniqueKeysWithValues: cards.compactMap { card in table[card.id].map { (card.id, price(card.id, $0)) } })
     }
     func detail(for card: CardRef) async throws -> [PriceDetail] { [] }
@@ -109,6 +111,34 @@ final class PriceStoreTests: XCTestCase {
         XCTAssertEqual(service.requests, [["a", "b"], ["c"]])
         XCTAssertEqual(store.price(for: card("a"))?.marketPrice, 3)
         XCTAssertNil(store.price(for: card("b")))
+    }
+
+    /// Rows show a skeleton until the fetch finishes, then a price or "No price data".
+    func testLoadingUntilFetchFinishes() async {
+        let service = CountingPrices()
+        service.table = ["a": 3]
+        let store = PriceStore(service: service)
+        XCTAssertTrue(store.isLoading(card("a")))
+        await store.load([card("a"), card("b")])
+        XCTAssertFalse(store.isLoading(card("a")), "priced")
+        XCTAssertFalse(store.isLoading(card("b")), "finished with no price")
+        XCTAssertTrue(store.isLoading(card("c")), "never asked for")
+    }
+
+    /// A screen going away mid-fetch doesn't cut the fetch short, so the card
+    /// keeps its skeleton and then gets its price, never a false "No price data".
+    func testCancelledCallerStillGetsThePrice() async {
+        let service = CountingPrices()
+        service.table = ["a": 3]
+        service.delay = .milliseconds(200)
+        let store = PriceStore(service: service)
+        let caller = Task { await store.load([card("a")]) }
+        try? await Task.sleep(for: .milliseconds(20))
+        caller.cancel()
+        XCTAssertTrue(store.isLoading(card("a")), "still loading after the caller is cancelled")
+        await caller.value
+        XCTAssertEqual(store.price(for: card("a"))?.marketPrice, 3)
+        XCTAssertFalse(store.isLoading(card("a")))
     }
 }
 
