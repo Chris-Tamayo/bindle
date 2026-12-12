@@ -64,15 +64,18 @@ struct EmptyStateView: View {
     var action: (() -> Void)?
 
     var body: some View {
-        ScrollView {
-            content.frame(maxWidth: .infinity, alignment: .leading)
+        // Centered in the space under the header, on every screen.
+        GeometryReader { proxy in
+            ScrollView {
+                content.frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .background(BindleColor.background)
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+        VStack(alignment: .center, spacing: BindleSpacing.xs) {
             Text(title)
                 .font(BindleFont.title)
                 .tracking(BindleTracking.title)
@@ -90,9 +93,10 @@ struct EmptyStateView: View {
                     .padding(.top, BindleSpacing.xs)
             }
         }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: 320)
         .padding(.horizontal, BindleSpacing.pageMargin)
-        .padding(.top, BindleSpacing.lg)
-        .padding(.bottom, BindleSpacing.pageMargin)
+        .padding(.vertical, BindleSpacing.lg)
     }
 }
 
