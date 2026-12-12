@@ -4,10 +4,12 @@ set -euo pipefail
 
 # Keep the Mac awake while a script runs (only that long): a sleeping Mac
 # stalled builds and UI tests for minutes. Re-runs the calling script once
-# under caffeinate, with the same arguments.
+# under caffeinate, with the same arguments. -s matters: when the Mac is
+# asleep and only up for a maintenance (dark) wake, -i alone doesn't stop it
+# going back to sleep mid-run. -s holds it awake on AC power.
 if [ -z "${BINDLE_CAFFEINATED:-}" ] && command -v caffeinate >/dev/null; then
   export BINDLE_CAFFEINATED=1
-  exec caffeinate -i "$0" "$@"
+  exec caffeinate -i -s "$0" "$@"
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
