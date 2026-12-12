@@ -129,32 +129,32 @@ final class BuilderUITests: XCTestCase {
         app.tabBars.buttons["Binders"].tap()
         app.buttons["binders.new"].tap()
         let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.appears(timeout: 5))
         field.typeText("Grass")
         app.alerts.buttons["Create"].tap()
 
         let add = app.buttons["bank.add"]
-        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        XCTAssertTrue(add.appears(timeout: 5))
         for _ in 0..<3 where !add.isHittable { app.swipeUp() }
         add.tap()
         let searchField = app.searchFields.firstMatch
-        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        XCTAssertTrue(searchField.appears(timeout: 5))
         searchField.tap()
         searchField.typeText("Entei")
         let result = app.buttons["pick.neo3-6"]
-        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        XCTAssertTrue(result.appears(timeout: 5))
         result.tap()
         app.buttons["picker.add"].tap()
         app.buttons["picker.done"].tap()
 
         let banked = app.descendants(matching: .any)["bank.card.neo3-6"].firstMatch
-        XCTAssertTrue(banked.waitForExistence(timeout: 5))
+        XCTAssertTrue(banked.appears(timeout: 5))
         let pocket = app.descendants(matching: .any)["slot.0"].firstMatch
         for _ in 0..<3 where !pocket.isHittable { app.swipeDown() }
         banked.press(forDuration: 0.6, thenDragTo: pocket)
 
         let moved = NSPredicate(format: "label CONTAINS %@", "Entei")
         wait(for: [expectation(for: moved, evaluatedWith: pocket)], timeout: 5)
-        XCTAssertTrue(app.staticTexts["bank.empty"].waitForExistence(timeout: 5), "the card left the bank")
+        XCTAssertTrue(app.staticTexts["bank.empty"].appears(timeout: 5), "the card left the bank")
     }
 }
