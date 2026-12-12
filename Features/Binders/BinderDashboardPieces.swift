@@ -38,6 +38,7 @@ struct SectionTitle: View {
 
 /// A page in the binder grid: preview, title, "7/9" and a check when done.
 struct BinderPageTile: View {
+    @Environment(\.isDesignView) private var isDesignView
     let page: Page
 
     var body: some View {
@@ -47,7 +48,7 @@ struct BinderPageTile: View {
         VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
             PagePreview(grid: grid)
                 .overlay(alignment: .topTrailing) {
-                    if finished {
+                    if finished && !isDesignView {
                         Image(systemName: "checkmark.circle.fill")
                             .symbolRenderingMode(.palette)
                             .foregroundStyle(BindleColor.background, BindleColor.ink)
@@ -59,9 +60,11 @@ struct BinderPageTile: View {
                 .font(.inter(.caption, .semibold))
                 .foregroundStyle(BindleColor.ink)
                 .lineLimit(1)
+            // Design view keeps the tile to the page and its name.
             Text("\(progress.owned)/\(progress.capacity)")
                 .font(.inter(.caption2).monospacedDigit())
                 .foregroundStyle(BindleColor.secondaryInk)
+                .opacity(isDesignView ? 0 : 1)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(page.title), \(progress.owned) of \(progress.capacity) owned\(finished ? ", finished" : "")")

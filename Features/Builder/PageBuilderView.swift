@@ -8,11 +8,20 @@ import SwiftUI
 struct PageBuilderView: View {
     let page: Page
     @State private var current: Page?
+    /// The eye: full color, no owned or missing marks. Starts as the binder's
+    /// eye was left and holds while swiping between pages.
+    @State private var isDesignView: Bool
+
+    init(page: Page) {
+        self.page = page
+        _isDesignView = State(initialValue: DesignViewSetting.isOn(for: page.binder?.id))
+    }
 
     var body: some View {
         let shown = current ?? page
-        PageEditor(page: shown, pages: page.binder?.orderedPages ?? [page]) { current = $0 }
+        PageEditor(page: shown, pages: page.binder?.orderedPages ?? [page], isDesignView: $isDesignView) { current = $0 }
             .id(shown.id)
+            .environment(\.isDesignView, isDesignView)
     }
 }
 
@@ -24,6 +33,7 @@ private struct PageEditor: View {
     @Query private var allBinders: [Binder]
     @Bindable var page: Page
     let pages: [Page]
+    @Binding var isDesignView: Bool
     let select: (Page) -> Void
 
     @State private var pickerTarget: PickerTarget?
@@ -157,6 +167,10 @@ extension PageEditor {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
         }
+        ToolbarItem(placement: .primaryAction) {
+            DesignViewButton(isOn: $isDesignView, identifier: "builder.designView")
+        }
+        .plainToolbarItem()
         if !isReadOnly {
             ToolbarItem(placement: .primaryAction) {
                 Menu {

@@ -19,6 +19,13 @@ struct BinderDetailView: View {
     @State private var isStartingSet = false
     @State private var showPaywall = false
     @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
+    /// The eye: every page in full color with no owned or missing marks.
+    @AppStorage private var isDesignView: Bool
+
+    init(binder: Binder) {
+        self.binder = binder
+        _isDesignView = AppStorage(wrappedValue: false, DesignViewSetting.key(for: binder.id))
+    }
 
     enum MissingOrder: String, CaseIterable, Identifiable {
         case set, price
@@ -71,6 +78,10 @@ struct BinderDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+            ToolbarItem(placement: .primaryAction) {
+                DesignViewButton(isOn: $isDesignView, identifier: "binder.designView")
+            }
+            .plainToolbarItem()
             if !readOnly {
                 ToolbarItem(placement: .primaryAction) {
                     HeaderIconButton("Add page", systemImage: "plus") { addPage() }
@@ -165,7 +176,7 @@ struct BinderDetailView: View {
             SectionTitle(title: "Pages", detail: pro.isPro ? "\(pages.count)" : BinderLimits.pageUsageLabel(pages.count))
             LazyVGrid(columns: columns, spacing: BindleSpacing.md) {
                 ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
-                    NavigationLink(value: page) { BinderPageTile(page: page) }
+                    NavigationLink(value: page) { BinderPageTile(page: page).environment(\.isDesignView, isDesignView) }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("page.\(page.title)")
                         .contextMenu { pageMenu(page, index: index, pages: pages, readOnly: readOnly) }
