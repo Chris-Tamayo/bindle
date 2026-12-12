@@ -92,7 +92,9 @@ private struct PageEditor: View {
                 if pages.count > 1 {
                     PageDots(count: pages.count, selected: pageIndex) { select(pages[$0]) }
                 }
-                BuilderProgress(grid: grid)
+                if !isDesignView {
+                    BuilderProgress(grid: grid)
+                }
             }
             .padding(.horizontal, BindleSpacing.md)
             .padding(.top, BindleSpacing.sm)
