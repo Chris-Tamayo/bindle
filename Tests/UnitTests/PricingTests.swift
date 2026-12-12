@@ -110,6 +110,18 @@ final class PriceStoreTests: XCTestCase {
         XCTAssertEqual(store.price(for: card("a"))?.marketPrice, 3)
         XCTAssertNil(store.price(for: card("b")))
     }
+
+    /// Rows show a skeleton until the fetch finishes, then a price or "No price data".
+    func testLoadingUntilFetchFinishes() async {
+        let service = CountingPrices()
+        service.table = ["a": 3]
+        let store = PriceStore(service: service)
+        XCTAssertTrue(store.isLoading(card("a")))
+        await store.load([card("a"), card("b")])
+        XCTAssertFalse(store.isLoading(card("a")), "priced")
+        XCTAssertFalse(store.isLoading(card("b")), "finished with no price")
+        XCTAssertTrue(store.isLoading(card("c")), "never asked for")
+    }
 }
 
 final class SupabasePriceTests: XCTestCase {

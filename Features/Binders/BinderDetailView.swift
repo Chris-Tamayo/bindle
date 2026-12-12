@@ -267,7 +267,10 @@ struct BinderDetailView: View {
     @ViewBuilder
     private func missingRow(_ entry: WishlistEntry, byID: [UUID: Page]) -> some View {
         if case .slot(let pageID, _) = entry.source, let page = byID[pageID] {
-            MissingCardRow(entry: entry, price: prices.price(for: entry.card), page: page, showsPage: byID.count > 1) {
+            MissingCardRow(
+                entry: entry, price: prices.price(for: entry.card), page: page,
+                showsPage: byID.count > 1, isLoadingPrice: prices.isLoading(entry.card)
+            ) {
                 buying = entry.card
             }
         }

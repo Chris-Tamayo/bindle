@@ -72,12 +72,17 @@ struct WishlistView: View {
             // A big light figure, like Squarespace's money screens; no card around it.
             VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
                 EyebrowLabel("Cost to complete")
-                Text(total.priced > 0 ? Money.format(total.amount) : "No price data yet")
-                    .font(total.priced > 0 ? BindleFont.display : BindleFont.title)
-                    .tracking(total.priced > 0 ? BindleFont.screenTitleTracking : 0)
-                    .foregroundStyle(BindleColor.ink)
-                    .accessibilityLabel(total.priced > 0 ? "\(Money.format(total.amount)) to complete" : "No price data yet")
-                    .accessibilityIdentifier("wishlist.total")
+                if total.priced == 0, entries.contains(where: { prices.isLoading($0.card) }) {
+                    SkeletonBlock(width: 160, height: 34).skeleton(label: "Loading cost to complete")
+                        .padding(.vertical, BindleSpacing.xxs)
+                } else {
+                    Text(total.priced > 0 ? Money.format(total.amount) : "No price data yet")
+                        .font(total.priced > 0 ? BindleFont.display : BindleFont.title)
+                        .tracking(total.priced > 0 ? BindleFont.screenTitleTracking : 0)
+                        .foregroundStyle(BindleColor.ink)
+                        .accessibilityLabel(total.priced > 0 ? "\(Money.format(total.amount)) to complete" : "No price data yet")
+                        .accessibilityIdentifier("wishlist.total")
+                }
                 let cards = "\(entries.count) card\(entries.count == 1 ? "" : "s")"
                 Text(total.priced > 0 && total.priced < entries.count
                      ? "\(cards) · based on \(total.priced) with prices"
@@ -164,9 +169,13 @@ struct WishlistView: View {
             }
             if !typeSize.isAccessibilitySize { Spacer() }
             VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: BindleSpacing.xxs) {
-                Text(prices.price(for: entry.card).map { Money.format($0.marketPrice) } ?? "No price data")
-                    .font((prices.price(for: entry.card) == nil ? BindleFont.meta : BindleFont.body).monospacedDigit())
-                    .foregroundStyle(prices.price(for: entry.card) == nil ? BindleColor.secondaryInk : BindleColor.ink)
+                if prices.isLoading(entry.card) {
+                    SkeletonBlock(width: 52, height: 14).skeleton(label: "Loading price")
+                } else {
+                    Text(prices.price(for: entry.card).map { Money.format($0.marketPrice) } ?? "No price data")
+                        .font((prices.price(for: entry.card) == nil ? BindleFont.meta : BindleFont.body).monospacedDigit())
+                        .foregroundStyle(prices.price(for: entry.card) == nil ? BindleColor.secondaryInk : BindleColor.ink)
+                }
                 Button("Buy") { buying = entry.card }
                     .font(BindleFont.meta(.semibold))
                     .foregroundStyle(BindleColor.onAccent)

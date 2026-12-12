@@ -146,6 +146,7 @@ struct MissingCardRow: View {
     let page: Page
     /// The page name only helps when the binder has more than one page.
     var showsPage = true
+    var isLoadingPrice = false
     let buy: () -> Void
 
     private var subtitle: String {
@@ -169,7 +170,9 @@ struct MissingCardRow: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // No price: say nothing rather than repeat "No price data" on every row.
-                    if let price {
+                    if isLoadingPrice {
+                        SkeletonBlock(width: 52, height: 14).skeleton(label: "Loading price")
+                    } else if let price {
                         Text(Money.format(price.marketPrice, currency: price.currency))
                             .font(BindleFont.body.monospacedDigit())
                             .foregroundStyle(BindleColor.ink)
