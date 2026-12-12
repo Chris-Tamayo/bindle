@@ -11,6 +11,8 @@ enum BindleColor {
     static let ink = Color(BindleHex.ink)
     static let secondaryInk = Color(BindleHex.secondaryInk)
     static let hairline = Color(BindleHex.hairline)
+    /// Loading placeholders: a shade darker than hairline so they read on a phone.
+    static let skeleton = Color(BindleHex.skeleton)
     /// Links, progress, the selected tab's underline and app tint: ink, like
     /// everything else that isn't an action button.
     static let accent = Color(BindleHex.accent)
@@ -46,6 +48,7 @@ enum BindleHex {
     static let ink = HexPair(light: 0x111111, dark: 0xF5F5F2)
     static let secondaryInk = HexPair(light: 0x575E6B, dark: 0x9CA3AF)
     static let hairline = HexPair(light: 0xE5E5E0, dark: 0x262626)
+    static let skeleton = HexPair(light: 0xDADAD4, dark: 0x2E2E30)
     /// Ink: links, progress, the selected tab, selection. The app is black and
     /// white; card art is the color (owner, 2026-12-11).
     static let accent = HexPair(light: 0x111111, dark: 0xF5F5F2)

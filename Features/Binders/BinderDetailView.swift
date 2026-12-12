@@ -53,7 +53,10 @@ struct BinderDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: BindleSpacing.lg) {
                     if readOnly { ReadOnlyBanner() }
-                    header(dashboard.headline, note: dashboard.wholeBinderNote) {
+                    header(
+                        dashboard.headline, note: dashboard.wholeBinderNote,
+                        pricesLoading: dashboard.missing.contains { prices.isLoading($0.card) }
+                    ) {
                         withAnimation { proxy.scrollTo("missing", anchor: .top) }
                     }
                     pagesSection(pages, readOnly: readOnly)
@@ -111,51 +114,6 @@ struct BinderDetailView: View {
             } message: { _ in
                 Text("This can't be undone.")
             }
-    }
-
-    // MARK: Header
-
-    private func header(_ tally: BinderDashboard.Tally, note: String?, showMissing: @escaping () -> Void) -> some View {
-        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            // The title sits in the content, on the page margin like the root
-            // headers; the bar above keeps only back and actions.
-            Text(binder.title)
-                .font(BindleFont.screenTitle)
-                .tracking(BindleFont.screenTitleTracking)
-                .foregroundStyle(BindleColor.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text(tally.total == 0 ? "No cards yet" : tally.label)
-                .font(BindleFont.title.monospacedDigit())
-                .foregroundStyle(BindleColor.ink)
-                .accessibilityIdentifier("binder.progress")
-            Button(action: showMissing) {
-                ProgressView(value: tally.fraction)
-                    .tint(BindleColor.accent)
-                    .frame(minHeight: BindleMetrics.minTapTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("\(tally.missing) missing. Show missing cards")
-            // One left-aligned line under the bar, like every other meta line.
-            HStack(spacing: BindleSpacing.xxs) {
-                if tally.value.hasPrices { Text("Owned \(Money.format(tally.value.ownedValue)) ·") }
-                Text(tally.total == 0 ? "" : tally.costLabel)
-                    .accessibilityIdentifier("binder.cost")
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .font(BindleFont.meta.monospacedDigit())
-            .foregroundStyle(BindleColor.secondaryInk)
-            if let note = tally.value.coverageNote {
-                Text(note).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
-            }
-            if let note {
-                Text(note)
-                    .font(BindleFont.meta.monospacedDigit())
-                    .foregroundStyle(BindleColor.secondaryInk)
-                    .accessibilityIdentifier("binder.wholeBinder")
-            }
-        }
     }
 
     // MARK: Pages
@@ -287,5 +245,58 @@ struct BinderDetailView: View {
         guard canAddPage() else { return }
         store.addPage(to: binder)
         analytics.track(.pageCreated)
+    }
+}
+
+extension BinderDetailView {
+    // MARK: Header
+
+    func header(
+        _ tally: BinderDashboard.Tally, note: String?, pricesLoading: Bool, showMissing: @escaping () -> Void
+    ) -> some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+            // The title sits in the content, on the page margin like the root
+            // headers; the bar above keeps only back and actions.
+            Text(binder.title)
+                .font(BindleFont.screenTitle)
+                .tracking(BindleFont.screenTitleTracking)
+                .foregroundStyle(BindleColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(tally.total == 0 ? "No cards yet" : tally.label)
+                .font(BindleFont.title.monospacedDigit())
+                .foregroundStyle(BindleColor.ink)
+                .accessibilityIdentifier("binder.progress")
+            Button(action: showMissing) {
+                ProgressView(value: tally.fraction)
+                    .tint(BindleColor.accent)
+                    .frame(minHeight: BindleMetrics.minTapTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(tally.missing) missing. Show missing cards")
+            // One left-aligned line under the bar, like every other meta line.
+            HStack(spacing: BindleSpacing.xxs) {
+                if tally.value.hasPrices { Text("Owned \(Money.format(tally.value.ownedValue)) ·") }
+                if pricesLoading, !tally.value.hasPrices, tally.missing > 0 {
+                    SkeletonBlock(width: 96, height: 12).skeleton(label: "Loading prices")
+                } else {
+                    Text(tally.total == 0 ? "" : tally.costLabel)
+                        .accessibilityIdentifier("binder.cost")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .font(BindleFont.meta.monospacedDigit())
+            .foregroundStyle(BindleColor.secondaryInk)
+            if let note = tally.value.coverageNote {
+                Text(note).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
+            }
+            if let note {
+                Text(note)
+                    .font(BindleFont.meta.monospacedDigit())
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .accessibilityIdentifier("binder.wholeBinder")
+            }
+        }
     }
 }
