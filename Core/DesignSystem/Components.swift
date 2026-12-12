@@ -5,7 +5,7 @@ import SwiftUI
 /// (owner, 2026-12-10: Squarespace-inspired). The name predates the square look.
 struct PillButtonStyle: ButtonStyle {
     /// `selected` is solid ink: a chip or toggle that is on, and utility
-    /// actions like Retry and Refresh (owner, 2026-12-12). Only `primary` is blue.
+    /// actions like Retry and Refresh (owner, 2026-12-12). No kind is blue.
     enum Kind { case primary, secondary, selected }
     var kind: Kind = .primary
     /// Filter chips and small row buttons: 44pt instead of 48pt.

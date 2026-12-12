@@ -23,7 +23,7 @@ Tokens live in `Core/DesignSystem/` (`ColorTokens.swift`, `Typography.swift`,
    its meta line. Page margin is 24. Card grid gap is 8.
 6. Borders are 1pt. Selected or focused borders are 2pt. `hairline` is only for
    dividers between rows; anything you tap or type in uses `fieldBorder`.
-7. One primary action per screen: baby blue `accentFill`, black `onAccent` text, 48pt tall,
+7. One primary action per screen: solid ink `accentFill`, background-colored `onAccent` text, 48pt tall,
    `PillButtonStyle()`. Everything else is secondary (1pt ink outline), a small
    outline button (`PillButtonStyle(kind: .secondary, compact: true)`), or a text link.
 8. Toolbar and header buttons are plain: 20pt ink icon or Body Medium ink text,
@@ -42,23 +42,21 @@ Tokens live in `Core/DesignSystem/` (`ColorTokens.swift`, `Typography.swift`,
 | `hairline` | #E5E5E0 | #262626 | Row dividers only |
 | `fieldBorder` | #858585 | #747474 | Outlines of controls (3:1) |
 | `accent` | #111111 | #F5F5F2 | Same as ink: links, progress, selected tab underline, app tint |
-| `accentFill` | #89CFF0 baby blue | #89CFF0 baby blue | Action buttons only: the primary button |
-| `onAccent` | #111111 | #121212 | Text on `accentFill` (11.0:1 / 10.9:1); never white (1.7:1) |
-| `actionBorder` | #111111 | #89CFF0 | 1pt edge of an action button |
+| `accentFill` | #111111 | #F5F5F2 | Action buttons: the primary button and Buy (= ink) |
+| `onAccent` | #FAFAF8 | #121212 | Text on `accentFill` (= background) |
+| `actionBorder` | #111111 | #F5F5F2 | 1pt edge of an action button (= ink) |
 | `error` | #C2261F | #FF8A80 | Error text, invalid field outline |
 | `success` | #1E7A3C | #6CCB8A | Saved / synced confirmations |
 
-Color (owner, 2026-12-11): the app is black and white, and the card art is the
-color. Baby blue appears in one place only, on buttons that do something:
+Color (owner, 2026-12-12): the app is all black and white, and the card art is
+the color. There is no blue or other accent anywhere.
 
-- `accentFill` (baby blue, black text) is for action buttons only: the screen's
-  primary button (Add cards, Add to page, New binder, Subscribe, Copy to my
-  binder). Nothing else is blue.
-- Buy, Retry, Refresh and Clear filters are solid ink with background-colored
-  text (owner, 2026-12-12: the blue Buy didn't look good).
+- Action buttons (Add cards, Add to page, New binder, Subscribe, Copy to my
+  binder, Buy, Retry, Refresh, Clear filters) are solid ink with
+  background-colored text.
 - Checkmarks, owned badges, selected chips and options, tabs, progress bars and
   links are ink. Selected = solid ink with background-colored text.
-- One primary (blue) button per screen; the black Buy may repeat down a list.
+- One primary button per screen; Buy may repeat down a list.
 - Errors are red (`error`) with words or an icon.
 - At most one accent-filled element per row, and accent is never the only signal:
   owned cards also say "Owned" to VoiceOver; selected options say "Selected".
