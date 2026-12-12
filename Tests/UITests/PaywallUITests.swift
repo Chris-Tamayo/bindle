@@ -16,26 +16,26 @@ final class PaywallUITests: XCTestCase {
 
         for title in ["One", "Two", "Three"] {
             createBinder(title, in: app)
-            XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
             app.navigationBars.buttons.element(boundBy: 0).tap()
             app.navigationBars.buttons.element(boundBy: 0).tap()
         }
-        XCTAssertTrue(app.staticTexts["3 of 3 free binders used"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["3 of 3 free binders used"].appears(timeout: 5))
 
         app.buttons["binders.new"].tap()
         let subscribe = app.buttons["paywall.subscribe"]
-        XCTAssertTrue(subscribe.waitForExistence(timeout: 5), "the 4th binder opens the paywall")
+        XCTAssertTrue(subscribe.appears(timeout: 5), "the 4th binder opens the paywall")
         XCTAssertTrue(app.staticTexts["$4.99/month"].exists)
 
         app.buttons["paywall.close"].tap()
-        XCTAssertFalse(subscribe.waitForExistence(timeout: 2))
+        XCTAssertFalse(subscribe.appears(timeout: 2))
 
         app.buttons["binders.new"].tap()
-        XCTAssertTrue(subscribe.waitForExistence(timeout: 5))
+        XCTAssertTrue(subscribe.appears(timeout: 5))
         subscribe.tap()
-        XCTAssertFalse(app.staticTexts["3 of 3 free binders used"].waitForExistence(timeout: 3), "Pro hides the free-tier meter")
+        XCTAssertFalse(app.staticTexts["3 of 3 free binders used"].appears(timeout: 3), "Pro hides the free-tier meter")
         createBinder("Four", in: app)
-        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5), "Pro can make a 4th binder")
+        XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5), "Pro can make a 4th binder")
     }
 
     /// Free binders hold 40 pages; the 41st opens the paywall, and Pro lifts it.
@@ -46,24 +46,24 @@ final class PaywallUITests: XCTestCase {
         app.launch()
         app.tabBars.buttons["Binders"].tap()
         createBinder("Big", in: app)
-        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         let add = app.buttons["binder.addPage"]
-        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        XCTAssertTrue(add.appears(timeout: 5))
         for _ in 0..<39 { add.tap() }
-        XCTAssertTrue(app.staticTexts["40 of 40 pages"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["40 of 40 pages"].appears(timeout: 5))
 
         add.tap()
         let headline = app.staticTexts["paywall.headline"]
-        XCTAssertTrue(headline.waitForExistence(timeout: 5), "the 41st page opens the paywall")
+        XCTAssertTrue(headline.appears(timeout: 5), "the 41st page opens the paywall")
         XCTAssertEqual(headline.label, "This binder is full")
         app.buttons["paywall.subscribe"].tap()
-        XCTAssertFalse(headline.waitForExistence(timeout: 3))
+        XCTAssertFalse(headline.appears(timeout: 3))
 
         add.tap()
-        XCTAssertFalse(app.staticTexts["paywall.headline"].waitForExistence(timeout: 2), "Pro adds a 41st page")
-        XCTAssertTrue(app.staticTexts["41"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["paywall.headline"].appears(timeout: 2), "Pro adds a 41st page")
+        XCTAssertTrue(app.staticTexts["41"].appears(timeout: 5))
     }
 
     @MainActor
@@ -73,16 +73,16 @@ final class PaywallUITests: XCTestCase {
         app.launch()
         app.tabBars.buttons["Profile"].tap()
         let rules = app.buttons["profile.rules"]
-        if !rules.waitForExistence(timeout: 3) { app.swipeUp() }
-        XCTAssertTrue(rules.waitForExistence(timeout: 5))
+        if !rules.appears(timeout: 3) { app.swipeUp() }
+        XCTAssertTrue(rules.appears(timeout: 5))
         rules.tap()
-        XCTAssertTrue(app.staticTexts["Keep it kind"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Keep it kind"].appears(timeout: 5))
     }
 
     private func createBinder(_ title: String, in app: XCUIApplication) {
         app.buttons["binders.new"].tap()
         let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.appears(timeout: 5))
         field.typeText(title)
         app.alerts.buttons["Create"].tap()
     }

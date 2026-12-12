@@ -4,7 +4,11 @@ import SwiftUI
 /// layout of the real content, with a soft shimmer. Reduce Motion turns the
 /// shimmer into a still fill. VoiceOver hears one "Loading" element.
 struct SkeletonShimmer: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// UI tests get the still fill too: a never-ending animation keeps the app
+    /// from going idle, and XCUITest then waits ~15 s before every tap.
+    private static let isUITesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    private var reduceMotion: Bool { systemReduceMotion || Self.isUITesting }
     @State private var phase: CGFloat = -1
 
     func body(content: Content) -> some View {

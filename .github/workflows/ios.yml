@@ -14,7 +14,18 @@ concurrency:
 # The UI tests are most of the run, so they are split across three runners that
 # each build the app (about a minute) and test their own share. Shard 3 runs
 # every UI test class not named in shards 1 and 2, so a new class is always run.
+# SwiftLint runs in its own Linux job: installing it with Homebrew on a Mac
+# runner took 2-4 minutes and held up the unit test shard.
 jobs:
+  lint:
+    name: SwiftLint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: SwiftLint
+        run: docker run --rm -v "$PWD:/work" -w /work ghcr.io/realm/swiftlint:latest swiftlint --strict
+
   test:
     name: ${{ matrix.name }}
     runs-on: macos-15
@@ -23,8 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Lint, unit tests and UI tests 1/3
-            lint: true
+          - name: Unit tests and UI tests 1/3
             tests: >-
               -only-testing:BindleTests
               -only-testing:BindleUITests/AccessibilityAuditTests
@@ -59,10 +69,10 @@ jobs:
           ' > "$RUNNER_TEMP/sim.log" 2>&1 &
 
       - name: Install tools
-        run: brew install xcodegen ${{ matrix.lint && 'swiftlint' || '' }}
-      - name: Lint
-        if: matrix.lint
-        run: swiftlint --strict
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install xcodegen
       - name: Generate project
         run: xcodegen generate
 

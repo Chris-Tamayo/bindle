@@ -13,7 +13,7 @@ final class DiscoverUITests: XCTestCase {
         app.launch()
 
         app.tabBars.buttons["Discover"].tap()
-        XCTAssertTrue(app.staticTexts["Legendary beasts"].waitForExistence(timeout: 5), "first feed page is visible")
+        XCTAssertTrue(app.staticTexts["Legendary beasts"].appears(timeout: 5), "first feed page is visible")
         XCTAssertTrue(app.staticTexts["MyBinder picks"].firstMatch.exists, "seed pages are labeled as seed content")
     }
 
@@ -26,15 +26,15 @@ final class DiscoverUITests: XCTestCase {
 
         app.tabBars.buttons["Discover"].tap()
         let save = app.buttons["page.save"].firstMatch
-        XCTAssertTrue(save.waitForExistence(timeout: 5), "feed pages have a Save button")
+        XCTAssertTrue(save.appears(timeout: 5), "feed pages have a Save button")
         XCTAssertEqual(save.label, "Copy to my binder")
         save.tap()
         XCTAssertTrue(
             app.staticTexts["Sign in to save this page."
                 + " Your binders on this iPhone are kept, and you choose whether to upload them. Nothing is overwritten."]
-                .waitForExistence(timeout: 5)
+                .appears(timeout: 5)
         )
         app.buttons["Not now"].tap()
-        XCTAssertTrue(app.buttons["page.like"].firstMatch.waitForExistence(timeout: 5), "feed pages have a Like button")
+        XCTAssertTrue(app.buttons["page.like"].firstMatch.appears(timeout: 5), "feed pages have a Like button")
     }
 }
