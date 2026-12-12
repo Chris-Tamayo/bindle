@@ -50,7 +50,7 @@ struct DiscoverView: View {
                     ? "The feed needs a connection. Your binders still work offline."
                     : "Something went wrong on our side. Try again in a moment.",
                 actionTitle: "Retry",
-                actionKind: .secondary
+                actionKind: .selected
             ) {
                 Task { await model.refresh() }
             }
@@ -59,7 +59,7 @@ struct DiscoverView: View {
                 title: "No pages yet",
                 message: "Published pages will show up here.",
                 actionTitle: "Refresh",
-                actionKind: .secondary
+                actionKind: .selected
             ) {
                 Task { await model.refresh() }
             }

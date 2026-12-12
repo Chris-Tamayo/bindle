@@ -61,7 +61,7 @@ struct PageSearchResults: View {
                     title: offline ? "You're offline" : "Search isn't working right now",
                     message: offline ? "Page search needs a connection." : "Try again in a moment.",
                     actionTitle: "Retry",
-                    actionKind: .secondary
+                    actionKind: .selected
                 ) {
                     Task { await model.run(debounce: .zero) }
                 }
@@ -72,7 +72,7 @@ struct PageSearchResults: View {
                         ? "No public pages match with \(model.filterDescription)."
                         : "Nobody has published a page with this card yet. Yours could be the first.",
                     actionTitle: model.hasFilters ? "Clear filters" : nil,
-                    actionKind: .secondary
+                    actionKind: .selected
                 ) {
                     model.clearFilters()
                 }
