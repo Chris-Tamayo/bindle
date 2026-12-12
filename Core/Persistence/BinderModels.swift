@@ -97,6 +97,9 @@ final class Page {
     var sourcePageID: UUID?
     /// Shown as "Inspired by @creator" on the copy.
     var sourceCreatorUsername: String?
+    /// The page's card bank (`CardBank`), cards being considered for it. On this
+    /// device only: not synced or published. Nil until first used.
+    var bankData: Data?
     var binder: Binder?
 
     init(title: String, layout: PageLayout = .default, sortOrder: Int = 0, now: Date = .now) {
@@ -118,6 +121,30 @@ final class Page {
             gridData = Self.encode(newValue)
             touch()
         }
+    }
+
+    /// Cards being considered for this page. Local only, so it doesn't queue a sync.
+    var bank: CardBank {
+        get { bankData.flatMap { try? JSONDecoder().decode(CardBank.self, from: $0) } ?? CardBank() }
+        set { bankData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
+    }
+
+    /// Puts a bank card in a pocket; the pocket's card, if any, goes to the bank.
+    func placeFromBank(_ id: String, into pocket: Int, state: SlotState) {
+        var grid = self.grid
+        var bank = self.bank
+        CardBank.place(id, into: pocket, state: state, grid: &grid, bank: &bank)
+        self.bank = bank
+        self.grid = grid
+    }
+
+    /// Moves a pocket's card into the bank.
+    func stashInBank(_ pocket: Int) {
+        var grid = self.grid
+        var bank = self.bank
+        CardBank.stash(pocket, grid: &grid, bank: &bank)
+        self.bank = bank
+        self.grid = grid
     }
 
     /// Marks a local edit.
