@@ -1,0 +1,193 @@
+import CoreGraphics
+import Foundation
+
+/// One line of text Vision read off a card photo. `box` is in the card's
+/// unit square with the origin at the top left (Vision's is bottom left).
+struct OCRLine: Equatable, Sendable {
+    var text: String
+    var box: CGRect
+
+    init(_ text: String, box: CGRect) {
+        self.text = text
+        self.box = box
+    }
+}
+
+/// What the scanner could read off a card: its name and collector number.
+/// Either may be missing (glare, a sleeve, an unusual layout).
+struct ScanReading: Equatable, Sendable {
+    /// "Pikachu", "Charizard ex", "リザードンex".
+    var name: String?
+    /// The number as printed, without the total: "058", "TG05", "SWSH001", "045".
+    var number: String?
+    /// What follows the slash: "102", "TG30", or a Japanese promo code like "SV-P".
+    var total: String?
+    var language: CardLanguage = .en
+
+    var isEmpty: Bool { name == nil && number == nil }
+
+    /// "TG5", "SWSH1", "58": comparable whatever the zero padding.
+    var numberKey: String? { number.map(ScanText.numberKey) }
+}
+
+/// Reads a `ScanReading` out of the text lines on a card. Pure, so the rules
+/// are tested on OCR strings without a camera.
+enum ScanTextParser {
+    static func parse(_ lines: [OCRLine]) -> ScanReading {
+        let found = number(in: lines)
+        let name = name(in: lines)
+        let japanese = name.map(ScanText.hasJapanese) ?? false
+            || found?.total.map { $0.hasSuffix("-P") } ?? false
+            || lines.contains { ScanText.hasJapanese($0.text) && $0.box.minY < 0.3 }
+        return ScanReading(name: name, number: found?.number, total: found?.total, language: japanese ? .ja : .en)
+    }
+
+    // MARK: Collector number
+
+    /// The collector number, looked for at the bottom of the card first,
+    /// where every modern card prints it.
+    static func number(in lines: [OCRLine]) -> (number: String, total: String?)? {
+        let bottomFirst = lines.sorted { $0.box.midY > $1.box.midY }
+        for line in bottomFirst {
+            if let found = number(in: line.text) { return found }
+        }
+        return nil
+    }
+
+    /// The number in one line of text: "058/102", "TG05/TG30", "045/SV-P",
+    /// "SWSH001", "SVP 045". Common misreads (O for 0, l for 1) are fixed in
+    /// the digits. A bare number with no slash or promo prefix is not taken:
+    /// it is usually HP or damage.
+    static func number(in rawText: String) -> (number: String, total: String?)? {
+        let text = ScanText.cleanNumberText(rawText)
+        // Japanese promo: 045/SV-P, 001/S-P, 123/SM-P.
+        if let match = ScanText.groups(#"(?<![0-9])([0-9]{3})\s*/\s*([A-Z]{1,4}-?P)(?![A-Z])"#, in: text) {
+            let code = match[1]
+            return (match[0], code.contains("-") ? code : "\(code.dropLast())-P")
+        }
+        // Subsets: TG05/TG30, GG01/GG70, SV001/SV122, RC1/RC32, H1/H32.
+        if let match = ScanText.groups(#"(?<![A-Z0-9])([A-Z]{1,3}) ?([0-9]{1,3})\s*/\s*([A-Z]{1,3}) ?([0-9]{1,3})(?![0-9])"#, in: text) {
+            return (match[0] + match[1], match[2] + match[3])
+        }
+        // Plain: 58/102, 199/165, 006/165.
+        if let match = ScanText.groups(#"(?<![A-Z0-9])([0-9]{1,3})\s*/\s*([0-9]{2,3})(?![0-9])"#, in: text) {
+            return (match[0], match[1])
+        }
+        // English promos: SWSH001, SM01, XY01, BW01, DP01, HGSS01, SVP 045, SVP EN 045.
+        if let match = ScanText.groups(#"(?<![A-Z])(SWSH|SVP|HGSS|SM|XY|BW|DP)(?: ?EN)? ?-? ?([0-9]{1,3})(?![0-9])"#, in: text) {
+            return match[0] == "SVP" ? (match[1], "SVP") : (match[0] + match[1], nil)
+        }
+        return nil
+    }
+
+    // MARK: Name
+
+    /// The card's name: the biggest text near the top that isn't a stage,
+    /// HP, a card type or an evolution line.
+    static func name(in lines: [OCRLine]) -> String? {
+        let candidates = lines.compactMap { line -> (String, OCRLine)? in
+            guard let cleaned = cleanName(line.text) else { return nil }
+            return (cleaned, line)
+        }
+        let top = candidates.filter { $0.1.box.minY < 0.3 }
+        let pool = top.isEmpty ? candidates : top
+        return pool.max { lhs, rhs in
+            // Taller text wins; ties go to the higher line.
+            abs(lhs.1.box.height - rhs.1.box.height) > 0.004
+                ? lhs.1.box.height < rhs.1.box.height
+                : lhs.1.box.minY > rhs.1.box.minY
+        }?.0
+    }
+
+    /// The name part of a header line, or nil when the line is not a name:
+    /// "BASIC Pikachu 60 HP" -> "Pikachu"; "STAGE 1" -> nil; "Evolves from Pichu" -> nil.
+    static func cleanName(_ raw: String) -> String? {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        // HP in either order, with or without a space: "HP60", "60 HP", "HP 60".
+        text = ScanText.replacing(#"\bHP\s*[0-9OoIl]{2,3}\b|\b[0-9OoIl]{2,3}\s*HP\b"#, in: text, options: .caseInsensitive) { _ in "" }
+        // Leading stage words that print on the same line as the name.
+        let stages = #"^(basic|stage\s*[12]|restored|level-up|baby|たね|[12]進化)\s*(?=\p{L})"#
+        text = ScanText.replacing(stages, in: text, options: .caseInsensitive) { _ in "" }
+        text = text.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters.subtracting(["'", "’", "."])))
+        let lowered = text.lowercased()
+        let letters = text.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
+        guard letters >= 2, Double(letters) >= Double(text.count) * 0.6 else { return nil }
+        if ScanText.nonNames.contains(lowered) { return nil }
+        if ScanText.nonNamePrefixes.contains(where: { lowered.hasPrefix($0) }) { return nil }
+        return text
+    }
+}
+
+/// Text helpers shared by the parser and the matcher.
+enum ScanText {
+    /// Lines that sit where a name could be but never are.
+    static let nonNames: Set<String> = [
+        "basic", "stage 1", "stage 2", "stage1", "stage2", "trainer", "supporter", "item", "stadium",
+        "pokémon tool", "pokemon tool", "energy", "basic energy", "special energy", "tool", "pokémon", "pokemon",
+        "ability", "poké-power", "poké-body", "tera", "ex", "v", "vmax", "vstar", "gx", "hp",
+        "たね", "1進化", "2進化", "トレーナーズ", "サポート", "グッズ", "スタジアム", "ポケモンのどうぐ", "特性", "ワザ",
+    ]
+    static let nonNamePrefixes = [
+        "evolves from", "put ", "illus", "weakness", "resistance", "retreat", "©", "(c)", "pokémon tool",
+        "pokemon tool", "trainer's", "you may", "this card", "once during", "attach", "search your",
+        "draw ", "discard", "flip a coin", "your opponent", "進化", "から進化",
+    ]
+
+    static func hasJapanese(_ text: String) -> Bool {
+        text.unicodeScalars.contains { scalar in
+            (0x3040...0x30FF).contains(scalar.value) || (0x4E00...0x9FFF).contains(scalar.value)
+        }
+    }
+
+    /// Uppercases and fixes digits Vision misreads in number-like runs
+    /// ("O58/1O2" -> "058/102") without touching letters in "SWSH" or "TG".
+    static func cleanNumberText(_ raw: String) -> String {
+        let text = raw.uppercased()
+            .replacingOccurrences(of: "／", with: "/")
+            .replacingOccurrences(of: "\\", with: "/")
+        // A run of digits and look-alikes touching a slash or another digit.
+        let digitRuns = #"[0-9OIL|]+(?=\s?/)|(?<=/)\s?[0-9OIL|]+|[0-9][0-9OIL|]*[OIL|]+[0-9OIL|]*|[OIL|]+[0-9][0-9OIL|]*"#
+        return replacing(digitRuns, in: text) { run in
+            String(run.map { char -> Character in
+                switch char {
+                case "O": "0"
+                case "I", "L", "|": "1"
+                default: char
+                }
+            })
+        }
+    }
+
+    /// The capture groups of the first match of `pattern`, or nil.
+    static func groups(_ pattern: String, in text: String) -> [String]? {
+        guard let regex = try? NSRegularExpression(pattern: pattern),
+              let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) else { return nil }
+        return (1..<match.numberOfRanges).map { index in
+            Range(match.range(at: index), in: text).map { String(text[$0]) } ?? ""
+        }
+    }
+
+    /// `text` with every match of `pattern` replaced by `transform(match)`.
+    static func replacing(_ pattern: String, in text: String, options: NSRegularExpression.Options = [],
+                          with transform: (String) -> String) -> String {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: options) else { return text }
+        var result = text
+        for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).reversed() {
+            guard let range = Range(match.range, in: result) else { continue }
+            result.replaceSubrange(range, with: transform(String(result[range])))
+        }
+        return result
+    }
+
+    /// "058" -> "58", "TG05" -> "TG5", "SWSH001" -> "SWSH1", "M-P" -> "MP".
+    static func numberKey(_ number: String) -> String {
+        let alnum = number.uppercased().filter { $0.isLetter || $0.isNumber }
+        // Leading zeros of the digit run: after the start or a letter.
+        return replacing(#"(?<![0-9])0+(?=[0-9])"#, in: alnum) { _ in "" }
+    }
+
+    /// The digits of a number as an Int: "SWSH001" -> 1, "TG05" -> 5.
+    static func numberValue(_ number: String) -> Int? {
+        Int(number.filter(\.isNumber))
+    }
+}

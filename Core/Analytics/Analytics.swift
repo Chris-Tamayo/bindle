@@ -24,6 +24,10 @@ enum AnalyticsEvent: String, CaseIterable, Sendable {
     case subscriptionRestored = "subscription_restored"
     case reportSubmitted = "report_submitted"
     case userBlocked = "user_blocked"
+    /// Card scan (PRD v1.4 K1): free and unlimited, recognised on the phone.
+    case scanStarted = "scan_started"
+    case scanMatched = "scan_matched"
+    case scanAdded = "scan_added"
 }
 
 struct AnalyticsRecord: Codable, Equatable, Sendable {

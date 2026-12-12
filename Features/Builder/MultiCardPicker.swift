@@ -33,6 +33,7 @@ struct MultiCardPicker: View {
     @State private var isConfirmingOverflow = false
     @State private var addedNote: String?
     @State private var detailCard: CardRef?
+    @State private var scanning = false
 
     private var current: PickerSource { source ?? initialSource }
 
@@ -58,6 +59,20 @@ struct MultiCardPicker: View {
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) { bottomArea }
             .navigationDestination(item: $detailCard) { CardDetailView(card: $0) }
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    HeaderIconButton("Scan a card", systemImage: "camera.viewfinder") { scanning = true }
+                        .accessibilityIdentifier("picker.scan")
+                }
+                .plainToolbarItem()
+            }
+            .fullScreenCover(isPresented: $scanning) {
+                // A card in hand is owned: it joins the selection as owned.
+                ScanView(mode: .pick { card in
+                    if !selection.contains(card) { selection.toggle(card, state: .owned) }
+                    addedNote = nil
+                })
+            }
             .confirmationDialog(
                 CardSelection.overflowMessage(selected: selection.count, openPockets: openPockets ?? 0) ?? "",
                 isPresented: $isConfirmingOverflow,
