@@ -208,7 +208,7 @@ final class AuthServiceTests: XCTestCase {
     }
 
     func testDisclaimerReadsAsOneSentence() {
-        let text = ProfileView.disclaimer
+        let text = SettingsView.disclaimer
         XCTAssertFalse(text.contains("\\"), "A doubled line-continuation shows a stray backslash")
         XCTAssertFalse(text.contains("\n"))
         XCTAssertTrue(text.contains("sponsored by Nintendo"))
