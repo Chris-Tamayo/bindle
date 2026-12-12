@@ -49,6 +49,15 @@ final class BuilderUITests: XCTestCase {
         wait(for: [expectation(for: owned, evaluatedWith: progress)], timeout: 5)
         XCTAssertEqual(progress.label, "1 of 9 owned")
 
+        // Drag and drop: hold the card in pocket 5 and drop it on pocket 1.
+        let fifth = app.descendants(matching: .any)["slot.4"].firstMatch
+        let first = app.descendants(matching: .any)["slot.0"].firstMatch
+        XCTAssertTrue(first.label.hasSuffix("empty"))
+        fifth.press(forDuration: 0.6, thenDragTo: first)
+        let moved = NSPredicate(format: "label CONTAINS %@", "Entei")
+        wait(for: [expectation(for: moved, evaluatedWith: first)], timeout: 5)
+        XCTAssertTrue(app.descendants(matching: .any)["slot.4"].firstMatch.label.hasSuffix("empty"))
+
         // Pockets per page: the one card moves into a free pocket, so no warning is needed.
         app.buttons["builder.layout.4"].tap()
         let fourPocket = NSPredicate(format: "label == %@", "1 of 4 owned")

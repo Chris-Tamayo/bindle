@@ -43,27 +43,6 @@ struct BuilderProgress: View {
     }
 }
 
-/// Shown while rearranging pockets.
-struct MoveBanner: View {
-    let source: Int?
-    let done: () -> Void
-
-    var body: some View {
-        HStack {
-            Text(source.map { "Tap a pocket to move pocket \($0 + 1) there" } ?? "Tap a card to move it")
-                .font(BindleFont.meta)
-                .foregroundStyle(BindleColor.ink)
-            Spacer()
-            Button("Done", action: done)
-                .font(BindleFont.meta(.semibold))
-                .frame(minHeight: BindleMetrics.minTapTarget)
-        }
-        .padding(.horizontal, BindleSpacing.sm)
-        .background(Rectangle().fill(BindleColor.surface))
-        .overlay(Rectangle().strokeBorder(BindleColor.hairline))
-    }
-}
-
 /// Starting actions on a blank page, so it never opens as an empty grid with
 /// no guidance (PRD v1.4 I): search the catalog, pick from what you own, or
 /// copy someone's page from Discover.
@@ -123,30 +102,16 @@ struct BlankPageStart: View {
     }
 }
 
-/// Docked bar: pockets per page, rearrange, Add card.
+/// Docked bar: pockets per page and Add card. Cards move by drag and drop.
 struct BuilderBar: View {
     let layout: PageLayout
     let canAdd: Bool
-    let isRearranging: Bool
     let changeLayout: (PageLayout) -> Void
-    let rearrange: () -> Void
     let addCard: () -> Void
 
     var body: some View {
         HStack(spacing: 0) {
             layoutPicker
-            Spacer(minLength: BindleSpacing.xs)
-            Button(action: rearrange) {
-                Image(systemName: "arrow.up.arrow.down")
-                    .font(BindleIcon.row)
-                    .foregroundStyle(isRearranging ? BindleColor.background : BindleColor.ink)
-                    .frame(width: 44, height: 44)
-                    .background(Rectangle().fill(isRearranging ? BindleColor.ink : .clear))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Rearrange pockets")
-            .accessibilityAddTraits(isRearranging ? .isSelected : [])
             Spacer(minLength: BindleSpacing.xs)
             Button(action: addCard) {
                 Label("Add cards", systemImage: "plus")
