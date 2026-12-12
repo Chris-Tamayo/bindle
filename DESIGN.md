@@ -99,7 +99,12 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
 - **List row**: 16pt vertical padding, 12pt gap, 44pt thumbnail, Body SemiBold
   title over Meta, hairline divider, chevron when it navigates.
 - **Owned badge**: 18pt ink circle, background-colored check, 2pt background ring.
-- **Need tag**: `badge` font, surface fill, 1pt `fieldBorder`.
+- **Missing card on a page**: the art 60% greyscale at 60% opacity, no tag or
+  check, so the page still reads as a design.
+- **Design view**: an eye in the header (page and binder) shows every card in
+  full color with no owned or missing marks, and hides progress, cost,
+  master set and the Missing list, leaving just the title and pages. The binder's eye is remembered
+  per binder and carries into its pages.
 - **Progress**: 4pt square bar, hairline track, ink fill,
   always beside a text value.
 - **Empty pocket**: 8pt corner, 1pt dashed (4, 3) `fieldBorder`, 17pt plus.
