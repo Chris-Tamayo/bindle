@@ -60,7 +60,7 @@ struct DiscoverSearchView: View {
             if let model {
                 PageFilterBar(model: model)
                 if let creator { creatorRow(creator) }
-                PageSearchResults(model: model, emptyHint: "Search a Pokémon, like Entei, or a creator, like @ash.")
+                PageSearchResults(model: model, emptyHint: "Search a Pokémon or a creator.")
             }
             Spacer(minLength: 0)
         }

@@ -54,7 +54,7 @@ struct SkeletonBlock: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .fill(BindleColor.hairline)
+            .fill(BindleColor.skeleton)
             .frame(width: width, height: height)
             .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
     }
@@ -66,7 +66,7 @@ struct SkeletonCard: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .fill(BindleColor.hairline)
+            .fill(BindleColor.skeleton)
             .aspectRatio(CardThumbnail.aspectRatio, contentMode: .fit)
     }
 }
@@ -168,7 +168,7 @@ struct SkeletonFeedItem: View {
         VStack(alignment: .leading, spacing: BindleSpacing.sm) {
             Spacer(minLength: 0)
             HStack(spacing: BindleSpacing.xs) {
-                Circle().fill(BindleColor.hairline).frame(width: 32, height: 32)
+                Circle().fill(BindleColor.skeleton).frame(width: 32, height: 32)
                 SkeletonBlock(width: 120, height: 12)
             }
             Grid(horizontalSpacing: 2, verticalSpacing: 2) {

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The sign-in block: an optional title, a line on why, the terms line, then
-/// full-width outlined buttons with the icon on the left: Google, Apple, Email.
+/// The sign-in block: an optional title, a line on why, full-width outlined
+/// buttons with the icon on the left (Google, Apple, Email), then the terms line.
 /// Left-aligned like every other block in the app (owner, 2026-12-11: centered
 /// text next to left-aligned screens "looks like two different apps").
 struct SignInOptionsView: View {
@@ -28,12 +28,13 @@ struct SignInOptionsView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
-            TermsLine()
             VStack(spacing: BindleSpacing.sm) {
                 SignInWithGoogleButtonView()
                 SignInWithAppleButtonView()
                 EmailSignInView()
             }
+            // Under the buttons (owner, 2026-12-12).
+            TermsLine()
             if !auth.isAvailable {
                 Text("Sign-in isn't set up in this build yet.")
                     .font(BindleFont.meta)

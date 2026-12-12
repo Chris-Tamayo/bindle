@@ -61,6 +61,9 @@ struct EmptyStateView: View {
     let title: String
     let message: String
     var actionTitle: String?
+    /// Blue only for creating something (New binder, Add a card). Retry,
+    /// Refresh and Clear filters stay black and white.
+    var actionKind: PillButtonStyle.Kind = .primary
     var action: (() -> Void)?
 
     var body: some View {
@@ -88,7 +91,7 @@ struct EmptyStateView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
-                    .buttonStyle(PillButtonStyle())
+                    .buttonStyle(PillButtonStyle(kind: actionKind))
                     .accessibilityIdentifier("emptyState.action")
                     .padding(.top, BindleSpacing.xs)
             }

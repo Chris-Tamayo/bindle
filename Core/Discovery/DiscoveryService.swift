@@ -59,6 +59,10 @@ struct SupabaseDiscoveryService: DiscoveryService {
 struct FixtureDiscoveryService: DiscoveryService {
     let pages: [PublicPage]
 
+    init(pages: [PublicPage]) {
+        self.pages = pages
+    }
+
     init(catalog: FixtureCardCatalog = .shared) {
         func card(_ name: String, language: CardLanguage = .en) -> CardRef? {
             catalog.cards.first { $0.name == name && $0.language == language }

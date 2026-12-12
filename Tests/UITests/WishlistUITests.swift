@@ -54,4 +54,44 @@ final class WishlistUITests: XCTestCase {
         markOnPage.tap()
         XCTAssertTrue(app.staticTexts["Your wishlist is empty"].appears(timeout: 5), "owned cards leave the wishlist")
     }
+
+    /// Prices show grey skeletons while they load, on each row and the total.
+    @MainActor
+    func testPricesShowSkeletonsWhileLoading() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-slow-prices"]
+        app.launch()
+
+        app.tabBars.buttons["Binders"].tap()
+        app.buttons["binders.new"].tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("Beasts")
+        app.alerts.buttons["Create"].tap()
+        if !app.staticTexts["builder.progress"].waitForExistence(timeout: 3), app.alerts.buttons["Create"].exists {
+            app.alerts.buttons["Create"].tap()
+        }
+        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
+        app.descendants(matching: .any)["slot.0"].firstMatch.tap()
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("Entei")
+        let result = app.buttons["pick.neo3-6"]
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        result.tap()
+        app.buttons["picker.add"].tap()
+        app.buttons["picker.done"].tap()
+        XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
+
+        app.tabBars.buttons["Wishlist"].tap()
+        // The row reads as one element, so its label carries the skeleton's.
+        let row = app.descendants(matching: .any)["wishlist.entry.Entei"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.label.contains("Loading price"), "each row shows a price skeleton while loading")
+        let totalSkeleton = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", "Loading cost to complete")).firstMatch
+        XCTAssertTrue(totalSkeleton.exists, "the cost to complete shows a skeleton while loading")
+        XCTAssertFalse(app.staticTexts["No price data"].exists, "no \"No price data\" until loading finishes")
+    }
 }

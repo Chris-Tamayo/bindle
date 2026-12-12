@@ -69,22 +69,7 @@ struct WishlistView: View {
     private func list(entries: [WishlistEntry], groups: [WishlistGroup]) -> some View {
         let total = Wishlist.total(entries, prices: prices.prices)
         return List {
-            // A big light figure, like Squarespace's money screens; no card around it.
-            VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
-                EyebrowLabel("Cost to complete")
-                Text(total.priced > 0 ? Money.format(total.amount) : "No price data yet")
-                    .font(total.priced > 0 ? BindleFont.display : BindleFont.title)
-                    .tracking(total.priced > 0 ? BindleFont.screenTitleTracking : 0)
-                    .foregroundStyle(BindleColor.ink)
-                    .accessibilityLabel(total.priced > 0 ? "\(Money.format(total.amount)) to complete" : "No price data yet")
-                    .accessibilityIdentifier("wishlist.total")
-                let cards = "\(entries.count) card\(entries.count == 1 ? "" : "s")"
-                Text(total.priced > 0 && total.priced < entries.count
-                     ? "\(cards) · based on \(total.priced) with prices"
-                     : cards)
-                    .font(BindleFont.meta)
-                    .foregroundStyle(BindleColor.secondaryInk)
-            }
+            costToComplete(entries: entries, total: total)
             .bindleRow(vertical: BindleSpacing.sm)
             .listRowSeparator(.hidden)
             if filter.isActive {
@@ -164,9 +149,7 @@ struct WishlistView: View {
             }
             if !typeSize.isAccessibilitySize { Spacer() }
             VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: BindleSpacing.xxs) {
-                Text(prices.price(for: entry.card).map { Money.format($0.marketPrice) } ?? "No price data")
-                    .font((prices.price(for: entry.card) == nil ? BindleFont.meta : BindleFont.body).monospacedDigit())
-                    .foregroundStyle(prices.price(for: entry.card) == nil ? BindleColor.secondaryInk : BindleColor.ink)
+                priceLabel(entry.card)
                 Button("Buy") { buying = entry.card }
                     .font(BindleFont.meta(.semibold))
                     .foregroundStyle(BindleColor.onAccent)
@@ -272,5 +255,45 @@ extension Page {
 extension WishlistItem {
     var standalone: WishlistStandalone? {
         card.map { WishlistStandalone(id: id, card: $0, createdAt: createdAt) }
+    }
+}
+
+/// Price pieces, kept out of the main body to stay within the type length limit.
+extension WishlistView {
+    /// A big light figure, like Squarespace's money screens; no card around it.
+    private func costToComplete(entries: [WishlistEntry], total: (amount: Decimal, priced: Int)) -> some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
+            EyebrowLabel("Cost to complete")
+            if total.priced == 0, entries.contains(where: { prices.isLoading($0.card) }) {
+                SkeletonBlock(width: 160, height: 34).skeleton(label: "Loading cost to complete")
+                    .padding(.vertical, BindleSpacing.xxs)
+            } else {
+                Text(total.priced > 0 ? Money.format(total.amount) : "No price data yet")
+                    .font(total.priced > 0 ? BindleFont.display : BindleFont.title)
+                    .tracking(total.priced > 0 ? BindleFont.screenTitleTracking : 0)
+                    .foregroundStyle(BindleColor.ink)
+                    .accessibilityLabel(total.priced > 0 ? "\(Money.format(total.amount)) to complete" : "No price data yet")
+                    .accessibilityIdentifier("wishlist.total")
+            }
+            let cards = "\(entries.count) card\(entries.count == 1 ? "" : "s")"
+            Text(total.priced > 0 && total.priced < entries.count
+                 ? "\(cards) · based on \(total.priced) with prices"
+                 : cards)
+                .font(BindleFont.meta)
+                .foregroundStyle(BindleColor.secondaryInk)
+        }
+    }
+
+    /// The market price, a skeleton while it loads, or "No price data".
+    @ViewBuilder
+    private func priceLabel(_ card: CardRef) -> some View {
+        if prices.isLoading(card) {
+            SkeletonBlock(width: 52, height: 14).skeleton(label: "Loading price")
+        } else {
+            let price = prices.price(for: card)
+            Text(price.map { Money.format($0.marketPrice) } ?? "No price data")
+                .font((price == nil ? BindleFont.meta : BindleFont.body).monospacedDigit())
+                .foregroundStyle(price == nil ? BindleColor.secondaryInk : BindleColor.ink)
+        }
     }
 }

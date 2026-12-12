@@ -42,9 +42,15 @@ struct BindleApp: App {
         }
         _analytics = State(initialValue: tracker)
         _crashReporter = State(initialValue: http == nil ? nil : CrashReporter(analytics: tracker))
-        let priceService: any PriceService = if let http { SupabasePriceService(http: http) } else { NoPriceService() }
-        _prices = State(initialValue: PriceStore(service: priceService))
         let arguments = ProcessInfo.processInfo.arguments
+        let priceService: any PriceService = if let http {
+            SupabasePriceService(http: http)
+        } else if uiTesting && arguments.contains("-slow-prices") {
+            SlowPriceService()
+        } else {
+            NoPriceService()
+        }
+        _prices = State(initialValue: PriceStore(service: priceService))
         let purchases: any PurchaseBackend = uiTesting
             ? FakePurchaseBackend(subscribed: arguments.contains("-pro"))
             : StoreKitBackend()
@@ -89,7 +95,11 @@ struct BindleApp: App {
 extension BindleApp {
     /// Backend discovery when configured, sample seed pages otherwise.
     private func makeDiscovery() -> any DiscoveryService {
-        guard !isUITesting, let http = configuration.supabaseHTTP else { return FixtureDiscoveryService() }
+        guard !isUITesting, let http = configuration.supabaseHTTP else {
+            // `-empty-feed`: no pages, to see Discover's empty state in UI tests.
+            let emptyFeed = ProcessInfo.processInfo.arguments.contains("-empty-feed")
+            return emptyFeed ? FixtureDiscoveryService(pages: []) : FixtureDiscoveryService()
+        }
         return SupabaseDiscoveryService(http: http) { [auth] in
             let signedIn = await auth.session != nil
             return signedIn ? try? await auth.validAccessToken() : nil

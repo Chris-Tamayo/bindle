@@ -65,7 +65,10 @@ struct BinderDetailView: View {
                         titleText
                         pagesSection(pages, readOnly: readOnly)
                     } else {
-                        header(dashboard.headline, note: dashboard.wholeBinderNote) {
+                        header(
+                            dashboard.headline, note: dashboard.wholeBinderNote,
+                            pricesLoading: dashboard.missing.contains { prices.isLoading($0.card) }
+                        ) {
                             withAnimation { proxy.scrollTo("missing", anchor: .top) }
                         }
                         pagesSection(pages, readOnly: readOnly)
@@ -143,7 +146,9 @@ struct BinderDetailView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func header(_ tally: BinderDashboard.Tally, note: String?, showMissing: @escaping () -> Void) -> some View {
+    private func header(
+        _ tally: BinderDashboard.Tally, note: String?, pricesLoading: Bool, showMissing: @escaping () -> Void
+    ) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
             titleText
             Text(tally.total == 0 ? "No cards yet" : tally.label)
@@ -161,8 +166,12 @@ struct BinderDetailView: View {
             // One left-aligned line under the bar, like every other meta line.
             HStack(spacing: BindleSpacing.xxs) {
                 if tally.value.hasPrices { Text("Owned \(Money.format(tally.value.ownedValue)) ·") }
-                Text(tally.total == 0 ? "" : tally.costLabel)
-                    .accessibilityIdentifier("binder.cost")
+                if pricesLoading, !tally.value.hasPrices, tally.missing > 0 {
+                    SkeletonBlock(width: 96, height: 12).skeleton(label: "Loading prices")
+                } else {
+                    Text(tally.total == 0 ? "" : tally.costLabel)
+                        .accessibilityIdentifier("binder.cost")
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .font(BindleFont.meta.monospacedDigit())
@@ -304,7 +313,10 @@ extension BinderDetailView {
     @ViewBuilder
     private func missingRow(_ entry: WishlistEntry, byID: [UUID: Page]) -> some View {
         if case .slot(let pageID, _) = entry.source, let page = byID[pageID] {
-            MissingCardRow(entry: entry, price: prices.price(for: entry.card), page: page, showsPage: byID.count > 1) {
+            MissingCardRow(
+                entry: entry, price: prices.price(for: entry.card), page: page,
+                showsPage: byID.count > 1, isLoadingPrice: prices.isLoading(entry.card)
+            ) {
                 buying = entry.card
             }
         }

@@ -57,7 +57,7 @@ extension SearchView {
         let layout = cardLayout.effective(accessibilitySize: typeSize.isAccessibilitySize)
         return CardSearchResults(
             model: model, layout: layout,
-            idleHint: "Type a card name, set or number, like Charizard, Neo Genesis or 4/102. Or pick a set."
+            idleHint: "Type a card name, set or number, or pick a set."
         ) { card in
             NavigationLink(value: card) { CardResultRow(card: card) }
                 .accessibilityIdentifier("search.card.\(card.providerId)")
