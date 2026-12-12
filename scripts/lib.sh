@@ -2,6 +2,14 @@
 # Shared helpers for scripts/fresh.sh and scripts/test.sh. macOS bash 3.2 safe.
 set -euo pipefail
 
+# Keep the Mac awake while a script runs (only that long): a sleeping Mac
+# stalled builds and UI tests for minutes. Re-runs the calling script once
+# under caffeinate, with the same arguments.
+if [ -z "${BINDLE_CAFFEINATED:-}" ] && command -v caffeinate >/dev/null; then
+  export BINDLE_CAFFEINATED=1
+  exec caffeinate -i "$0" "$@"
+fi
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
