@@ -68,7 +68,8 @@ final class SharedCopierTests: XCTestCase {
     }
 
     private func sample(_ token: String) async throws -> SharedItem {
-        try XCTUnwrap(try await FixtureShareService().item(token: token))
+        let item = try await FixtureShareService().item(token: token)
+        return try XCTUnwrap(item)
     }
 
     func testBinderCopyHasEveryPageWithCardsWantedAndCredit() async throws {
