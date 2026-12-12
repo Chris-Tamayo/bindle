@@ -5,17 +5,18 @@ import SwiftUI
 /// back here), or drag a pocket's card here to set it aside. "Owned only"
 /// narrows it to cards you've marked owned on any page.
 struct CardBankView: View {
+    let page: Page
     let bank: CardBank
     let ownedIDs: Set<String>
     let drag: CardDrag
     let canEdit: Bool
     let hasOpenPocket: Bool
-    @Binding var ownedOnly: Bool
-    let add: () -> Void
     let putInPocket: (CardRef) -> Void
-    let remove: (CardRef) -> Void
 
+    @Environment(\.modelContext) private var context
+    @AppStorage("bank.ownedOnly") private var ownedOnly = false
     @State private var actionCard: CardRef?
+    @State private var isAdding = false
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 5)
 
@@ -67,9 +68,31 @@ struct CardBankView: View {
             if hasOpenPocket {
                 Button("Put in an empty pocket") { putInPocket(card) }
             }
-            Button("Remove from bank", role: .destructive) { remove(card) }
+            Button("Remove from bank", role: .destructive) {
+                change { $0.remove(card.id) }
+            }
             Button("Cancel", role: .cancel) {}
         }
+        .sheet(isPresented: $isAdding) {
+            let grid = page.grid
+            MultiCardPicker(
+                title: "Add to bank",
+                cardsOnPage: Set(grid.cards.map(\.id)).union(bank.cards.map(\.id)),
+                pageCards: grid.cards,
+                initialSource: .search
+            ) { picks, _ in
+                change { bank in
+                    for pick in picks { bank.add(pick.card) }
+                }
+            }
+        }
+    }
+
+    private func change(_ edit: (inout CardBank) -> Void) {
+        var bank = page.bank
+        edit(&bank)
+        page.bank = bank
+        BinderStore(context: context).persist()
     }
 
     private var emptyText: String {
@@ -100,7 +123,7 @@ struct CardBankView: View {
             .accessibilityAddTraits(ownedOnly ? .isSelected : [])
             .accessibilityIdentifier("bank.ownedOnly")
             if canEdit {
-                Button(action: add) {
+                Button { isAdding = true } label: {
                     Label("Add", systemImage: "plus")
                         .font(BindleFont.meta(.semibold))
                         .foregroundStyle(BindleColor.ink)

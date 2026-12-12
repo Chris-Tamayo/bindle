@@ -129,6 +129,24 @@ final class Page {
         set { bankData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
     }
 
+    /// Puts a bank card in a pocket; the pocket's card, if any, goes to the bank.
+    func placeFromBank(_ id: String, into pocket: Int, state: SlotState) {
+        var grid = self.grid
+        var bank = self.bank
+        CardBank.place(id, into: pocket, state: state, grid: &grid, bank: &bank)
+        self.bank = bank
+        self.grid = grid
+    }
+
+    /// Moves a pocket's card into the bank.
+    func stashInBank(_ pocket: Int) {
+        var grid = self.grid
+        var bank = self.bank
+        CardBank.stash(pocket, grid: &grid, bank: &bank)
+        self.bank = bank
+        self.grid = grid
+    }
+
     /// Marks a local edit.
     func touch(_ now: Date = .now) {
         updatedAt = now

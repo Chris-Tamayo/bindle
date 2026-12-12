@@ -114,38 +114,51 @@ final class CardDrag {
 
     private func handle(_ state: UIGestureRecognizer.State, at point: CGPoint) {
         switch state {
-        case .began:
-            guard let lifted = liftable(at: point), let frame = frame(of: lifted) else { return }
-            grab = CGSize(width: point.x - frame.midX, height: point.y - frame.midY)
-            finger = point
-            liftedSize = frame.size
-            if case .bank(let id) = lifted { liftedBankCard = bankCards[id] }
-            origin = lifted
-            target = currentTarget()
-            pickups += 1
-        case .changed:
-            guard origin != nil else { return }
-            finger = point
-            let next = currentTarget()
-            if next != target {
-                withAnimation(reflow) { target = next }
-                if next != nil { retargets += 1 }
-            }
-            updateAutoScroll()
-        case .ended:
-            guard let origin else { return }
-            let target = self.target
-            withAnimation(reflow) {
-                switch (origin, target) {
-                case (.pocket(let from), .pocket(let to)) where from != to: onMove(from, to)
-                case (.pocket(let from), .bank): onStash(from)
-                case (.bank(let id), .pocket(let to)): onPlace(id, to)
-                default: break
-                }
-                reset()
-            }
+        case .began: pickUp(at: point)
+        case .changed: follow(to: point)
+        case .ended: drop()
         default:
             if origin != nil { withAnimation(reflow) { reset() } }
+        }
+    }
+
+    private func pickUp(at point: CGPoint) {
+        guard let lifted = liftable(at: point), let frame = frame(of: lifted) else { return }
+        grab = CGSize(width: point.x - frame.midX, height: point.y - frame.midY)
+        finger = point
+        liftedSize = frame.size
+        if case .bank(let id) = lifted { liftedBankCard = bankCards[id] }
+        origin = lifted
+        target = currentTarget()
+        pickups += 1
+    }
+
+    private func follow(to point: CGPoint) {
+        guard origin != nil else { return }
+        finger = point
+        let next = currentTarget()
+        if next != target {
+            withAnimation(reflow) { target = next }
+            if next != nil { retargets += 1 }
+        }
+        updateAutoScroll()
+    }
+
+    private func drop() {
+        guard let origin else { return }
+        let target = self.target
+        withAnimation(reflow) {
+            switch (origin, target) {
+            case (.pocket(let source), .pocket(let destination)) where source != destination:
+                onMove(source, destination)
+            case (.pocket(let source), .bank):
+                onStash(source)
+            case (.bank(let id), .pocket(let destination)):
+                onPlace(id, destination)
+            default:
+                break
+            }
+            reset()
         }
     }
 

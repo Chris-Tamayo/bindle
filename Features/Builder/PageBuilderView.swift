@@ -42,9 +42,7 @@ private struct PageEditor: View {
     @State private var pickerTarget: PickerTarget?
     @State private var actionSlot: Int?
     @State private var drag = CardDrag()
-    @State private var isAddingToBank = false
     @State private var ownedIDs: Set<String> = []
-    @AppStorage("bank.ownedOnly") private var bankOwnedOnly = false
     @State private var pendingLayout: PageLayout?
     @State private var isRenaming = false
     @State private var isPublishing = false
@@ -149,19 +147,6 @@ private struct PageEditor: View {
             }
             Button("Cancel", role: .cancel) {}
         }
-        .sheet(isPresented: $isAddingToBank) {
-            MultiCardPicker(
-                title: "Add to bank",
-                cardsOnPage: Set(grid.cards.map(\.id)).union(page.bank.cards.map(\.id)),
-                pageCards: grid.cards,
-                initialSource: .search
-            ) { picks, _ in
-                var bank = page.bank
-                for pick in picks { bank.add(pick.card) }
-                page.bank = bank
-                BinderStore(context: context).persist()
-            }
-        }
         .sheet(isPresented: $isPublishing) { PublishSheet(page: page) }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         .sheet(item: $buyCard) { BuySheet(card: $0) }
@@ -247,24 +232,10 @@ extension PageEditor {
     }
 
     private func bankView(_ bank: CardBank, grid: PageGrid) -> some View {
-        CardBankView(
-            bank: bank,
-            ownedIDs: ownedIDs,
-            drag: drag,
-            canEdit: !isReadOnly,
-            hasOpenPocket: grid.openPocketCount > 0,
-            ownedOnly: $bankOwnedOnly,
-            add: { isAddingToBank = true },
-            putInPocket: { card in
-                if let pocket = page.grid.slots.firstIndex(where: \.isEmpty) { place(card.id, into: pocket) }
-            },
-            remove: { card in
-                var bank = page.bank
-                bank.remove(card.id)
-                page.bank = bank
-                BinderStore(context: context).persist()
-            }
-        )
+        CardBankView(page: page, bank: bank, ownedIDs: ownedIDs, drag: drag, canEdit: !isReadOnly,
+                     hasOpenPocket: grid.openPocketCount > 0) { card in
+            if let pocket = page.grid.slots.firstIndex(where: \.isEmpty) { place(card.id, into: pocket) }
+        }
     }
 
     @ViewBuilder
@@ -334,23 +305,14 @@ extension PageEditor {
     /// A bank card into a pocket; the pocket's card, if any, goes to the bank.
     private func place(_ id: String, into pocket: Int) {
         guard !isReadOnly else { return }
-        var grid = page.grid
-        var bank = page.bank
-        let state: SlotState = ownedIDs.contains(id) ? .owned : .wanted
-        CardBank.place(id, into: pocket, state: state, grid: &grid, bank: &bank)
-        page.bank = bank
-        page.grid = grid
+        page.placeFromBank(id, into: pocket, state: ownedIDs.contains(id) ? .owned : .wanted)
         BinderStore(context: context).persist()
     }
 
     /// A pocket's card out to the bank.
     private func stash(_ pocket: Int) {
         guard !isReadOnly else { return }
-        var grid = page.grid
-        var bank = page.bank
-        CardBank.stash(pocket, grid: &grid, bank: &bank)
-        page.bank = bank
-        page.grid = grid
+        page.stashInBank(pocket)
         BinderStore(context: context).persist()
     }
 
