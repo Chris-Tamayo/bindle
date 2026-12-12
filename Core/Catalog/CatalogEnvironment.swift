@@ -8,7 +8,7 @@ extension AppConfiguration {
             let fixtures = FixtureCardCatalog.shared
             return ProcessInfo.processInfo.arguments.contains("-slow-catalog") ? SlowCardCatalog(base: fixtures) : fixtures
         }
-        return SupabaseCardCatalog(baseURL: url, anonKey: key)
+        return CachingCardCatalog(base: SupabaseCardCatalog(baseURL: url, anonKey: key))
     }
 }
 

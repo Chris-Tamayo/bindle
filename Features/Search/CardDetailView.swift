@@ -61,7 +61,7 @@ struct CardDetailView: View {
         ZStack {
             CardThumbnail(card: card)
             if let url = card.detailImageURL {
-                AsyncImage(url: url) { phase in
+                CachedImage(url: url) { phase in
                     if case .success(let image) = phase {
                         image.resizable().scaledToFit()
                             .clipShape(CardShape())
