@@ -4,8 +4,9 @@ import SwiftUI
 /// The binder page (PRD: Builder), redesigned to the minimalist mock: the
 /// grid on a white sheet, page dots to move through the binder, a progress
 /// line, and a docked bar with pockets per page and Add card. Press and hold
-/// a card, then drag it to another pocket to move it. Swipe sideways or tap a
-/// dot to change page.
+/// a card, then drag it to another pocket to move it. Under the pockets, the
+/// card bank holds cards you're considering for the page. Swipe sideways or
+/// tap a dot to change page.
 struct PageBuilderView: View {
     let page: Page
     @State private var current: Page?
@@ -23,13 +24,17 @@ private struct PageEditor: View {
     @Environment(ProStore.self) private var pro
     @Environment(\.analytics) private var analytics
     @Query private var allBinders: [Binder]
+    @Query private var allPages: [Page]
     @Bindable var page: Page
     let pages: [Page]
     let select: (Page) -> Void
 
     @State private var pickerTarget: PickerTarget?
     @State private var actionSlot: Int?
-    @State private var isDraggingCard = false
+    @State private var drag = CardDrag()
+    @State private var isAddingToBank = false
+    @State private var ownedIDs: Set<String> = []
+    @AppStorage("bank.ownedOnly") private var bankOwnedOnly = false
     @State private var pendingLayout: PageLayout?
     @State private var isRenaming = false
     @State private var isPublishing = false
@@ -73,6 +78,11 @@ private struct PageEditor: View {
                     }
                 }
                 gridView(grid)
+                    .zIndex(1)
+                let bank = page.bank
+                if !isReadOnly || !bank.isEmpty {
+                    bankView(bank, grid: grid)
+                }
                 if pages.count > 1 {
                     PageDots(count: pages.count, selected: pageIndex) { select(pages[$0]) }
                 }
@@ -81,8 +91,22 @@ private struct PageEditor: View {
             .padding(.horizontal, BindleSpacing.md)
             .padding(.top, BindleSpacing.sm)
             .padding(.bottom, BindleSpacing.lg)
+            .background(PocketScrollerFinder(ref: drag.scroller))
         }
-        .scrollDisabled(isDraggingCard)
+        .overlay { LiftedBankCard(drag: drag) }
+        .scrollDisabled(drag.isDragging)
+        .sensoryFeedback(.impact(weight: .medium), trigger: drag.pickups)
+        .sensoryFeedback(.selection, trigger: drag.retargets)
+        .onAppear {
+            configureDrag()
+            refreshOwned()
+        }
+        .onChange(of: page.gridData) { refreshOwned() }
+        .onChange(of: isReadOnly) { configureDrag() }
+        .onDisappear {
+            drag.cancel()
+            drag.scroller.detach()
+        }
         .simultaneousGesture(swipeBetweenPages)
         .background(BindleColor.background)
         .navigationBarTitleDisplayMode(.inline)
@@ -112,6 +136,19 @@ private struct PageEditor: View {
                 update { $0.changeLayout(to: layout) }
             }
             Button("Cancel", role: .cancel) {}
+        }
+        .sheet(isPresented: $isAddingToBank) {
+            MultiCardPicker(
+                title: "Add to bank",
+                cardsOnPage: Set(grid.cards.map(\.id)).union(page.bank.cards.map(\.id)),
+                pageCards: grid.cards,
+                initialSource: .search
+            ) { picks, _ in
+                var bank = page.bank
+                for pick in picks { bank.add(pick.card) }
+                page.bank = bank
+                BinderStore(context: context).persist()
+            }
         }
         .sheet(isPresented: $isPublishing) { PublishSheet(page: page) }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
@@ -180,9 +217,9 @@ extension PageEditor {
     private func gridView(_ grid: PageGrid) -> some View {
         PocketGrid(
             grid: grid,
-            canMove: !isReadOnly,
-            isDragging: $isDraggingCard,
+            drag: drag,
             actionSlot: $actionSlot,
+            canMove: !isReadOnly,
             onTap: tapped,
             onMove: { source, destination in update { $0.move(from: source, to: destination) } },
             actions: slotActions
@@ -191,6 +228,27 @@ extension PageEditor {
         .background(Rectangle().fill(BindleColor.surface))
         .overlay(Rectangle().strokeBorder(BindleColor.hairline))
         .frame(maxWidth: 520)
+    }
+
+    private func bankView(_ bank: CardBank, grid: PageGrid) -> some View {
+        CardBankView(
+            bank: bank,
+            ownedIDs: ownedIDs,
+            drag: drag,
+            canEdit: !isReadOnly,
+            hasOpenPocket: grid.openPocketCount > 0,
+            ownedOnly: $bankOwnedOnly,
+            add: { isAddingToBank = true },
+            putInPocket: { card in
+                if let pocket = page.grid.slots.firstIndex(where: \.isEmpty) { place(card.id, into: pocket) }
+            },
+            remove: { card in
+                var bank = page.bank
+                bank.remove(card.id)
+                page.bank = bank
+                BinderStore(context: context).persist()
+            }
+        )
     }
 
     @ViewBuilder
@@ -210,6 +268,9 @@ extension PageEditor {
             EmptyView()
         }
         Button("Replace card") { pickerTarget = .replace(index) }
+        if slot.card != nil {
+            Button("Move to card bank") { stash(index) }
+        }
         Button("Clear pocket", role: .destructive) { update { $0.clear(at: index) } }
         Button("Cancel", role: .cancel) {}
     }
@@ -227,7 +288,7 @@ extension PageEditor {
             .onEnded { value in
                 let distance = value.translation.width
                 // A card being dragged isn't a page turn.
-                guard !isDraggingCard, pages.count > 1, abs(distance) > 80, abs(distance) > abs(value.translation.height) * 2 else { return }
+                guard !drag.isDragging, pages.count > 1, abs(distance) > 80, abs(distance) > abs(value.translation.height) * 2 else { return }
                 let next = pageIndex + (distance < 0 ? 1 : -1)
                 guard pages.indices.contains(next) else { return }
                 select(pages[next])
@@ -238,6 +299,42 @@ extension PageEditor {
     private var isReadOnly: Bool {
         guard let binder = page.binder else { return false }
         return BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder)
+    }
+
+    /// Cards marked owned on any page, for the bank's "Owned only" and for
+    /// placing bank cards as owned. Cached: it decodes every page.
+    private func refreshOwned() {
+        ownedIDs = Set(allPages.flatMap { $0.grid.slots.compactMap { $0.state == .owned ? $0.card?.id : nil } })
+    }
+
+    private func configureDrag() {
+        drag.canMove = !isReadOnly
+        drag.onMove = { source, destination in update { $0.move(from: source, to: destination) } }
+        drag.onPlace = { id, pocket in place(id, into: pocket) }
+        drag.onStash = { pocket in stash(pocket) }
+    }
+
+    /// A bank card into a pocket; the pocket's card, if any, goes to the bank.
+    private func place(_ id: String, into pocket: Int) {
+        guard !isReadOnly else { return }
+        var grid = page.grid
+        var bank = page.bank
+        let state: SlotState = ownedIDs.contains(id) ? .owned : .wanted
+        CardBank.place(id, into: pocket, state: state, grid: &grid, bank: &bank)
+        page.bank = bank
+        page.grid = grid
+        BinderStore(context: context).persist()
+    }
+
+    /// A pocket's card out to the bank.
+    private func stash(_ pocket: Int) {
+        guard !isReadOnly else { return }
+        var grid = page.grid
+        var bank = page.bank
+        CardBank.stash(pocket, grid: &grid, bank: &bank)
+        page.bank = bank
+        page.grid = grid
+        BinderStore(context: context).persist()
     }
 
     private func tapped(_ index: Int, slot: Slot) {

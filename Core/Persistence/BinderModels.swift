@@ -97,6 +97,9 @@ final class Page {
     var sourcePageID: UUID?
     /// Shown as "Inspired by @creator" on the copy.
     var sourceCreatorUsername: String?
+    /// The page's card bank (`CardBank`), cards being considered for it. On this
+    /// device only: not synced or published. Nil until first used.
+    var bankData: Data?
     var binder: Binder?
 
     init(title: String, layout: PageLayout = .default, sortOrder: Int = 0, now: Date = .now) {
@@ -118,6 +121,12 @@ final class Page {
             gridData = Self.encode(newValue)
             touch()
         }
+    }
+
+    /// Cards being considered for this page. Local only, so it doesn't queue a sync.
+    var bank: CardBank {
+        get { bankData.flatMap { try? JSONDecoder().decode(CardBank.self, from: $0) } ?? CardBank() }
+        set { bankData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
     }
 
     /// Marks a local edit.
