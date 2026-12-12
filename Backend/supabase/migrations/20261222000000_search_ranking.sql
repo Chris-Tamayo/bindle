@@ -17,6 +17,11 @@
 -- below word matches, so the first pages are unchanged where the word
 -- matches fill them.
 
+-- Load pg_trgm before the function's SET clauses name its settings: until
+-- the library is loaded they're unknown placeholders, which the migration
+-- role isn't allowed to set ("permission denied to set parameter").
+select extensions.similarity('', '');
+
 create or replace function public.search_cards(
   query text default '',
   lang text default null,
