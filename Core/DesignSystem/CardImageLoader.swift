@@ -88,7 +88,7 @@ struct CachedImage<Content: View>: View {
         self.url = url
         self.transaction = transaction
         self.content = content
-        let cached = url.flatMap { MainActor.assumeIsolated { CardImageLoader.shared.cachedImage(for: $0) } }
+        let cached = url.flatMap { imageURL in MainActor.assumeIsolated { CardImageLoader.shared.cachedImage(for: imageURL) } }
         _phase = State(initialValue: cached.map { .success(Image(uiImage: $0)) } ?? .empty)
     }
 
