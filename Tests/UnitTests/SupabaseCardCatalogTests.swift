@@ -174,7 +174,7 @@ final class SupabaseCardCatalogTests: XCTestCase {
         let configured = AppConfiguration(
             environment: .development, supabaseURL: URL(string: "https://x.supabase.co"), supabaseAnonKey: "k"
         )
-        XCTAssertTrue(configured.makeCardCatalog(isUITesting: false) is SupabaseCardCatalog)
+        XCTAssertTrue(configured.makeCardCatalog(isUITesting: false) is CachingCardCatalog)
         XCTAssertTrue(configured.makeCardCatalog(isUITesting: true) is FixtureCardCatalog)
         let unconfigured = AppConfiguration(environment: .development, supabaseURL: nil, supabaseAnonKey: nil)
         XCTAssertTrue(unconfigured.makeCardCatalog(isUITesting: false) is FixtureCardCatalog)
