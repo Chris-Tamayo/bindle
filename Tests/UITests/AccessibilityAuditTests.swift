@@ -14,8 +14,7 @@ final class AccessibilityAuditTests: XCTestCase {
         app.launch()
 
         for tab in ["Discover", "Search", "Binders", "Wishlist", "Profile"] {
-            app.tabBars.buttons[tab].tap()
-            XCTAssertTrue(app.tabBars.buttons[tab].isSelected)
+            try open(tab, in: app)
             try audit(app, screen: tab)
         }
 
@@ -24,7 +23,9 @@ final class AccessibilityAuditTests: XCTestCase {
         let field = app.alerts.textFields.firstMatch
         XCTAssertTrue(field.appears(timeout: 5))
         field.typeText("Audit")
-        app.alerts.buttons["Create"].tap()
+        let create = app.alerts.buttons["Create"]
+        XCTAssertTrue(create.appears(timeout: 5))
+        create.tap()
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         try audit(app, screen: "Builder")
     }
@@ -38,8 +39,7 @@ final class AccessibilityAuditTests: XCTestCase {
         app.launch()
 
         for tab in ["Discover", "Search", "Binders", "Wishlist", "Profile"] {
-            app.tabBars.buttons[tab].tap()
-            XCTAssertTrue(app.tabBars.buttons[tab].isSelected)
+            try open(tab, in: app)
             try audit(app, screen: "\(tab) (dark)")
         }
     }
@@ -70,6 +70,20 @@ final class AccessibilityAuditTests: XCTestCase {
         for _ in 0..<3 where add.frame.maxY > tabBarTop { app.swipeUp() }
         XCTAssertLessThanOrEqual(add.frame.maxY, tabBarTop + 1, "Empty-state action is stuck under the tab bar")
         XCTAssertTrue(add.isHittable)
+    }
+
+    /// Switches tab and waits until that tab's own header is on screen, so a
+    /// slow Mac (parallel simulators) never audits a screen mid-transition.
+    @MainActor
+    private func open(_ tab: String, in app: XCUIApplication) throws {
+        let button = app.tabBars.buttons[tab]
+        XCTAssertTrue(button.appears(timeout: 10), "Missing tab \(tab)")
+        button.tap()
+        let selected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: button)
+        wait(for: [selected], timeout: 10)
+        let header = app.staticTexts.matching(identifier: "screen.title")
+            .matching(NSPredicate(format: "label == %@", tab)).firstMatch
+        XCTAssertTrue(header.appears(timeout: 10), "\(tab) header never appeared")
     }
 
     @MainActor

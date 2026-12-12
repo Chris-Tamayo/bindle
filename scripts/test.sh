@@ -15,6 +15,7 @@ source "$(dirname "$0")/lib.sh"
 MODE="${1:-all}"; [ $# -gt 0 ] && shift
 START=$(now)
 SUMMARY=""
+FAILED=0
 note() { SUMMARY="$SUMMARY\n$*"; }
 
 # Each checkout tests on its own simulator, so two sessions testing at once
@@ -32,9 +33,27 @@ if [ -z "${UI_WORKERS:-}" ]; then
   UI_WORKERS=$(( CORES / 2 )); [ "$UI_WORKERS" -lt 2 ] && UI_WORKERS=2; [ "$UI_WORKERS" -gt 4 ] && UI_WORKERS=4
 fi
 
-if command -v swiftlint >/dev/null; then
+# Lint is part of "tests pass": install SwiftLint if it's missing, and fail
+# rather than skip it silently. SKIP_LINT=1 skips it, and says so.
+if [ -n "${SKIP_LINT:-}" ]; then
+  note "lint       SKIPPED (SKIP_LINT set)"
+else
+  if ! command -v swiftlint >/dev/null; then
+    if command -v brew >/dev/null; then
+      step "Install SwiftLint (missing)"
+      HOMEBREW_NO_AUTO_UPDATE=1 brew install swiftlint
+    else
+      echo "SwiftLint isn't installed and Homebrew isn't either. Install SwiftLint, or set SKIP_LINT=1 to skip it." >&2
+      exit 1
+    fi
+  fi
   step "SwiftLint"
-  T=$(now); swiftlint --strict --quiet; note "lint       ok   $(elapsed "$T")"
+  T=$(now)
+  if swiftlint --strict --quiet; then
+    note "lint       ok   $(elapsed "$T")"
+  else
+    note "lint       FAIL $(elapsed "$T")"; FAILED=1
+  fi
 fi
 
 step "Generate project"
@@ -47,7 +66,6 @@ note "build      ok   $(elapsed "$T")"
 wait "$BOOT_PID"
 
 RESULTS="$ROOT/build/results"; mkdir -p "$RESULTS"
-FAILED=0
 
 # run_tests <label> <log> <xcodebuild test args...>
 run_tests() {
