@@ -99,7 +99,7 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
 - **List row**: 16pt vertical padding, 12pt gap, 44pt thumbnail, Body SemiBold
   title over Meta, hairline divider, chevron when it navigates.
 - **Owned badge**: 18pt ink circle, background-colored check, 2pt background ring.
-- **Missing card on a page**: the art 90% greyscale at 45% opacity, no tag or
+- **Missing card on a page**: the art 60% greyscale at 60% opacity, no tag or
   check, so the page still reads as a design.
 - **Design view**: an eye in the header (page and binder) shows every card in
   full color with no owned or missing marks. The binder's eye is remembered
