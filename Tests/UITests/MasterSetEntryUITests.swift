@@ -17,12 +17,12 @@ final class MasterSetEntryUITests: XCTestCase {
         XCTAssertFalse(app.buttons["binders.newMasterSet"].exists, "no separate stack button")
         snapshot(app, "binders-empty")
 
-        app.buttons["binders.new"].tap()
+        app.openNewBinderMenu()
         XCTAssertTrue(app.buttons["binders.new.blank"].appears(timeout: 5))
         let master = app.buttons["binders.new.masterSet"]
         XCTAssertTrue(master.exists)
         snapshot(app, "binders-plus-menu")
-        master.tap()
+        master.tapInPlace()
         XCTAssertTrue(app.buttons["masterSet.set.Base Set"].appears(timeout: 10), "the set list opens")
         app.buttons["Cancel"].tap()
 

@@ -14,18 +14,30 @@ extension XCUIElement {
         }
         return exists
     }
+
+    /// Taps the element's centre without XCTest's scroll-to-visible step.
+    /// On the CI runner's simulator, SwiftUI's header `Menu` fails that step
+    /// (kAXErrorCannotComplete) though it sits fully on screen.
+    func tapInPlace() {
+        coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
 }
 
 extension XCUIApplication {
+    /// Opens Binders' "+" menu.
+    func openNewBinderMenu() {
+        let plus = buttons["binders.new"]
+        XCTAssertTrue(plus.appears(timeout: 5), "Binders shows its + menu")
+        plus.tapInPlace()
+    }
+
     /// Binders' "+" is a menu of Blank binder and Master set binder; this
     /// picks Blank binder (the title alert, or the paywall when at the limit).
     func tapNewBlankBinder() {
-        let plus = buttons["binders.new"]
-        XCTAssertTrue(plus.appears(timeout: 5), "Binders shows its + menu")
-        plus.tap()
+        openNewBinderMenu()
         // By identifier: the empty state has a "Blank binder" button too.
         let blank = buttons["binders.new.blank"]
         XCTAssertTrue(blank.appears(timeout: 5), "the + menu offers a blank binder")
-        blank.tap()
+        blank.tapInPlace()
     }
 }
