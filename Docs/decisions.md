@@ -245,6 +245,13 @@ applied in code plus anything decided during implementation.
 - Pockets have no dates of their own, so "Recently added" uses when the card's page last changed.
 - Tapping a card opens card detail, which now has "In your binders": each of your pockets with this card, owned or wanted, opening its page.
 
+## 2026-12-12: Where a master set binder starts
+
+- Owner: "how should people wanting to do master set addd their binder? we want like a preset binder that will go into their own account so they can move cards around if they want but where should this go?"
+- Binders' "+" is a menu: Blank binder or Master set binder (the separate stack button is gone). The empty Binders screen offers both.
+- "Start master set binder" also appears under Search's set filter once a set is picked, and on card detail under the card's set line; both open the master set sheet on that set. The binder is the user's own, editable like any other.
+- Free limits and the paywall apply from every entry point.
+
 ## Open (owner)
 
 - Google OAuth client and email template + SMTP for sign-in (`Docs/launch/sign-in-setup.md`).
