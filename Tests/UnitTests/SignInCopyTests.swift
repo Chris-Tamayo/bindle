@@ -20,10 +20,10 @@ final class SignInCopyTests: XCTestCase {
         XCTAssertEqual(line.runs.filter { $0.underlineStyle != nil }.count, 2, "still reads as the two documents")
     }
 
-    /// Black and white, with baby blue only on action buttons (owner, 2026-12-11).
-    func testOnlyActionButtonsAreBlue() {
+    /// All black and white, action buttons included (owner, 2026-12-12).
+    func testAppIsBlackAndWhite() {
         XCTAssertEqual(BindleHex.accent, BindleHex.ink, "links, progress and selection stay ink")
-        XCTAssertEqual(BindleHex.accentFill, HexPair(light: 0x89CFF0, dark: 0x89CFF0), "baby blue action buttons")
-        XCTAssertEqual(BindleHex.onAccent.light, BindleHex.ink.light, "black text on baby blue")
+        XCTAssertEqual(BindleHex.accentFill, BindleHex.ink, "action buttons are solid ink")
+        XCTAssertEqual(BindleHex.onAccent, BindleHex.background, "with background-colored text")
     }
 }
