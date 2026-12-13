@@ -68,8 +68,8 @@ struct BuyButtons: View {
                     VStack(alignment: .leading, spacing: BindleSpacing.sm) { buyButtons }
                 }
                 Text(links.contains(where: \.isAffiliate)
-                     ? "Affiliate link — price to you does not change. Opens the marketplace in Safari."
-                     : "Opens the marketplace in Safari.")
+                     ? "Affiliate link — price to you does not change. Opens the marketplace in your browser."
+                     : "Opens the marketplace in your browser.")
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
             }
@@ -88,6 +88,8 @@ struct BuyButtons: View {
         }
     }
 
+    /// `openURL` hands the link to iOS, which opens the user's default browser
+    /// (or the marketplace's own app), never an in-app Safari view.
     private func open(_ link: BuyLink) {
         let service = store.buyService
         Task { await service.recordClick(link, card: card) }

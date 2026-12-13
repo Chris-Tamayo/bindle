@@ -72,18 +72,52 @@ struct BinderPageTile: View {
     }
 }
 
-/// The dashed "Add page" tile at the end of the pages grid.
-struct AddPageTile: View {
+/// A box the size of a page preview in `layout`, so tiles beside a page
+/// line up with it whatever its pocket count.
+private struct PageSizedBox<Content: View>: View {
+    let layout: PageLayout
+    @ViewBuilder var content: Content
+
     var body: some View {
-        VStack(spacing: BindleSpacing.xxs) {
-            RoundedRectangle(cornerRadius: BindleRadius.slot, style: .continuous)
-                .strokeBorder(BindleColor.fieldBorder, style: StrokeStyle(lineWidth: BindleMetrics.hairlineWidth, dash: [4, 3]))
-                .aspectRatio(0.75, contentMode: .fit)
-                .overlay {
-                    Image(systemName: "plus")
-                        .font(BindleIcon.large)
-                        .foregroundStyle(BindleColor.secondaryInk)
-                }
+        PagePreview(grid: PageGrid(layout: layout))
+            .hidden()
+            .overlay { content }
+    }
+}
+
+/// The blank inside of the front cover, on the left of page 1, so the
+/// binder opens like a real one.
+struct InsideCoverTile: View {
+    let layout: PageLayout
+
+    var body: some View {
+        PageSizedBox(layout: layout) {
+            Rectangle().fill(BindleColor.well)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Inside cover")
+        .accessibilityIdentifier("binder.insideCover")
+    }
+}
+
+/// The dashed "Add page" tile after the last page.
+struct AddPageTile: View {
+    var layout: PageLayout = .default
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
+            PageSizedBox(layout: layout) {
+                RoundedRectangle(cornerRadius: BindleRadius.slot, style: .continuous)
+                    .strokeBorder(
+                        BindleColor.fieldBorder,
+                        style: StrokeStyle(lineWidth: BindleMetrics.hairlineWidth, dash: [4, 3])
+                    )
+                    .overlay {
+                        Image(systemName: "plus")
+                            .font(BindleIcon.large)
+                            .foregroundStyle(BindleColor.secondaryInk)
+                    }
+            }
             Text("Add page")
                 .font(.inter(.caption, .semibold))
                 .foregroundStyle(BindleColor.secondaryInk)
@@ -189,12 +223,9 @@ struct MissingCardRow: View {
                 .font(BindleFont.meta(.semibold))
                 .padding(.horizontal, 12)
                 .frame(minHeight: BindleMetrics.minTapTarget)
-                .foregroundStyle(BindleColor.onAccent)
-                .background(
-                    Rectangle().fill(BindleColor.accentFill)
-                        .overlay(Rectangle().strokeBorder(BindleColor.actionBorder, lineWidth: BindleMetrics.hairlineWidth))
-                        .frame(height: 32)
-                )
+                .foregroundStyle(BindleColor.background)
+                // Solid black, like Wishlist's Buy (owner, 2026-12-12).
+                .background(Rectangle().fill(BindleColor.ink).frame(height: 32))
                 .contentShape(Rectangle())
                 .buttonStyle(.plain)
                 .accessibilityLabel("Buy \(entry.card.name)")

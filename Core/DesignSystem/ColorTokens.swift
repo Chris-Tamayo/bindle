@@ -22,9 +22,8 @@ enum BindleColor {
     /// chips, option boxes. Meets 3:1 against background and surface (WCAG
     /// 1.4.11). `hairline` is only for dividers between rows.
     static let fieldBorder = Color(BindleHex.fieldBorder)
-    /// Baby blue fill for action buttons only: the primary button and Buy.
-    /// Never checkmarks, chips or selection; the cards already bring color.
-    /// Always carries `onAccent` (black) text: white on baby blue is 1.7:1.
+    /// Fill of action buttons (the primary button, Buy): solid ink. The app is
+    /// all black and white; the cards bring the color (owner, 2026-12-12).
     static let accentFill = Color(BindleHex.accentFill)
     /// Text and glyphs on `accentFill`.
     static let onAccent = Color(BindleHex.onAccent)
@@ -54,12 +53,11 @@ enum BindleHex {
     static let accent = HexPair(light: 0x111111, dark: 0xF5F5F2)
     static let well = HexPair(light: 0xF0EFEB, dark: 0x1A1A1A)
     static let fieldBorder = HexPair(light: 0x858585, dark: 0x747474)
-    /// Baby blue, for action buttons only (owner, 2026-12-11).
-    static let accentFill = HexPair(light: 0x89CFF0, dark: 0x89CFF0)
-    static let onAccent = HexPair(light: 0x111111, dark: 0x121212)
-    /// Edge of an action button: ink in light (baby blue is pale on white),
-    /// the fill itself in dark.
-    static let actionBorder = HexPair(light: 0x111111, dark: 0x89CFF0)
+    /// Solid ink action buttons with background-colored text (owner,
+    /// 2026-12-12: no blue anywhere).
+    static let accentFill = HexPair(light: 0x111111, dark: 0xF5F5F2)
+    static let onAccent = HexPair(light: 0xFAFAF8, dark: 0x121212)
+    static let actionBorder = HexPair(light: 0x111111, dark: 0xF5F5F2)
     static let error = HexPair(light: 0xC2261F, dark: 0xFF8A80)
     static let success = HexPair(light: 0x1E7A3C, dark: 0x6CCB8A)
 }
