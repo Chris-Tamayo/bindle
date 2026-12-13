@@ -15,7 +15,7 @@ final class ShareUITests: XCTestCase {
 
         try openLink("mybinder://s?t=SampleBinder1", in: app)
         let title = app.staticTexts["shared.title"]
-        XCTAssertTrue(title.appears(timeout: 5))
+        XCTAssertTrue(title.appears(timeout: 5), linkState(app))
         XCTAssertEqual(title.label, "Sample binder")
 
         app.buttons["shared.save"].tap()
@@ -33,7 +33,7 @@ final class ShareUITests: XCTestCase {
         app.launch()
 
         try openLink("mybinder://s?t=SamplePage01", in: app)
-        XCTAssertTrue(app.staticTexts["shared.title"].appears(timeout: 5))
+        XCTAssertTrue(app.staticTexts["shared.title"].appears(timeout: 5), linkState(app))
         app.buttons["shared.save"].tap()
 
         let field = app.textFields["shared.newBinder"]
@@ -51,7 +51,7 @@ final class ShareUITests: XCTestCase {
         app.launch()
 
         try openLink("mybinder://s?t=NoSuchLink1234", in: app)
-        XCTAssertTrue(app.staticTexts["This link isn't working"].appears(timeout: 5))
+        XCTAssertTrue(app.staticTexts["This link isn't working"].appears(timeout: 5), linkState(app))
     }
 
     @MainActor
@@ -90,5 +90,17 @@ final class ShareUITests: XCTestCase {
         let open = springboard.buttons["Open"]
         if open.appears(timeout: 2) { open.tap() }
         if app.state != .runningForeground { app.activate() }
+    }
+
+    /// One line on what is on screen when a link didn't open, so a failure
+    /// on CI (where the result bundle isn't at hand) says why.
+    @MainActor
+    private func linkState(_ app: XCUIApplication) -> String {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let alerts = springboard.alerts.allElementsBoundByIndex.map(\.label)
+        let alertButtons = springboard.alerts.buttons.allElementsBoundByIndex.map(\.label)
+        let texts = app.staticTexts.allElementsBoundByIndex.prefix(12).map(\.label)
+        return "app state \(app.state.rawValue); SpringBoard alerts \(alerts) buttons \(alertButtons); "
+            + "app texts \(texts)"
     }
 }
