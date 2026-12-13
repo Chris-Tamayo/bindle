@@ -197,7 +197,7 @@ struct BindersView: View {
     }
 }
 
-private struct BinderRow: View {
+struct BinderRow: View {
     let binder: Binder
     var isReadOnly = false
     /// Matching cards while searching, e.g. "Charizard, Charizard ex".

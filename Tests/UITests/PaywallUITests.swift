@@ -72,6 +72,10 @@ final class PaywallUITests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
         app.tabBars.buttons["Profile"].tap()
+        // Community rules live in Settings, behind the Profile gear.
+        let settings = app.buttons["profile.settings"]
+        XCTAssertTrue(settings.appears(timeout: 5))
+        settings.tap()
         let rules = app.buttons["profile.rules"]
         if !rules.appears(timeout: 3) { app.swipeUp() }
         XCTAssertTrue(rules.appears(timeout: 5))
