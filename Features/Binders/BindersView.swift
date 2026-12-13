@@ -154,8 +154,9 @@ struct BindersView: View {
             message: "Plan a 4, 9 or 12-pocket page, or start from a whole set in order. No account needed.",
             actionTitle: "Blank binder",
             secondaryTitle: "Master set binder",
-            secondaryAction: { startMasterSet() }
-        ) { startCreate() }
+            secondaryAction: { startMasterSet() },
+            action: { startCreate() }
+        )
     }
 
     private var list: some View {
