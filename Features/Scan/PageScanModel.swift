@@ -1,0 +1,149 @@
+import Observation
+import UIKit
+
+/// A pocket's photo and what was read on it, before any lookup.
+struct PocketReading {
+    let index: Int
+    let photo: UIImage
+    let reading: ScanReading
+}
+
+/// One pocket of a scanned page, as the review grid shows it.
+struct PocketScan: Identifiable, Equatable {
+    enum Status: Equatable {
+        /// No text in the pocket: left alone.
+        case empty
+        /// Read and matched; `candidates` best first.
+        case matched
+        /// Something was read, but no card matched it.
+        case noMatch
+        /// The catalog couldn't be reached for this pocket.
+        case failed
+    }
+
+    let index: Int
+    let photo: UIImage
+    let reading: ScanReading
+    var status: Status
+    var candidates: [ScanCandidate] = []
+    /// The card to add: the best match when confident, else nil until the
+    /// user picks one (PRD E: low confidence asks, never guesses).
+    var chosen: CardRef?
+    /// Added on save. Off for empty pockets, unpicked ones and cards you own.
+    var include = false
+    /// Already owned on one of your pages: not added again unless turned on.
+    var alreadyOwned = false
+
+    var id: Int { index }
+    var isConfident: Bool { (candidates.first?.score ?? 0) >= ScanMatcher.confidentScore }
+    /// Needs the user: a read with no pick yet.
+    var needsReview: Bool { status != .empty && chosen == nil }
+}
+
+/// A whole-page scan (PRD v1.4 E, free, on the device): photo in, a pocket
+/// grid of matches out, reviewed before anything is saved.
+@MainActor
+@Observable
+final class PageScanModel {
+    enum Phase: Equatable {
+        case camera
+        /// Reading pocket `done` of `total`.
+        case reading(done: Int, total: Int)
+        case review
+    }
+
+    private(set) var phase: Phase = .camera
+    var layout: PageLayout = .pocket9
+    private(set) var pockets: [PocketScan] = []
+
+    private let lookup: ScanLookup
+    private let analytics: Analytics?
+    /// Printing keys you already own, to flag duplicates.
+    private let ownedKeys: () -> Set<String>
+
+    init(catalog: any CardCatalog, analytics: Analytics? = nil, ownedKeys: @escaping () -> Set<String> = { [] },
+         loadImage: @escaping @Sendable (URL) async -> UIImage? = { await CardImageLoader.shared.image(for: $0) }) {
+        self.lookup = ScanLookup(catalog: catalog, loadImage: loadImage)
+        self.analytics = analytics
+        self.ownedKeys = ownedKeys
+    }
+
+    /// Cards that will be added, in pocket order.
+    var selected: [PocketScan] { pockets.filter { $0.include && $0.chosen != nil } }
+    var reviewCount: Int { pockets.filter(\.needsReview).count }
+
+    func scan(_ photo: UIImage) async {
+        analytics?.track(.scanStarted, ["kind": "page"])
+        phase = .reading(done: 0, total: layout.capacity)
+        let images = await PageSplitter.split(photo, layout: layout)
+        var readings: [PocketReading] = []
+        for image in images {
+            let lines = await Task.detached(priority: .userInitiated) { CardRecognizer.recognizeText(image.image) }.value
+            readings.append(PocketReading(index: image.index, photo: image.image, reading: ScanTextParser.parse(lines)))
+        }
+        await match(readings)
+    }
+
+    /// Lookups for each pocket's reading. Separate from `scan` so tests can
+    /// feed readings without Vision.
+    func match(_ readings: [PocketReading]) async {
+        let owned = ownedKeys()
+        var results: [PocketScan] = []
+        for (done, item) in readings.enumerated() {
+            phase = .reading(done: done, total: readings.count)
+            var pocket = PocketScan(index: item.index, photo: item.photo, reading: item.reading, status: .empty)
+            if !item.reading.isEmpty {
+                do {
+                    pocket.candidates = try await lookup.candidates(for: item.reading, photo: item.photo)
+                    pocket.status = pocket.candidates.isEmpty ? .noMatch : .matched
+                } catch {
+                    pocket.status = .failed
+                }
+                if pocket.status == .matched, pocket.isConfident, let best = pocket.candidates.first {
+                    choose(best.card, for: &pocket, owned: owned)
+                }
+            }
+            results.append(pocket)
+        }
+        // The same printing in two pockets: the second waits for an opt-in.
+        var seen = Set<String>()
+        for index in results.indices {
+            guard let key = results[index].chosen?.printingKey else { continue }
+            if !seen.insert(key).inserted { results[index].include = false }
+        }
+        pockets = results
+        phase = .review
+        analytics?.track(.scanMatched, [
+            "kind": "page", "cards": "\(results.filter { $0.status != .empty }.count)",
+            "confident": "\(results.filter { $0.chosen != nil }.count)",
+        ])
+    }
+
+    /// The user's pick for a pocket (an alternative, or a searched card).
+    func pick(_ card: CardRef, forPocket index: Int) {
+        guard let position = pockets.firstIndex(where: { $0.index == index }) else { return }
+        choose(card, for: &pockets[position], owned: ownedKeys())
+        if pockets[position].status != .matched { pockets[position].status = .matched }
+    }
+
+    func setIncluded(_ include: Bool, pocket index: Int) {
+        guard let position = pockets.firstIndex(where: { $0.index == index }), pockets[position].chosen != nil else { return }
+        pockets[position].include = include
+    }
+
+    /// Back to the camera for another page.
+    func retake() {
+        pockets = []
+        phase = .camera
+    }
+
+    func saved(count: Int, to destination: String) {
+        analytics?.track(.scanAdded, ["kind": "page", "cards": "\(count)", "to": destination])
+    }
+
+    private func choose(_ card: CardRef, for pocket: inout PocketScan, owned: Set<String>) {
+        pocket.chosen = card
+        pocket.alreadyOwned = owned.contains(card.printingKey)
+        pocket.include = !pocket.alreadyOwned
+    }
+}
