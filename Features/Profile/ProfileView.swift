@@ -15,6 +15,7 @@ struct ProfileView: View {
     @State private var segment: BindersSegment = .binders
     @State private var showUsername = false
     @State private var showSignIn = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var access: BinderAccess { BinderAccess(binders: binders, isPro: pro.isPro) }
 
@@ -59,25 +60,34 @@ struct ProfileView: View {
         }
     }
 
-    /// A square monogram, your name, and what you've made.
+    /// A square monogram, your name, and what you've made. At accessibility
+    /// text sizes the Sign in button drops under the name so nothing clips.
     private var accountHeader: some View {
-        HStack(spacing: BindleSpacing.sm) {
-            monogram
-            VStack(alignment: .leading, spacing: BindleSpacing.tight) {
-                name
-                Text(countsText)
-                    .font(BindleFont.meta)
-                    .foregroundStyle(BindleColor.secondaryInk)
-                    .accessibilityIdentifier("profile.counts")
+        VStack(alignment: .leading, spacing: BindleSpacing.sm) {
+            HStack(spacing: BindleSpacing.sm) {
+                monogram
+                VStack(alignment: .leading, spacing: BindleSpacing.tight) {
+                    name
+                    Text(countsText)
+                        .font(BindleFont.meta)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("profile.counts")
+                }
+                .layoutPriority(1)
+                Spacer(minLength: 0)
+                if auth.session == nil, !typeSize.isAccessibilitySize { signInButton }
             }
-            Spacer(minLength: 0)
-            if auth.session == nil {
-                Button("Sign in") { showSignIn = true }
-                    .buttonStyle(PillButtonStyle(kind: .secondary, compact: true))
-                    .accessibilityIdentifier("profile.signIn")
-            }
+            if auth.session == nil, typeSize.isAccessibilitySize { signInButton }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var signInButton: some View {
+        Button("Sign in") { showSignIn = true }
+            .buttonStyle(PillButtonStyle(kind: .secondary, compact: true))
+            .fixedSize()
+            .accessibilityIdentifier("profile.signIn")
     }
 
     private var monogram: some View {
@@ -102,17 +112,20 @@ struct ProfileView: View {
             Text("Not signed in")
                 .font(.inter(.title3, .semibold))
                 .foregroundStyle(BindleColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("profile.name")
         } else if let username = auth.profile?.username {
             Text("@\(username)")
                 .font(.inter(.title3, .semibold))
                 .foregroundStyle(BindleColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("profile.name")
         } else {
             Button { showUsername = true } label: {
                 HStack(spacing: BindleSpacing.xxs) {
                     Text("Choose a username")
                         .font(.inter(.title3, .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
                     Image(systemName: "chevron.right")
                         .font(BindleIcon.chevron)
                         .accessibilityHidden(true)
