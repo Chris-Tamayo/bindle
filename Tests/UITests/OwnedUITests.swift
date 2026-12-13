@@ -53,6 +53,9 @@ final class OwnedUITests: XCTestCase {
             XCTAssertTrue(place.label.contains("Pocket 1"), place.label)
             XCTAssertTrue(place.label.contains("Owned"), place.label)
             if dark { snapshot(app, "owned-card-detail-dark") } else { snapshot(app, "owned-card-detail") }
+            // Clear of the sticky Add to page bar before tapping.
+            let bar = app.buttons["cardDetail.add"]
+            for _ in 0..<3 where place.frame.maxY > bar.frame.minY { app.swipeUp() }
             place.tap()
             XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5), "and opens that page")
             app.terminate()

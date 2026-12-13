@@ -70,6 +70,25 @@ struct EmptyStateView: View {
     var secondaryTitle: String?
     var secondaryAction: (() -> Void)?
 
+    /// `action` stays last, so a trailing closure is the main action.
+    init(
+        title: String,
+        message: String,
+        actionTitle: String? = nil,
+        actionKind: PillButtonStyle.Kind = .primary,
+        secondaryTitle: String? = nil,
+        secondaryAction: (() -> Void)? = nil,
+        action: (() -> Void)? = nil
+    ) {
+        self.title = title
+        self.message = message
+        self.actionTitle = actionTitle
+        self.actionKind = actionKind
+        self.secondaryTitle = secondaryTitle
+        self.secondaryAction = secondaryAction
+        self.action = action
+    }
+
     var body: some View {
         // Centered in the space under the header, on every screen.
         GeometryReader { proxy in
