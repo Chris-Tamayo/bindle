@@ -76,6 +76,11 @@ select public.track_events('cccccccc-0000-0000-0000-00000000000c', '[{"name":"ap
 insert into checks values ('future times clamped',
   (select occurred_at <= now() from public.analytics_events where install_id = 'cccccccc-0000-0000-0000-00000000000c'));
 
+-- Card scan events (free, on-device scanning) are kept.
+insert into checks values ('scan events kept',
+  public.track_events('dddddddd-0000-0000-0000-00000000000d',
+    '[{"name":"scan_started"},{"name":"scan_matched","properties":{"confident":"true"}},{"name":"scan_added","properties":{"to":"page"}}]') = 3);
+
 -- Account deletion removes the account's telemetry.
 delete from auth.users where id = '11111111-1111-1111-1111-111111111111';
 insert into checks values ('deletion removes events and crashes',

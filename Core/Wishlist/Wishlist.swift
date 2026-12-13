@@ -299,6 +299,8 @@ struct WishlistActions {
             }
         }
         BinderStore(context: context).persist()
+        // A pocket marked owned takes the same printing off the wishlist too.
+        if case .slot = entry.source { OwnedMoves(context: context).cardsBecameOwned([entry.card]) }
     }
 
     func add(_ card: CardRef) {

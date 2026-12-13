@@ -228,6 +228,10 @@ applied in code plus anything decided during implementation.
 - Stark black and white: the accent is now the ink color (black in light mode, off-white in dark). Headings are Inter Bold. Buttons, chips, badges, bars and panels have square corners; buttons have a 1pt ink outline (secondary) or solid ink (primary). Card art keeps its rounded card corners, since those are physical cards.
 - Sign-in: a centered bold "Create your account" title (or a task-specific one on publish/like prompts), a small gray terms line with underlined Terms of Service and Privacy Policy, then full-width outlined buttons with the icon on the left: Continue with Google, Continue with Apple, Continue with Email. Apple's is a custom Sign in with Apple button (Apple logo + "Continue with Apple", allowed by the HIG). No Facebook. Continue as guest stays in onboarding.
 
+## 2026-12-12: After-launch features now; scans free and unlimited
+
+- Owner, 2026-12-12: build every v1.1 ("after launch") feature now, one at a time. Scans are always free and unlimited, single-card and whole-page, because recognition runs on the device and costs nothing per scan. When a card becomes owned (scan or any other way) it leaves the Wishlist, with an Undo.
+
 ## 2026-12-12: Profile is your binders and pages; the rest is Settings
 
 - Owner: "the current profile should show the profile account, the persons binders / pages, and what is currently in the profile page should be in the profile settings or something".

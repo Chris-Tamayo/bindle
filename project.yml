@@ -36,6 +36,7 @@ targets:
         UIApplicationSupportsIndirectInputEvents: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: "Scan a card to find it in the catalog. Photos are read on your phone and never uploaded."
         BindleSupabaseURL: $(SUPABASE_URL)
         BindleSupabaseAnonKey: $(SUPABASE_ANON_KEY)
         BindleEnvironment: $(BINDLE_ENVIRONMENT)

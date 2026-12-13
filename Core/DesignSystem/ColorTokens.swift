@@ -33,6 +33,10 @@ enum BindleColor {
     static let error = Color(BindleHex.error)
     /// Saved and synced confirmations.
     static let success = Color(BindleHex.success)
+    /// The card frame drawn over the live camera, which is dark in either mode.
+    static let cameraGuide = Color(BindleHex.cameraGuide)
+    /// Behind the live camera, so the letterbox matches the feed.
+    static let cameraBackground = Color(BindleHex.cameraBackground)
 }
 
 /// The raw light/dark values behind `BindleColor`, so contrast can be unit tested.
@@ -60,6 +64,8 @@ enum BindleHex {
     static let actionBorder = HexPair(light: 0x111111, dark: 0xF5F5F2)
     static let error = HexPair(light: 0xC2261F, dark: 0xFF8A80)
     static let success = HexPair(light: 0x1E7A3C, dark: 0x6CCB8A)
+    static let cameraGuide = HexPair(light: 0xFFFFFF, dark: 0xFFFFFF)
+    static let cameraBackground = HexPair(light: 0x000000, dark: 0x000000)
 }
 
 /// An RGB color parsed from a 24-bit hex value such as `0xFAFAF8`.
