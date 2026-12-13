@@ -223,12 +223,9 @@ struct MissingCardRow: View {
                 .font(BindleFont.meta(.semibold))
                 .padding(.horizontal, 12)
                 .frame(minHeight: BindleMetrics.minTapTarget)
-                .foregroundStyle(BindleColor.onAccent)
-                .background(
-                    Rectangle().fill(BindleColor.accentFill)
-                        .overlay(Rectangle().strokeBorder(BindleColor.actionBorder, lineWidth: BindleMetrics.hairlineWidth))
-                        .frame(height: 32)
-                )
+                .foregroundStyle(BindleColor.background)
+                // Solid black, like Wishlist's Buy (owner, 2026-12-12).
+                .background(Rectangle().fill(BindleColor.ink).frame(height: 32))
                 .contentShape(Rectangle())
                 .buttonStyle(.plain)
                 .accessibilityLabel("Buy \(entry.card.name)")
