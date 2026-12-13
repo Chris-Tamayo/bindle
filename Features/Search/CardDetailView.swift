@@ -24,6 +24,10 @@ struct CardDetailView: View {
                 hero
                 VStack(alignment: .leading, spacing: BindleSpacing.md) {
                     titleBlock
+                    if onAdd == nil {
+                        // A whole set in order, from the card's set (owner, 2026-12-12).
+                        StartMasterSetButton(card: card, source: "card")
+                    }
                     priceRow
                     BuyButtons(card: card)
                     YourPagesWithCardSection(card: card)

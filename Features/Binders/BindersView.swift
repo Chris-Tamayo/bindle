@@ -134,21 +134,29 @@ struct BindersView: View {
                 }
                 .accessibilityIdentifier("binders.edit")
             }
-            HeaderIconButton("New master set", systemImage: "square.stack.3d.up") {
-                if access.canCreate { isCreatingCompleteSet = true } else { showPaywall = true }
+            // One "+" for both kinds of binder (owner, 2026-12-12).
+            Menu {
+                Button("Blank binder", systemImage: "plus.square") { startCreate() }
+                    .accessibilityIdentifier("binders.new.blank")
+                Button("Master set binder", systemImage: "square.stack.3d.up") { startMasterSet() }
+                    .accessibilityIdentifier("binders.new.masterSet")
+            } label: {
+                HeaderIcon(systemImage: "plus")
             }
-            .accessibilityIdentifier("binders.newMasterSet")
-            HeaderIconButton("New binder", systemImage: "plus") { startCreate() }
-                .accessibilityIdentifier("binders.new")
+            .accessibilityLabel("New binder")
+            .accessibilityIdentifier("binders.new")
         }
     }
 
     private var emptyState: some View {
         EmptyStateView(
             title: "Start your first binder",
-            message: "Plan a 4, 9 or 12-pocket page. No account needed.",
-            actionTitle: "New binder"
-        ) { startCreate() }
+            message: "Plan a 4, 9 or 12-pocket page, or start from a whole set in order. No account needed.",
+            actionTitle: "Blank binder",
+            action: { startCreate() },
+            secondaryTitle: "Master set binder",
+            secondaryAction: { startMasterSet() }
+        )
     }
 
     private var list: some View {
@@ -196,6 +204,10 @@ struct BindersView: View {
     private var moveAction: ((IndexSet, Int) -> Void)? {
         guard searchText.isEmpty else { return nil }
         return { source, destination in store.reorder(binders, from: source, to: destination) }
+    }
+
+    private func startMasterSet() {
+        if access.canCreate { isCreatingCompleteSet = true } else { showPaywall = true }
     }
 
     private func startCreate() {

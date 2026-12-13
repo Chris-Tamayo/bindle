@@ -19,7 +19,7 @@ final class AccessibilityAuditTests: XCTestCase {
         }
 
         app.tabBars.buttons["Binders"].tap()
-        app.buttons["binders.new"].tap()
+        app.tapNewBlankBinder()
         let field = app.alerts.textFields.firstMatch
         XCTAssertTrue(field.appears(timeout: 5))
         field.typeText("Audit")

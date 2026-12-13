@@ -32,8 +32,10 @@ final class OnboardingUITests: XCTestCase {
         build.tap()
 
         // Lands in Binders as a guest and can create a binder straight away.
-        let create = app.buttons["binders.new"]
+        let create = app.buttons["emptyState.action"]
         XCTAssertTrue(create.appears(timeout: 5))
+        XCTAssertEqual(create.label, "Blank binder")
+        XCTAssertTrue(app.buttons["emptyState.secondaryAction"].exists, "a master set binder is offered too")
         create.tap()
         let field = app.alerts.textFields.firstMatch
         XCTAssertTrue(field.appears(timeout: 5))

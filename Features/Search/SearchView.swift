@@ -37,6 +37,10 @@ struct SearchView: View {
                                 .padding(.trailing, BindleSpacing.xs)
                         }
                     }
+                    if let set = cardModel.selectedSet {
+                        StartMasterSetButton(cardSet: set, source: "search")
+                            .padding(.horizontal, BindleSpacing.pageMargin)
+                    }
                     cardResults(cardModel)
                 }
                 Spacer(minLength: 0)

@@ -66,6 +66,9 @@ struct EmptyStateView: View {
     /// Refresh and Clear filters are solid black (`.selected`).
     var actionKind: PillButtonStyle.Kind = .primary
     var action: (() -> Void)?
+    /// A second, outlined choice under the first (e.g. Master set binder).
+    var secondaryTitle: String?
+    var secondaryAction: (() -> Void)?
 
     var body: some View {
         // Centered in the space under the header, on every screen.
@@ -95,6 +98,11 @@ struct EmptyStateView: View {
                     .buttonStyle(PillButtonStyle(kind: actionKind))
                     .accessibilityIdentifier("emptyState.action")
                     .padding(.top, BindleSpacing.xs)
+            }
+            if let secondaryTitle, let secondaryAction {
+                Button(secondaryTitle, action: secondaryAction)
+                    .buttonStyle(PillButtonStyle(kind: .secondary))
+                    .accessibilityIdentifier("emptyState.secondaryAction")
             }
         }
         .multilineTextAlignment(.center)

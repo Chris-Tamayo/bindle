@@ -5,6 +5,8 @@ import SwiftUI
 struct CompleteSetSheet: View {
     /// Adds the set's pages to this binder instead of making a new one.
     var into: Binder?
+    /// Opens straight to this set (from Search's set filter or card detail).
+    var preselected: CardSetSummary?
     var onCreate: (Binder) -> Void
 
     @Environment(\.cardCatalog) private var catalog
@@ -21,6 +23,8 @@ struct CompleteSetSheet: View {
     @State private var cards: [CardRef]?
     @State private var errorText: String?
     @State private var showPaywall = false
+    /// Back from a preselected set shows the list, not the set again.
+    @State private var openedPreselected = false
 
     var body: some View {
         NavigationStack {
@@ -43,6 +47,12 @@ struct CompleteSetSheet: View {
                 }
             }
             .task(id: language) { await loadSets() }
+            .onAppear {
+                guard let preselected, !openedPreselected else { return }
+                openedPreselected = true
+                language = preselected.language
+                choose(preselected)
+            }
             .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         }
     }
