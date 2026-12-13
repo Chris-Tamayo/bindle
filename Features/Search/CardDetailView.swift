@@ -26,6 +26,7 @@ struct CardDetailView: View {
                     titleBlock
                     priceRow
                     BuyButtons(card: card)
+                    YourPagesWithCardSection(card: card)
                     PagesWithCardSection(card: card)
                 }
                 .padding(.horizontal, BindleSpacing.md)

@@ -37,6 +37,8 @@ struct ProfileView: View {
                     if binders.isEmpty { bindersEmpty } else { binderList }
                 case .pages:
                     AllPagesView { path.append($0) }
+                case .owned:
+                    OwnedCardsView()
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -49,6 +51,7 @@ struct ProfileView: View {
             }
             .navigationDestination(for: Binder.self) { BinderDetailView(binder: $0) }
             .navigationDestination(for: Page.self) { PageBuilderView(page: $0) }
+            .navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .sheet(isPresented: $showUsername) { UsernameView() }
