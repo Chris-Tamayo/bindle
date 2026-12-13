@@ -20,7 +20,9 @@ extension XCUIApplication {
     /// Binders' "+" is a menu of Blank binder and Master set binder; this
     /// picks Blank binder (the title alert, or the paywall when at the limit).
     func tapNewBlankBinder() {
-        buttons["binders.new"].tap()
+        let plus = buttons["binders.new"]
+        XCTAssertTrue(plus.appears(timeout: 5), "Binders shows its + menu")
+        plus.tap()
         // By identifier: the empty state has a "Blank binder" button too.
         let blank = buttons["binders.new.blank"]
         XCTAssertTrue(blank.appears(timeout: 5), "the + menu offers a blank binder")
