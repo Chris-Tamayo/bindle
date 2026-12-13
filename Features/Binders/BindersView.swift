@@ -2,12 +2,27 @@ import SwiftData
 import SwiftUI
 
 /// Binders tab segments (PRD v1.4 N): binders for the collector, a flat
-/// gallery of every page for the designer. No sixth tab.
+/// gallery of every page for the designer, and every card you own (like the
+/// Wishlist's all-cards list). No sixth tab.
 enum BindersSegment: String, CaseIterable, Identifiable {
-    case binders, pages
+    case binders, pages, owned
 
     var id: String { rawValue }
-    var title: String { self == .binders ? "Binders" : "Pages" }
+    var title: String {
+        switch self {
+        case .binders: "Binders"
+        case .pages: "Pages"
+        case .owned: "Owned"
+        }
+    }
+
+    var searchPrompt: String {
+        switch self {
+        case .binders: "Search binders by card"
+        case .pages: "Search your pages by card"
+        case .owned: "Search owned cards"
+        }
+    }
 }
 
 /// The Binders tab: a simple list of binders with progress. No shelf, cover
@@ -41,7 +56,7 @@ struct BindersView: View {
                 ScreenHeader("Binders") { headerActions }
                 BindleSearchField(
                     text: $searchText,
-                    prompt: segment == .binders ? "Search binders by card" : "Search your pages by card"
+                    prompt: segment.searchPrompt
                 )
                 .padding(.horizontal, BindleSpacing.pageMargin)
                 .padding(.top, BindleSpacing.xs)
@@ -53,6 +68,8 @@ struct BindersView: View {
                     if binders.isEmpty { emptyState } else { list }
                 case .pages:
                     AllPagesView(searchText: searchText) { path.append($0) }
+                case .owned:
+                    OwnedCardsView(searchText: searchText)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -61,6 +78,7 @@ struct BindersView: View {
             .rootScreen(title: "Binders")
             .navigationDestination(for: Binder.self) { BinderDetailView(binder: $0) }
             .navigationDestination(for: Page.self) { PageBuilderView(page: $0) }
+            .navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
             .onChange(of: segment) { _, _ in editMode = .inactive }
             .sheet(isPresented: $showPaywall) { PaywallView(reason: .binders) }
             .sheet(isPresented: $isCreatingCompleteSet) {
@@ -101,7 +119,9 @@ struct BindersView: View {
     /// The header's actions, on the title's row (owner: never above the title).
     @ViewBuilder
     private var headerActions: some View {
-        if segment == .pages {
+        if segment == .owned {
+            EmptyView()
+        } else if segment == .pages {
             HeaderIconButton("New blank page", systemImage: "doc.badge.plus") {
                 path.append(store.createDraftPage())
                 analytics.track(.pageCreated, ["draft": "true"])

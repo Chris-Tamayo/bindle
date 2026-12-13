@@ -238,6 +238,13 @@ applied in code plus anything decided during implementation.
 - The Profile tab shows the account (monogram, @username, binder and page counts) over Binders | Pages tabs, the same lists as the Binders tab. A gear opens Settings with what Profile used to hold: account and sync, sign out and delete, the plan, community, about, privacy and environment.
 - Signed out, the header says "Not signed in" with a Sign in button that opens the sign-in options in a sheet. It is your own profile, not a public one: no follows (decided earlier).
 
+## 2026-12-12: Binders › Owned, every card you own
+
+- Owner: "should binders have an all cards owned tab too, similar to wishlist having an all cards wishlist?" (yes).
+- The Binders tab is Binders | Pages | Owned (Profile too). Owned lists every owned pocket, one row per printing, with copies and where it lives ("Pulls · Page 1"), the collection's market value on top, the tab's shared search (name, set, number), sort (set, name, price, recently added) and EN/JP/set filters.
+- Pockets have no dates of their own, so "Recently added" uses when the card's page last changed.
+- Tapping a card opens card detail, which now has "In your binders": each of your pockets with this card, owned or wanted, opening its page.
+
 ## Open (owner)
 
 - Google OAuth client and email template + SMTP for sign-in (`Docs/launch/sign-in-setup.md`).
