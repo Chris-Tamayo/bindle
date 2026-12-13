@@ -4,7 +4,7 @@ import SwiftUI
 /// to Owned · Undo". Square, surface fill, 1pt field border; goes after a few
 /// seconds. VoiceOver reads it when it appears.
 struct UndoToastContent: Equatable, Identifiable {
-    let id = UUID()
+    var id = UUID()
     let message: String
     var canUndo = true
 }
@@ -44,7 +44,9 @@ private struct UndoToastModifier: ViewModifier {
                 .padding(.bottom, BindleSpacing.xs)
                 .task(id: toast.id) {
                     AccessibilityNotification.Announcement(toast.message).post()
-                    try? await Task.sleep(for: Self.duration)
+                    // A cancelled wait (the view under the toast was rebuilt, as when a
+                    // scan review goes back to the camera) is not a timeout: keep the toast.
+                    do { try await Task.sleep(for: Self.duration) } catch { return }
                     if self.toast?.id == toast.id { self.toast = nil }
                 }
             }

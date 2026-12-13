@@ -76,7 +76,9 @@ struct ScanReviewView: View {
         return layout {
             CardThumbnail(card: card)
                 .frame(width: 150)
-                .accessibilityHidden(true)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(card.name) card image")
+                .accessibilityAddTraits(.isImage)
             VStack(alignment: .leading, spacing: BindleSpacing.tight) {
                 EyebrowLabel(result.isConfident ? "Match" : "Best guess")
                 Text(card.name)
@@ -111,11 +113,14 @@ struct ScanReviewView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 48)
-                .accessibilityHidden(true)
             Text("Your photo")
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
         }
+        // The photo shows the card's printed text; one element says what it is.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Your photo of the card")
+        .accessibilityAddTraits(.isImage)
     }
 
     private var alternatives: some View {
@@ -136,15 +141,23 @@ struct ScanReviewView: View {
                 }
             }
             HStack(spacing: BindleSpacing.md) {
-                Button("Search for it", action: onSearch)
-                    .accessibilityIdentifier("scanReview.search")
-                Button("Scan again", action: onRetake)
-                    .accessibilityIdentifier("scanReview.retake")
+                textButton("Search for it", id: "scanReview.search", action: onSearch)
+                textButton("Scan again", id: "scanReview.retake", action: onRetake)
             }
-            .font(BindleFont.body(.medium))
-            .foregroundStyle(BindleColor.accent)
-            .frame(minHeight: BindleMetrics.minTapTarget)
         }
+    }
+
+    /// A text link with a full 44pt target.
+    private func textButton(_ title: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(BindleFont.body(.medium))
+                .foregroundStyle(BindleColor.accent)
+                .frame(minWidth: BindleMetrics.minTapTarget, minHeight: BindleMetrics.minTapTarget, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
     }
 
     // MARK: Actions

@@ -37,10 +37,11 @@ final class ScanUITests: XCTestCase {
         XCTAssertTrue(hint.label.hasPrefix("1 added"))
         app.buttons["scan.close"].tap()
 
-        // It's on the page as owned.
+        // It's on the page as owned: the Binders tab is still on Pulls' Page 1.
         app.tabBars.buttons["Binders"].tap()
-        let binder = app.buttons["binders.row.Pulls"]
-        XCTAssertTrue(binder.appears(timeout: 5))
+        let pocket = app.descendants(matching: .any)["slot.0"]
+        XCTAssertTrue(pocket.appears(timeout: 5))
+        XCTAssertEqual(pocket.label, "Pocket 1, Pikachu, Base Set #58, owned")
     }
 
     @MainActor
@@ -73,7 +74,7 @@ final class ScanUITests: XCTestCase {
         markOwned.tap()
 
         let toast = app.staticTexts["toast.message"]
-        XCTAssertTrue(toast.appears(timeout: 5))
+        XCTAssertTrue(toast.appears(timeout: 5), "the toast outlives the review screen going back to the camera")
         XCTAssertEqual(toast.label, "Moved Pikachu to Owned")
         XCTAssertTrue(app.buttons["toast.undo"].exists)
         snapshot(app, "scan-moved-toast")

@@ -20,43 +20,53 @@ struct OwnedMoveFeedback: Identifiable, Equatable {
 }
 
 /// Shows the Undo toast for an owned move, and asks before removing the same
-/// card in another printing from the wishlist.
+/// card in another printing from the wishlist. The caller's `feedback` is the
+/// only state: it stays set while the toast shows and clears when it goes, so
+/// the toast survives the screen under it changing (scan review -> camera).
 private struct OwnedMoveFeedbackModifier: ViewModifier {
     @Binding var feedback: OwnedMoveFeedback?
     @Environment(\.modelContext) private var context
-    @State private var toast: UndoToastContent?
-    @State private var shown: OwnedMoveFeedback?
-    @State private var askingLoose = false
 
     func body(content: Content) -> some View {
         content
-            .undoToast($toast) {
-                if let shown { OwnedMoves(context: context).undo(shown.move) }
-                shown = nil
-            }
-            .onChange(of: feedback) { _, new in
-                guard let new else { return }
-                shown = new
-                feedback = nil
-                toast = new.message.map { UndoToastContent(message: $0) }
-                askingLoose = !new.move.looseItemIDs.isEmpty
+            .undoToast(toast) {
+                if let feedback { OwnedMoves(context: context).undo(feedback.move) }
             }
             .confirmationDialog(
-                "Also take \(shown?.name ?? shown?.card.name ?? "this card") off your wishlist?",
-                isPresented: $askingLoose,
+                "Also take \(feedback?.name ?? feedback?.card.name ?? "this card") off your wishlist?",
+                isPresented: askingLoose,
                 titleVisibility: .visible
             ) {
                 Button("Remove from wishlist") {
-                    guard var current = shown else { return }
+                    guard var current = feedback else { return }
                     current.move.removed += OwnedMoves(context: context).removeItems(current.move.looseItemIDs)
                     current.move.looseItemIDs = []
-                    shown = current
-                    toast = current.message.map { UndoToastContent(message: $0) }
+                    feedback = current
                 }
-                Button("Keep it", role: .cancel) {}
+                Button("Keep it", role: .cancel) {
+                    feedback?.move.looseItemIDs = []
+                }
             } message: {
                 Text("Your wishlist has it in another printing.")
             }
+    }
+
+    /// The toast for the current feedback; dismissing it ends the feedback.
+    private var toast: Binding<UndoToastContent?> {
+        Binding {
+            guard let feedback, let message = feedback.message else { return nil }
+            return UndoToastContent(id: feedback.id, message: message)
+        } set: { newValue in
+            if newValue == nil { feedback = nil }
+        }
+    }
+
+    private var askingLoose: Binding<Bool> {
+        Binding {
+            !(feedback?.move.looseItemIDs.isEmpty ?? true)
+        } set: { shown in
+            if !shown, feedback?.message == nil { feedback = nil }
+        }
     }
 }
 

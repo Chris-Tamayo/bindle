@@ -131,7 +131,7 @@ struct ScanView: View {
             HStack(spacing: BindleSpacing.xs) {
                 choosePhotoButton(model)
                 // No camera (simulator, or permission off): Choose photo is the only action.
-                if case .unavailable = camera.status {} else {
+                if !cameraUnavailable {
                     Button {
                         camera.capture { photo in Task { await model.scan(photo) } }
                     } label: {
@@ -144,6 +144,7 @@ struct ScanView: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, BindleSpacing.pageMargin)
         .padding(.vertical, BindleSpacing.sm)
         .background(BindleColor.surface)
@@ -152,17 +153,26 @@ struct ScanView: View {
 
     @ViewBuilder
     private func choosePhotoButton(_ model: ScanModel) -> some View {
+        // With no camera, choosing a photo is the screen's one action.
+        let style = PillButtonStyle(kind: cameraUnavailable ? .primary : .secondary)
         if Self.usesFixturePhoto {
-            Button("Choose photo") { Task { await model.scan(ScanFixture.photo()) } }
-                .buttonStyle(PillButtonStyle(kind: .secondary))
-                .accessibilityIdentifier("scan.choosePhoto")
+            Button { Task { await model.scan(ScanFixture.photo()) } } label: {
+                Text("Choose photo").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(style)
+            .accessibilityIdentifier("scan.choosePhoto")
         } else {
             PhotosPicker(selection: $photoItem, matching: .images) {
-                Text("Choose photo")
+                Text("Choose photo").frame(maxWidth: .infinity)
             }
-            .buttonStyle(PillButtonStyle(kind: .secondary))
+            .buttonStyle(style)
             .accessibilityIdentifier("scan.choosePhoto")
         }
+    }
+
+    private var cameraUnavailable: Bool {
+        if case .unavailable = camera.status { return true }
+        return false
     }
 
     // MARK: Reading and no match
