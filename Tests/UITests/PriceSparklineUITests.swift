@@ -29,9 +29,9 @@ final class PriceSparklineUITests: XCTestCase {
             app.staticTexts["Details"].tap()
             let sparkline = app.descendants(matching: .any)["price.sparkline"].firstMatch
             XCTAssertTrue(sparkline.appears(timeout: 5))
-            // To the end of card detail, so the audit sees the same screen every run
-            // (a swipe that stops midway can leave a half-hidden line under the bar).
-            for _ in 0..<3 { app.swipeUp() }
+            // The price block just under the bar, the same every run: a swipe can stop
+            // with half a line of the row above showing under the bar.
+            scrollToTop(app.staticTexts["Market price"], in: app)
             XCTAssertTrue(sparkline.isHittable)
             XCTAssertEqual(sparkline.label, "Price history, TCGplayer · Holofoil")
             XCTAssertEqual(sparkline.value as? String, "Up 39% since Jul 2026, from $62 to $86")
@@ -41,6 +41,15 @@ final class PriceSparklineUITests: XCTestCase {
             snapshot(app, "card-detail-\(mode)")
             app.terminate()
         }
+    }
+
+    @MainActor
+    private func scrollToTop(_ element: XCUIElement, in app: XCUIApplication) {
+        let barBottom = app.navigationBars.firstMatch.frame.maxY
+        let distance = element.frame.minY - (barBottom + 12)
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -distance)),
+                    withVelocity: .slow, thenHoldForDuration: 0.5)
     }
 
     @MainActor
@@ -69,10 +78,6 @@ final class PriceSparklineUITests: XCTestCase {
         try app.performAccessibilityAudit(for: types) { issue in
             let element = issue.element
             let label = element?.label ?? ""
-            let diag = "\(screen) \(issue.compactDescription) type=\(element.map { String($0.elementType.rawValue) } ?? "none") label=\(label) frame=\(element?.frame ?? .zero)\n"
-            if let h = FileHandle(forWritingAtPath: "/private/tmp/claude-501/s/629532283237/scratchpad/spdiag.txt") {
-                h.seekToEndOfFile(); h.write(Data(diag.utf8)); h.closeFile()
-            }
             let isSystem = element?.elementType == .statusBar || element?.elementType == .searchField
                 || (!label.isEmpty && app.navigationBars.staticTexts[label].exists)
                 || (!label.isEmpty && label == label.uppercased() && label.rangeOfCharacter(from: .letters) != nil)
