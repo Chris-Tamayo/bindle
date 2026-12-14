@@ -42,6 +42,10 @@ final class ExportUITests: XCTestCase {
         snapshot(app, "export-page-share")
         image.tap()
         XCTAssertTrue(shareSheet(app).appears(timeout: 15), "the picture opens the system share sheet")
+        settle(shareSheet(app))
+        // The sheet names the file: an empty share sheet would still have its list.
+        let png = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'PNG'")).firstMatch
+        XCTAssertTrue(png.appears(timeout: 5), "the sheet shows the page picture")
         snapshot(app, "export-page-image")
         closeShareSheet(app)
         app.navigationBars.buttons["Close"].tap()
@@ -56,6 +60,9 @@ final class ExportUITests: XCTestCase {
         for _ in 0..<3 where !checklist.isHittable { app.swipeUp() }
         checklist.tap()
         XCTAssertTrue(shareSheet(app).appears(timeout: 15), "the checklist opens the system share sheet")
+        settle(shareSheet(app))
+        let csv = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Johto checklist'")).firstMatch
+        XCTAssertTrue(csv.appears(timeout: 5), "the sheet shows the checklist file")
         snapshot(app, "export-checklist")
     }
 
@@ -63,6 +70,14 @@ final class ExportUITests: XCTestCase {
     @MainActor
     private func shareSheet(_ app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: "ActivityListView").firstMatch
+    }
+
+    /// Waits for a sheet to finish sliding up, so the screenshot shows it.
+    @MainActor
+    private func settle(_ element: XCUIElement) {
+        let still = NSPredicate(format: "hittable == true")
+        _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: still, object: element)], timeout: 5)
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "animation")], timeout: 1)
     }
 
     @MainActor

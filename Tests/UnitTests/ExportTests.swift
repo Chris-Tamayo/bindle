@@ -52,6 +52,10 @@ final class ExportTests: XCTestCase {
             return try XCTUnwrap(PageImageExport.render(page))
         }
         let nine = try render(.pocket9)
+        let attachment = XCTAttachment(image: nine)
+        attachment.name = "export-page-png"
+        attachment.lifetime = .keepAlways
+        add(attachment)
         XCTAssertEqual(nine.size.width * nine.scale, 1170, "390 points at 3x")
         XCTAssertEqual(nine.scale, 3)
         XCTAssertGreaterThan(nine.size.height, nine.size.width, "a 9-pocket page is taller than wide")

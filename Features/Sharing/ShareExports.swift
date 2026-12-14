@@ -7,13 +7,7 @@ import UIKit
 struct ShareExports: View {
     let target: ShareTarget
 
-    @State private var imageFile: SharedFile?
     @State private var isRendering = false
-
-    struct SharedFile: Identifiable {
-        let url: URL
-        var id: URL { url }
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.row) {
@@ -42,11 +36,6 @@ struct ShareExports: View {
                 note("Every card as a spreadsheet: page, pocket, set, number, name and owned or wanted.")
             }
         }
-        .sheet(item: $imageFile) { file in
-            ActivityView(items: [file.url])
-                .presentationDetents([.medium, .large])
-                .ignoresSafeArea()
-        }
     }
 
     private func note(_ text: String) -> some View {
@@ -63,7 +52,7 @@ struct ShareExports: View {
         let images = await PageImageExport.loadImages(for: grid)
         let exported = ExportedPage(title: page.title, binderTitle: page.binder?.title,
                                     creator: page.sourceCreatorUsername, grid: grid, images: images)
-        if let url = try? PageImageExport.file(for: exported) { imageFile = SharedFile(url: url) }
+        if let url = try? PageImageExport.file(for: exported) { SystemShareSheet.present([url]) }
     }
 }
 
@@ -74,13 +63,19 @@ extension BinderChecklist {
 }
 
 /// The system share sheet for a file made on demand. `ShareLink` needs its
-/// item up front; this is shown once the picture is ready.
-struct ActivityView: UIViewControllerRepresentable {
-    let items: [Any]
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
+/// item up front, and a share sheet wrapped in a SwiftUI sheet shows up
+/// empty, so this presents it from the top view controller, as UIKit does.
+@MainActor
+enum SystemShareSheet {
+    static func present(_ items: [Any]) {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard var top = scenes.flatMap(\.windows).first(where: \.isKeyWindow)?.rootViewController else { return }
+        while let presented = top.presentedViewController { top = presented }
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        // iPad shows it as a popover from the middle of the screen.
+        controller.popoverPresentationController?.sourceView = top.view
+        controller.popoverPresentationController?.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY,
+                                                                      width: 0, height: 0)
+        top.present(controller, animated: true)
     }
-
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
