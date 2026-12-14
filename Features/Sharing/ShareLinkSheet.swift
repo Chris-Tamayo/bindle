@@ -201,17 +201,28 @@ struct ShareLinkSheet: View {
     }
 }
 
-/// The header's share button, which opens `ShareLinkSheet`.
+/// The header's share button, which opens `ShareLinkSheet` for its target.
 struct ShareToolbarItem: ToolbarContent {
     let title: String
     let identifier: String
-    let action: () -> Void
+    let target: ShareTarget
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
-            HeaderIconButton(title, systemImage: "square.and.arrow.up", action: action)
+            ShareHeaderButton(title: title, target: target)
                 .accessibilityIdentifier(identifier)
         }
         .plainToolbarItem()
+    }
+}
+
+private struct ShareHeaderButton: View {
+    let title: String
+    let target: ShareTarget
+    @State private var isSharing = false
+
+    var body: some View {
+        HeaderIconButton(title, systemImage: "square.and.arrow.up") { isSharing = true }
+            .sheet(isPresented: $isSharing) { ShareLinkSheet(target: target) }
     }
 }
