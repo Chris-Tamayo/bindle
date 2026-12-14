@@ -34,15 +34,18 @@ struct MultiCardPicker: View {
     @State private var addedNote: String?
     @State private var detailCard: CardRef?
     @State private var scanning = false
+    /// Suggestions step aside while typing (see `tracksKeyboard`).
+    @State private var isKeyboardUp = false
 
     private var current: PickerSource { source ?? initialSource }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                BindleSearchField(text: $text, prompt: prompt)
+                BindleSearchField(text: $text, prompt: current.searchPrompt)
                     .padding(.horizontal, BindleSpacing.pageMargin)
                     .padding(.top, BindleSpacing.xs)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 UnderlineTabs(
                     options: PickerSource.allCases,
                     selection: Binding(get: { current }, set: { source = $0 }),
@@ -51,6 +54,10 @@ struct MultiCardPicker: View {
                 )
                 .padding(.horizontal, BindleSpacing.pageMargin)
                 .padding(.top, BindleSpacing.xxs)
+                // Same cap as the bottom bar: at accessibility sizes on a small
+                // phone the field, tabs and filters took the whole sheet above the
+                // keyboard, leaving no row of results to tap.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 content
                     .frame(maxHeight: .infinity)
             }
@@ -87,19 +94,12 @@ struct MultiCardPicker: View {
             if searchModel == nil { searchModel = CardSearchModel(catalog: catalog) }
             if allModel == nil { allModel = CardSearchModel(catalog: catalog) }
         }
+        .tracksKeyboard($isKeyboardUp)
         .onChange(of: text) { _, newValue in
             if current == .search { searchModel?.query = newValue }
         }
         .onChange(of: current) { _, newValue in
             if newValue == .search { searchModel?.query = text }
-        }
-    }
-
-    private var prompt: String {
-        switch current {
-        case .search, .all: "Card name, set or number"
-        case .owned: "Search your owned cards"
-        case .wishlist: "Search your wishlist"
         }
     }
 
@@ -126,6 +126,7 @@ struct MultiCardPicker: View {
     private func catalogResults(_ model: CardSearchModel) -> some View {
         VStack(spacing: 0) {
             CardFilterBar(model: model)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             CardSearchResults(
                 model: model,
                 layout: CardSearchLayout.three.effective(accessibilitySize: typeSize.isAccessibilitySize)
@@ -185,10 +186,12 @@ struct MultiCardPicker: View {
 
     private var bottomArea: some View {
         VStack(spacing: 0) {
-            RecommendedStrip(
-                selected: selection.picks.map(\.card), onPage: pageCards,
-                number: { selection.number(of: $0) }, toggle: { toggle($0, from: .search) }
-            )
+            if !isKeyboardUp {
+                RecommendedStrip(
+                    selected: selection.picks.map(\.card), onPage: pageCards,
+                    number: { selection.number(of: $0) }, toggle: { toggle($0, from: .search) }
+                )
+            }
             bottomBar
         }
     }
@@ -262,6 +265,8 @@ struct MultiCardPicker: View {
     private func toggle(_ card: CardRef, from source: PickerSource? = nil) {
         selection.toggle(card, state: (source ?? current).defaultState(for: card, ownedIDs: ownedIDs))
         addedNote = nil
+        // A pick ends the typing: the keyboard goes, and suggestions for the pick show.
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
     private func add() {
@@ -343,5 +348,35 @@ enum PickerLibrary {
     static func unique(_ cards: [CardRef]) -> [CardRef] {
         var seen = Set<String>()
         return cards.filter { seen.insert($0.id).inserted }
+    }
+}
+
+/// Whether the keyboard is on screen. The picker hides its suggestion strip
+/// then: on a small phone, with the keyboard up, the strip and the bottom bar
+/// left no room for search results, and a tap meant for a result hit what
+/// covered it (Done, on iOS 17). Seen on CI's smaller, older iPhone.
+private struct KeyboardTracking: ViewModifier {
+    @Binding var isUp: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in isUp = true }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in isUp = false }
+    }
+}
+
+extension View {
+    fileprivate func tracksKeyboard(_ isUp: Binding<Bool>) -> some View {
+        modifier(KeyboardTracking(isUp: isUp))
+    }
+}
+
+extension PickerSource {
+    fileprivate var searchPrompt: String {
+        switch self {
+        case .search, .all: "Card name, set or number"
+        case .owned: "Search your owned cards"
+        case .wishlist: "Search your wishlist"
+        }
     }
 }
