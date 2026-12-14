@@ -116,6 +116,10 @@ jobs:
         if: always()
         run: |
           [ -f "$RUNNER_TEMP/test.log" ] || exit 0
+          # Each assertion failure as an annotation, readable without the log.
+          grep -E ': error: -\[' "$RUNNER_TEMP/test.log" | sort -u | head -10 | while read -r line; do
+            echo "::error title=Test failure::${line##*/}"
+          done
           grep -oE "Test Case '-\[[A-Za-z.]+ [A-Za-z0-9_]+\]' failed" "$RUNNER_TEMP/test.log" | sort -u | while read -r line; do
             name=$(echo "$line" | sed -E "s/Test Case '-\[(.*)\]' failed/\1/")
             if grep -q "Test Case '-\[$name\]' passed" "$RUNNER_TEMP/test.log"; then

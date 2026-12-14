@@ -252,6 +252,22 @@ applied in code plus anything decided during implementation.
 - "Start master set binder" also appears under Search's set filter once a set is picked, and on card detail under the card's set line; both open the master set sheet on that set. The binder is the user's own, editable like any other.
 - Free limits and the paywall apply from every entry point.
 
+## Share links (owner, 2026-12-12)
+
+No friends or follows for now: they bring requests, blocking, moderation and privacy settings, and pull the app toward social. Sharing gives most of the value.
+
+| Decision | Choice | Why |
+|---|---|---|
+| What can be shared | A binder or one page, from the Share button in each one's header | The two things collectors want to show. |
+| Who can see a link | Anyone holding it, signed in or not, on the web (`mybinder.tamago.studio/s/?t=…`) or in the app | A link is the owner choosing to show it. |
+| Private (unpublished) pages | Can be shared by link. Sharing never publishes: a linked page stays out of Discover, search and profiles | Pages are private by default; a link to a friend shouldn't require going public. |
+| Binder links | Show every live page in the binder; pages moderation held or removed never show | One link for "here's my binder". |
+| What a link shows | Titles, cards, owned/wanted, completion, the owner's username. Not the card bank | Same as publishing, plus owned/wanted so friends see what's still needed (Addendum K4). |
+| Turning a link off | Stop sharing revokes it; sharing again makes a new token, so old links stay dead | Owner control without accounts or lists. |
+| Saving a copy | In the app: a binder link saves a new binder, a page link saves into a binder you pick. Someone else's cards start wanted and credit "Inspired by @owner"; your own link copies as-is | Same rule as saving a public page. |
+| Opening the app | Universal links for `mybinder.tamago.studio/s/*` (AASA in `website/.well-known/`), and `mybinder://s?t=…` for the viewer's Open button | A page can't hand its own domain to the app. |
+| Server | `share_links` table with RLS and no policies; `create_share_link`, `stop_sharing` (owner) and `shared_item` (anyone) functions; 16-character base62 tokens; 20 new links a day | Unguessable links, nothing enumerable. Tested in `99_share_links_test.sql`. |
+
 ## Open (owner)
 
 - Google OAuth client and email template + SMTP for sign-in (`Docs/launch/sign-in-setup.md`).
