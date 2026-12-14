@@ -24,8 +24,13 @@ struct CardDetailView: View {
                 hero
                 VStack(alignment: .leading, spacing: BindleSpacing.md) {
                     titleBlock
+                    if onAdd == nil {
+                        // A whole set in order, from the card's set (owner, 2026-12-12).
+                        StartMasterSetButton(card: card, source: "card")
+                    }
                     priceRow
                     BuyButtons(card: card)
+                    YourPagesWithCardSection(card: card)
                     PagesWithCardSection(card: card)
                 }
                 .padding(.horizontal, BindleSpacing.md)
@@ -207,9 +212,11 @@ struct CardDetailView: View {
 }
 
 /// "Add to page" from search: pick an editable binder's page; the card goes
-/// into its first empty pocket as wanted.
+/// into its first empty pocket as wanted (or owned, from a scan).
 struct AddCardToPageSheet: View {
     let card: CardRef
+    /// Wanted from search; owned from a scan of a card in hand.
+    var state: SlotState = .wanted
     var onAdded: (String) -> Void
 
     @Environment(\.modelContext) private var context
@@ -282,7 +289,7 @@ struct AddCardToPageSheet: View {
     private func add(to page: Page) {
         var grid = page.grid
         guard let index = grid.slots.firstIndex(where: \.isEmpty) else { return }
-        grid.setCard(card, at: index)
+        grid.setCard(card, at: index, state: state)
         page.grid = grid
         BinderStore(context: context).persist()
         onAdded(page.title)

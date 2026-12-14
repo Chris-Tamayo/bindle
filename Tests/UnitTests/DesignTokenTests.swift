@@ -44,6 +44,14 @@ final class DesignTokenTests: XCTestCase {
         }
     }
 
+    /// The scan screen's card frame and its message sit on the black camera area.
+    func testCameraGuideReadsOnTheCameraBackground() {
+        let guide = BindleHex.cameraGuide
+        let back = BindleHex.cameraBackground
+        XCTAssertGreaterThanOrEqual(RGB(hex: guide.light).contrast(with: RGB(hex: back.light)), 4.5)
+        XCTAssertGreaterThanOrEqual(RGB(hex: guide.dark).contrast(with: RGB(hex: back.dark)), 4.5)
+    }
+
     func testMinimumTapTarget() {
         XCTAssertGreaterThanOrEqual(BindleMetrics.minTapTarget, 44)
     }

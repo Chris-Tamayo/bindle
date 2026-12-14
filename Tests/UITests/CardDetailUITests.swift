@@ -16,7 +16,7 @@ final class CardDetailUITests: XCTestCase {
 
         // A binder with an empty page to add into.
         app.tabBars.buttons["Binders"].tap()
-        app.buttons["binders.new"].tap()
+        app.tapNewBlankBinder()
         let field = app.alerts.textFields.firstMatch
         XCTAssertTrue(field.appears(timeout: 5))
         field.typeText("Beasts")

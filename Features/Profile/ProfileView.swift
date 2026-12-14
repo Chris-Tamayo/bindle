@@ -1,215 +1,203 @@
 import SwiftData
 import SwiftUI
 
-/// Profile tab: account, sync, and legal. Signing in is optional; it unlocks
-/// sync now and publishing, likes and saves in later phases.
+/// Profile tab (owner, 2026-12-12): who you are, then your binders and pages.
+/// Account, sync, plan, community and legal live in Settings behind the gear.
+/// This is your own profile, not a public one: there are no follows.
 struct ProfileView: View {
     @Environment(AuthService.self) private var auth
-    @Environment(SyncEngine.self) private var sync
-    @Environment(\.appConfiguration) private var configuration
-    @Environment(\.modelContext) private var context
-    @Environment(\.analytics) private var analytics
-    @Query private var binders: [Binder]
+    @Environment(ProStore.self) private var pro
+    @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder)
+    private var binders: [Binder]
+    @Query private var pages: [Page]
 
+    @State private var path = NavigationPath()
+    @State private var segment: BindersSegment = .binders
     @State private var showUsername = false
-    @State private var confirmDelete = false
-    @State private var confirmSignOut = false
-    @State private var errorText: String?
+    @State private var showSignIn = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var access: BinderAccess { BinderAccess(binders: binders, isPro: pro.isPro) }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             VStack(spacing: 0) {
-                ScreenHeader("Profile")
-                List {
-                    if let session = auth.session {
-                        signedIn(session)
-                    } else {
-                        signedOut
-                    }
-                    ProSection()
-                    Section {
-                        if auth.session != nil {
-                            NavigationLink("Notifications") { NotificationsView() }
-                                .accessibilityIdentifier("profile.notifications")
-                        }
-                        NavigationLink("This month's top creators") { LeaderboardView() }
-                            .accessibilityIdentifier("profile.leaderboard")
-                        if auth.session != nil {
-                            NavigationLink("Blocked collectors") { BlockedUsersView() }
-                                .accessibilityIdentifier("profile.blocked")
-                        }
-                        if auth.profile?.isAdmin == true {
-                            NavigationLink("Moderation queue") { ModerationQueueView() }
-                        }
-                    } header: {
-                        ListSectionLabel("Community")
-                    }
-                    .bindleRow()
-                    LegalSection()
-                    UsageDataSection()
-                    Section {
-                        LabeledContent("Environment", value: configuration.environment.rawValue)
-                    } header: {
-                        ListSectionLabel("App")
-                    }
-                    .bindleRow()
-                    Text(Self.disclaimer)
-                        .font(BindleFont.meta)
-                        .foregroundStyle(BindleColor.secondaryInk)
-                        .bindleRow(vertical: BindleSpacing.md)
-                        .listRowSeparator(.hidden)
+                ScreenHeader("Profile") {
+                    HeaderIconButton("Settings", systemImage: "gearshape") { path.append(ProfileRoute.settings) }
+                        .accessibilityIdentifier("profile.settings")
                 }
-                .font(BindleFont.body)
-                .bindleList()
+                accountHeader
+                    .padding(.horizontal, BindleSpacing.pageMargin)
+                    .padding(.top, BindleSpacing.sm)
+                UnderlineTabs(options: BindersSegment.allCases, selection: $segment, title: \.title, identifier: "profile.segment")
+                    .padding(.horizontal, BindleSpacing.pageMargin)
+                    .padding(.top, BindleSpacing.md)
+                switch segment {
+                case .binders:
+                    if binders.isEmpty { bindersEmpty } else { binderList }
+                case .pages:
+                    AllPagesView { path.append($0) }
+                case .owned:
+                    OwnedCardsView()
+                }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
             .background(BindleColor.background)
             .rootScreen(title: "Profile")
+            .navigationDestination(for: ProfileRoute.self) { route in
+                switch route {
+                case .settings: SettingsView()
+                }
+            }
+            .navigationDestination(for: Binder.self) { BinderDetailView(binder: $0) }
+            .navigationDestination(for: Page.self) { PageBuilderView(page: $0) }
+            .navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .sheet(isPresented: $showUsername) { UsernameView() }
+            .sheet(isPresented: $showSignIn) { SignInSheet() }
             .task(id: auth.session?.userID) {
                 guard auth.session != nil else { return }
                 try? await auth.loadProfile()
             }
-            .confirmationDialog("Delete your account?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete account", role: .destructive) { deleteAccount() }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("Your account, username and everything synced to it are deleted from our servers. Binders on this iPhone stay here.")
-            }
-            .confirmationDialog("Sign out?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-                Button("Sign out") { Task { await auth.signOut() } }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("Your binders stay on this iPhone.")
-            }
         }
     }
 
-    /// One header per screen: the sign-in block sits under a small "Account"
-    /// label like every other Profile section, not under a second big title.
-    private var signedOut: some View {
-        // The label sits in the row, not as a section header, so it doesn't
-        // pin to the top on its own once the sign-in block scrolls away.
-        VStack(alignment: .leading, spacing: BindleSpacing.sm) {
-            EyebrowLabel("Account")
-            SignInOptionsView(
-                subtitle: "Sign in to back up your binders and use them on all your devices. You don't need an account to build pages."
-            )
-        }
-        .padding(.vertical, BindleSpacing.xs)
-        .bindleRow()
-        .listRowSeparator(.hidden)
-    }
-
-    /// Who you are: a square monogram, your username, and a way to change it.
+    /// A square monogram, your name, and what you've made. At accessibility
+    /// text sizes the Sign in button drops under the name so nothing clips.
     private var accountHeader: some View {
-        Button {
-            showUsername = true
-        } label: {
+        VStack(alignment: .leading, spacing: BindleSpacing.sm) {
             HStack(spacing: BindleSpacing.sm) {
-                Text(String((auth.profile?.username ?? "?").prefix(1)).uppercased())
-                    .font(.inter(.title2, .medium))
-                    .foregroundStyle(BindleColor.background)
-                    .frame(width: 56, height: 56)
-                    .background(Rectangle().fill(BindleColor.ink))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(auth.profile?.username.map { "@\($0)" } ?? "Choose a username")
-                        .font(.inter(.title3, .semibold))
-                        .foregroundStyle(BindleColor.ink)
-                    Text("Signed in")
+                monogram
+                VStack(alignment: .leading, spacing: BindleSpacing.tight) {
+                    name
+                    Text(countsText)
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("profile.counts")
                 }
+                .layoutPriority(1)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(BindleIcon.chevron)
-                    .foregroundStyle(BindleColor.secondaryInk)
-                    .accessibilityHidden(true)
+                if auth.session == nil, !typeSize.isAccessibilitySize { signInButton }
             }
-            .contentShape(Rectangle())
+            if auth.session == nil, typeSize.isAccessibilitySize { signInButton }
         }
-        .buttonStyle(.plain)
-        .accessibilityHint("Change your username")
-        .accessibilityIdentifier("profile.account")
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var signInButton: some View {
+        Button("Sign in") { showSignIn = true }
+            .buttonStyle(PillButtonStyle(kind: .secondary, compact: true))
+            .fixedSize()
+            .accessibilityIdentifier("profile.signIn")
+    }
+
+    private var monogram: some View {
+        Group {
+            if auth.session != nil, let username = auth.profile?.username, let first = username.first {
+                Text(String(first).uppercased())
+                    .font(.inter(.title2, .medium))
+            } else {
+                Image(systemName: "person")
+                    .font(BindleIcon.large)
+            }
+        }
+        .foregroundStyle(BindleColor.background)
+        .frame(width: 56, height: 56)
+        .background(Rectangle().fill(BindleColor.ink))
+        .accessibilityHidden(true)
     }
 
     @ViewBuilder
-    private func signedIn(_ session: AuthSession) -> some View {
-        accountHeader
-            .bindleRow(vertical: BindleSpacing.sm)
-
-        Section {
-            switch sync.uploadConsent(for: session.userID) {
-            case .some(true):
-                LabeledContent("Sync", value: syncStatusText)
-                Button("Sync now") { Task { await syncNow(session) } }
-            case .some(false), .none:
-                VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-                    Text(binders.isEmpty
-                         ? "Turn on sync to back up the binders you make."
-                         : "Upload the \(binders.count) binder\(binders.count == 1 ? "" : "s") on this iPhone to your account?")
-                        .font(BindleFont.body)
-                    Text("Nothing in your account is overwritten. You can keep building offline either way.")
-                        .font(BindleFont.meta)
-                        .foregroundStyle(BindleColor.secondaryInk)
+    private var name: some View {
+        if auth.session == nil {
+            Text("Not signed in")
+                .font(.inter(.title3, .semibold))
+                .foregroundStyle(BindleColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("profile.name")
+        } else if let username = auth.profile?.username {
+            Text("@\(username)")
+                .font(.inter(.title3, .semibold))
+                .foregroundStyle(BindleColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("profile.name")
+        } else {
+            Button { showUsername = true } label: {
+                HStack(spacing: BindleSpacing.xxs) {
+                    Text("Choose a username")
+                        .font(.inter(.title3, .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: "chevron.right")
+                        .font(BindleIcon.chevron)
+                        .accessibilityHidden(true)
                 }
-                Button(binders.isEmpty ? "Turn on sync" : "Upload and turn on sync") {
-                    sync.setUploadConsent(true, for: session.userID)
-                    Task { await syncNow(session) }
+                .foregroundStyle(BindleColor.ink)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("profile.name")
+        }
+    }
+
+    private var countsText: String {
+        let binderText = "\(binders.count) binder\(binders.count == 1 ? "" : "s")"
+        let pageText = "\(pages.count) page\(pages.count == 1 ? "" : "s")"
+        return "\(binderText) · \(pageText)"
+    }
+
+    private var bindersEmpty: some View {
+        EmptyStateView(
+            title: "No binders yet",
+            message: "Binders you make in the Binders tab show up here."
+        )
+    }
+
+    private var binderList: some View {
+        List {
+            ForEach(binders) { binder in
+                NavigationLink(value: binder) {
+                    BinderRow(binder: binder, isReadOnly: access.isReadOnly(binder))
                 }
-                .accessibilityIdentifier("profile.enableSync")
-            }
-        } header: {
-            ListSectionLabel("Sync")
-        }
-        .bindleRow()
-
-        Section {
-            Button("Sign out") { confirmSignOut = true }
-            Button("Delete account", role: .destructive) { confirmDelete = true }
-            if let errorText {
-                Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.error)
-            }
-        } header: {
-            ListSectionLabel("Account")
-        }
-        .bindleRow()
-    }
-
-    private var syncStatusText: String {
-        switch sync.status {
-        case .idle: "On"
-        case .syncing: "Syncing…"
-        case .synced(let date): "Synced \(date.formatted(.relative(presentation: .named)))"
-        case .failed(let message): message
-        }
-    }
-
-    private func syncNow(_ session: AuthSession) async {
-        guard let http = configuration.supabaseHTTP else { return }
-        let remote = SupabaseSyncRemote(http: http) { [auth] in try await auth.validAccessToken() }
-        await sync.sync(user: session.userID, remote: remote, context: context)
-    }
-
-    private func deleteAccount() {
-        Task {
-            do {
-                try await auth.deleteAccount()
-                await analytics.resetInstallID()
-                errorText = nil
-            } catch SupabaseError.offline {
-                errorText = "You're offline. Connect and try again."
-            } catch {
-                errorText = "Couldn't delete your account right now. Try again, or contact support."
+                .bindleRow()
+                .accessibilityIdentifier("profile.binder.\(binder.title)")
             }
         }
+        .bindleList()
     }
+}
 
-    /// Required unofficial-app notice (PRD: Intellectual property).
-    static let disclaimer = """
-        \(AppBrand.name) is an unofficial fan app. It is not affiliated with, endorsed by, or sponsored by \
-        Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.
-        """
+/// Pushed screens from the Profile tab that aren't models.
+enum ProfileRoute: Hashable {
+    case settings
+}
+
+/// Sign in from the Profile header without leaving the tab. Closes itself
+/// once a session arrives.
+private struct SignInSheet: View {
+    @Environment(AuthService.self) private var auth
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                SignInOptionsView(
+                    subtitle: "Back up your binders, use them on all your devices, and share pages on Discover. "
+                        + "You don't need an account to build pages."
+                )
+                .padding(BindleSpacing.pageMargin)
+            }
+            .background(BindleColor.background)
+            .navigationTitle("Sign in")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+        .onChange(of: auth.session?.userID) { _, userID in
+            if userID != nil { dismiss() }
+        }
+    }
 }

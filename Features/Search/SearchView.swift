@@ -7,6 +7,7 @@ struct SearchView: View {
     @Environment(\.cardCatalog) private var catalog
     @State private var text = ""
     @State private var cardModel: CardSearchModel?
+    @State private var scanning = false
     /// Three across by default (redesign mock). The key is new in v2 so a list
     /// choice saved by an earlier build, or left by a UI test run, doesn't stick.
     @AppStorage(CardSearchLayout.storageKey) private var cardLayout: CardSearchLayout = .three
@@ -18,7 +19,11 @@ struct SearchView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 // Every tab gets the same left-aligned header (owner, 2026-12-11).
-                ScreenHeader("Search")
+                ScreenHeader("Search") {
+                    // Free and unlimited, recognised on the phone (owner, 2026-12-12).
+                    HeaderIconButton("Scan a card", systemImage: "camera.viewfinder") { scanning = true }
+                        .accessibilityIdentifier("search.scan")
+                }
                 BindleSearchField(text: $text, prompt: "Card, set or number")
                     .padding(.horizontal, BindleSpacing.pageMargin)
                     .padding(.top, BindleSpacing.xs)
@@ -32,6 +37,10 @@ struct SearchView: View {
                                 .padding(.trailing, BindleSpacing.xs)
                         }
                     }
+                    if let set = cardModel.selectedSet {
+                        StartMasterSetButton(cardSet: set, source: "search")
+                            .padding(.horizontal, BindleSpacing.pageMargin)
+                    }
                     cardResults(cardModel)
                 }
                 Spacer(minLength: 0)
@@ -44,6 +53,7 @@ struct SearchView: View {
             .navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
+            .fullScreenCover(isPresented: $scanning) { ScanView(mode: .collect) }
         }
         .onAppear {
             if cardModel == nil { cardModel = CardSearchModel(catalog: catalog) }

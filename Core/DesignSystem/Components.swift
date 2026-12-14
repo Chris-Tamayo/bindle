@@ -66,6 +66,28 @@ struct EmptyStateView: View {
     /// Refresh and Clear filters are solid black (`.selected`).
     var actionKind: PillButtonStyle.Kind = .primary
     var action: (() -> Void)?
+    /// A second, outlined choice under the first (e.g. Master set binder).
+    var secondaryTitle: String?
+    var secondaryAction: (() -> Void)?
+
+    /// `action` stays last, so a trailing closure is the main action.
+    init(
+        title: String,
+        message: String,
+        actionTitle: String? = nil,
+        actionKind: PillButtonStyle.Kind = .primary,
+        secondaryTitle: String? = nil,
+        secondaryAction: (() -> Void)? = nil,
+        action: (() -> Void)? = nil
+    ) {
+        self.title = title
+        self.message = message
+        self.actionTitle = actionTitle
+        self.actionKind = actionKind
+        self.secondaryTitle = secondaryTitle
+        self.secondaryAction = secondaryAction
+        self.action = action
+    }
 
     var body: some View {
         // Centered in the space under the header, on every screen.
@@ -95,6 +117,11 @@ struct EmptyStateView: View {
                     .buttonStyle(PillButtonStyle(kind: actionKind))
                     .accessibilityIdentifier("emptyState.action")
                     .padding(.top, BindleSpacing.xs)
+            }
+            if let secondaryTitle, let secondaryAction {
+                Button(secondaryTitle, action: secondaryAction)
+                    .buttonStyle(PillButtonStyle(kind: .secondary))
+                    .accessibilityIdentifier("emptyState.secondaryAction")
             }
         }
         .multilineTextAlignment(.center)

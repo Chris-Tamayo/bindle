@@ -18,8 +18,10 @@ final class AccessibilityAuditTests: XCTestCase {
             try audit(app, screen: tab)
         }
 
-        app.tabBars.buttons["Binders"].tap()
-        app.buttons["binders.new"].tap()
+        // Wait for Binders to settle: the "+" is a menu now, and tapping it
+        // mid-transition fails XCTest's scroll-to-visible.
+        try open("Binders", in: app)
+        app.tapNewBlankBinder()
         let field = app.alerts.textFields.firstMatch
         XCTAssertTrue(field.appears(timeout: 5))
         field.typeText("Audit")

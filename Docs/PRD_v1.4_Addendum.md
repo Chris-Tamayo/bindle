@@ -23,7 +23,7 @@ Changes in this addendum:
 - B. Master-set tiers — **clarify in Phase 6**, already in scope, no new phase.
 - C. Full binder view (two-page spread) — **move to v1.1**.
 - D. Export page as image — **move to v1.1**.
-- E. Whole-page scan — **defer to v1.1, Pro-only, with a review screen**.
+- E. Whole-page scan — **v1.1, free, with a review screen** (was Pro-only; owner decision 2026-12-12).
 - F. Custom art / Michi spanning — **defer to v1.1, Pro-only**.
 - G. Pricing context — **no change to Pro price**. Table below is for context only.
 - H. Explicit do-not-build list — **do not build in MVP or v1.1**.
@@ -86,18 +86,18 @@ v1.3 already has master-set generation and progress (Q19: main set only, variant
 - PDF export is later, after image export works. Do not build true-size printable proxy cards (v1.3 non-goal).
 - This is also a marketing surface: a shared page image should be legible on Reddit/TikTok without opening the app.
 
-## E. Whole-page scan — DEFER to v1.1, Pro-only
+## E. Whole-page scan — v1.1, free (owner decision 2026-12-12; was Pro-only)
 
 **Evidence:** Users love it when it works. 3Ring: "Scanning a whole binder page at once is HUGE. Also being able to export pages as images is such a cool feature. I love it!" / "Cant get that on other apps". Binder Builder: "photograph a whole binder page to add up to nine cards at once." 9Pocket Pro: "scan an entire 9- or 12-pocket binder page and collect every card on it at once."
 
 **Why defer:** This is the hardest feature in this addendum — camera ML, glare on sleeves, misreads (FastScan's own test had 6 wrong-card cases on 163 photos, mostly misread digits). It does not help the core loop (discover → save → copy). People scan *their own* binder; they discover *other people's* pages.
 
-**Requirements (v1.1, Pro-only, do not build in the thin slice):**
+**Requirements (v1.1, free):**
 - Point the camera at a 9- or 12-pocket page, recognise all cards at once.
 - Always show a review screen before adding: list recognised cards, let the user fix mix-ups, then confirm. Never auto-add without asking.
 - Handle empty pockets (ignore them), duplicates (do not add a second copy unless the user opts in), and low-confidence matches (ask, do not guess).
-- Pro-only, like 9Pocket / Dex do for their scanners. Free users add cards by search / multi-select (Section A).
-- Do not build this until the thin slice passes its acceptance test and the 90-day save gate is being measured.
+- Free for everyone (owner decision 2026-12-12), unlike 9Pocket / Dex. Recognition runs on the device.
+- Owner approved building it now (2026-12-12), along with the rest of v1.1.
 
 ## F. Custom art / Michi spanning — DEFER to v1.1, Pro-only
 
@@ -219,11 +219,11 @@ Ranking of signals, strongest first:
 
 ### ADD to v1.1
 
-**K1. Single-card scan — v1.1, free with a daily limit, unlimited in Pro.**
+**K1. Single-card scan — free and unlimited for everyone (owner decision 2026-12-12; was: 5/day free, unlimited in Pro).**
 - Point the camera at one card, identify it in seconds, show card + set + price, then offer Add to Owned / Wishlist / a page.
 - This is the fast way to fill the Owned library that Section I's picker draws from. Scanning a stack of pulls one by one is the use case; whole-page scan (Section E) is for an already-filled physical page.
-- Free: 5 scans/day (Takara's exact limit, proven). Pro: unlimited. Always show a review screen before adding — never auto-add a misread card.
-- Whole-page scan stays Pro-only (Section E). Do not make single-card scan Pro-only — the free limit is the paywall, and a hard paywall on the first scan kills onboarding.
+- Free and unlimited for everyone. Recognition runs on the device (Vision text recognition + image feature prints), so a scan costs nothing. Always show a review screen before adding — never auto-add a misread card.
+- Whole-page scan (Section E) is also free (owner decision 2026-12-12: scans are always free unless a scan has a real cost).
 
 **K2. Auto-arrange a page — v1.1.**
 - One tap: arrange the page by set order, by type, by rarity, or by value. Binder Builders users praise this ("auto-arrange a page into a color rainbow in one click", search by real dominant art colour).
@@ -459,7 +459,7 @@ v1.3 MVP, with master-set tiers clarified in Section B, **plus** the binder-leve
 - Price-history sparkline if affordable (v1.3).
 - **NEW: Full binder view, two-page spread + page strip (Section C).**
 - **NEW: Export page as image (Section D).**
-- **NEW: Whole-page scan, Pro-only, with review screen (Section E).**
+- **NEW: Whole-page scan, free, with review screen (Section E).**
 - **NEW: Custom art / Michi spanning, Pro-only (Section F).**
 - **NEW: Custom master sets, Pro-only (Section B).**
 - **NEW: "Complete this page" recommendations, rule-based first (Section J).**
@@ -481,7 +481,7 @@ v1.3 v2 candidates still apply. Do not pull v2 features into v1.1.
 - **F (v1.1):** Art can span a row / column / full page, cards sit on top in chosen pockets, master-set pages are unaffected.
 - **I:** From a blank 9-pocket page, select 5 owned + 4 searched cards in one picker session, tap Add, see all 9 filled in under 60 seconds, owned full colour, searched desaturated as Wanted. Switching Search → Owned → Wishlist does not lose the selection.
 - **J (v1.1):** Adding Eevee, Vaporeon, and Jolteon surfaces the other Eeveelutions as top suggestions, with "Same family" labels, and tapping 3 adds them as Wanted.
-- **K1 (v1.1):** Point the camera at a single card, it is identified, review screen shows the match, user confirms Add to Owned. Free users hit a 5/day limit, Pro is unlimited.
+- **K1 (v1.1):** Point the camera at a single card, it is identified, review screen shows the match, user confirms Add to Owned. Free and unlimited for everyone.
 - **K2 (v1.1):** One tap arranges a page by set order / type / rarity / value, with no foil/gradient UI change.
 - **L:** A new user can open, tap Continue as guest, build a 9-pocket page, close and reopen, and see it intact — with no sign-in or paywall seen. First sign-in prompt is only after tapping Publish / Like / Save.
 - **M (MVP):** From a binder, see total progress, all pages, all master sets, and all missing cards with prices + Buy Now, without leaving the binder. Tapping a missing card jumps to its page/slot; marking owned updates all progress immediately.

@@ -2,12 +2,27 @@ import SwiftData
 import SwiftUI
 
 /// Binders tab segments (PRD v1.4 N): binders for the collector, a flat
-/// gallery of every page for the designer. No sixth tab.
+/// gallery of every page for the designer, and every card you own (like the
+/// Wishlist's all-cards list). No sixth tab.
 enum BindersSegment: String, CaseIterable, Identifiable {
-    case binders, pages
+    case binders, pages, owned
 
     var id: String { rawValue }
-    var title: String { self == .binders ? "Binders" : "Pages" }
+    var title: String {
+        switch self {
+        case .binders: "Binders"
+        case .pages: "Pages"
+        case .owned: "Owned"
+        }
+    }
+
+    var searchPrompt: String {
+        switch self {
+        case .binders: "Search binders by card"
+        case .pages: "Search your pages by card"
+        case .owned: "Search owned cards"
+        }
+    }
 }
 
 /// The Binders tab: a simple list of binders with progress. No shelf, cover
@@ -41,7 +56,7 @@ struct BindersView: View {
                 ScreenHeader("Binders") { headerActions }
                 BindleSearchField(
                     text: $searchText,
-                    prompt: segment == .binders ? "Search binders by card" : "Search your pages by card"
+                    prompt: segment.searchPrompt
                 )
                 .padding(.horizontal, BindleSpacing.pageMargin)
                 .padding(.top, BindleSpacing.xs)
@@ -53,6 +68,8 @@ struct BindersView: View {
                     if binders.isEmpty { emptyState } else { list }
                 case .pages:
                     AllPagesView(searchText: searchText) { path.append($0) }
+                case .owned:
+                    OwnedCardsView(searchText: searchText)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -61,6 +78,7 @@ struct BindersView: View {
             .rootScreen(title: "Binders")
             .navigationDestination(for: Binder.self) { BinderDetailView(binder: $0) }
             .navigationDestination(for: Page.self) { PageBuilderView(page: $0) }
+            .navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
             .onChange(of: segment) { _, _ in editMode = .inactive }
             .sheet(isPresented: $showPaywall) { PaywallView(reason: .binders) }
             .sheet(isPresented: $isCreatingCompleteSet) {
@@ -101,7 +119,9 @@ struct BindersView: View {
     /// The header's actions, on the title's row (owner: never above the title).
     @ViewBuilder
     private var headerActions: some View {
-        if segment == .pages {
+        if segment == .owned {
+            EmptyView()
+        } else if segment == .pages {
             HeaderIconButton("New blank page", systemImage: "doc.badge.plus") {
                 path.append(store.createDraftPage())
                 analytics.track(.pageCreated, ["draft": "true"])
@@ -114,21 +134,29 @@ struct BindersView: View {
                 }
                 .accessibilityIdentifier("binders.edit")
             }
-            HeaderIconButton("New master set", systemImage: "square.stack.3d.up") {
-                if access.canCreate { isCreatingCompleteSet = true } else { showPaywall = true }
+            // One "+" for both kinds of binder (owner, 2026-12-12).
+            Menu {
+                Button("Blank binder", systemImage: "plus.square") { startCreate() }
+                    .accessibilityIdentifier("binders.new.blank")
+                Button("Master set binder", systemImage: "square.stack.3d.up") { startMasterSet() }
+                    .accessibilityIdentifier("binders.new.masterSet")
+            } label: {
+                HeaderIcon(systemImage: "plus")
             }
-            .accessibilityIdentifier("binders.newMasterSet")
-            HeaderIconButton("New binder", systemImage: "plus") { startCreate() }
-                .accessibilityIdentifier("binders.new")
+            .accessibilityLabel("New binder")
+            .accessibilityIdentifier("binders.new")
         }
     }
 
     private var emptyState: some View {
         EmptyStateView(
             title: "Start your first binder",
-            message: "Plan a 4, 9 or 12-pocket page. No account needed.",
-            actionTitle: "New binder"
-        ) { startCreate() }
+            message: "Plan a 4, 9 or 12-pocket page, or start from a whole set in order. No account needed.",
+            actionTitle: "Blank binder",
+            secondaryTitle: "Master set binder",
+            secondaryAction: { startMasterSet() },
+            action: { startCreate() }
+        )
     }
 
     private var list: some View {
@@ -178,6 +206,10 @@ struct BindersView: View {
         return { source, destination in store.reorder(binders, from: source, to: destination) }
     }
 
+    private func startMasterSet() {
+        if access.canCreate { isCreatingCompleteSet = true } else { showPaywall = true }
+    }
+
     private func startCreate() {
         guard access.canCreate else {
             showPaywall = true
@@ -197,7 +229,7 @@ struct BindersView: View {
     }
 }
 
-private struct BinderRow: View {
+struct BinderRow: View {
     let binder: Binder
     var isReadOnly = false
     /// Matching cards while searching, e.g. "Charizard, Charizard ex".

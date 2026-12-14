@@ -228,6 +228,30 @@ applied in code plus anything decided during implementation.
 - Stark black and white: the accent is now the ink color (black in light mode, off-white in dark). Headings are Inter Bold. Buttons, chips, badges, bars and panels have square corners; buttons have a 1pt ink outline (secondary) or solid ink (primary). Card art keeps its rounded card corners, since those are physical cards.
 - Sign-in: a centered bold "Create your account" title (or a task-specific one on publish/like prompts), a small gray terms line with underlined Terms of Service and Privacy Policy, then full-width outlined buttons with the icon on the left: Continue with Google, Continue with Apple, Continue with Email. Apple's is a custom Sign in with Apple button (Apple logo + "Continue with Apple", allowed by the HIG). No Facebook. Continue as guest stays in onboarding.
 
+## 2026-12-12: After-launch features now; scans free and unlimited
+
+- Owner, 2026-12-12: build every v1.1 ("after launch") feature now, one at a time. Scans are always free and unlimited, single-card and whole-page, because recognition runs on the device and costs nothing per scan. When a card becomes owned (scan or any other way) it leaves the Wishlist, with an Undo.
+
+## 2026-12-12: Profile is your binders and pages; the rest is Settings
+
+- Owner: "the current profile should show the profile account, the persons binders / pages, and what is currently in the profile page should be in the profile settings or something".
+- The Profile tab shows the account (monogram, @username, binder and page counts) over Binders | Pages tabs, the same lists as the Binders tab. A gear opens Settings with what Profile used to hold: account and sync, sign out and delete, the plan, community, about, privacy and environment.
+- Signed out, the header says "Not signed in" with a Sign in button that opens the sign-in options in a sheet. It is your own profile, not a public one: no follows (decided earlier).
+
+## 2026-12-12: Binders › Owned, every card you own
+
+- Owner: "should binders have an all cards owned tab too, similar to wishlist having an all cards wishlist?" (yes).
+- The Binders tab is Binders | Pages | Owned (Profile too). Owned lists every owned pocket, one row per printing, with copies and where it lives ("Pulls · Page 1"), the collection's market value on top, the tab's shared search (name, set, number), sort (set, name, price, recently added) and EN/JP/set filters.
+- Pockets have no dates of their own, so "Recently added" uses when the card's page last changed.
+- Tapping a card opens card detail, which now has "In your binders": each of your pockets with this card, owned or wanted, opening its page.
+
+## 2026-12-12: Where a master set binder starts
+
+- Owner: "how should people wanting to do master set addd their binder? we want like a preset binder that will go into their own account so they can move cards around if they want but where should this go?"
+- Binders' "+" is a menu: Blank binder or Master set binder (the separate stack button is gone). The empty Binders screen offers both.
+- "Start master set binder" also appears under Search's set filter once a set is picked, and on card detail under the card's set line; both open the master set sheet on that set. The binder is the user's own, editable like any other.
+- Free limits and the paywall apply from every entry point.
+
 ## Share links (owner, 2026-12-12)
 
 No friends or follows for now: they bring requests, blocking, moderation and privacy settings, and pull the app toward social. Sharing gives most of the value.

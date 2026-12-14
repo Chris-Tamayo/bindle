@@ -22,7 +22,7 @@ final class PaywallUITests: XCTestCase {
         }
         XCTAssertTrue(app.staticTexts["3 of 3 free binders used"].appears(timeout: 5))
 
-        app.buttons["binders.new"].tap()
+        app.tapNewBlankBinder()
         let subscribe = app.buttons["paywall.subscribe"]
         XCTAssertTrue(subscribe.appears(timeout: 5), "the 4th binder opens the paywall")
         XCTAssertTrue(app.staticTexts["$4.99/month"].exists)
@@ -30,7 +30,7 @@ final class PaywallUITests: XCTestCase {
         app.buttons["paywall.close"].tap()
         XCTAssertFalse(subscribe.appears(timeout: 2))
 
-        app.buttons["binders.new"].tap()
+        app.tapNewBlankBinder()
         XCTAssertTrue(subscribe.appears(timeout: 5))
         subscribe.tap()
         XCTAssertFalse(app.staticTexts["3 of 3 free binders used"].appears(timeout: 3), "Pro hides the free-tier meter")
@@ -72,6 +72,10 @@ final class PaywallUITests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
         app.tabBars.buttons["Profile"].tap()
+        // Community rules live in Settings, behind the Profile gear.
+        let settings = app.buttons["profile.settings"]
+        XCTAssertTrue(settings.appears(timeout: 5))
+        settings.tap()
         let rules = app.buttons["profile.rules"]
         if !rules.appears(timeout: 3) { app.swipeUp() }
         XCTAssertTrue(rules.appears(timeout: 5))
@@ -80,7 +84,7 @@ final class PaywallUITests: XCTestCase {
     }
 
     private func createBinder(_ title: String, in app: XCUIApplication) {
-        app.buttons["binders.new"].tap()
+        app.tapNewBlankBinder()
         let field = app.alerts.textFields.firstMatch
         XCTAssertTrue(field.appears(timeout: 5))
         field.typeText(title)

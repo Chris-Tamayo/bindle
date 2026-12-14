@@ -15,7 +15,7 @@ phase at a time.
 ## Status
 
 **Phase 8 — beta hardening.** First-party analytics and MetricKit crash
-reports (opt out in Profile), an accessibility audit in the UI tests, feed
+reports (opt out in Profile › Settings), an accessibility audit in the UI tests, feed
 image prefetching, and the TestFlight / App Store kit in
 `Docs/launch/app-store.md`.
 

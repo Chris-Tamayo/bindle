@@ -5,6 +5,10 @@ struct CardPickerSheet: View {
     /// Cards already on the page, marked so duplicates are a choice, not an accident.
     var cardsOnPage: Set<String> = []
     var title = "Add card"
+    /// Prefilled search, e.g. the name a scan read.
+    var initialQuery = ""
+    /// The camera button; off when the picker is itself opened from a scan.
+    var allowsScan = true
     let onPick: (CardRef) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -15,6 +19,7 @@ struct CardPickerSheet: View {
     /// Card whose details are shown. A Button, not a NavigationLink, opens it:
     /// in a List row a NavigationLink adds a chevron and takes half the row.
     @State private var detailCard: CardRef?
+    @State private var scanning = false
 
     var body: some View {
         NavigationStack {
@@ -32,6 +37,19 @@ struct CardPickerSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                if allowsScan {
+                    ToolbarItem(placement: .primaryAction) {
+                        HeaderIconButton("Scan a card", systemImage: "camera.viewfinder") { scanning = true }
+                            .accessibilityIdentifier("picker.scan")
+                    }
+                    .plainToolbarItem()
+                }
+            }
+            .fullScreenCover(isPresented: $scanning) {
+                ScanView(mode: .pick { card in
+                    onPick(card)
+                    dismiss()
+                })
             }
             .navigationDestination(item: $detailCard) { card in
                 CardDetailView(card: card) {
@@ -45,7 +63,11 @@ struct CardPickerSheet: View {
         .presentationBackground(BindleColor.background)
         .presentationDragIndicator(.visible)
         .onAppear {
-            if model == nil { model = CardSearchModel(catalog: catalog) }
+            if model == nil {
+                let model = CardSearchModel(catalog: catalog)
+                model.query = initialQuery
+                self.model = model
+            }
         }
     }
 

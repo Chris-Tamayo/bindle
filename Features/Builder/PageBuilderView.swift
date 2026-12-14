@@ -50,6 +50,7 @@ private struct PageEditor: View {
     @State private var showPaywall = false
     @State private var draftTitle = ""
     @State private var buyCard: CardRef?
+    @State private var ownedFeedback: OwnedMoveFeedback?
 
     /// Multi-select add into empty pockets, or replacing one card.
     enum PickerTarget: Identifiable {
@@ -152,6 +153,7 @@ private struct PageEditor: View {
         .sheet(isPresented: $isSharing) { ShareLinkSheet(target: .page(page)) }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         .sheet(item: $buyCard) { BuySheet(card: $0) }
+        .ownedMoveFeedback($ownedFeedback)
         .task(id: grid.cards.map(\.id)) { await prices.load(grid.cards) }
         .alert("Rename page", isPresented: $isRenaming) {
             TextField("Title", text: $draftTitle)
@@ -248,6 +250,9 @@ extension PageEditor {
             Button("Mark owned") {
                 update { $0.markOwned(at: index) }
                 analytics.track(.slotMarkedOwned, ["from": page.sourcePageID == nil ? "builder" : "saved_copy"])
+                if let card = slot.card {
+                    ownedFeedback = OwnedMoveFeedback(card: card, move: OwnedMoves(context: context).cardsBecameOwned([card]))
+                }
             }
             if let card = slot.card {
                 Button("Buy this card") { buyCard = card }
@@ -353,6 +358,7 @@ extension PageEditor {
     private func add(_ picks: [CardSelection.Pick], startingAt start: Int, newPageForRest: Bool) {
         var leftover: [CardSelection.Pick] = []
         update { leftover = $0.fill(with: picks, startingAt: start) }
+        ownedFeedback = OwnedMoves(context: context).feedback(forOwned: picks.filter { $0.state == .owned }.map(\.card))
         guard newPageForRest, !leftover.isEmpty, let binder = page.binder else { return }
         let store = BinderStore(context: context)
         let access = BinderAccess(binders: allBinders, isPro: pro.isPro)
