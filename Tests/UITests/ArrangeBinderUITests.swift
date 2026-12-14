@@ -61,6 +61,34 @@ final class ArrangeBinderUITests: XCTestCase {
         XCTAssertTrue(first.label.contains("Snorlax"), first.label)
     }
 
+    /// The binder header holds back, design view, share, arrange and add page.
+    /// At the largest text size they must all still be there, tappable and apart.
+    @MainActor
+    func testBinderHeaderFitsItsButtonsAtTheLargestTextSize() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        makeBinderWithFourCards(app)
+
+        let ids = ["binder.designView", "binder.share", "binder.arrange", "binder.addPage"]
+        let buttons = ids.map { app.buttons[$0] }
+        for (id, button) in zip(ids, buttons) {
+            XCTAssertTrue(button.appears(timeout: 5), id)
+            XCTAssertTrue(button.isHittable, "\(id) can be tapped")
+        }
+        let frames = buttons.map(\.frame).sorted { $0.minX < $1.minX }
+        for (left, right) in zip(frames, frames.dropFirst()) {
+            XCTAssertLessThanOrEqual(left.maxX, right.minX + 0.5, "header buttons don't overlap")
+        }
+        let back = app.navigationBars.buttons.element(boundBy: 0).frame
+        XCTAssertLessThanOrEqual(back.maxX, frames[0].minX, "back stays clear of the buttons")
+        XCTAssertLessThanOrEqual(frames.last?.maxX ?? 0, app.windows.firstMatch.frame.maxX, "nothing runs off the screen")
+        snapshot(app, "arrange-header-xxxl")
+        buttons[2].tap()
+        XCTAssertTrue(app.buttons["arrange.apply"].appears(timeout: 5), "Arrange opens at this size")
+        snapshot(app, "arrange-sheet-xxxl")
+    }
+
     /// A new binder whose first page holds Snorlax, Vaporeon, Eevee and
     /// Flareon in that order; ends on the binder screen.
     @MainActor

@@ -14,6 +14,7 @@ struct ArrangeBinderSheet: View {
     @AppStorage("binder.arrangeOrder") private var lastOrder: String = ""
     @State private var order: BinderArrangement.Order = .set
     @State private var didSetDefault = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let pages = binder.orderedPages
@@ -23,8 +24,7 @@ struct ArrangeBinderSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: BindleSpacing.md) {
-                    OptionBoxes(options: BinderArrangement.Order.allCases, selection: $order, title: \.title,
-                                identifier: "arrange.order")
+                    orderPicker
                     Text(order.explanation)
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
@@ -45,9 +45,12 @@ struct ArrangeBinderSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                Button(moved == 0 ? "Already in this order" : "Arrange \(moved) \(moved == 1 ? "card" : "cards")") {
+                Button {
                     guard let after else { return }
                     apply(after, pages: pages)
+                } label: {
+                    Text(moved == 0 ? "Already in this order" : "Arrange \(moved) \(moved == 1 ? "card" : "cards")")
+                        .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(PillButtonStyle())
                 .disabled(after == nil || moved == 0)
@@ -62,6 +65,28 @@ struct ArrangeBinderSheet: View {
             order = BinderArrangement.defaultOrder(
                 isMasterSet: binder.completeSetID != nil, lastUsed: BinderArrangement.Order(rawValue: lastOrder)
             )
+        }
+    }
+
+    /// Four boxes in a row; at accessibility text sizes one per line, so no
+    /// name is cut to "Na…".
+    @ViewBuilder
+    private var orderPicker: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: BindleSpacing.xs) {
+                ForEach(BinderArrangement.Order.allCases) { option in
+                    let isSelected = option == order
+                    Button { order = option } label: {
+                        Text(option.title).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(PillButtonStyle(kind: isSelected ? .selected : .secondary))
+                    .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+                    .accessibilityIdentifier("arrange.order.\(option.title)")
+                }
+            }
+        } else {
+            OptionBoxes(options: BinderArrangement.Order.allCases, selection: $order, title: \.title,
+                        identifier: "arrange.order")
         }
     }
 
