@@ -49,6 +49,8 @@ final class PageScanModel {
         case camera
         /// Reading pocket `done` of `total`.
         case reading(done: Int, total: Int)
+        /// Looking up pocket `done` of `total` in the catalog.
+        case matching(done: Int, total: Int)
         case review
     }
 
@@ -77,21 +79,43 @@ final class PageScanModel {
         phase = .reading(done: 0, total: layout.capacity)
         let images = await PageSplitter.split(photo, layout: layout)
         phase = .reading(done: 0, total: images.count)
-        // Pockets are read side by side; progress counts them as they finish.
+        let readings = await Self.read(images, readers: Self.readerCount()) { done in
+            phase = .reading(done: done, total: images.count)
+        }
+        await match(readings)
+    }
+
+    /// Text recognition is the heaviest step: a few pockets at a time, at
+    /// utility priority, so the screen (and VoiceOver) stay responsive on a
+    /// phone with few cores. One reader per spare core, at most two.
+    nonisolated static func readerCount(cores: Int = ProcessInfo.processInfo.activeProcessorCount) -> Int {
+        max(1, min(2, cores - 1))
+    }
+
+    /// Reads every pocket off the main actor, `readers` at a time, and reports
+    /// each finished pocket. Readings come back in pocket order.
+    nonisolated static func read(
+        _ images: [PocketImage], readers: Int,
+        recognize: @escaping @Sendable (UIImage) -> [OCRLine] = { CardRecognizer.recognizeText($0) },
+        progress: @MainActor (Int) -> Void
+    ) async -> [PocketReading] {
         var readings: [PocketReading] = []
         await withTaskGroup(of: PocketReading.self) { group in
-            for image in images {
-                group.addTask(priority: .userInitiated) {
-                    let lines = CardRecognizer.recognizeText(image.image)
-                    return PocketReading(index: image.index, photo: image.image, reading: ScanTextParser.parse(lines))
+            var pending = images[...]
+            func startNext() {
+                guard let image = pending.popFirst() else { return }
+                group.addTask(priority: .utility) {
+                    PocketReading(index: image.index, photo: image.image, reading: ScanTextParser.parse(recognize(image.image)))
                 }
             }
+            for _ in 0..<readers { startNext() }
             for await reading in group {
                 readings.append(reading)
-                phase = .reading(done: readings.count, total: images.count)
+                await progress(readings.count)
+                startNext()
             }
         }
-        await match(readings.sorted { $0.index < $1.index })
+        return readings.sorted { $0.index < $1.index }
     }
 
     /// Lookups for each pocket's reading. Separate from `scan` so tests can
@@ -99,7 +123,8 @@ final class PageScanModel {
     func match(_ readings: [PocketReading]) async {
         let owned = ownedKeys()
         var results: [PocketScan] = []
-        for item in readings {
+        for (done, item) in readings.enumerated() {
+            phase = .matching(done: done, total: readings.count)
             var pocket = PocketScan(index: item.index, photo: item.photo, reading: item.reading, status: .empty)
             if !item.reading.isEmpty {
                 do {

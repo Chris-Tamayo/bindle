@@ -85,7 +85,10 @@ struct PageScanView: View {
         case .camera:
             cameraScreen(model)
         case .reading(let done, let total):
-            reading(done: done, total: total)
+            reading(done: done, total: total * 2,
+                    message: done == 0 ? "Finding the pockets…" : "Read \(done) of \(total) pockets…")
+        case .matching(let done, let total):
+            reading(done: total + done, total: total * 2, message: "Matching pocket \(min(done + 1, total)) of \(total)…")
         case .review:
             PageScanReviewView(model: model, onRetake: { model.retake() }, onSave: { choosingPage = true })
         }
@@ -113,9 +116,13 @@ struct PageScanView: View {
                         .accessibilityIdentifier("pageScan.cameraUnavailable")
                 }
             }
+            // The camera takes what the controls leave: on a small phone the
+            // guide shrinks rather than pushing the buttons off the screen.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
             .task { await camera.start() }
             bottomBar(model)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -149,6 +156,7 @@ struct PageScanView: View {
             Text("Fit the whole page in the frame, flat and away from glare.")
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("pageScan.hint")
             HStack(spacing: BindleSpacing.xs) {
                 choosePhotoButton(model)
@@ -194,11 +202,11 @@ struct PageScanView: View {
         return false
     }
 
-    private func reading(done: Int, total: Int) -> some View {
+    private func reading(done: Int, total: Int, message: String) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.sm) {
             ProgressView(value: Double(done), total: Double(max(total, 1)))
                 .tint(BindleColor.ink)
-            Text(done == 0 ? "Finding the pockets…" : "Read \(done) of \(total) pockets…")
+            Text(message)
                 .font(BindleFont.body)
                 .foregroundStyle(BindleColor.ink)
             Spacer(minLength: 0)

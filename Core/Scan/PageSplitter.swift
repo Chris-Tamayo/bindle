@@ -54,7 +54,7 @@ struct PocketImage: Sendable {
 /// pocket, and fall back to the even grid for pockets without one.
 enum PageSplitter {
     static func split(_ photo: UIImage, layout: PageLayout) async -> [PocketImage] {
-        await Task.detached(priority: .userInitiated) {
+        await Task.detached(priority: .utility) {
             let page = straightenedPage(CardRecognizer.normalized(photo), layout: layout)
             guard let cgImage = page.cgImage else { return [] }
             let size = CGSize(width: cgImage.width, height: cgImage.height)
