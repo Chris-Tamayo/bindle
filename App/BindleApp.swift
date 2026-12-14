@@ -27,6 +27,7 @@ struct BindleApp: App {
             // XCUITest waits for every transition to finish before each step.
             UIView.setAnimationsEnabled(false)
             CollectingPreferences.reset()
+            UserDefaults.standard.removeObject(forKey: CelebrationMemory.key)
             UserDefaults.standard.removeObject(forKey: CardSearchLayout.storageKey)
         }
         cardCatalog = AppConfiguration.current.makeCardCatalog(isUITesting: uiTesting)

@@ -82,6 +82,7 @@ struct RootView: View {
                 analytics.track(.onboardingCompleted, ["start": tab.rawValue])
             }
         }
+        .celebratesCompletions()
         .sheet(item: $sharedLink) { SharedItemView(token: $0.token) }
         .onOpenURL(perform: open)
         .task { if let url = Self.uiTestURL { open(url) } }
