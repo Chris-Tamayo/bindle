@@ -176,7 +176,6 @@ struct BindersView: View {
         )
     }
 
-
     private func startMasterSet() {
         if access.canCreate { isCreatingCompleteSet = true } else { showPaywall = true }
     }
@@ -309,6 +308,9 @@ extension BindersView {
 
 #Preview {
     BindersView()
-        .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self, OwnedCopies.self, BinderFolder.self], inMemory: true)
+        .modelContainer(
+            for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self, OwnedCopies.self, BinderFolder.self],
+            inMemory: true
+        )
         .environment(ProStore(backend: FakePurchaseBackend()))
 }

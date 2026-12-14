@@ -45,7 +45,16 @@ final class BinderFolderUITests: XCTestCase {
             try audit(app, screen: "Binders with a folder (\(mode))")
             snapshot(app, "folder-open-\(mode)")
 
-            // Close it: Jungle hides; search still finds it, folder and all.
+            try closeSearchAndDelete(folder, jungle: jungle, app, mode: mode)
+            app.terminate()
+        }
+    }
+
+    /// Close the folder: Jungle hides; search still finds it, folder and all.
+    /// Then delete the folder: Jungle stays.
+    @MainActor
+    private func closeSearchAndDelete(_ folder: XCUIElement, jungle: XCUIElement, _ app: XCUIApplication, mode: String) throws {
+        do {
             folder.tap()
             XCTAssertEqual(folder.value as? String, "Closed")
             XCTAssertFalse(jungle.waitForExistence(timeout: 1))
@@ -61,7 +70,6 @@ final class BinderFolderUITests: XCTestCase {
             folder.tap()
             XCTAssertTrue(jungle.appears(timeout: 5))
 
-            // Delete the folder: Jungle stays.
             folder.press(forDuration: 1.0)
             app.buttons["Delete folder"].tap()
             let confirm = app.buttons["Delete folder"].firstMatch
@@ -69,7 +77,6 @@ final class BinderFolderUITests: XCTestCase {
             confirm.tap()
             XCTAssertFalse(folder.waitForExistence(timeout: 2))
             XCTAssertTrue(jungle.exists, "the binder stays")
-            app.terminate()
         }
     }
 
