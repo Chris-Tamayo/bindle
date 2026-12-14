@@ -102,12 +102,14 @@ struct PageScanView: View {
                 }
                 pageGuide(model.layout)
                 if case .unavailable(let message) = camera.status {
-                    Text(message)
+                    // The camera's message talks about a card; this screen is for a page.
+                    Text(message.replacingOccurrences(of: "of the card", with: "of the page"))
                         .font(BindleFont.body)
                         .foregroundStyle(BindleColor.cameraGuide)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: 260, alignment: .leading)
                         .padding(BindleSpacing.sm)
                         .background(BindleColor.cameraBackground)
-                        .frame(maxWidth: 260, alignment: .leading)
                         .accessibilityIdentifier("pageScan.cameraUnavailable")
                 }
             }

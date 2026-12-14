@@ -80,7 +80,8 @@ struct PageScanReviewView: View {
             Text(caption(pocket))
                 .font(.inter(.caption, .semibold))
                 .foregroundStyle(pocket.needsReview ? BindleColor.ink : BindleColor.secondaryInk)
-                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
