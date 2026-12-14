@@ -49,12 +49,20 @@ struct ShareExports: View {
     private func shareImage(of page: Page) async {
         isRendering = true
         defer { isRendering = false }
+        await PageImageExport.share(page)
+    }
+}
+
+extension PageImageExport {
+    /// Draws the page and opens the share sheet with the picture.
+    @MainActor
+    static func share(_ page: Page) async {
         let grid = page.grid
-        let images = await PageImageExport.loadImages(for: grid)
+        let images = await loadImages(for: grid)
         let exported = ExportedPage(title: page.title, binderTitle: page.binder?.title,
                                     creator: page.sourceCreatorUsername, grid: grid,
                                     background: page.binder?.pageBackground ?? .standard, images: images)
-        if let url = try? PageImageExport.file(for: exported) { SystemShareSheet.present([url]) }
+        if let url = try? file(for: exported) { SystemShareSheet.present([url]) }
     }
 }
 
