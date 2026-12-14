@@ -57,6 +57,7 @@ struct CustomMasterSetSheet: View {
                 Text("Pokémon")
             } footer: {
                 Text(pokemonFooter)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Section("Language") {
                 OptionBoxes(
@@ -110,41 +111,63 @@ struct CustomMasterSetSheet: View {
             Text("Sets")
         } footer: {
             Text("Every set, or only a run of them, like one era. Sets are in release order.")
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     // MARK: Review
 
+    /// A plain scrolling stack, not a Form: the cards list can be long.
     private func review(_ cards: [CardRef]) -> some View {
         let picked = cards.filter { !left.contains($0.id) }
         let pageCount = (picked.count + layout.capacity - 1) / layout.capacity
-        return Form {
-            if cards.isEmpty {
-                Section {
+        return ScrollView {
+            LazyVStack(alignment: .leading, spacing: BindleSpacing.md) {
+                if cards.isEmpty {
                     Text("No \(custom.language == .ja ? "Japanese" : "English") cards found for "
                          + "\(custom.species.joined(separator: ", ")). Check the spelling, or try every set.")
+                        .font(BindleFont.body)
+                        .foregroundStyle(BindleColor.ink)
                         .accessibilityIdentifier("customSet.noCards")
-                }
-            } else {
-                Section {
-                    Picker("Page size", selection: $layout) {
-                        ForEach(PageLayout.allCases) { Text($0.title).tag($0) }
-                    }
-                    Text("\(picked.count) cards on \(pageCount) page\(pageCount == 1 ? "" : "s"), oldest set first. "
-                         + "Every card starts as wanted.")
-                        .accessibilityIdentifier("customSet.count")
-                    Button("Create custom set") { create(picked) }
-                        .disabled(picked.isEmpty)
-                        .accessibilityIdentifier("customSet.create")
-                }
-                Section {
-                    ForEach(cards) { card in row(card) }
-                } header: {
+                } else {
+                    reviewHeader(picked: picked, pageCount: pageCount)
                     Text("Cards")
-                } footer: {
+                        .font(BindleFont.title)
+                        .tracking(BindleTracking.title)
+                        .foregroundStyle(BindleColor.ink)
+                        .accessibilityAddTraits(.isHeader)
                     Text("Tap a card to leave it out.")
+                        .font(BindleFont.meta)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                    VStack(spacing: 0) {
+                        ForEach(cards) { card in
+                            row(card).padding(.vertical, BindleSpacing.xs)
+                            Divider().overlay(BindleColor.hairline)
+                        }
+                    }
                 }
             }
+            .padding(BindleSpacing.md)
+        }
+    }
+
+    private func reviewHeader(picked: [CardRef], pageCount: Int) -> some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.sm) {
+            Text("Pockets per page")
+                .font(BindleFont.meta)
+                .foregroundStyle(BindleColor.secondaryInk)
+            OptionBoxes(options: PageLayout.allCases, selection: $layout,
+                        title: { "\($0.capacity)" }, identifier: "customSet.layout")
+            Text("\(picked.count) cards on \(pageCount) page\(pageCount == 1 ? "" : "s"), oldest set first. "
+                 + "Every card starts as wanted.")
+                .font(BindleFont.body)
+                .foregroundStyle(BindleColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("customSet.count")
+            Button("Create custom set") { create(picked) }
+                .buttonStyle(PillButtonStyle(kind: .primary))
+                .disabled(picked.isEmpty)
+                .accessibilityIdentifier("customSet.create")
         }
     }
 
@@ -159,16 +182,20 @@ struct CustomMasterSetSheet: View {
                     .opacity(isPicked ? 1 : 0.4)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(card.name).font(BindleFont.body).foregroundStyle(BindleColor.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text("\(card.setName) · \(card.number)")
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: isPicked ? "checkmark.square.fill" : "square")
                     .foregroundStyle(isPicked ? BindleColor.ink : BindleColor.secondaryInk)
                     .accessibilityHidden(true)
             }
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .accessibilityAddTraits(isPicked ? .isSelected : [])
         .accessibilityIdentifier("customSet.card.\(card.id)")
     }
