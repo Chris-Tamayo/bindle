@@ -288,3 +288,12 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Progress and Missing work as for a set master set; the master set row says "Custom". Progress counts the binder's cards of those Pokémon in that language, so other cards added beside the set don't count.
 - Japanese cards use Japanese names, as printed (ピカチュウ); the family table is English only for now.
 - App-side only: the catalog's existing search, no backend change. The custom set's Pokémon list is stored on the device like the rest of a binder's master-set details.
+
+## 2026-12-14: Folders for binders (PRD v1.4 K6, Pro)
+
+- Binders' "+" adds "New folder" for Pro. The addendum says folders only matter once someone has many binders, which is Pro; free users (3 binders) aren't offered one. Folders someone already has stay usable if Pro lapses: open, close, rename, delete, and move binders between them.
+- Folders come first in the Binders list, each a row with its name and binder count; tap to close or open it (remembered). Binders outside any folder follow. Touch and hold a folder to rename or delete it; deleting keeps its binders, outside any folder.
+- A binder's menu (touch and hold) has "Move to folder": each folder, "New folder…" (Pro), and "Remove from folder". Edit still reorders, within a folder or among the loose binders.
+- Search looks in every folder: a folder with a match shows open with just its matches, closed folders included; folders with none are hidden until the search is cleared.
+- Device-only for now: folders aren't synced, so they don't follow a binder to another device yet. New SwiftData model (`BinderFolder`) and an optional `Binder.folder`: a lightweight migration, no backend change.
+- Profile's own Binders list stays flat.
