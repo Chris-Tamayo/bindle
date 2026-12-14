@@ -18,6 +18,7 @@ struct BinderDetailView: View {
     @State private var buying: CardRef?
     @State private var isStartingSet = false
     @State private var showPaywall = false
+    @State private var isStyling = false
     @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
     /// The eye: every page in full color with no owned or missing marks.
     @AppStorage private var isDesignView: Bool
@@ -105,6 +106,7 @@ struct BinderDetailView: View {
             .sheet(item: $buying) { BuySheet(card: $0) }
             .sheet(isPresented: $isStartingSet) { CompleteSetSheet(into: binder) { _ in } }
             .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
+            .sheet(isPresented: $isStyling) { BinderStyleSheet(binder: binder) }
             .alert("Rename page", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("Title", text: $draftTitle)
                 Button("Save") {
@@ -129,13 +131,27 @@ struct BinderDetailView: View {
 
     /// The title sits in the content, on the page margin like the root
     /// headers; the bar above keeps only back and actions.
+    /// The cover colour as a thin accent above the title (PRD v1.4 M), and
+    /// the style button beside it, out of the crowded navigation bar.
     private var titleText: some View {
-        Text(binder.title)
-            .font(BindleFont.screenTitle)
-            .tracking(BindleFont.screenTitleTracking)
-            .foregroundStyle(BindleColor.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+            CoverAccent(cover: binder.cover)
+                .frame(width: 48)
+                .accessibilityIdentifier("binder.coverAccent")
+            HStack(alignment: .firstTextBaseline, spacing: BindleSpacing.sm) {
+                Text(binder.title)
+                    .font(BindleFont.screenTitle)
+                    .tracking(BindleFont.screenTitleTracking)
+                    .foregroundStyle(BindleColor.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                if !BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder) {
+                    HeaderIconButton("Binder style", systemImage: "paintpalette") { isStyling = true }
+                        .accessibilityIdentifier("binder.style")
+                }
+            }
+        }
     }
 
     private func header(
