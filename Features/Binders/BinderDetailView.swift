@@ -21,6 +21,7 @@ struct BinderDetailView: View {
     @State private var isArranging = false
     @State private var arrangeToast: UndoToastContent?
     @State private var beforeArrange: [UUID: PageGrid] = [:]
+    @State private var isStyling = false
     @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
     /// The eye: every page in full color with no owned or missing marks.
     /// Kept per binder in UserDefaults. Plain state, saved on change: an
@@ -120,6 +121,7 @@ struct BinderDetailView: View {
                 }
             }
             .undoToast($arrangeToast) { undoArrange() }
+            .sheet(isPresented: $isStyling) { BinderStyleSheet(binder: binder) }
             .alert("Rename page", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("Title", text: $draftTitle)
                 Button("Save") {
@@ -144,15 +146,6 @@ struct BinderDetailView: View {
 
     /// The title sits in the content, on the page margin like the root
     /// headers; the bar above keeps only back and actions.
-    private var titleText: some View {
-        Text(binder.title)
-            .font(BindleFont.screenTitle)
-            .tracking(BindleFont.screenTitleTracking)
-            .foregroundStyle(BindleColor.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-    }
-
     private func header(
         _ tally: BinderDashboard.Tally, note: String?, pricesLoading: Bool, showMissing: @escaping () -> Void
     ) -> some View {
@@ -366,12 +359,6 @@ extension BinderDetailView {
 }
 
 extension BinderDetailView {
-    enum MissingOrder: String, CaseIterable, Identifiable {
-        case set, price
-        var id: String { rawValue }
-        var title: String { self == .set ? "By set" : "By price" }
-    }
-
     /// Puts every page back as it was before Arrange.
     fileprivate func undoArrange() {
         for page in binder.orderedPages {
@@ -379,5 +366,29 @@ extension BinderDetailView {
         }
         beforeArrange = [:]
         store.persist()
+    }
+
+    /// The cover colour as a thin accent above the title (PRD v1.4 M), and
+    /// the style button beside it, out of the crowded navigation bar.
+    var titleText: some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+            CoverAccent(cover: binder.cover)
+                .frame(width: 48)
+            HStack(alignment: .firstTextBaseline, spacing: BindleSpacing.sm) {
+                Text(binder.title)
+                    .font(BindleFont.screenTitle)
+                    .tracking(BindleFont.screenTitleTracking)
+                    .foregroundStyle(BindleColor.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
+                    .accessibilityIdentifier("binder.title")
+                Spacer(minLength: 0)
+                if !BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder) {
+                    HeaderIconButton("Binder style", systemImage: "paintpalette") { isStyling = true }
+                        .accessibilityIdentifier("binder.style")
+                }
+            }
+        }
     }
 }
