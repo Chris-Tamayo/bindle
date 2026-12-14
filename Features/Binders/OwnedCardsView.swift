@@ -10,6 +10,7 @@ struct OwnedCardsView: View {
     @Environment(PriceStore.self) private var prices
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var pages: [Page]
+    @Query private var copies: [OwnedCopies]
 
     @AppStorage("owned.sort") private var sort: OwnedCollection.Sort = .set
     @State private var filter = OwnedCollection.Filter()
@@ -21,7 +22,7 @@ struct OwnedCardsView: View {
     }
 
     var body: some View {
-        let all = OwnedCollection.entries(pages.map(\.ownedInput))
+        let all = OwnedCollection.entries(pages.map(\.ownedInput), records: CopiesRecord.byPrinting(copies))
         let shown = OwnedCollection.apply(all, filter: activeFilter, sort: sort, prices: prices.prices)
         Group {
             if all.isEmpty {
@@ -129,7 +130,8 @@ struct OwnedCardsView: View {
                 Text(entry.card.name)
                     .font(BindleFont.body(.semibold))
                     .foregroundStyle(BindleColor.ink)
-                Text("\(entry.card.subtitle) · \(entry.card.language.shortLabel)")
+                Text(([entry.card.subtitle, entry.card.language.shortLabel] + [entry.condition?.short].compactMap { $0 })
+                    .joined(separator: " · "))
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)

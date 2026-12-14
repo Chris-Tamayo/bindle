@@ -31,15 +31,20 @@ enum OwnedCollection {
         /// When its newest page last changed. Pockets have no dates of their
         /// own, so this stands in for "recently added".
         let lastChanged: Date
+        /// Copies and condition from the Owned library (K3), if recorded.
+        var record: CopiesRecord?
 
         var id: String { card.printingKey }
-        var copies: Int { places.count }
+        /// Recorded copies, never fewer than the pockets it's owned in.
+        var copies: Int { CopiesRecord.copies(recorded: record?.quantity, pockets: places.count) }
+        var condition: CardCondition? { record?.condition }
 
         /// "Pulls · Page 1", or "2 copies · Pulls · Page 1, Drafts · Page 3".
         var placeSummary: String {
             let labels = Array(NSOrderedSet(array: places.map(\.label))) as? [String] ?? []
             let list = labels.prefix(2).joined(separator: ", ") + (labels.count > 2 ? " and \(labels.count - 2) more" : "")
-            return copies == 1 ? list : "\(copies) copies · \(list)"
+            let extra = copies > places.count ? " (\(places.count) in pockets)" : ""
+            return copies == 1 ? list : "\(copies) copies\(extra) · \(list)"
         }
     }
 
@@ -66,7 +71,7 @@ enum OwnedCollection {
     }
 
     /// Owned pockets grouped by printing, in page order (newest page first).
-    static func entries(_ pages: [PageInput]) -> [Entry] {
+    static func entries(_ pages: [PageInput], records: [String: CopiesRecord] = [:]) -> [Entry] {
         var order: [String] = []
         var cards: [String: CardRef] = [:]
         var places: [String: [Place]] = [:]
@@ -86,7 +91,9 @@ enum OwnedCollection {
             }
         }
         return order.compactMap { key in
-            cards[key].map { Entry(card: $0, places: places[key] ?? [], lastChanged: changed[key] ?? .distantPast) }
+            cards[key].map {
+                Entry(card: $0, places: places[key] ?? [], lastChanged: changed[key] ?? .distantPast, record: records[key])
+            }
         }
     }
 

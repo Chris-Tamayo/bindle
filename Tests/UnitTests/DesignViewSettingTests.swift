@@ -24,8 +24,15 @@ final class DesignViewSettingTests: XCTestCase {
     func testRememberedPerBinder() {
         let shown = UUID()
         let other = UUID()
-        defaults.set(true, forKey: DesignViewSetting.key(for: shown))
+        DesignViewSetting.set(true, for: shown, defaults: defaults)
         XCTAssertTrue(DesignViewSetting.isOn(for: shown, defaults: defaults))
         XCTAssertFalse(DesignViewSetting.isOn(for: other, defaults: defaults))
+    }
+
+    func testTurningItOffIsRemembered() {
+        let binder = UUID()
+        DesignViewSetting.set(true, for: binder, defaults: defaults)
+        DesignViewSetting.set(false, for: binder, defaults: defaults)
+        XCTAssertFalse(DesignViewSetting.isOn(for: binder, defaults: defaults))
     }
 }

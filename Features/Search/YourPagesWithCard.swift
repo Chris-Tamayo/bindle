@@ -6,6 +6,8 @@ import SwiftUI
 struct YourPagesWithCardSection: View {
     let card: CardRef
     @Query(sort: \Page.updatedAt, order: .reverse) private var pages: [Page]
+    @Query private var copies: [OwnedCopies]
+    @State private var editingCopies = false
 
     private struct Pocket: Identifiable {
         let page: Page
@@ -30,13 +32,42 @@ struct YourPagesWithCardSection: View {
                     .font(.inter(.headline))
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityAddTraits(.isHeader)
+                let owned = pockets.filter { $0.state == .owned && $0.page.grid.slots[$0.index].card?.printingKey == card.printingKey }
+                if !owned.isEmpty { copiesRow(ownedPockets: owned.count) }
                 ForEach(pockets) { pocket in
                     NavigationLink { PageBuilderView(page: pocket.page) } label: { row(pocket) }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("cardDetail.yourPage.\(pocket.page.title)")
                 }
             }
+            .sheet(isPresented: $editingCopies) { OwnedCopiesSheet(card: card) }
         }
+    }
+
+    /// "You own 2 · Near Mint", with a button to change it (PRD v1.4 K3).
+    private func copiesRow(ownedPockets: Int) -> some View {
+        let record = CopiesRecord.byPrinting(copies)[card.printingKey]
+        let count = CopiesRecord.copies(recorded: record?.quantity, pockets: ownedPockets)
+        let summary = (["You own \(count)"] + [record?.condition?.title].compactMap { $0 }).joined(separator: " · ")
+        return Button { editingCopies = true } label: {
+            HStack(spacing: BindleSpacing.sm) {
+                Text(summary)
+                    .font(BindleFont.body)
+                    .foregroundStyle(BindleColor.ink)
+                    .accessibilityIdentifier("cardDetail.copies.summary")
+                Spacer()
+                Text("Copies and condition")
+                    .font(BindleFont.meta(.semibold))
+                    .foregroundStyle(BindleColor.ink)
+                    .underline()
+            }
+            .frame(minHeight: BindleMetrics.minTapTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Change how many copies you have and their condition")
+        .accessibilityIdentifier("cardDetail.copies")
     }
 
     private func row(_ pocket: Pocket) -> some View {

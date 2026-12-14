@@ -23,6 +23,10 @@ enum DesignViewSetting {
         guard let binderID else { return false }
         return defaults.bool(forKey: key(for: binderID))
     }
+
+    static func set(_ isOn: Bool, for binderID: UUID, defaults: UserDefaults = .standard) {
+        defaults.set(isOn, forKey: key(for: binderID))
+    }
 }
 
 /// The eye in the header: open eye shows the design alone, slashed eye
