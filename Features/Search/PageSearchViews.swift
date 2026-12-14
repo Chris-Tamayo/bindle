@@ -16,6 +16,8 @@ struct PageFilterBar: View {
                     Text(model.sort.title)
                 }
                 .buttonStyle(PillButtonStyle(kind: .secondary, compact: true))
+                // Full label in the scrolling row, never clipped.
+                .fixedSize()
 
                 toggle("EN", isOn: model.language == .en) { model.language = model.language == .en ? nil : .en }
                 toggle("JP", isOn: model.language == .ja) { model.language = model.language == .ja ? nil : .ja }
@@ -28,6 +30,8 @@ struct PageFilterBar: View {
                     Text(model.layout?.title ?? "Size")
                 }
                 .buttonStyle(PillButtonStyle(kind: model.layout == nil ? .secondary : .selected, compact: true))
+                // Full label in the scrolling row, never clipped.
+                .fixedSize()
                 toggle("Complete", isOn: model.completeOnly) { model.completeOnly.toggle() }
             }
             .padding(.horizontal, BindleSpacing.pageMargin)
@@ -38,6 +42,8 @@ struct PageFilterBar: View {
     private func toggle(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
             .buttonStyle(PillButtonStyle(kind: isOn ? .selected : .secondary, compact: true))
+            // Full label in the scrolling row, never clipped.
+            .fixedSize()
             .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

@@ -34,6 +34,8 @@ struct CardFilterBar: View {
             }
         }
         .buttonStyle(PillButtonStyle(kind: model.selectedSet == nil ? .secondary : .selected, compact: true))
+        // Full label in the scrolling row, never clipped.
+        .fixedSize()
         .accessibilityLabel(model.selectedSet.map { "Set filter, \($0.name)" } ?? "Set filter, all sets")
         .accessibilityIdentifier("search.setFilter")
         .sheet(isPresented: $isPickingSet) {
@@ -44,6 +46,8 @@ struct CardFilterBar: View {
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
             .buttonStyle(PillButtonStyle(kind: selected ? .selected : .secondary, compact: true))
+            // Full label in the scrolling row, never clipped.
+            .fixedSize()
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
