@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["5XZ89CDW5B.com.tamagostudio.bindle"],
+        "components": [
+          { "/": "/s/*", "comment": "Share links: /s/?t=<token>" }
+        ]
+      }
+    ]
+  }
+}

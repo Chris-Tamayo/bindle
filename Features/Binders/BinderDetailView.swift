@@ -82,6 +82,7 @@ struct BinderDetailView: View {
                 DesignViewButton(isOn: $isDesignView, identifier: "binder.designView")
             }
             .plainToolbarItem()
+            ShareToolbarItem(title: "Share binder", identifier: "binder.share", target: .binder(binder))
             if !readOnly {
                 ToolbarItem(placement: .primaryAction) {
                     HeaderIconButton("Add page", systemImage: "plus") { addPage() }
