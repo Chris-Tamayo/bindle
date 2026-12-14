@@ -84,7 +84,16 @@ struct PagePreview: View {
         .background {
             if background != .standard { background.fill.padding(-3) }
         }
+        // One picture: the card art's printed text isn't read on its own, so
+        // the label names the cards instead.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Page preview, \(grid.progress.label)")
+        .accessibilityAddTraits(.isImage)
+        .accessibilityLabel(Self.label(grid))
+    }
+
+    /// "Page preview, 5 of 9 owned: Entei, Entei V, Lugia"
+    static func label(_ grid: PageGrid) -> String {
+        let names = grid.cards.map(\.name)
+        return "Page preview, \(grid.progress.label)" + (names.isEmpty ? "" : ": " + names.joined(separator: ", "))
     }
 }

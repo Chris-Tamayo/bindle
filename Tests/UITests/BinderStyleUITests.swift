@@ -72,6 +72,7 @@ final class BinderStyleUITests: XCTestCase {
         types.remove(.contrast)
         types.remove(.dynamicType)
         try app.performAccessibilityAudit(for: types) { issue in
+            AuditIssueLog.record(issue, screen: screen)
             let element = issue.element
             let label = element?.label ?? ""
             let isSystem = element?.elementType == .statusBar || element?.elementType == .searchField
