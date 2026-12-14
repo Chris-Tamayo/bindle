@@ -36,6 +36,9 @@ enum BinderArrangement {
         }
     }
 
+    /// Where the last order used is kept (cleared for UI tests).
+    static let lastOrderKey = "binder.arrangeOrder"
+
     /// The order the sheet starts on: master sets keep set order; other
     /// binders start on the last order used, or set order.
     static func defaultOrder(isMasterSet: Bool, lastUsed: Order?) -> Order {

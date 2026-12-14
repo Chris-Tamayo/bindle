@@ -11,7 +11,7 @@ struct ArrangeBinderSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(PriceStore.self) private var prices
-    @AppStorage("binder.arrangeOrder") private var lastOrder: String = ""
+    @AppStorage(BinderArrangement.lastOrderKey) private var lastOrder: String = ""
     @State private var order: BinderArrangement.Order = .set
     @State private var didSetDefault = false
     @Environment(\.dynamicTypeSize) private var typeSize
