@@ -1,12 +1,11 @@
 import SwiftData
 import SwiftUI
 
-/// The binder page (PRD: Builder), redesigned to the minimalist mock: the
-/// grid on a white sheet, page dots to move through the binder, a progress
-/// line, and a docked bar with pockets per page and Add card. Press and hold
-/// a card, then drag it to another pocket to move it. Under the pockets, the
-/// card bank holds cards you're considering for the page. Swipe sideways or
-/// tap a dot to change page.
+/// The binder page (PRD: Builder): the grid on a white sheet, page dots, a
+/// progress line, and a docked bar with pockets per page and Add card. Press
+/// and hold a card, then drag it to another pocket to move it. Under the
+/// pockets, the card bank holds cards you're considering for the page.
+/// Swipe sideways or tap a dot to change page.
 struct PageBuilderView: View {
     let page: Page
     @State private var current: Page?
