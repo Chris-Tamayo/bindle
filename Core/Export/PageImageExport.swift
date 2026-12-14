@@ -20,6 +20,7 @@ enum PageImageExport {
     static let scale: CGFloat = 3
 
     /// Loads each pocket's low-resolution thumbnail, from the cache when it's there.
+    @MainActor
     static func loadImages(for grid: PageGrid, load: (URL) async -> UIImage? = { await CardImageLoader.shared.image(for: $0) })
         async -> [Int: UIImage] {
         var images: [Int: UIImage] = [:]
