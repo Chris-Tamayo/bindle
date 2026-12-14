@@ -53,6 +53,11 @@ final class BuilderUITests: XCTestCase {
         let fifth = app.descendants(matching: .any)["slot.4"].firstMatch
         let first = app.descendants(matching: .any)["slot.0"].firstMatch
         XCTAssertTrue(first.label.hasSuffix("empty"))
+        // Both pockets on screen first: XCUITest works out where to press, then
+        // scrolls anything off screen into view, so on a short phone the card
+        // would move out from under the press.
+        for _ in 0..<3 where !first.isHittable { app.swipeDown() }
+        XCTAssertTrue(fifth.isHittable && first.isHittable)
         fifth.press(forDuration: 0.6, thenDragTo: first)
         let moved = NSPredicate(format: "label CONTAINS %@", "Entei")
         wait(for: [expectation(for: moved, evaluatedWith: first)], timeout: 5)
@@ -149,8 +154,14 @@ final class BuilderUITests: XCTestCase {
 
         let banked = app.descendants(matching: .any)["bank.card.neo3-6"].firstMatch
         XCTAssertTrue(banked.appears(timeout: 5))
-        let pocket = app.descendants(matching: .any)["slot.0"].firstMatch
+        // The bottom row's first pocket, the one that fits on screen beside the
+        // bank on every phone: XCUITest works out where to press, then scrolls
+        // anything off screen into view, which would move the card out from
+        // under the press.
+        let pocket = app.descendants(matching: .any)["slot.6"].firstMatch
+        for _ in 0..<3 where !banked.isHittable { app.swipeUp() }
         for _ in 0..<3 where !pocket.isHittable { app.swipeDown() }
+        XCTAssertTrue(banked.isHittable && pocket.isHittable)
         banked.press(forDuration: 0.6, thenDragTo: pocket)
 
         let moved = NSPredicate(format: "label CONTAINS %@", "Entei")
