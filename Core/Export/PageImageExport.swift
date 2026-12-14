@@ -10,6 +10,8 @@ struct ExportedPage: Sendable {
     let binderTitle: String?
     let creator: String?
     let grid: PageGrid
+    /// The binder's page background, so the image looks like the page.
+    var background: PageBackground = .standard
     /// Thumbnails by pocket; a pocket without one shows the card's name face.
     var images: [Int: UIImage] = [:]
 }
@@ -91,7 +93,8 @@ struct ExportedPageView: View {
                 }
             }
             .padding(10)
-            .background(Rectangle().fill(BindleColor.surface))
+            .pageSurface(page.background)
+            .background(Rectangle().fill(page.background.fill))
             .overlay(Rectangle().strokeBorder(BindleColor.hairline))
             HStack(spacing: BindleSpacing.xs) {
                 let progress = grid.progress

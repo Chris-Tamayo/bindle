@@ -25,6 +25,21 @@ final class Binder {
     /// The master set's tier (`SetTier`). Nil on sets made before tiers: Standard.
     var completeSetTierRaw: String?
 
+    /// Cover colour (`BinderCover`); nil is none. Device-only for now: not synced.
+    var coverColorRaw: String?
+    /// The background of every page in this binder (`PageBackground`); nil is the default.
+    var pageBackgroundRaw: String?
+
+    var cover: BinderCover? {
+        get { coverColorRaw.flatMap(BinderCover.init(rawValue:)) }
+        set { coverColorRaw = newValue?.rawValue }
+    }
+
+    var pageBackground: PageBackground {
+        get { pageBackgroundRaw.flatMap(PageBackground.init(rawValue:)) ?? .standard }
+        set { pageBackgroundRaw = newValue == .standard ? nil : newValue.rawValue }
+    }
+
     var completeSetTier: SetTier {
         get { completeSetTierRaw.flatMap(SetTier.init(rawValue:)) ?? .standard }
         set { completeSetTierRaw = newValue.rawValue }

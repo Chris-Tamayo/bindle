@@ -183,6 +183,7 @@ struct BindersView: View {
                     BinderRow(binder: binder, isReadOnly: access.isReadOnly(binder), matchSummary: match.summary)
                 }
                 .bindleRow()
+                .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
                 .accessibilityIdentifier("binders.row.\(binder.title)")
                 .contextMenu {
                     Button("Rename", systemImage: "pencil") {
@@ -238,9 +239,11 @@ struct BinderRow: View {
     var body: some View {
         HStack(spacing: BindleSpacing.sm) {
             if let first = binder.orderedPages.first {
-                PagePreview(grid: first.grid).frame(width: 56)
+                PagePreview(grid: first.grid, background: binder.pageBackground).frame(width: 56)
+                    .overlay(alignment: .leading) { CoverAccent(cover: binder.cover, axis: .vertical).offset(x: -8) }
             } else {
                 GridMark(size: 44).frame(width: 56)
+                    .overlay(alignment: .leading) { CoverAccent(cover: binder.cover, axis: .vertical).offset(x: -8) }
             }
             VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
                 Text(binder.title)
@@ -271,6 +274,6 @@ struct BinderRow: View {
 
 #Preview {
     BindersView()
-        .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self, OwnedCopies.self], inMemory: true)
+        .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self, OwnedCopies.self], inMemory: true)
         .environment(ProStore(backend: FakePurchaseBackend()))
 }

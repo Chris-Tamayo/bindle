@@ -52,7 +52,8 @@ struct ShareExports: View {
         let grid = page.grid
         let images = await PageImageExport.loadImages(for: grid)
         let exported = ExportedPage(title: page.title, binderTitle: page.binder?.title,
-                                    creator: page.sourceCreatorUsername, grid: grid, images: images)
+                                    creator: page.sourceCreatorUsername, grid: grid,
+                                    background: page.binder?.pageBackground ?? .standard, images: images)
         if let url = try? PageImageExport.file(for: exported) { SystemShareSheet.present([url]) }
     }
 }
