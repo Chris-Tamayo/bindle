@@ -88,6 +88,7 @@ private struct PageEditor: View {
                 }
                 gridView(grid)
                     .zIndex(1)
+                if !isReadOnly && !isDesignView { CompletePageRow(page: page, ownedIDs: ownedIDs) }
                 let bank = page.bank
                 if !isReadOnly || !bank.isEmpty {
                     bankView(bank, grid: grid)
@@ -159,7 +160,6 @@ private struct PageEditor: View {
             Button("Cancel", role: .cancel) {}
         }
     }
-
 }
 
 extension PageEditor {
