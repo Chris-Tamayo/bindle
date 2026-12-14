@@ -45,9 +45,17 @@ extension EnvironmentValues {
     }
 }
 
+/// A share link's token, as a sheet item.
+struct SharedLinkToken: Identifiable, Equatable {
+    let token: String
+    var id: String { token }
+}
+
 struct RootView: View {
     @State private var selection: AppTab = .discover
     @State private var showsOnboarding = RootView.needsOnboarding
+    /// A share link the app was opened with (universal link or mybinder://).
+    @State private var sharedLink: SharedLinkToken?
     @Environment(\.analytics) private var analytics
 
     /// First launch only. UI tests skip it unless launched with `-onboarding`.
@@ -74,7 +82,24 @@ struct RootView: View {
                 analytics.track(.onboardingCompleted, ["start": tab.rawValue])
             }
         }
+        .sheet(item: $sharedLink) { SharedItemView(token: $0.token) }
+        .onOpenURL(perform: open)
+        .task { if let url = Self.uiTestURL { open(url) } }
         .environment(\.openTab, OpenTabAction { selection = $0 })
+    }
+
+    /// A share link from a universal link, mybinder://, or `-open-url` in UI tests.
+    private func open(_ url: URL) {
+        if let token = ShareURL.token(in: url) { sharedLink = SharedLinkToken(token: token) }
+    }
+
+    /// UI tests pass `-open-url <link>`: CI's simulator doesn't deliver
+    /// XCUIApplication.open(_:) URLs to the app, so they go through here.
+    private static var uiTestURL: URL? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.contains("-ui-testing"), let index = arguments.firstIndex(of: "-open-url"),
+              index + 1 < arguments.count else { return nil }
+        return URL(string: arguments[index + 1])
     }
 
     @ViewBuilder
