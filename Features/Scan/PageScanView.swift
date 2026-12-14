@@ -137,7 +137,13 @@ struct PageScanView: View {
     private func bottomBar(_ model: PageScanModel) -> some View {
         @Bindable var model = model
         return VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            OptionBoxes(options: PageLayout.allCases, selection: $model.layout, title: \.title, identifier: "pageScan.layout")
+            HStack(spacing: BindleSpacing.xs) {
+                Text("Pockets")
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+                OptionBoxes(options: PageLayout.allCases, selection: $model.layout,
+                            title: { "\($0.capacity)" }, identifier: "pageScan.layout")
+            }
             Text("Fit the whole page in the frame, flat and away from glare.")
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
@@ -190,7 +196,7 @@ struct PageScanView: View {
         VStack(alignment: .leading, spacing: BindleSpacing.sm) {
             ProgressView(value: Double(done), total: Double(max(total, 1)))
                 .tint(BindleColor.ink)
-            Text(done == 0 ? "Finding the pockets…" : "Reading pocket \(done + 1) of \(total)…")
+            Text(done == 0 ? "Finding the pockets…" : "Read \(done) of \(total) pockets…")
                 .font(BindleFont.body)
                 .foregroundStyle(BindleColor.ink)
             Spacer(minLength: 0)

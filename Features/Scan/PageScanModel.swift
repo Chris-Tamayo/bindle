@@ -2,7 +2,7 @@ import Observation
 import UIKit
 
 /// A pocket's photo and what was read on it, before any lookup.
-struct PocketReading {
+struct PocketReading: Sendable {
     let index: Int
     let photo: UIImage
     let reading: ScanReading
@@ -76,12 +76,22 @@ final class PageScanModel {
         analytics?.track(.scanStarted, ["kind": "page"])
         phase = .reading(done: 0, total: layout.capacity)
         let images = await PageSplitter.split(photo, layout: layout)
+        phase = .reading(done: 0, total: images.count)
+        // Pockets are read side by side; progress counts them as they finish.
         var readings: [PocketReading] = []
-        for image in images {
-            let lines = await Task.detached(priority: .userInitiated) { CardRecognizer.recognizeText(image.image) }.value
-            readings.append(PocketReading(index: image.index, photo: image.image, reading: ScanTextParser.parse(lines)))
+        await withTaskGroup(of: PocketReading.self) { group in
+            for image in images {
+                group.addTask(priority: .userInitiated) {
+                    let lines = CardRecognizer.recognizeText(image.image)
+                    return PocketReading(index: image.index, photo: image.image, reading: ScanTextParser.parse(lines))
+                }
+            }
+            for await reading in group {
+                readings.append(reading)
+                phase = .reading(done: readings.count, total: images.count)
+            }
         }
-        await match(readings)
+        await match(readings.sorted { $0.index < $1.index })
     }
 
     /// Lookups for each pocket's reading. Separate from `scan` so tests can
@@ -89,8 +99,7 @@ final class PageScanModel {
     func match(_ readings: [PocketReading]) async {
         let owned = ownedKeys()
         var results: [PocketScan] = []
-        for (done, item) in readings.enumerated() {
-            phase = .reading(done: done, total: readings.count)
+        for item in readings {
             var pocket = PocketScan(index: item.index, photo: item.photo, reading: item.reading, status: .empty)
             if !item.reading.isEmpty {
                 do {
