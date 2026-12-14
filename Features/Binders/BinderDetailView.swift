@@ -20,11 +20,14 @@ struct BinderDetailView: View {
     @State private var showPaywall = false
     @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
     /// The eye: every page in full color with no owned or missing marks.
-    @AppStorage private var isDesignView: Bool
+    /// Kept per binder in UserDefaults. Plain state, saved on change: an
+    /// `@AppStorage` made in `init` with a per-binder key didn't redraw this
+    /// screen on iOS 17 when the eye was tapped (iOS 18 and later did).
+    @State private var isDesignView: Bool
 
     init(binder: Binder) {
         self.binder = binder
-        _isDesignView = AppStorage(wrappedValue: false, DesignViewSetting.key(for: binder.id))
+        _isDesignView = State(initialValue: DesignViewSetting.isOn(for: binder.id))
     }
 
     enum MissingOrder: String, CaseIterable, Identifiable {
@@ -73,6 +76,7 @@ struct BinderDetailView: View {
             }
         }
         .background(BindleColor.background)
+        .onChange(of: isDesignView) { _, isOn in DesignViewSetting.set(isOn, for: binder.id) }
         .navigationTitle(binder.title)
         .plainBackButton()
         .navigationBarTitleDisplayMode(.inline)
