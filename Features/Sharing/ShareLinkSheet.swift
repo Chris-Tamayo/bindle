@@ -78,6 +78,7 @@ struct ShareLinkSheet: View {
                             .foregroundStyle(BindleColor.error)
                             .accessibilityIdentifier("share.error")
                     }
+                    ShareExports(target: target)
                 }
                 .padding(BindleSpacing.pageMargin)
             }
