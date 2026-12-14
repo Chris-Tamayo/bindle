@@ -24,6 +24,8 @@ final class Binder {
     var completeSetName: String?
     /// The master set's tier (`SetTier`). Nil on sets made before tiers: Standard.
     var completeSetTierRaw: String?
+    /// A custom master set's Pokémon, one per line (`CustomMasterSet`). Nil on set master sets.
+    var completeSetSpeciesRaw: String?
 
     /// Cover colour (`BinderCover`); nil is none. Device-only for now: not synced.
     var coverColorRaw: String?
@@ -38,6 +40,20 @@ final class Binder {
     var pageBackground: PageBackground {
         get { pageBackgroundRaw.flatMap(PageBackground.init(rawValue:)) ?? .standard }
         set { pageBackgroundRaw = newValue == .standard ? nil : newValue.rawValue }
+    }
+
+    /// The Pokémon a custom master set collects, or nil.
+    var customSetSpecies: [String]? {
+        completeSetSpeciesRaw.map { $0.split(separator: "\n").map(String.init) }
+    }
+
+    /// Which cards the binder's master set counts, or nil without one.
+    var setScope: BinderDashboard.SetScope? {
+        guard completeSetID != nil else { return nil }
+        return .init(
+            name: completeSetName, language: CardLanguage(rawValue: languageFocusRaw) ?? .en,
+            tier: completeSetTier, species: customSetSpecies
+        )
     }
 
     var completeSetTier: SetTier {

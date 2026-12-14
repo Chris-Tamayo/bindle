@@ -279,3 +279,12 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - The 50 seed pages (PRD Q8).
 - Create the Bindle Pro subscription in App Store Connect and sign the Paid Applications agreement (see `Docs/launch/app-store.md`).
 - A demo account for App Review.
+
+## 2026-12-14: Custom master sets (PRD v1.4 B, Pro)
+
+- Binders' "+" adds "Custom master set". It's Pro-only, per the addendum; free users see the paywall headed "Custom master sets are MyBinder Pro".
+- Pick a Pokémon by name, optionally with its evolution family (the hand-kept `PokemonFamilies` table, English names), a language, and optionally a run of sets (From / To, in release order). The catalog finds every card with that Pokémon in its printed name (a whole word in English, so "Ash's Pikachu" and "Pikachu ex" count and "Mewtwo" doesn't count for Mew), oldest set first and in set order within each set.
+- The collector then leaves out any card before making the binder ("hand-picked", as the addendum puts it). One pocket per card, every card wanted, Standard counting: any printing owned counts.
+- Progress and Missing work as for a set master set; the master set row says "Custom". Progress counts the binder's cards of those Pokémon in that language, so other cards added beside the set don't count.
+- Japanese cards use Japanese names, as printed (ピカチュウ); the family table is English only for now.
+- App-side only: the catalog's existing search, no backend change. The custom set's Pokémon list is stored on the device like the rest of a binder's master-set details.

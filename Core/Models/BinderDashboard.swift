@@ -31,6 +31,8 @@ struct BinderDashboard: Sendable {
         /// Progress at each tier up to `tier`, lowest first (PRD v1.4 B:
         /// tiers shown separately). A Master set also shows Standard.
         let tierTallies: [TierTally]
+        /// Made from a Pokémon rather than a set (`CustomMasterSet`).
+        var isCustom = false
     }
 
     /// Which set a master-set binder collects, and at what tier.
@@ -38,6 +40,8 @@ struct BinderDashboard: Sendable {
         let name: String?
         let language: CardLanguage
         let tier: SetTier
+        /// A custom master set's Pokémon (`CustomMasterSet`): it counts their cards, not a set's.
+        var species: [String]?
     }
 
     struct TierTally: Equatable, Sendable {
@@ -58,13 +62,19 @@ struct BinderDashboard: Sendable {
         if let completeSet {
             // Older master sets don't know their set name: the whole binder is the set.
             let slots = pages.flatMap(\.grid.slots).filter { slot in
+                if let species = completeSet.species {
+                    guard let card = slot.card else { return false }
+                    return card.language == completeSet.language
+                        && CustomMasterSet.matches(card.name, species: species, language: completeSet.language)
+                }
                 guard let name = completeSet.name, let card = slot.card else { return completeSet.name == nil }
                 return card.setName == name && card.language == completeSet.language
             }
             let tallies = completeSet.tier.included.map { TierTally(tier: $0, tally: Self.tally(slots, at: $0, prices: prices)) }
             completeSetInfo = CompleteSet(
                 name: completeSet.name ?? "Master set", language: completeSet.language,
-                tier: completeSet.tier, tally: tallies.last?.tally ?? Self.tally(slots, prices: prices), tierTallies: tallies
+                tier: completeSet.tier, tally: tallies.last?.tally ?? Self.tally(slots, prices: prices), tierTallies: tallies,
+                isCustom: completeSet.species != nil
             )
         } else {
             completeSetInfo = nil

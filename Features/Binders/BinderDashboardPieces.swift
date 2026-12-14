@@ -140,7 +140,7 @@ struct CompleteSetRow: View {
                     .font(BindleFont.body(.semibold))
                     .foregroundStyle(BindleColor.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(set.tier.title)
+                Text(set.isCustom ? "Custom" : set.tier.title)
                     .font(BindleFont.meta(.semibold))
                     .foregroundStyle(BindleColor.secondaryInk)
                     .padding(.horizontal, 8)
@@ -165,7 +165,7 @@ struct CompleteSetRow: View {
                     .foregroundStyle(BindleColor.secondaryInk)
                     .accessibilityIdentifier("masterSet.progress.\(lower.tier.rawValue)")
             }
-            Text("\(set.tier.title): \(set.tier.summary)")
+            Text(set.isCustom ? CustomMasterSet.summary : "\(set.tier.title): \(set.tier.summary)")
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)

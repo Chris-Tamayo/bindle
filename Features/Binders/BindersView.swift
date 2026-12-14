@@ -40,7 +40,9 @@ struct BindersView: View {
     @State private var deleting: Binder?
     @State private var path = NavigationPath()
     @State private var isCreatingCompleteSet = false
-    @State private var showPaywall = false
+    @State private var isCreatingCustomSet = false
+    /// The paywall, and why it's showing.
+    @State private var paywall: PaywallView.Reason?
     @State private var segment: BindersSegment = .binders
     /// One search bar for both segments, so it doesn't come and go on switch.
     @State private var searchText = ""
@@ -80,7 +82,13 @@ struct BindersView: View {
             .navigationDestination(for: Page.self) { PageBuilderView(page: $0) }
             .navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
             .onChange(of: segment) { _, _ in editMode = .inactive }
-            .sheet(isPresented: $showPaywall) { PaywallView(reason: .binders) }
+            .sheet(item: $paywall) { PaywallView(reason: $0) }
+            .sheet(isPresented: $isCreatingCustomSet) {
+                CustomMasterSetSheet { binder in
+                    analytics.track(.completeSetCreated, ["cards": "\(binder.completeSetCardCount ?? 0)", "custom": "true"])
+                    path.append(binder)
+                }
+            }
             .sheet(isPresented: $isCreatingCompleteSet) {
                 CompleteSetSheet { binder in
                     analytics.track(.completeSetCreated, ["cards": "\(binder.completeSetCardCount ?? 0)"])
@@ -140,6 +148,8 @@ struct BindersView: View {
                     .accessibilityIdentifier("binders.new.blank")
                 Button("Master set binder", systemImage: "square.stack.3d.up") { startMasterSet() }
                     .accessibilityIdentifier("binders.new.masterSet")
+                Button("Custom master set", systemImage: "sparkles.rectangle.stack") { startCustomSet() }
+                    .accessibilityIdentifier("binders.new.customSet")
             } label: {
                 HeaderIcon(systemImage: "plus")
             }
@@ -208,12 +218,23 @@ struct BindersView: View {
     }
 
     private func startMasterSet() {
-        if access.canCreate { isCreatingCompleteSet = true } else { showPaywall = true }
+        if access.canCreate { isCreatingCompleteSet = true } else { paywall = .binders }
+    }
+
+    /// Custom master sets are Pro (PRD v1.4 B).
+    private func startCustomSet() {
+        if !access.isPro {
+            paywall = .customMasterSet
+        } else if access.canCreate {
+            isCreatingCustomSet = true
+        } else {
+            paywall = .binders
+        }
     }
 
     private func startCreate() {
         guard access.canCreate else {
-            showPaywall = true
+            paywall = .binders
             return
         }
         draftTitle = ""

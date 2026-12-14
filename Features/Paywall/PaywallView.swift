@@ -4,7 +4,11 @@ import SwiftUI
 /// free binder (PRD: Paywall rules), or from Profile. Plain sheet, price and terms up front, visible close button, restore,
 /// no trial, no gold styling, no dark patterns.
 struct PaywallView: View {
-    enum Reason { case binders, pages, upgrade }
+    enum Reason: Identifiable {
+        case binders, pages, upgrade, customMasterSet
+
+        var id: Self { self }
+    }
 
     var reason: Reason = .binders
     @Environment(ProStore.self) private var pro
@@ -21,6 +25,11 @@ struct PaywallView: View {
                         .tracking(BindleTracking.largeTitle)
                         .foregroundStyle(BindleColor.ink)
                         .accessibilityIdentifier("paywall.headline")
+                    if let lead = Self.lead(reason) {
+                        Text(lead)
+                            .font(BindleFont.body)
+                            .foregroundStyle(BindleColor.ink)
+                    }
                     Text(Self.pitch)
                         .font(BindleFont.body)
                         .foregroundStyle(BindleColor.ink)
@@ -97,7 +106,15 @@ struct PaywallView: View {
         case .binders: "You've used your \(BinderLimits.freeBinders) free binders"
         case .pages: "This binder is full"
         case .upgrade: "Unlimited binders and pages"
+        case .customMasterSet: "Custom master sets are \(AppBrand.pro)"
         }
+    }
+
+    /// What the reason adds above the plan's pitch.
+    static func lead(_ reason: Reason) -> String? {
+        reason == .customMasterSet
+            ? "Collect every card of one Pokémon or its family, across sets, in a binder of its own."
+            : nil
     }
 
     static let pitch = "Free binders hold \(BinderLimits.freePagesPerBinder) pages each, and you get "
