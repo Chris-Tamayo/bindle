@@ -19,19 +19,19 @@ final class ExportTests: XCTestCase {
     func testChecklistListsEveryCardInPageAndPocketOrder() {
         let checklist = BinderChecklist(binderTitle: "Pulls", pages: pages)
         XCTAssertEqual(checklist.rows, [
-            ["Page 1", "1", "Base Set", "4", "Charizard", "EN", "Owned"],
-            ["Page 1", "3", "Jungle", "6", "Mr. Mime, \"the mime\"", "EN", "Wanted"],
-            ["Holos, mostly", "5", "ポケモンカード151", "025", "ピカチュウ", "JA", "Owned"],
+            ["Page 1", "1", "Base Set", "4", "Charizard", "EN", "Owned", "1", ""],
+            ["Page 1", "3", "Jungle", "6", "Mr. Mime, \"the mime\"", "EN", "Wanted", "", ""],
+            ["Holos, mostly", "5", "ポケモンカード151", "025", "ピカチュウ", "JA", "Owned", "1", ""],
         ], "empty pockets are left out")
     }
 
     func testChecklistCSVQuotesCommasAndQuotes() {
         let csv = BinderChecklist(binderTitle: "Pulls", pages: pages).csv
         let lines = csv.components(separatedBy: "\r\n")
-        XCTAssertEqual(lines[0], "Page,Pocket,Set,Number,Name,Language,Status")
-        XCTAssertEqual(lines[1], "Page 1,1,Base Set,4,Charizard,EN,Owned")
-        XCTAssertEqual(lines[2], "Page 1,3,Jungle,6,\"Mr. Mime, \"\"the mime\"\"\",EN,Wanted")
-        XCTAssertEqual(lines[3], "\"Holos, mostly\",5,ポケモンカード151,025,ピカチュウ,JA,Owned")
+        XCTAssertEqual(lines[0], "Page,Pocket,Set,Number,Name,Language,Status,Quantity,Condition")
+        XCTAssertEqual(lines[1], "Page 1,1,Base Set,4,Charizard,EN,Owned,1,")
+        XCTAssertEqual(lines[2], "Page 1,3,Jungle,6,\"Mr. Mime, \"\"the mime\"\"\",EN,Wanted,,")
+        XCTAssertEqual(lines[3], "\"Holos, mostly\",5,ポケモンカード151,025,ピカチュウ,JA,Owned,1,")
         XCTAssertEqual(lines.last, "", "ends with a line break")
         XCTAssertEqual(lines.count, 5)
     }

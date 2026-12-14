@@ -274,6 +274,6 @@ struct BinderRow: View {
 
 #Preview {
     BindersView()
-        .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self], inMemory: true)
+        .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self, OwnedCopies.self], inMemory: true)
         .environment(ProStore(backend: FakePurchaseBackend()))
 }

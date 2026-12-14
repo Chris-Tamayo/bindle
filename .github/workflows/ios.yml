@@ -34,18 +34,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Unit tests and UI tests 1/3
+          - name: Unit tests and UI tests 1/4
             tests: >-
               -only-testing:BindleTests
               -only-testing:BindleUITests/AccessibilityAuditTests
               -only-testing:BindleUITests/OnboardingUITests
               -only-testing:BindleUITests/DiscoverUITests
-          - name: UI tests 2/3
+          - name: UI tests 2/4
             tests: >-
               -only-testing:BindleUITests/SearchUITests
               -only-testing:BindleUITests/BinderDashboardUITests
               -only-testing:BindleUITests/PaywallUITests
-          - name: UI tests 3/3
+          # Scanning runs Vision on the runner's CPU, so the scan classes and
+          # the other newer ones get their own runner.
+          - name: UI tests 3/4
+            tests: >-
+              -only-testing:BindleUITests/ScanUITests
+              -only-testing:BindleUITests/PageScanUITests
+              -only-testing:BindleUITests/OwnedUITests
+              -only-testing:BindleUITests/MasterSetEntryUITests
+              -only-testing:BindleUITests/CompletePageUITests
+              -only-testing:BindleUITests/ExportUITests
+              -only-testing:BindleUITests/ShareUITests
+          # Everything else, including any new UI test class.
+          - name: UI tests 4/4
             tests: >-
               -skip-testing:BindleTests
               -skip-testing:BindleUITests/AccessibilityAuditTests
@@ -54,6 +66,13 @@ jobs:
               -skip-testing:BindleUITests/SearchUITests
               -skip-testing:BindleUITests/BinderDashboardUITests
               -skip-testing:BindleUITests/PaywallUITests
+              -skip-testing:BindleUITests/ScanUITests
+              -skip-testing:BindleUITests/PageScanUITests
+              -skip-testing:BindleUITests/OwnedUITests
+              -skip-testing:BindleUITests/MasterSetEntryUITests
+              -skip-testing:BindleUITests/CompletePageUITests
+              -skip-testing:BindleUITests/ExportUITests
+              -skip-testing:BindleUITests/ShareUITests
     steps:
       - uses: actions/checkout@v4
 
