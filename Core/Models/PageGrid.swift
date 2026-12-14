@@ -151,6 +151,14 @@ struct PageGrid: Codable, Hashable, Sendable {
         }
     }
 
+    /// The confirmation shown before a layout change that removes cards.
+    func layoutWarning(changingTo newLayout: PageLayout) -> String {
+        let removed = cardsRemoved(changingTo: newLayout).map(\.name)
+        let names = ListFormatter.localizedString(byJoining: removed)
+        let verb = removed.count == 1 ? "doesn't" : "don't"
+        return "\(names) \(verb) fit on a \(newLayout.title) page and will be removed."
+    }
+
     /// Changes layout, preserving cards where possible: cards keep their
     /// position if it still exists, overflow cards move into the first free
     /// pockets, and only what still doesn't fit is dropped (last ones first).

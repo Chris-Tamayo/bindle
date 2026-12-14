@@ -49,6 +49,7 @@ private struct PageEditor: View {
     @State private var draftTitle = ""
     @State private var buyCard: CardRef?
     @State private var ownedFeedback: OwnedMoveFeedback?
+    @State private var copiesCard: CardRef?
 
     /// Multi-select add into empty pockets, or replacing one card.
     enum PickerTarget: Identifiable {
@@ -138,7 +139,7 @@ private struct PageEditor: View {
             picker(for: target, grid: grid)
         }
         .confirmationDialog(
-            layoutWarning(grid),
+            pendingLayout.map { grid.layoutWarning(changingTo: $0) } ?? "",
             isPresented: Binding(get: { pendingLayout != nil }, set: { if !$0 { pendingLayout = nil } }),
             titleVisibility: .visible,
             presenting: pendingLayout
@@ -151,6 +152,7 @@ private struct PageEditor: View {
         .sheet(isPresented: $isPublishing) { PublishSheet(page: page) }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         .sheet(item: $buyCard) { BuySheet(card: $0) }
+        .sheet(item: $copiesCard) { OwnedCopiesSheet(card: $0) }
         .ownedMoveFeedback($ownedFeedback)
         .task(id: grid.cards.map(\.id)) { await prices.load(grid.cards) }
         .alert("Rename page", isPresented: $isRenaming) {
@@ -256,6 +258,7 @@ extension PageEditor {
             }
         case .owned:
             Button("Mark wanted") { update { $0.markWanted(at: index) } }
+            Button("Copies and condition") { copiesCard = slot.card }
         case .empty:
             EmptyView()
         }
@@ -388,13 +391,5 @@ extension PageEditor {
         change(&grid)
         page.grid = grid
         BinderStore(context: context).persist()
-    }
-
-    private func layoutWarning(_ grid: PageGrid) -> String {
-        guard let pendingLayout else { return "" }
-        let removed = grid.cardsRemoved(changingTo: pendingLayout).map(\.name)
-        let names = ListFormatter.localizedString(byJoining: removed)
-        let verb = removed.count == 1 ? "doesn't" : "don't"
-        return "\(names) \(verb) fit on a \(pendingLayout.title) page and will be removed."
     }
 }
