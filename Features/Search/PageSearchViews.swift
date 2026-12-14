@@ -100,6 +100,13 @@ struct PageSearchResults: View {
 /// "See all" for the full list and the exact-printing filter (redesign).
 struct PagesWithCardSection: View {
     let card: CardRef
+
+    /// "Legendary beasts, 2 of 3 owned, with Entei, Entei V, Lugia": the
+    /// preview is a picture, so the label names its cards.
+    static func linkLabel(_ page: PublicPage) -> String {
+        let names = page.grid.cards.map(\.name)
+        return "\(page.title), \(page.countsLabel)" + (names.isEmpty ? "" : ", with " + names.joined(separator: ", "))
+    }
     @Environment(\.discovery) private var discovery
     @Environment(\.analytics) private var analytics
     @State private var model: PageSearchModel?
@@ -157,7 +164,7 @@ struct PagesWithCardSection: View {
                             .frame(width: 108)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(page.title), \(page.countsLabel)")
+                        .accessibilityLabel(Self.linkLabel(page))
                     }
                 }
             }

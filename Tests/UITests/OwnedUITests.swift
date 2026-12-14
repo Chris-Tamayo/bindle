@@ -99,6 +99,7 @@ final class OwnedUITests: XCTestCase {
         types.remove(.contrast)
         types.remove(.dynamicType)
         try app.performAccessibilityAudit(for: types) { issue in
+            AuditIssueLog.record(issue, screen: screen)
             let element = issue.element
             let label = element?.label ?? ""
             // The search field is a UISearchTextField, exempt as in AccessibilityAuditTests.
