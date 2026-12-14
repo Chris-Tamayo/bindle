@@ -18,12 +18,26 @@ struct SupabaseHTTP: Sendable {
     var session: URLSession = .shared
 
     func post(_ path: String, query: [URLQueryItem] = [], json: Any, bearer: String? = nil) async throws -> Data {
+        var request = try request(path, query: query, bearer: bearer)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: json)
+        return try await send(request)
+    }
+
+    /// Reads a public table or view through PostgREST.
+    func get(_ path: String, query: [URLQueryItem] = [], bearer: String? = nil) async throws -> Data {
+        var request = try request(path, query: query, bearer: bearer)
+        request.httpMethod = "GET"
+        return try await send(request)
+    }
+
+    private func request(_ path: String, query: [URLQueryItem], bearer: String?) throws -> URLRequest {
         var components = URLComponents(url: baseURL.appending(path: path), resolvingAgainstBaseURL: false)
         if !query.isEmpty { components?.queryItems = query }
         guard let url = components?.url else { throw SupabaseError.invalidResponse }
 
         var request = URLRequest(url: url)
-        request.httpMethod = "POST"
         request.timeoutInterval = 20
         // The project key goes in `apikey`. Publishable keys (sb_publishable_...)
         // aren't JWTs, so Authorization carries only a signed-in user's token.
@@ -34,9 +48,10 @@ struct SupabaseHTTP: Sendable {
             // Legacy anon keys are JWTs and may also be sent as the bearer.
             request.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
         }
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONSerialization.data(withJSONObject: json)
+        return request
+    }
 
+    private func send(_ request: URLRequest) async throws -> Data {
         let data: Data
         let response: URLResponse
         do {

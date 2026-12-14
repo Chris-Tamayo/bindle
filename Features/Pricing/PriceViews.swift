@@ -6,6 +6,7 @@ struct CardPriceSection: View {
     let card: CardRef
     @Environment(PriceStore.self) private var store
     @State private var rows: [PriceDetail]?
+    @State private var history: [PricePoint] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
@@ -30,6 +31,9 @@ struct CardPriceSection: View {
                             .foregroundStyle(BindleColor.ink)
                     }
                     .accessibilityElement(children: .combine)
+                    if let trend = PriceTrend(history, seriesID: row.id) {
+                        PriceSparkline(trend: trend, title: "\(row.sourceLabel) · \(row.variantLabel)")
+                    }
                 }
                 Text("Prices are estimates for planning, not offers to buy or sell.")
                     .font(BindleFont.meta)
@@ -46,6 +50,7 @@ struct CardPriceSection: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: card.id) {
             rows = (try? await store.buyService.detail(for: card)) ?? []
+            history = (try? await store.buyService.history(for: card)) ?? []
         }
     }
 }

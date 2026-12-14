@@ -279,3 +279,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - The 50 seed pages (PRD Q8).
 - Create the Bindle Pro subscription in App Store Connect and sign the Paid Applications agreement (see `Docs/launch/app-store.md`).
 - A demo account for App Review.
+
+## 2026-12-14: Price-history sparkline on card detail (PRD v1.1)
+
+- Card detail's price details show a small line under each source and printing that has at least two stored days, with how much it moved ("Up 39% since Jul 2026") and how it was sampled ("Daily for the last 7 days, monthly before that."). No axes or touch interaction for now.
+- It reads `public.price_history`, which ingest already writes and anyone may read (RLS select for anon and authenticated), through a plain PostgREST GET. No backend change. A printing only ever shows its own history, never a substitute.
+- The backend keeps daily rows for 7 days and the last row of each month before that, so the line is daily at the end and monthly before. The note under the line says so.
+- Bundled fixture cards (no catalog id) have no history, so no line.

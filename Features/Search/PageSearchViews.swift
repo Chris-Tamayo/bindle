@@ -151,7 +151,8 @@ struct PagesWithCardSection: View {
                                 Text(page.title)
                                     .font(.inter(.caption2))
                                     .foregroundStyle(BindleColor.secondaryInk)
-                                    .lineLimit(1)
+                                    // Wraps rather than clipping at larger text sizes.
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(width: 108)
                         }
