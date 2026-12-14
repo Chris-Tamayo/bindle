@@ -52,6 +52,18 @@ final class SixteenPocketTests: XCTestCase {
         XCTAssertEqual(binder.orderedPages.map { $0.grid.cards.count }, [16, 16, 8])
     }
 
+    func testArrangePacksSixteenPocketPages() throws {
+        var big = PageGrid(layout: .pocket16)
+        for index in 0..<10 { big.setCard(card(20 - index), at: index * 3 / 2) }
+        var small = PageGrid(layout: .pocket4)
+        small.setCard(card(1), at: 3)
+        let arranged = try XCTUnwrap(BinderArrangement.arrange([big, small], by: .set))
+        XCTAssertEqual(arranged.map(\.layout), [.pocket16, .pocket4], "every page keeps its pocket count")
+        XCTAssertEqual(arranged[0].cards.count, 11, "packed from the first pocket")
+        XCTAssertEqual(arranged[0].slots.prefix(11).allSatisfy { !$0.isEmpty }, true)
+        XCTAssertEqual(arranged[1].cards.count, 0)
+    }
+
     @MainActor
     func testExportDrawsSixteenPockets() throws {
         var grid = PageGrid(layout: .pocket16)
