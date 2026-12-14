@@ -28,13 +28,15 @@ final class PriceSparklineUITests: XCTestCase {
             XCTAssertEqual(app.staticTexts["cardDetail.price"].label, "$86")
             app.staticTexts["Details"].tap()
             let sparkline = app.descendants(matching: .any)["price.sparkline"].firstMatch
-            for _ in 0..<4 where !sparkline.exists { app.swipeUp() }
             XCTAssertTrue(sparkline.appears(timeout: 5))
+            // To the end of card detail, so the audit sees the same screen every run
+            // (a swipe that stops midway can leave a half-hidden line under the bar).
+            for _ in 0..<3 { app.swipeUp() }
+            XCTAssertTrue(sparkline.isHittable)
             XCTAssertEqual(sparkline.label, "Price history, TCGplayer · Holofoil")
             XCTAssertEqual(sparkline.value as? String, "Up 39% since Jul 2026, from $62 to $86")
             XCTAssertEqual(app.staticTexts["price.trend"].label, "Up 39% since Jul 2026")
             XCTAssertTrue(app.staticTexts["Daily for the last 7 days, monthly before that."].exists, "says how it was sampled")
-            if !sparkline.isHittable { app.swipeUp() }
             try audit(app, screen: "Card detail with price history (\(mode))")
             snapshot(app, "card-detail-\(mode)")
             app.terminate()
@@ -67,6 +69,10 @@ final class PriceSparklineUITests: XCTestCase {
         try app.performAccessibilityAudit(for: types) { issue in
             let element = issue.element
             let label = element?.label ?? ""
+            let diag = "\(screen) \(issue.compactDescription) type=\(element.map { String($0.elementType.rawValue) } ?? "none") label=\(label) frame=\(element?.frame ?? .zero)\n"
+            if let h = FileHandle(forWritingAtPath: "/private/tmp/claude-501/s/629532283237/scratchpad/spdiag.txt") {
+                h.seekToEndOfFile(); h.write(Data(diag.utf8)); h.closeFile()
+            }
             let isSystem = element?.elementType == .statusBar || element?.elementType == .searchField
                 || (!label.isEmpty && app.navigationBars.staticTexts[label].exists)
                 || (!label.isEmpty && label == label.uppercased() && label.rangeOfCharacter(from: .letters) != nil)

@@ -37,10 +37,10 @@ final class PriceHistoryTests: XCTestCase {
     }
 
     func testSummaryUpDownAndFlat() throws {
-        let up = try XCTUnwrap(PriceTrend([point("2026-03-31", 60), point("2026-12-12", 86)], seriesID: "tcgplayer-holofoil"))
-        XCTAssertEqual(up.percentChange, 43)
-        XCTAssertEqual(up.summary, "Up 43% since Mar 2026")
-        XCTAssertEqual(up.spokenSummary, "Up 43% since Mar 2026, from $60 to $86")
+        let rising = try XCTUnwrap(PriceTrend([point("2026-03-31", 60), point("2026-12-12", 86)], seriesID: "tcgplayer-holofoil"))
+        XCTAssertEqual(rising.percentChange, 43)
+        XCTAssertEqual(rising.summary, "Up 43% since Mar 2026")
+        XCTAssertEqual(rising.spokenSummary, "Up 43% since Mar 2026, from $60 to $86")
 
         let down = try XCTUnwrap(PriceTrend([point("2026-01-31", 10), point("2026-02-28", 9.5)], seriesID: "tcgplayer-holofoil"))
         XCTAssertEqual(down.summary, "Down 5% since Jan 2026")
