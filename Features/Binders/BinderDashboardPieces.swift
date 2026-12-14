@@ -46,7 +46,7 @@ struct BinderPageTile: View {
         let progress = grid.progress
         let finished = progress.owned == progress.capacity
         VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
-            PagePreview(grid: grid)
+            PagePreview(grid: grid, background: page.binder?.pageBackground ?? .standard)
                 .overlay(alignment: .topTrailing) {
                     if finished && !isDesignView {
                         Image(systemName: "checkmark.circle.fill")

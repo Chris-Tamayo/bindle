@@ -65,6 +65,9 @@ struct SlotView: View {
 /// Read-only page preview for lists. Preserves the binder grid.
 struct PagePreview: View {
     let grid: PageGrid
+    /// The binder's page background, drawn just past the pockets so the
+    /// preview keeps its size. The default draws none, as before.
+    var background: PageBackground = .standard
 
     var body: some View {
         Grid(horizontalSpacing: 2, verticalSpacing: 2) {
@@ -76,6 +79,10 @@ struct PagePreview: View {
                     }
                 }
             }
+        }
+        .pageSurface(background)
+        .background {
+            if background != .standard { background.fill.padding(-3) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Page preview, \(grid.progress.label)")

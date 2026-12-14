@@ -18,6 +18,10 @@ struct BinderDetailView: View {
     @State private var buying: CardRef?
     @State private var isStartingSet = false
     @State private var showPaywall = false
+    @State private var isArranging = false
+    @State private var arrangeToast: UndoToastContent?
+    @State private var beforeArrange: [UUID: PageGrid] = [:]
+    @State private var isStyling = false
     @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
     /// The eye: every page in full color with no owned or missing marks.
     /// Kept per binder in UserDefaults. Plain state, saved on change: an
@@ -28,12 +32,6 @@ struct BinderDetailView: View {
     init(binder: Binder) {
         self.binder = binder
         _isDesignView = State(initialValue: DesignViewSetting.isOn(for: binder.id))
-    }
-
-    enum MissingOrder: String, CaseIterable, Identifiable {
-        case set, price
-        var id: String { rawValue }
-        var title: String { self == .set ? "By set" : "By price" }
     }
 
     private var store: BinderStore { BinderStore(context: context) }
@@ -87,6 +85,13 @@ struct BinderDetailView: View {
             }
             .plainToolbarItem()
             ShareToolbarItem(title: "Share binder", identifier: "binder.share", target: .binder(binder))
+            if !readOnly && pages.flatMap(\.grid.cards).count > 1 {
+                ToolbarItem(placement: .primaryAction) {
+                    HeaderIconButton("Arrange", systemImage: "arrow.up.arrow.down") { isArranging = true }
+                        .accessibilityIdentifier("binder.arrange")
+                }
+                .plainToolbarItem()
+            }
             if !readOnly {
                 ToolbarItem(placement: .primaryAction) {
                     HeaderIconButton("Add page", systemImage: "plus") { addPage() }
@@ -109,6 +114,14 @@ struct BinderDetailView: View {
             .sheet(item: $buying) { BuySheet(card: $0) }
             .sheet(isPresented: $isStartingSet) { CompleteSetSheet(into: binder) { _ in } }
             .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
+            .sheet(isPresented: $isArranging) {
+                ArrangeBinderSheet(binder: binder) { order, snapshot in
+                    beforeArrange = snapshot
+                    arrangeToast = UndoToastContent(message: "Arranged by \(order.title.lowercased())")
+                }
+            }
+            .undoToast($arrangeToast) { undoArrange() }
+            .sheet(isPresented: $isStyling) { BinderStyleSheet(binder: binder) }
             .alert("Rename page", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("Title", text: $draftTitle)
                 Button("Save") {
@@ -133,15 +146,6 @@ struct BinderDetailView: View {
 
     /// The title sits in the content, on the page margin like the root
     /// headers; the bar above keeps only back and actions.
-    private var titleText: some View {
-        Text(binder.title)
-            .font(BindleFont.screenTitle)
-            .tracking(BindleFont.screenTitleTracking)
-            .foregroundStyle(BindleColor.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-    }
-
     private func header(
         _ tally: BinderDashboard.Tally, note: String?, pricesLoading: Bool, showMissing: @escaping () -> Void
     ) -> some View {
@@ -349,6 +353,41 @@ extension BinderDetailView {
                 showsPage: byID.count > 1, isLoadingPrice: prices.isLoading(entry.card)
             ) {
                 buying = entry.card
+            }
+        }
+    }
+}
+
+extension BinderDetailView {
+    /// Puts every page back as it was before Arrange.
+    fileprivate func undoArrange() {
+        for page in binder.orderedPages {
+            if let grid = beforeArrange[page.id] { page.grid = grid }
+        }
+        beforeArrange = [:]
+        store.persist()
+    }
+
+    /// The cover colour as a thin accent above the title (PRD v1.4 M), and
+    /// the style button beside it, out of the crowded navigation bar.
+    var titleText: some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+            CoverAccent(cover: binder.cover)
+                .frame(width: 48)
+            HStack(alignment: .firstTextBaseline, spacing: BindleSpacing.sm) {
+                Text(binder.title)
+                    .font(BindleFont.screenTitle)
+                    .tracking(BindleFont.screenTitleTracking)
+                    .foregroundStyle(BindleColor.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
+                    .accessibilityIdentifier("binder.title")
+                Spacer(minLength: 0)
+                if !BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder) {
+                    HeaderIconButton("Binder style", systemImage: "paintpalette") { isStyling = true }
+                        .accessibilityIdentifier("binder.style")
+                }
             }
         }
     }

@@ -229,8 +229,8 @@ extension PageEditor {
             onMove: { source, destination in update { $0.move(from: source, to: destination) } },
             actions: slotActions
         )
-        .padding(12)
-        .background(Rectangle().fill(BindleColor.surface))
+        .padding(12).pageSurface(page.binder?.pageBackground ?? .standard)
+        .background(Rectangle().fill((page.binder?.pageBackground ?? .standard).fill))
         .overlay(Rectangle().strokeBorder(BindleColor.hairline))
         .frame(maxWidth: 520)
     }
