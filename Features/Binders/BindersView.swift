@@ -45,6 +45,13 @@ struct BindersView: View {
     /// One search bar for both segments, so it doesn't come and go on switch.
     @State private var searchText = ""
     @State private var editMode: EditMode = .inactive
+    @Query(sort: \BinderFolder.sortOrder) private var folders: [BinderFolder]
+    /// Naming a new folder; the binder to put in it, when made from a binder's menu.
+    @State private var isNamingFolder = false
+    @State private var folderFor: Binder?
+    @State private var folderDraft = ""
+    @State private var renamingFolder: BinderFolder?
+    @State private var deletingFolder: BinderFolder?
 
     private var access: BinderAccess { BinderAccess(binders: binders, isPro: pro.isPro) }
 
@@ -113,6 +120,10 @@ struct BindersView: View {
             } message: { _ in
                 Text("All pages in this binder will be deleted. This can't be undone.")
             }
+            .modifier(FolderDialogs(
+                isNaming: $isNamingFolder, draft: $folderDraft, renaming: $renamingFolder, deleting: $deletingFolder,
+                create: createFolder
+            ))
         }
     }
 
@@ -140,6 +151,12 @@ struct BindersView: View {
                     .accessibilityIdentifier("binders.new.blank")
                 Button("Master set binder", systemImage: "square.stack.3d.up") { startMasterSet() }
                     .accessibilityIdentifier("binders.new.masterSet")
+                // Folders only matter with many binders, so they're for Pro (PRD v1.4 K6).
+                if access.isPro {
+                    Divider()
+                    Button("New folder", systemImage: "folder.badge.plus") { startFolder(for: nil) }
+                        .accessibilityIdentifier("binders.new.folder")
+                }
             } label: {
                 HeaderIcon(systemImage: "plus")
             }
@@ -157,54 +174,6 @@ struct BindersView: View {
             secondaryAction: { startMasterSet() },
             action: { startCreate() }
         )
-    }
-
-    private var list: some View {
-        let matches = binders.compactMap { binder in
-            BinderSearch.match(searchText, title: binder.title, cards: binder.orderedPages.flatMap(\.grid.cards))
-                .map { (binder, $0) }
-        }
-        return List {
-            if !access.isPro, searchText.isEmpty {
-                BinderUsageView(count: binders.count)
-                    .bindleRow()
-                    .listRowSeparator(.hidden)
-            }
-            if matches.isEmpty {
-                Text("No binders match.")
-                    .font(BindleFont.body)
-                    .foregroundStyle(BindleColor.secondaryInk)
-                    .bindleRow()
-                    .listRowSeparator(.hidden)
-                    .accessibilityIdentifier("binders.noMatches")
-            }
-            ForEach(matches, id: \.0.id) { binder, match in
-                NavigationLink(value: binder) {
-                    BinderRow(binder: binder, isReadOnly: access.isReadOnly(binder), matchSummary: match.summary)
-                }
-                .bindleRow()
-                .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
-                .accessibilityIdentifier("binders.row.\(binder.title)")
-                .contextMenu {
-                    Button("Rename", systemImage: "pencil") {
-                        draftTitle = binder.title
-                        renaming = binder
-                    }
-                    Button("Delete", systemImage: "trash", role: .destructive) { deleting = binder }
-                }
-                .swipeActions {
-                    Button("Delete", systemImage: "trash", role: .destructive) { deleting = binder }
-                }
-            }
-            .onMove(perform: moveAction)
-        }
-        .bindleList()
-    }
-
-    /// Reordering a filtered list would move binders the user can't see.
-    private var moveAction: ((IndexSet, Int) -> Void)? {
-        guard searchText.isEmpty else { return nil }
-        return { source, destination in store.reorder(binders, from: source, to: destination) }
     }
 
     private func startMasterSet() {
@@ -230,50 +199,118 @@ struct BindersView: View {
     }
 }
 
-struct BinderRow: View {
-    let binder: Binder
-    var isReadOnly = false
-    /// Matching cards while searching, e.g. "Charizard, Charizard ex".
-    var matchSummary: String?
-
-    var body: some View {
-        HStack(spacing: BindleSpacing.sm) {
-            if let first = binder.orderedPages.first {
-                PagePreview(grid: first.grid, background: binder.pageBackground).frame(width: 56)
-                    .overlay(alignment: .leading) { CoverAccent(cover: binder.cover, axis: .vertical).offset(x: -8) }
-            } else {
-                GridMark(size: 44).frame(width: 56)
-                    .overlay(alignment: .leading) { CoverAccent(cover: binder.cover, axis: .vertical).offset(x: -8) }
+/// The binder list, with folders (PRD v1.4 K6).
+extension BindersView {
+    private var list: some View {
+        let matches = Dictionary(uniqueKeysWithValues: binders.compactMap { binder in
+            BinderSearch.match(searchText, title: binder.title, cards: binder.orderedPages.flatMap(\.grid.cards))
+                .map { (binder.id, (binder, $0)) }
+        })
+        let isSearching = !searchText.isEmpty
+        let layout = BinderFolderLayout.layout(
+            folderIDs: folders.map(\.id),
+            binders: binders.filter { matches[$0.id] != nil }.map { (id: $0.id, folderID: $0.folder?.id) },
+            isSearching: isSearching
+        )
+        let byID = Dictionary(uniqueKeysWithValues: folders.map { ($0.id, $0) })
+        return List {
+            if !access.isPro, !isSearching {
+                BinderUsageView(count: binders.count)
+                    .bindleRow()
+                    .listRowSeparator(.hidden)
             }
-            VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
-                Text(binder.title)
-                    .font(BindleFont.body(.semibold))
-                    .foregroundStyle(BindleColor.ink)
-                Text("\(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s") · \(binder.progress.label)"
-                     + (isReadOnly ? " · Read-only" : ""))
-                    .font(BindleFont.meta)
+            if matches.isEmpty {
+                Text("No binders match.")
+                    .font(BindleFont.body)
                     .foregroundStyle(BindleColor.secondaryInk)
-                if let matchSummary {
-                    // An HStack, not a Label: in a List row a Label reserves a wide icon column.
-                    HStack(spacing: BindleSpacing.xxs) {
-                        Image(systemName: "magnifyingglass")
-                            .imageScale(.small)
-                            .foregroundStyle(BindleColor.secondaryInk)
-                        Text(matchSummary)
-                            .foregroundStyle(BindleColor.ink)
-                    }
-                    .font(BindleFont.meta)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Has \(matchSummary)")
+                    .bindleRow()
+                    .listRowSeparator(.hidden)
+                    .accessibilityIdentifier("binders.noMatches")
+            }
+            ForEach(layout.folders, id: \.id) { entry in
+                if let folder = byID[entry.id] {
+                    folderSection(folder, rows: entry.binderIDs.compactMap { matches[$0] }, isSearching: isSearching)
                 }
             }
+            let loose = layout.loose.compactMap { matches[$0] }
+            ForEach(loose, id: \.0.id) { binder, match in binderRow(binder, match: match) }
+                .onMove(perform: isSearching ? nil : { store.reorder(loose.map(\.0), from: $0, to: $1) })
         }
-        .padding(.vertical, BindleSpacing.xxs)
+        .bindleList()
+    }
+
+    /// A folder's header, then its binders unless it's collapsed. While
+    /// searching, every folder with a match is open.
+    @ViewBuilder
+    private func folderSection(_ folder: BinderFolder, rows: [(Binder, BinderSearch.Match)], isSearching: Bool) -> some View {
+        let isOpen = isSearching || !folder.isCollapsed
+        FolderHeaderRow(folder: folder, count: rows.count, isOpen: isOpen, canCollapse: !isSearching) {
+            withAnimation { store.setCollapsed(folder, isOpen) }
+        } rename: {
+            folderDraft = folder.name
+            renamingFolder = folder
+        } delete: {
+            deletingFolder = folder
+        }
+        if isOpen {
+            if rows.isEmpty {
+                Text("Empty. Move a binder here from its menu: touch and hold it.")
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .padding(.leading, BindleSpacing.md)
+                    .bindleRow()
+                    .accessibilityIdentifier("folder.empty.\(folder.name)")
+            }
+            ForEach(rows, id: \.0.id) { binder, match in
+                binderRow(binder, match: match).padding(.leading, BindleSpacing.md)
+            }
+            .onMove(perform: isSearching ? nil : { store.reorder(rows.map(\.0), from: $0, to: $1) })
+        }
+    }
+
+    private func binderRow(_ binder: Binder, match: BinderSearch.Match) -> some View {
+        NavigationLink(value: binder) {
+            BinderRow(binder: binder, isReadOnly: access.isReadOnly(binder), matchSummary: match.summary)
+        }
+        .bindleRow()
+        .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
+        .accessibilityIdentifier("binders.row.\(binder.title)")
+        .contextMenu {
+            Button("Rename", systemImage: "pencil") {
+                draftTitle = binder.title
+                renaming = binder
+            }
+            if !folders.isEmpty || access.isPro {
+                MoveToFolderMenu(
+                    binder: binder, folders: folders, canCreate: access.isPro,
+                    move: { store.move(binder, to: $0) }, newFolder: { startFolder(for: binder) }
+                )
+            }
+            Button("Delete", systemImage: "trash", role: .destructive) { deleting = binder }
+        }
+        .swipeActions {
+            Button("Delete", systemImage: "trash", role: .destructive) { deleting = binder }
+        }
+    }
+
+    private func startFolder(for binder: Binder?) {
+        folderFor = binder
+        folderDraft = ""
+        isNamingFolder = true
+    }
+
+    private func createFolder() {
+        let folder = store.createFolder(named: folderDraft)
+        if let folderFor { store.move(folderFor, to: folder) }
+        folderFor = nil
     }
 }
 
 #Preview {
     BindersView()
-        .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self, OwnedCopies.self], inMemory: true)
+        .modelContainer(
+            for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self, OwnedCopies.self, BinderFolder.self],
+            inMemory: true
+        )
         .environment(ProStore(backend: FakePurchaseBackend()))
 }
