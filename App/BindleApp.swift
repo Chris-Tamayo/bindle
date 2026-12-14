@@ -91,7 +91,7 @@ struct BindleApp: App {
                 // `-dark` to audit dark mode, since the simulator can't be switched from a test.
                 .preferredColorScheme(isUITesting && ProcessInfo.processInfo.arguments.contains("-dark") ? .dark : nil)
         }
-        .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self, OwnedCopies.self], inMemory: isUITesting)
+        .modelContainer(for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self, OwnedCopies.self, BinderFolder.self], inMemory: isUITesting)
     }
 }
 
