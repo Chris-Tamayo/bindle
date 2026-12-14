@@ -94,4 +94,24 @@ final class OwnedCopiesTests: XCTestCase {
         XCTAssertEqual(entries.first?.copies, 1)
         XCTAssertNil(entries.first?.condition)
     }
+
+    /// The checklist's Quantity adds up to the copies: extras on the first pocket.
+    func testChecklistQuantityAndCondition() {
+        var first = PageGrid(layout: .pocket4)
+        first.setCard(pikachu, at: 0, state: .owned)
+        first.setCard(pikachu, at: 1, state: .owned)
+        first.setCard(charizard, at: 2, state: .wanted)
+        var elsewhere = PageGrid(layout: .pocket4)
+        elsewhere.setCard(pikachu, at: 0, state: .owned)
+        let records = [pikachu.printingKey: CopiesRecord(quantity: 5, condition: .nearMint)]
+
+        var checklist = BinderChecklist(binderTitle: "Pulls", pages: [.init(title: "Page 1", grid: first)])
+        checklist.library = BinderChecklist.library(records: records, grids: [first, elsewhere])
+        XCTAssertEqual(checklist.library[pikachu.printingKey]?.extraCopies, 2, "5 copies, 3 pockets across binders")
+        XCTAssertEqual(checklist.rows.map { Array($0.suffix(3)) }, [
+            ["Owned", "3", "NM"],
+            ["Owned", "1", "NM"],
+            ["Wanted", "", ""],
+        ])
+    }
 }
