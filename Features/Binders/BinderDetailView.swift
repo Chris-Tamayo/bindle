@@ -137,7 +137,6 @@ struct BinderDetailView: View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
             CoverAccent(cover: binder.cover)
                 .frame(width: 48)
-                .accessibilityIdentifier("binder.coverAccent")
             HStack(alignment: .firstTextBaseline, spacing: BindleSpacing.sm) {
                 Text(binder.title)
                     .font(BindleFont.screenTitle)
@@ -145,6 +144,8 @@ struct BinderDetailView: View {
                     .foregroundStyle(BindleColor.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
+                    .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
+                    .accessibilityIdentifier("binder.title")
                 Spacer(minLength: 0)
                 if !BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder) {
                     HeaderIconButton("Binder style", systemImage: "paintpalette") { isStyling = true }

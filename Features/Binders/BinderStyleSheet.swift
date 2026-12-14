@@ -6,7 +6,7 @@ struct BinderStyleSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var binder: Binder
 
-    private let swatchColumns = [GridItem(.adaptive(minimum: 64), spacing: BindleSpacing.sm)]
+    private let swatchColumns = [GridItem(.adaptive(minimum: 76), spacing: BindleSpacing.sm)]
 
     var body: some View {
         NavigationStack {
@@ -91,10 +91,10 @@ struct BinderStyleSheet: View {
                 Text(cover?.title ?? "None")
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(minWidth: 64)
+            .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
