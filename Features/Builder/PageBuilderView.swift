@@ -88,6 +88,7 @@ private struct PageEditor: View {
                 }
                 gridView(grid)
                     .zIndex(1)
+                if !isReadOnly && !isDesignView { CompletePageRow(page: page, ownedIDs: ownedIDs) }
                 let bank = page.bank
                 if !isReadOnly || !bank.isEmpty {
                     bankView(bank, grid: grid)
@@ -159,7 +160,6 @@ private struct PageEditor: View {
             Button("Cancel", role: .cancel) {}
         }
     }
-
 }
 
 extension PageEditor {
@@ -189,6 +189,7 @@ extension PageEditor {
             DesignViewButton(isOn: $isDesignView, identifier: "builder.designView")
         }
         .plainToolbarItem()
+        ShareToolbarItem(title: "Share page", identifier: "builder.share", target: .page(page))
         if !isReadOnly {
             ToolbarItem(placement: .primaryAction) {
                 Menu {

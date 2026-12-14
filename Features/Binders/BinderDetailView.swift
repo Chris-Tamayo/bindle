@@ -79,6 +79,7 @@ struct BinderDetailView: View {
                 DesignViewButton(isOn: $isDesignView, identifier: "binder.designView")
             }
             .plainToolbarItem()
+            ShareToolbarItem(title: "Share binder", identifier: "binder.share", target: .binder(binder))
             if !readOnly && pages.flatMap(\.grid.cards).count > 1 {
                 ToolbarItem(placement: .primaryAction) {
                     HeaderIconButton("Arrange", systemImage: "arrow.up.arrow.down") { isArranging = true }

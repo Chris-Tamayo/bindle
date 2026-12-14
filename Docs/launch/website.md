@@ -10,6 +10,8 @@ Pull requests run a link and asset check only.
 | Privacy Policy | https://mybinder.tamago.studio/privacy/ |
 | Terms of Use | https://mybinder.tamago.studio/terms/ |
 | Support | https://mybinder.tamago.studio/support/ (support@tamago.studio) |
+| Share link viewer | https://mybinder.tamago.studio/s/?t=TOKEN (`website/s/`, `assets/share.js`; not indexed) |
+| Universal links | https://mybinder.tamago.studio/.well-known/apple-app-site-association |
 
 Style matches the app's restyle: white, ink `#111111`, gray `#575E6B`, Inter (self-hosted,
 OFL, Latin subset), square corners, 1px ink outlined buttons, no Pokémon logos or official art
