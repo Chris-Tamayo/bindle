@@ -18,6 +18,9 @@ struct BinderDetailView: View {
     @State private var buying: CardRef?
     @State private var isStartingSet = false
     @State private var showPaywall = false
+    @State private var isArranging = false
+    @State private var arrangeToast: UndoToastContent?
+    @State private var beforeArrange: [UUID: PageGrid] = [:]
     @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
     /// The eye: every page in full color with no owned or missing marks.
     @AppStorage private var isDesignView: Bool
@@ -25,12 +28,6 @@ struct BinderDetailView: View {
     init(binder: Binder) {
         self.binder = binder
         _isDesignView = AppStorage(wrappedValue: false, DesignViewSetting.key(for: binder.id))
-    }
-
-    enum MissingOrder: String, CaseIterable, Identifiable {
-        case set, price
-        var id: String { rawValue }
-        var title: String { self == .set ? "By set" : "By price" }
     }
 
     private var store: BinderStore { BinderStore(context: context) }
@@ -82,6 +79,13 @@ struct BinderDetailView: View {
                 DesignViewButton(isOn: $isDesignView, identifier: "binder.designView")
             }
             .plainToolbarItem()
+            if !readOnly && pages.flatMap(\.grid.cards).count > 1 {
+                ToolbarItem(placement: .primaryAction) {
+                    HeaderIconButton("Arrange", systemImage: "arrow.up.arrow.down") { isArranging = true }
+                        .accessibilityIdentifier("binder.arrange")
+                }
+                .plainToolbarItem()
+            }
             if !readOnly {
                 ToolbarItem(placement: .primaryAction) {
                     HeaderIconButton("Add page", systemImage: "plus") { addPage() }
@@ -104,6 +108,13 @@ struct BinderDetailView: View {
             .sheet(item: $buying) { BuySheet(card: $0) }
             .sheet(isPresented: $isStartingSet) { CompleteSetSheet(into: binder) { _ in } }
             .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
+            .sheet(isPresented: $isArranging) {
+                ArrangeBinderSheet(binder: binder) { order, snapshot in
+                    beforeArrange = snapshot
+                    arrangeToast = UndoToastContent(message: "Arranged by \(order.title.lowercased())")
+                }
+            }
+            .undoToast($arrangeToast) { undoArrange() }
             .alert("Rename page", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("Title", text: $draftTitle)
                 Button("Save") {
@@ -346,5 +357,22 @@ extension BinderDetailView {
                 buying = entry.card
             }
         }
+    }
+}
+
+extension BinderDetailView {
+    enum MissingOrder: String, CaseIterable, Identifiable {
+        case set, price
+        var id: String { rawValue }
+        var title: String { self == .set ? "By set" : "By price" }
+    }
+
+    /// Puts every page back as it was before Arrange.
+    fileprivate func undoArrange() {
+        for page in binder.orderedPages {
+            if let grid = beforeArrange[page.id] { page.grid = grid }
+        }
+        beforeArrange = [:]
+        store.persist()
     }
 }
