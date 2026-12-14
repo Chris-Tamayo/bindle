@@ -131,30 +131,6 @@ struct BinderDetailView: View {
 
     /// The title sits in the content, on the page margin like the root
     /// headers; the bar above keeps only back and actions.
-    /// The cover colour as a thin accent above the title (PRD v1.4 M), and
-    /// the style button beside it, out of the crowded navigation bar.
-    private var titleText: some View {
-        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            CoverAccent(cover: binder.cover)
-                .frame(width: 48)
-            HStack(alignment: .firstTextBaseline, spacing: BindleSpacing.sm) {
-                Text(binder.title)
-                    .font(BindleFont.screenTitle)
-                    .tracking(BindleFont.screenTitleTracking)
-                    .foregroundStyle(BindleColor.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
-                    .accessibilityIdentifier("binder.title")
-                Spacer(minLength: 0)
-                if !BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder) {
-                    HeaderIconButton("Binder style", systemImage: "paintpalette") { isStyling = true }
-                        .accessibilityIdentifier("binder.style")
-                }
-            }
-        }
-    }
-
     private func header(
         _ tally: BinderDashboard.Tally, note: String?, pricesLoading: Bool, showMissing: @escaping () -> Void
     ) -> some View {
@@ -362,6 +338,32 @@ extension BinderDetailView {
                 showsPage: byID.count > 1, isLoadingPrice: prices.isLoading(entry.card)
             ) {
                 buying = entry.card
+            }
+        }
+    }
+}
+
+extension BinderDetailView {
+    /// The cover colour as a thin accent above the title (PRD v1.4 M), and
+    /// the style button beside it, out of the crowded navigation bar.
+    var titleText: some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+            CoverAccent(cover: binder.cover)
+                .frame(width: 48)
+            HStack(alignment: .firstTextBaseline, spacing: BindleSpacing.sm) {
+                Text(binder.title)
+                    .font(BindleFont.screenTitle)
+                    .tracking(BindleFont.screenTitleTracking)
+                    .foregroundStyle(BindleColor.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
+                    .accessibilityIdentifier("binder.title")
+                Spacer(minLength: 0)
+                if !BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder) {
+                    HeaderIconButton("Binder style", systemImage: "paintpalette") { isStyling = true }
+                        .accessibilityIdentifier("binder.style")
+                }
             }
         }
     }
