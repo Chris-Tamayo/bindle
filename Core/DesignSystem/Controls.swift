@@ -150,8 +150,10 @@ struct UnderlineTabs<Value: Hashable>: View {
                     Text(title(option))
                         .font(isSelected ? BindleFont.body(.semibold) : BindleFont.body)
                         .foregroundStyle(isSelected ? BindleColor.ink : BindleColor.secondaryInk)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        // Wraps rather than shrinks: on a small phone or at large text
+                        // a one-line, scaled label reads as clipped (CI audit, iPhone SE).
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, minHeight: BindleMetrics.minTapTarget)
                         .contentShape(Rectangle())
                         .overlay(alignment: .bottom) {

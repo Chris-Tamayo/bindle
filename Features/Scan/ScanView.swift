@@ -25,6 +25,7 @@ struct ScanView: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var searching = false
     @State private var feedback: OwnedMoveFeedback?
+    @State private var scanningPage = false
 
     /// UI tests feed a rendered card instead of the photo library.
     private static let usesFixturePhoto = ProcessInfo.processInfo.arguments.contains("-scan-fixture")
@@ -43,6 +44,14 @@ struct ScanView: View {
                         .accessibilityIdentifier("scan.close")
                 }
                 .plainToolbarItem()
+                if case .collect = mode, model?.phase == .camera {
+                    // A whole binder page at once, free like single cards (PRD v1.4 E).
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Whole page") { scanningPage = true }
+                            .accessibilityIdentifier("scan.wholePage")
+                    }
+                    .plainToolbarItem()
+                }
             }
             .sheet(isPresented: $searching) {
                 CardPickerSheet(title: "Find the card", initialQuery: model?.searchHint ?? "", allowsScan: false) { card in
@@ -50,6 +59,7 @@ struct ScanView: View {
                 }
             }
             .ownedMoveFeedback($feedback)
+            .fullScreenCover(isPresented: $scanningPage) { PageScanView() }
         }
         .onAppear {
             if model == nil { model = ScanModel(catalog: catalog, analytics: analytics) }
