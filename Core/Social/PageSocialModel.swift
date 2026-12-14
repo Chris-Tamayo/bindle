@@ -43,6 +43,8 @@ final class PageSocialModel {
             liked = result.liked
             likeCount = result.likeCount
             errorText = nil
+            // A liked page's cards count toward the feed's personal share.
+            if result.liked { InterestLog.standard.recordLike(of: page.grid.cards) }
         } catch {
             (liked, likeCount) = before
             errorText = Self.message(for: error, doing: "like this page")

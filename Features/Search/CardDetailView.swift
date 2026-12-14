@@ -57,7 +57,11 @@ struct CardDetailView: View {
         .sheet(isPresented: $isAddingToPage) {
             AddCardToPageSheet(card: card) { pageTitle in addedTo = pageTitle }
         }
-        .task(id: card.id) { await prices.load([card]) }
+        .task(id: card.id) {
+            // Looking at a card counts toward the feed's personal share (PRD: ranking).
+            InterestLog.standard.recordView(of: card)
+            await prices.load([card])
+        }
     }
 
     // MARK: Pieces

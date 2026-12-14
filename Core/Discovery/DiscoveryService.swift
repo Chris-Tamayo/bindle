@@ -111,9 +111,18 @@ struct FixtureDiscoveryService: DiscoveryService {
         }
     }
 
+    /// Pages with a card the user is interested in come first, marked
+    /// personalized, as the server's personal share would be.
     func feed(seen: [UUID], interests: [String], limit: Int) async throws -> [PublicPage] {
         let unseen = pages.filter { !seen.contains($0.id) }
-        return Array((unseen.isEmpty ? pages : unseen).prefix(limit))
+        let wanted = Set(interests.map { $0.lowercased() })
+        let marked = (unseen.isEmpty ? pages : unseen).map { page in
+            var page = page
+            if page.grid.cards.contains(where: { wanted.contains($0.name.lowercased()) }) { page.bucket = "personalized" }
+            return page
+        }
+        let ordered = marked.filter { $0.bucket != nil } + marked.filter { $0.bucket == nil }
+        return Array(ordered.prefix(limit))
     }
 
     func pages(_ request: PageSearchRequest) async throws -> [PublicPage] {

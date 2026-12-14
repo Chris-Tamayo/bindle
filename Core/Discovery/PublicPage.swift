@@ -21,6 +21,10 @@ struct PublicPage: Decodable, Identifiable, Hashable, Sendable {
     var matchingCards: Int?
     var bucket: String?
 
+    /// In the feed's personal share: it has cards the user collects, wants or
+    /// looked at (the server's "personalized" bucket).
+    var isPersonalized: Bool { bucket == "personalized" }
+
     enum CodingKeys: String, CodingKey {
         case id, title, tags, layout, filled, owned, languages, capacity, grid, bucket
         case creatorId = "creator_id"
