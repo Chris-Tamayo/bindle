@@ -28,6 +28,7 @@ struct BindleApp: App {
             UIView.setAnimationsEnabled(false)
             CollectingPreferences.reset()
             UserDefaults.standard.removeObject(forKey: CardSearchLayout.storageKey)
+            UserDefaults.standard.removeObject(forKey: BinderArrangement.lastOrderKey)
         }
         cardCatalog = AppConfiguration.current.makeCardCatalog(isUITesting: uiTesting)
         let http = uiTesting ? nil : AppConfiguration.current.supabaseHTTP
