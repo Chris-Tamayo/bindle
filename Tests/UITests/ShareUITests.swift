@@ -10,10 +10,9 @@ final class ShareUITests: XCTestCase {
     @MainActor
     func testSharedBinderLinkOpensAndSavesACopy() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing"]
+        app.launchArguments = ["-ui-testing", "-open-url", "mybinder://s?t=SampleBinder1"]
         app.launch()
 
-        try openLink("mybinder://s?t=SampleBinder1", in: app)
         let title = app.staticTexts["shared.title"]
         XCTAssertTrue(title.appears(timeout: 5), linkState(app))
         XCTAssertEqual(title.label, "Sample binder")
@@ -29,10 +28,9 @@ final class ShareUITests: XCTestCase {
     @MainActor
     func testSharedPageLinkSavesIntoANewBinder() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing"]
+        app.launchArguments = ["-ui-testing", "-open-url", "mybinder://s?t=SamplePage01"]
         app.launch()
 
-        try openLink("mybinder://s?t=SamplePage01", in: app)
         XCTAssertTrue(app.staticTexts["shared.title"].appears(timeout: 5), linkState(app))
         app.buttons["shared.save"].tap()
 
@@ -47,10 +45,9 @@ final class ShareUITests: XCTestCase {
     @MainActor
     func testUnknownLinkSaysSo() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing"]
+        app.launchArguments = ["-ui-testing", "-open-url", "mybinder://s?t=NoSuchLink1234"]
         app.launch()
 
-        try openLink("mybinder://s?t=NoSuchLink1234", in: app)
         XCTAssertTrue(app.staticTexts["This link isn't working"].appears(timeout: 5), linkState(app))
     }
 
@@ -79,17 +76,6 @@ final class ShareUITests: XCTestCase {
         XCTAssertTrue(app.buttons["binder.share"].appears(timeout: 5))
         app.buttons["binder.share"].tap()
         XCTAssertTrue(app.staticTexts["Sign in to share"].appears(timeout: 5))
-    }
-
-    /// Opens a share link in the app. Some simulators first ask "Open in
-    /// MyBinder?" for a custom scheme; that alert belongs to SpringBoard.
-    @MainActor
-    private func openLink(_ string: String, in app: XCUIApplication) throws {
-        app.open(try XCTUnwrap(URL(string: string)))
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let open = springboard.buttons["Open"]
-        if open.appears(timeout: 2) { open.tap() }
-        if app.state != .runningForeground { app.activate() }
     }
 
     /// One line on what is on screen when a link didn't open, so a failure

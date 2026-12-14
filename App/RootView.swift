@@ -83,10 +83,23 @@ struct RootView: View {
             }
         }
         .sheet(item: $sharedLink) { SharedItemView(token: $0.token) }
-        .onOpenURL { url in
-            if let token = ShareURL.token(in: url) { sharedLink = SharedLinkToken(token: token) }
-        }
+        .onOpenURL(perform: open)
+        .task { if let url = Self.uiTestURL { open(url) } }
         .environment(\.openTab, OpenTabAction { selection = $0 })
+    }
+
+    /// A share link from a universal link, mybinder://, or `-open-url` in UI tests.
+    private func open(_ url: URL) {
+        if let token = ShareURL.token(in: url) { sharedLink = SharedLinkToken(token: token) }
+    }
+
+    /// UI tests pass `-open-url <link>`: CI's simulator doesn't deliver
+    /// XCUIApplication.open(_:) URLs to the app, so they go through here.
+    private static var uiTestURL: URL? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.contains("-ui-testing"), let index = arguments.firstIndex(of: "-open-url"),
+              index + 1 < arguments.count else { return nil }
+        return URL(string: arguments[index + 1])
     }
 
     @ViewBuilder
