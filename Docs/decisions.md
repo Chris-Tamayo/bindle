@@ -304,3 +304,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - It reads `public.price_history`, which ingest already writes and anyone may read (RLS select for anon and authenticated), through a plain PostgREST GET. No backend change. A printing only ever shows its own history, never a substitute.
 - The backend keeps daily rows for 7 days and the last row of each month before that, so the line is daily at the end and monthly before. The note under the line says so.
 - Bundled fixture cards (no catalog id) have no history, so no line.
+
+## 2026-12-14: Feed personalization from the device (PRD v1.1, "better personalization")
+
+- The app sent the shuffle feed no interests, so its personal share only knew a signed-in user's synced cards. It now sends up to 150 card names from this device, most telling first: wishlist, cards on pages the user liked, cards they opened (card detail, from search or anywhere), cards in their own binders, and the Pokémon behind onboarding's "Eeveelutions", "Starters" and "Legendaries" picks.
+- Signed-out collectors get a personal feed too. The lists of liked and opened cards stay on the device (last 40 each), are only sent as feed interests, and are cleared with onboarding's answers in UI tests.
+- Pages in the personal share say so: "For you: cards you collect, want or looked at".
+- No backend change: `shuffle_feed` already takes `interests` and matches them to card names.
