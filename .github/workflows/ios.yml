@@ -11,9 +11,11 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 
-# The UI tests are most of the run, so they are split across three runners that
-# each build the app (about a minute) and test their own share. Shard 3 runs
-# every UI test class not named in shards 1 and 2, so a new class is always run.
+# The UI tests are most of the run, so they are split across four runners that
+# each build the app (about five minutes) and test their own share. Shard 4 runs
+# every UI test class not named in shards 1 to 3, so a new class is always run.
+# Keep each shard's test step well under the 25-minute job limit (Dec 2026:
+# shard 3 had grown to about 20 minutes of tests and timed out).
 # SwiftLint runs in its own Linux job: installing it with Homebrew on a Mac
 # runner took 2-4 minutes and held up the unit test shard.
 jobs:
@@ -45,6 +47,9 @@ jobs:
               -only-testing:BindleUITests/SearchUITests
               -only-testing:BindleUITests/BinderDashboardUITests
               -only-testing:BindleUITests/PaywallUITests
+              -only-testing:BindleUITests/CompletePageUITests
+              -only-testing:BindleUITests/ExportUITests
+              -only-testing:BindleUITests/CelebrationUITests
           # Scanning runs Vision on the runner's CPU, so the scan classes and
           # the other newer ones get their own runner.
           - name: UI tests 3/4
@@ -53,8 +58,6 @@ jobs:
               -only-testing:BindleUITests/PageScanUITests
               -only-testing:BindleUITests/OwnedUITests
               -only-testing:BindleUITests/MasterSetEntryUITests
-              -only-testing:BindleUITests/CompletePageUITests
-              -only-testing:BindleUITests/ExportUITests
               -only-testing:BindleUITests/ShareUITests
           # Everything else, including any new UI test class.
           - name: UI tests 4/4
@@ -66,6 +69,7 @@ jobs:
               -skip-testing:BindleUITests/SearchUITests
               -skip-testing:BindleUITests/BinderDashboardUITests
               -skip-testing:BindleUITests/PaywallUITests
+              -skip-testing:BindleUITests/CelebrationUITests
               -skip-testing:BindleUITests/ScanUITests
               -skip-testing:BindleUITests/PageScanUITests
               -skip-testing:BindleUITests/OwnedUITests
