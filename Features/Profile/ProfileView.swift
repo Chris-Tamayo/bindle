@@ -284,6 +284,10 @@ struct SavedItemsView: View {
         .accessibilityIdentifier("profile.saved")
     }
 
+    private static let columns = [
+        GridItem(.flexible(), spacing: BindleSpacing.sm, alignment: .top), GridItem(.flexible(), alignment: .top),
+    ]
+
     private func list(_ items: SavedItems) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: BindleSpacing.md) {
@@ -297,10 +301,7 @@ struct SavedItemsView: View {
                 }
                 if !items.pages.isEmpty {
                     SectionTitle(title: "Pages", detail: "\(items.pages.count)")
-                    LazyVGrid(
-                        columns: [GridItem(.flexible(), spacing: BindleSpacing.sm, alignment: .top), GridItem(.flexible(), alignment: .top)],
-                        spacing: BindleSpacing.md
-                    ) {
+                    LazyVGrid(columns: Self.columns, spacing: BindleSpacing.md) {
                         ForEach(items.pages) { page in
                             NavigationLink(value: page) { PublicPageCell(page: page) }
                                 .buttonStyle(.plain)
