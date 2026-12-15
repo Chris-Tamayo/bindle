@@ -14,8 +14,9 @@ concurrency:
 # The UI tests are most of the run, so they are split across four runners that
 # each build the app (about five minutes) and test their own share. Shard 4 runs
 # every UI test class not named in shards 1 to 3, so a new class is always run.
-# Keep each shard's test step well under the 25-minute job limit (Dec 2026:
-# shard 3 had grown to about 20 minutes of tests and timed out).
+# Keep each shard's test step around 15 minutes: slow runners take up to twice
+# as long, and the job limit is 35 minutes (Dec 2026: shards 3 and 4 timed out
+# at the old 25-minute limit).
 # SwiftLint runs in its own Linux job: installing it with Homebrew on a Mac
 # runner took 2-4 minutes and held up the unit test shard.
 jobs:
@@ -31,7 +32,7 @@ jobs:
   test:
     name: ${{ matrix.name }}
     runs-on: macos-15
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -62,6 +63,8 @@ jobs:
               -only-testing:BindleUITests/OwnedUITests
               -only-testing:BindleUITests/MasterSetEntryUITests
               -only-testing:BindleUITests/ShareUITests
+              -only-testing:BindleUITests/AllPagesUITests
+              -only-testing:BindleUITests/WishlistUITests
           # Everything else, including any new UI test class.
           - name: UI tests 4/4
             tests: >-
@@ -83,6 +86,8 @@ jobs:
               -skip-testing:BindleUITests/CompletePageUITests
               -skip-testing:BindleUITests/ExportUITests
               -skip-testing:BindleUITests/ShareUITests
+              -skip-testing:BindleUITests/AllPagesUITests
+              -skip-testing:BindleUITests/WishlistUITests
     steps:
       - uses: actions/checkout@v4
 
