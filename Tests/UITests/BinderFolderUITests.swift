@@ -96,10 +96,7 @@ final class BinderFolderUITests: XCTestCase {
     @MainActor
     private func makeBinder(_ title: String, _ app: XCUIApplication) {
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText(title)
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder(title)
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         let back = app.navigationBars.buttons["nav.back"]
         while back.waitForExistence(timeout: 2) { back.tap() }

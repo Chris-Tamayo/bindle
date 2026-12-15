@@ -21,10 +21,7 @@ final class ProfileUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Johto")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Johto")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
 
         app.tabBars.buttons["Profile"].tap()

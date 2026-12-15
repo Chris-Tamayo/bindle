@@ -95,13 +95,7 @@ final class ArrangeBinderUITests: XCTestCase {
     private func makeBinderWithFourCards(_ app: XCUIApplication) {
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Jungle")
-        app.alerts.buttons["Create"].tap()
-        if !app.staticTexts["builder.progress"].appears(timeout: 3), app.alerts.buttons["Create"].exists {
-            app.alerts.buttons["Create"].tap()
-        }
+        app.fillNewBinder("Jungle")
 
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         app.descendants(matching: .any)["slot.0"].firstMatch.tap()

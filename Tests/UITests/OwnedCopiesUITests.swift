@@ -69,10 +69,7 @@ final class OwnedCopiesUITests: XCTestCase {
     private func addScannedPikachuToANewBinder(_ app: XCUIApplication) {
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Pulls")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Pulls")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         app.tabBars.buttons["Search"].tap()
         let scan = app.buttons["search.scan"]

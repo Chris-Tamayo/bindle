@@ -14,10 +14,7 @@ final class BuilderUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Legendary beasts")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Legendary beasts")
 
         // Lands in the builder for the binder's first (3x3) page.
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
@@ -63,11 +60,9 @@ final class BuilderUITests: XCTestCase {
         wait(for: [expectation(for: moved, evaluatedWith: first)], timeout: 5)
         XCTAssertTrue(app.descendants(matching: .any)["slot.4"].firstMatch.label.hasSuffix("empty"))
 
-        // Pockets per page: the one card moves into a free pocket, so no warning is needed.
-        app.buttons["builder.layout.4"].tap()
-        let fourPocket = NSPredicate(format: "label == %@", "1 of 4 owned")
-        wait(for: [expectation(for: fourPocket, evaluatedWith: progress)], timeout: 5)
-        XCTAssertTrue(app.buttons["builder.layout.4"].isSelected)
+        // Page size is the binder's: no per-page size buttons in the builder.
+        XCTAssertFalse(app.buttons["builder.layout.4"].exists)
+        XCTAssertFalse(app.buttons["builder.layout.9"].exists)
     }
 
     /// PRD v1.4 I: a blank page offers starting actions; the picker keeps a
@@ -80,10 +75,7 @@ final class BuilderUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Eeveelutions")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Eeveelutions")
 
         let start = app.buttons["blank.search"]
         XCTAssertTrue(start.appears(timeout: 5), "a blank page shows starting actions")
@@ -133,10 +125,7 @@ final class BuilderUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Grass")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Grass")
 
         let add = app.buttons["bank.add"]
         XCTAssertTrue(add.appears(timeout: 5))

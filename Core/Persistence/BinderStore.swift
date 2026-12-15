@@ -43,7 +43,7 @@ struct BinderStore {
         let order = (binder.pages.map(\.sortOrder).max() ?? -1) + 1
         let page = Page(
             title: Self.cleanTitle(title ?? "", fallback: "Page \(binder.pages.count + 1)"),
-            layout: layout ?? binder.defaultLayout,
+            layout: layout ?? binder.pageLayout,
             sortOrder: order
         )
         context.insert(page)
@@ -132,6 +132,8 @@ struct BinderStore {
     /// from another binder. The same page, not a copy.
     func move(_ page: Page, to binder: Binder) {
         guard page.binder?.id != binder.id else { return }
+        // Pages follow their binder's size; cards that don't fit go to the bank.
+        page.resize(to: binder.pageLayout)
         page.sortOrder = (binder.pages.map(\.sortOrder).max() ?? -1) + 1
         page.binder = binder
         page.touch()

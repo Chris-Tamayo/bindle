@@ -16,10 +16,7 @@ final class CompletePageUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Eeveelutions")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Eeveelutions")
 
         let start = app.buttons["blank.search"]
         XCTAssertTrue(start.appears(timeout: 5))

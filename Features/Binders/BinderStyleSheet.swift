@@ -1,10 +1,14 @@
 import SwiftUI
 
 /// "Binder style": the cover colour and the background of the binder's pages
-/// (PRD v1.4 M). Changes apply as you tap, like the design view's eye. Free.
+/// (PRD v1.4 M), and its page size. Changes apply as you tap, like the
+/// design view's eye. Free.
 struct BinderStyleSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @Bindable var binder: Binder
+    @State private var confirmingSize: PageLayout?
+    @State private var stuckPages: [String] = []
 
     private let swatchColumns = [GridItem(.adaptive(minimum: 76), spacing: BindleSpacing.sm)]
 
@@ -18,6 +22,11 @@ struct BinderStyleSheet: View {
                             coverChoice(nil)
                             ForEach(BinderCover.allCases) { coverChoice($0) }
                         }
+                    }
+                    section("Pockets per page", note: pageSizeNote) {
+                        OptionBoxes(options: PageLayout.allCases,
+                                    selection: Binding(get: { binder.pageLayout }, set: { requestSize($0) }),
+                                    title: { "\($0.capacity)" }, identifier: "style.size")
                     }
                     section("Page background", note: "For every page in this binder. Wanted cards stay greyed out on each.") {
                         VStack(spacing: BindleSpacing.xs) {
@@ -38,6 +47,47 @@ struct BinderStyleSheet: View {
             }
         }
         .presentationDetents([.large])
+        .confirmationDialog(
+            confirmingSize.map(sizeWarning) ?? "",
+            isPresented: Binding(get: { confirmingSize != nil }, set: { if !$0 { confirmingSize = nil } }),
+            titleVisibility: .visible,
+            presenting: confirmingSize
+        ) { layout in
+            Button("Switch to \(layout.title)") { applySize(layout) }
+            Button("Cancel", role: .cancel) {}
+        }
+        .alert("Some pages kept their size",
+               isPresented: Binding(get: { !stuckPages.isEmpty }, set: { if !$0 { stuckPages = [] } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("\(ListFormatter.localizedString(byJoining: stuckPages)): the card bank is too full "
+                 + "for the cards that wouldn't fit. Remove some bank cards, then try again.")
+        }
+    }
+
+    private var pageSizeNote: String {
+        let layout = binder.pageLayout
+        return "\(layout.columns) across, \(layout.rows) down, on every page in this binder."
+    }
+
+    private func requestSize(_ layout: PageLayout) {
+        guard layout != binder.pageLayout else { return }
+        if BinderStore(context: context).cardsToBank(binder, resizingTo: layout) > 0 {
+            confirmingSize = layout
+        } else {
+            applySize(layout)
+        }
+    }
+
+    /// A page whose card bank is too full keeps its old size, and we say which.
+    private func applySize(_ layout: PageLayout) {
+        stuckPages = BinderStore(context: context).setPageLayout(layout, for: binder).map(\.title)
+    }
+
+    private func sizeWarning(_ layout: PageLayout) -> String {
+        let count = BinderStore(context: context).cardsToBank(binder, resizingTo: layout)
+        return "\(count) card\(count == 1 ? "" : "s") won't fit on \(layout.title) pages "
+            + "and will move to \(count == 1 ? "its page's" : "their pages'") card bank."
     }
 
     private var preview: some View {
