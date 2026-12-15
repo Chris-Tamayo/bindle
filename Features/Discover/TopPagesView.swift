@@ -107,15 +107,19 @@ struct TopPagesView: View {
                 message: "Pages people save show up here. Publish one and share it to get it going."
             )
         case .loaded(let pages):
-            List {
-                ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
-                    NavigationLink(value: page) { TopPageRow(rank: index + 1, page: page, period: model.period) }
-                        .accessibilityIdentifier("top.page.\(index + 1)")
-                        .listRowBackground(BindleColor.background)
+            // A ScrollView, not a List: List rows can report clipped text
+            // on iOS 17/18 that no element owns (as custom master sets did).
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
+                        NavigationLink(value: page) { TopPageRow(rank: index + 1, page: page, period: model.period) }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("top.page.\(index + 1)")
+                        Divider()
+                    }
                 }
+                .padding(.horizontal, BindleSpacing.pageMargin)
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
             .refreshable { await model.load(refresh: true) }
         }
     }
@@ -132,6 +136,7 @@ struct TopPageRow: View {
             Text("\(rank)")
                 .font(BindleFont.title.monospacedDigit())
                 .foregroundStyle(BindleColor.ink)
+                .fixedSize()
                 .frame(minWidth: 28, alignment: .leading)
             PagePreview(grid: page.grid)
                 .frame(width: 84)
@@ -147,8 +152,14 @@ struct TopPageRow: View {
                     .foregroundStyle(BindleColor.secondaryInk)
             }
             .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(BindleIcon.chevron)
+                .foregroundStyle(BindleColor.secondaryInk)
+                .accessibilityHidden(true)
         }
-        .padding(.vertical, BindleSpacing.xxs)
+        .padding(.vertical, BindleSpacing.row)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Number \(rank), \(page.title), \(page.creatorLabel), \(page.periodLabel(period))")
     }
