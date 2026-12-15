@@ -39,7 +39,13 @@ has no conflicts and no Swift file over about 385 lines (SwiftLint's limit is
 400). If main moved since CI ran, merge main into the branch first. Two PRs
 that each passed can still break main together. `Docs/decisions.md` conflicts
 often: keep every entry. After merging, put MyBinder Fresh on the new main
-unless it already runs the same code. Never skip or weaken a test.
+unless it already runs the same code.
+
+Several threads install on MyBinder Fresh, and the last install wins, so a
+branch build can hide another thread's merged change. Right after you merge,
+reinstall MyBinder Fresh from the latest `origin/main` (in your worktree:
+`git fetch origin main && git checkout --detach origin/main && scripts/fresh.sh`)
+so Chris always ends up on main with every merged change. Never skip or weaken a test.
 
 ## Backend (Supabase, live project)
 
