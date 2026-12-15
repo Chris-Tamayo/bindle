@@ -177,6 +177,24 @@ struct UnderlineTabs<Value: Hashable>: View {
     }
 }
 
+/// English / Japanese as underline tabs, the app's tabs everywhere else.
+/// Tab identifiers are "<identifier>.English" and "<identifier>.Japanese".
+struct LanguageTabs: View {
+    @Binding var selection: CardLanguage
+    let identifier: String
+
+    var body: some View {
+        UnderlineTabs(
+            options: CardLanguage.allCases,
+            selection: $selection,
+            title: { $0 == .en ? "English" : "Japanese" },
+            identifier: identifier
+        )
+        .padding(.horizontal, BindleSpacing.pageMargin)
+        .padding(.top, BindleSpacing.xxs)
+    }
+}
+
 // MARK: - Option boxes
 
 /// A choice among a few values (language, tier): square boxes with a 1pt
@@ -194,8 +212,10 @@ struct OptionBoxes<Value: Hashable>: View {
                 Button { selection = option } label: {
                     Text(title(option))
                         .font(BindleFont.body(isSelected ? .semibold : .regular))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        // Wraps at large text sizes rather than shrinking or clipping.
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, BindleSpacing.xxs)
                         .foregroundStyle(isSelected ? BindleColor.background : BindleColor.ink)
                         .frame(maxWidth: .infinity, minHeight: BindleMetrics.minTapTarget)
                         .background(Rectangle().fill(isSelected ? BindleColor.ink : BindleColor.surface))

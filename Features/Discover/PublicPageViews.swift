@@ -7,14 +7,15 @@ struct PublicPageCell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
             PagePreview(grid: page.grid)
+            // Title and creator wrap in a narrow cell, never clipped.
             Text(page.title)
                 .font(BindleFont.body(.semibold))
                 .foregroundStyle(BindleColor.ink)
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
             Text("\(page.creatorLabel) · \(page.saveCount) save\(page.saveCount == 1 ? "" : "s")")
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
             PageMoneyLabel(grid: page.grid)
                 .font(BindleFont.meta.monospacedDigit())
                 .foregroundStyle(BindleColor.secondaryInk)

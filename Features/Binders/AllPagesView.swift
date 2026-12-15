@@ -111,7 +111,8 @@ struct AllPagesView: View {
                         Button(name) { filter.setName = name }
                     }
                 } label: {
-                    Text(filter.setName ?? "Set")
+                    // A Label, like Sort: iOS 18 gives a Menu's bare Text label a one-line, tight-height box that can clip.
+                    Label(filter.setName ?? "Set", systemImage: "square.stack")
                 }
                 .buttonStyle(PillButtonStyle(kind: filter.setName == nil ? .secondary : .selected, compact: true))
                 // Full label in the scrolling row, never clipped.

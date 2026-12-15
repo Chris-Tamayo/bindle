@@ -311,3 +311,12 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Signed-out collectors get a personal feed too. The lists of liked and opened cards stay on the device (last 40 each), are only sent as feed interests, and are cleared with onboarding's answers in UI tests.
 - Pages in the personal share say so: "For you: cards you collect, want or looked at".
 - No backend change: `shuffle_feed` already takes `interests` and matches them to card names.
+
+## 2026-12-15: Top pages on Discover, not weekly themes
+
+- Chris: no weekly themes to set up; "top weekly", "top monthly", etc. instead. Top is automatic from saves and likes.
+- A "Top" button beside Discover's page search opens Top pages: This week, This month, All time. Week and month are the last 7 and 30 days, so the lists don't empty out each Monday or on the 1st.
+- Ranked by saves made in the period, then likes made in the period, then newest. Only pages with a save or like in the period are listed. Seed pages are never ranked. Pages come from `public_page_cards`, so held, private and deleted pages never show, and creators the viewer blocked are left out.
+- Migration `20261226000000_top_pages.sql` adds one function, `top_pages(period, page_size, page_offset)`, no tables. It runs as definer because saves and likes are private per user; only counts leave it.
+- Until the backend has the function, Discover leaves the Top button out (offline still shows it). Builds without a backend and UI tests use ranked sample pages.
+- Page cells and option boxes now wrap text at large sizes instead of truncating or shrinking.
