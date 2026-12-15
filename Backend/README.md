@@ -142,6 +142,10 @@ official sites directly:
   [expansions page](https://www.pokemon.com/us/pokemon-tcg/trading-card-expansions),
   EX Ruby & Sapphire (2003) onwards. Matched to TCGdex sets by name; Trainer
   Galleries, Shiny Vaults and the like show their main set's logo.
+  pokemon.com's bot protection refuses its set-list feed to servers (the
+  pictures load fine), so the function falls back to the list in
+  `functions/_shared/english-expansions.ts`: add a row there when pokemon.com
+  lists a new set.
 - **Japanese:** the booster pack from pokemon-card.com's
   [product search](https://www.pokemon-card.com/products/index.html?productType=expansion)
   (every expansion back to 1996), cropped to the pack. Matched to TCGplayer

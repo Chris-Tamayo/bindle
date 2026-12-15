@@ -5,6 +5,7 @@ import {
   contentBox, englishDate, englishSetName, japaneseCode, japaneseDate, japaneseSetName, looksLikePack, matchEnglish,
   matchJapanese, nameKey, type OurSet, parseEnglishFeed, parseJapaneseFeed, pathTokens, storagePath,
 } from "../supabase/functions/_shared/official-sets.ts";
+import { ENGLISH_EXPANSIONS_SNAPSHOT } from "../supabase/functions/_shared/english-expansions.ts";
 
 const assetBase = "/static-assets/content-assets/cms2/img/trading-card-game/series";
 
@@ -185,4 +186,14 @@ test("contentBox finds the pack on its white square", () => {
   assert.equal(contentBox(new Uint8Array(w * h * 4).fill(255), w, h), null);
   // Transparent pixels count as background too.
   assert.equal(contentBox(new Uint8Array(w * h * 4), w, h), null);
+});
+
+test("the English snapshot parses like the live feed", () => {
+  const images = parseEnglishFeed(ENGLISH_EXPANSIONS_SNAPSHOT);
+  assert.equal(images.length, 117);
+  assert.ok(images.every((i) => i.url.startsWith("https://www.pokemon.com/static-assets/") && i.releaseDate));
+  assert.equal(new Set(images.map((i) => nameKey(i.name))).size, 117);
+  const matches = matchEnglish([en("sv10.5b", "Black Bolt"), en("ex1", "Ruby & Sapphire"), en("swsh10.5", "Pokémon GO")], images);
+  assert.deepEqual(matches.map((m) => m.image.url.split("/").pop()),
+    ["sv10pt5_logo_169_en.png", "ex01_logo_169_en.png", "pgo_logo_169_en.png"]);
 });

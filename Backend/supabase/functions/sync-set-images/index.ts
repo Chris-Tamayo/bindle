@@ -14,6 +14,7 @@ import {
   contentBox, EN_FEED, jaFeed, matchEnglish, matchJapanese, type OfficialImage, type OurSet, parseEnglishFeed,
   parseJapaneseFeed, type SetImageMatch, storagePath,
 } from "../_shared/official-sets.ts";
+import { ENGLISH_EXPANSIONS_SNAPSHOT } from "../_shared/english-expansions.ts";
 import { intParam, json, rejectUnauthorized, rpc, SERVER_KEY, SUPABASE_URL } from "../_shared/server.ts";
 
 const BUCKET = "set-images";
@@ -32,9 +33,19 @@ async function getJSON(url: string, referer: string): Promise<unknown> {
   return await response.json();
 }
 
-async function officialImages(language: "en" | "ja"): Promise<OfficialImage[]> {
+/**
+ * The official list. pokemon.com's bot protection refuses its feed to servers,
+ * so English falls back to the copy in english-expansions.ts (`list` says which).
+ */
+async function officialImages(language: "en" | "ja"): Promise<{ images: OfficialImage[]; list: string }> {
   if (language === "en") {
-    return parseEnglishFeed(await getJSON(EN_FEED, "https://www.pokemon.com/us/pokemon-tcg/trading-card-expansions"));
+    try {
+      const live = parseEnglishFeed(await getJSON(EN_FEED, "https://www.pokemon.com/us/pokemon-tcg/trading-card-expansions"));
+      if (live.length > 0) return { images: live, list: "live" };
+    } catch {
+      // refused or not JSON: use the snapshot
+    }
+    return { images: parseEnglishFeed(ENGLISH_EXPANSIONS_SNAPSHOT), list: "snapshot" };
   }
   const referer = "https://www.pokemon-card.com/products/index.html?productType=expansion";
   const first = parseJapaneseFeed(await getJSON(jaFeed(1), referer));
@@ -42,7 +53,7 @@ async function officialImages(language: "en" | "ja"): Promise<OfficialImage[]> {
   for (let page = 2; page <= first.maxPage; page++) {
     images.push(...parseJapaneseFeed(await getJSON(jaFeed(page), referer)).images);
   }
-  return images;
+  return { images, list: "live" };
 }
 
 interface SetRow {
@@ -114,13 +125,13 @@ Deno.serve(async (req: Request) => {
   const dry = params.get("dry") === "1";
 
   try {
-    const [images, rows] = await Promise.all([officialImages(language), ourSets(language)]);
+    const [{ images, list }, rows] = await Promise.all([officialImages(language), ourSets(language)]);
     const sets = rows.map((r) => r.set);
     const sourceOf = new Map(rows.map((r) => [r.set.id, r.source]));
     const matches = language === "en" ? matchEnglish(sets, images) : matchJapanese(sets, images);
     const todo = matches.filter((m) => sourceOf.get(m.set.id) !== m.image.url);
     const summary = {
-      language, official: images.length, sets: sets.length, matched: matches.length,
+      language, list, official: images.length, sets: sets.length, matched: matches.length,
       unmatchedOfficial: images.filter((i) => !matches.some((m) => m.image === i)).map((i) => i.name),
     };
     if (dry) {
