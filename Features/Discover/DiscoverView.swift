@@ -7,6 +7,9 @@ struct DiscoverView: View {
     @Environment(\.discovery) private var discovery
     @Environment(\.analytics) private var analytics
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.topPages) private var topPages
+    /// Top is left out while the backend doesn't have it yet.
+    @State private var showsTop = false
     @State private var model: FeedModel?
     @State private var path = NavigationPath()
 
@@ -17,9 +20,12 @@ struct DiscoverView: View {
                 VStack(spacing: 0) {
                     ScreenHeader("Discover")
                     // Page search sits with the community (moved from the Search tab).
-                    DiscoverSearchBar()
-                        .padding(.horizontal, BindleSpacing.pageMargin)
-                        .padding(.top, BindleSpacing.xs)
+                    HStack(spacing: BindleSpacing.xs) {
+                        DiscoverSearchBar()
+                        if showsTop { TopPagesButton() }
+                    }
+                    .padding(.horizontal, BindleSpacing.pageMargin)
+                    .padding(.top, BindleSpacing.xs)
                     if let model {
                         content(model)
                     } else {
@@ -31,6 +37,7 @@ struct DiscoverView: View {
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .navigationDestination(for: DiscoverSearchRoute.self) { _ in DiscoverSearchView() }
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
+            .navigationDestination(for: TopPagesRoute.self) { _ in TopPagesView() }
         }
         .onAppear {
             if model == nil {
@@ -40,6 +47,7 @@ struct DiscoverView: View {
             analytics.track(.feedViewed)
         }
         .task(id: model == nil) { await model?.start() }
+        .task { if !showsTop { showsTop = await topPages.isAvailable() } }
     }
 
     @ViewBuilder

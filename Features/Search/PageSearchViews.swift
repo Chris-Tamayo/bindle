@@ -13,7 +13,8 @@ struct PageFilterBar: View {
                         ForEach(PageSort.allCases) { Text($0.title).tag($0) }
                     }
                 } label: {
-                    Text(model.sort.title)
+                    // A Label, like Sort: iOS 18 gives a Menu's bare Text label a one-line, tight-height box that can clip.
+                    Label(model.sort.title, systemImage: "arrow.up.arrow.down")
                 }
                 .buttonStyle(PillButtonStyle(kind: .secondary, compact: true))
                 // Full label in the scrolling row, never clipped.
@@ -27,7 +28,7 @@ struct PageFilterBar: View {
                         Button(layout.title) { model.layout = layout }
                     }
                 } label: {
-                    Text(model.layout?.title ?? "Size")
+                    Label(model.layout?.title ?? "Size", systemImage: "square.grid.3x3")
                 }
                 .buttonStyle(PillButtonStyle(kind: model.layout == nil ? .secondary : .selected, compact: true))
                 // Full label in the scrolling row, never clipped.

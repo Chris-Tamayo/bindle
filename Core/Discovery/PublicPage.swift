@@ -20,6 +20,9 @@ struct PublicPage: Decodable, Identifiable, Hashable, Sendable {
     let grid: PageGrid
     var matchingCards: Int?
     var bucket: String?
+    /// Saves and likes in the Top period (top_pages); nil elsewhere.
+    var periodSaves: Int?
+    var periodLikes: Int?
 
     /// In the feed's personal share: it has cards the user collects, wants or
     /// looked at (the server's "personalized" bucket).
@@ -35,6 +38,8 @@ struct PublicPage: Decodable, Identifiable, Hashable, Sendable {
         case isSeed = "is_seed"
         case sourceCreatorUsername = "source_creator_username"
         case matchingCards = "matching_cards"
+        case periodSaves = "period_saves"
+        case periodLikes = "period_likes"
     }
 
     var progress: PageProgress { PageProgress(owned: owned, wanted: filled - owned, capacity: capacity) }
