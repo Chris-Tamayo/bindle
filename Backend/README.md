@@ -155,7 +155,7 @@ official sites directly:
 
 Anything neither site lists (Base Set to Skyridge, promos, decks, boxes) keeps
 the TCGdex logo, else its cover card. The `sync-set-images` function copies
-up to 8 new or changed pictures per call; a weekly cron (Monday 07:10 UTC)
+up to 8 English or 2 Japanese new or changed pictures per call; a weekly cron (Monday 07:10 UTC)
 picks up new sets. First fill, or to see the matches:
 
 ```sh

@@ -2,7 +2,7 @@
 // (see _shared/official-sets.ts for the sources and the matching).
 //
 //   POST /functions/v1/sync-set-images?lang=en             copy up to 8 new or changed pictures
-//   POST /functions/v1/sync-set-images?lang=ja&limit=4     Japanese, 4 at a time
+//   POST /functions/v1/sync-set-images?lang=ja             Japanese, 2 at a time (more hits the worker's CPU limit)
 //   POST ...?lang=ja&dry=1                                 report the matches, copy nothing
 //
 // The answer says how many pictures are still waiting (`pending`); run again
@@ -18,7 +18,10 @@ import { ENGLISH_EXPANSIONS_SNAPSHOT } from "../_shared/english-expansions.ts";
 import { intParam, json, rejectUnauthorized, rpc, SERVER_KEY, SUPABASE_URL } from "../_shared/server.ts";
 
 const BUCKET = "set-images";
-const MAX_BYTES = 4 * 1024 * 1024;
+/** A few old Japanese pack photos are large PNGs (S1a is 4.4 MB); they are stored as a much smaller JPEG. */
+const MAX_BYTES = 8 * 1024 * 1024;
+/** Japanese pictures are decoded and re-encoded, which costs more worker CPU than copying a logo. */
+const DEFAULT_LIMIT = { en: 8, ja: 2 } as const;
 const HEADERS = {
   "user-agent": "BindleCatalog/1.0 (Pokemon binder app; weekly set picture sync)",
   accept: "application/json, image/*;q=0.9, */*;q=0.5",
@@ -121,7 +124,7 @@ Deno.serve(async (req: Request) => {
   const params = new URL(req.url).searchParams;
   const language = params.get("lang");
   if (language !== "en" && language !== "ja") return json({ error: "lang must be en or ja" }, 400);
-  const limit = Math.min(intParam(params, "limit") ?? 8, 20);
+  const limit = Math.min(intParam(params, "limit") ?? DEFAULT_LIMIT[language], 20);
   const dry = params.get("dry") === "1";
 
   try {

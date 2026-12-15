@@ -17,7 +17,7 @@ for lang in $langs; do
     continue
   fi
   while true; do
-    if ! result=$(call "lang=$lang&limit=8"); then
+    if ! result=$(call "lang=$lang"); then
       echo "[$lang] call failed: ${result:0:300}"
       break
     fi
