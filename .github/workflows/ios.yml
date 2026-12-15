@@ -11,9 +11,12 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 
-# The UI tests are most of the run, so they are split across three runners that
-# each build the app (about a minute) and test their own share. Shard 3 runs
-# every UI test class not named in shards 1 and 2, so a new class is always run.
+# The UI tests are most of the run, so they are split across four runners that
+# each build the app (about five minutes) and test their own share. Shard 4 runs
+# every UI test class not named in shards 1 to 3, so a new class is always run.
+# Keep each shard's test step around 15 minutes: slow runners take up to twice
+# as long, and the job limit is 35 minutes (Dec 2026: shards 3 and 4 timed out
+# at the old 25-minute limit).
 # SwiftLint runs in its own Linux job: installing it with Homebrew on a Mac
 # runner took 2-4 minutes and held up the unit test shard.
 jobs:
@@ -29,7 +32,7 @@ jobs:
   test:
     name: ${{ matrix.name }}
     runs-on: macos-15
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -40,11 +43,17 @@ jobs:
               -only-testing:BindleUITests/AccessibilityAuditTests
               -only-testing:BindleUITests/OnboardingUITests
               -only-testing:BindleUITests/DiscoverUITests
+              -only-testing:BindleUITests/BinderFolderUITests
+              -only-testing:BindleUITests/CustomMasterSetUITests
+              -only-testing:BindleUITests/OwnedCopiesUITests
           - name: UI tests 2/4
             tests: >-
               -only-testing:BindleUITests/SearchUITests
               -only-testing:BindleUITests/BinderDashboardUITests
               -only-testing:BindleUITests/PaywallUITests
+              -only-testing:BindleUITests/CompletePageUITests
+              -only-testing:BindleUITests/ExportUITests
+              -only-testing:BindleUITests/CelebrationUITests
           # Scanning runs Vision on the runner's CPU, so the scan classes and
           # the other newer ones get their own runner.
           - name: UI tests 3/4
@@ -53,9 +62,9 @@ jobs:
               -only-testing:BindleUITests/PageScanUITests
               -only-testing:BindleUITests/OwnedUITests
               -only-testing:BindleUITests/MasterSetEntryUITests
-              -only-testing:BindleUITests/CompletePageUITests
-              -only-testing:BindleUITests/ExportUITests
               -only-testing:BindleUITests/ShareUITests
+              -only-testing:BindleUITests/AllPagesUITests
+              -only-testing:BindleUITests/WishlistUITests
           # Everything else, including any new UI test class.
           - name: UI tests 4/4
             tests: >-
@@ -63,9 +72,13 @@ jobs:
               -skip-testing:BindleUITests/AccessibilityAuditTests
               -skip-testing:BindleUITests/OnboardingUITests
               -skip-testing:BindleUITests/DiscoverUITests
+              -skip-testing:BindleUITests/BinderFolderUITests
+              -skip-testing:BindleUITests/CustomMasterSetUITests
+              -skip-testing:BindleUITests/OwnedCopiesUITests
               -skip-testing:BindleUITests/SearchUITests
               -skip-testing:BindleUITests/BinderDashboardUITests
               -skip-testing:BindleUITests/PaywallUITests
+              -skip-testing:BindleUITests/CelebrationUITests
               -skip-testing:BindleUITests/ScanUITests
               -skip-testing:BindleUITests/PageScanUITests
               -skip-testing:BindleUITests/OwnedUITests
@@ -73,6 +86,8 @@ jobs:
               -skip-testing:BindleUITests/CompletePageUITests
               -skip-testing:BindleUITests/ExportUITests
               -skip-testing:BindleUITests/ShareUITests
+              -skip-testing:BindleUITests/AllPagesUITests
+              -skip-testing:BindleUITests/WishlistUITests
     steps:
       - uses: actions/checkout@v4
 
