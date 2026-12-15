@@ -19,9 +19,9 @@ final class PageSizeUITests: XCTestCase {
         XCTAssertTrue(app.textFields["newBinder.title"].appears(timeout: 5))
         XCTAssertTrue(app.buttons["newBinder.size.9"].isSelected, "9 pockets unless you pick another")
         XCTAssertTrue(app.staticTexts["New binder"].exists)
-        // The name field is focused. Audit our sheet with the system keyboard
-        // put away: its suggestion bar trips the audit with no element.
-        hideKeyboard(app)
+        // The name field isn't focused on open, so the audit sees our sheet,
+        // not the system keyboard's suggestion bar.
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "no keyboard until you tap the name")
         try audit(app, screen: "New binder")
         snapshot(app, "new-binder")
         app.fillNewBinder("Pulls")
@@ -68,7 +68,7 @@ final class PageSizeUITests: XCTestCase {
         XCTAssertTrue(new.appears(timeout: 5))
         new.tap()
         XCTAssertTrue(app.staticTexts["New page"].appears(timeout: 5))
-        hideKeyboard(app)
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "no keyboard until you tap the name")
         try audit(app, screen: "New page")
         app.fillNewBinder("Spares", pockets: 4)
         let progress = app.staticTexts["builder.progress"]
@@ -87,14 +87,6 @@ final class PageSizeUITests: XCTestCase {
     }
 
     // MARK: Helpers
-
-    @MainActor
-    private func hideKeyboard(_ app: XCUIApplication) {
-        let keyboard = app.keyboards.firstMatch
-        XCTAssertTrue(keyboard.appears(timeout: 5), "the name field is focused")
-        app.keyboards.buttons["done"].tap()
-        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
-    }
 
     /// Binder style changes every page; the card that doesn't fit goes to the bank.
     @MainActor

@@ -42,6 +42,7 @@ struct NewBinderSheet: View {
                 }
                 .padding(BindleSpacing.pageMargin)
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(BindleColor.background)
             .navigationTitle(heading)
             .navigationBarTitleDisplayMode(.inline)
@@ -57,7 +58,6 @@ struct NewBinderSheet: View {
                     .accessibilityIdentifier("newBinder.create")
                 }
             }
-            .onAppear { nameFocused = true }
         }
         .presentationDetents([.large])
     }
