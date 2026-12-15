@@ -28,7 +28,7 @@ final class PageMenuUITests: XCTestCase {
 
         // Tap the title to rename; an empty name can't be saved.
         title.tap()
-        let rename = app.alerts.textFields["builder.renameField"]
+        let rename = app.alerts.textFields.firstMatch
         XCTAssertTrue(rename.appears(timeout: 5))
         rename.tap()
         rename.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12))

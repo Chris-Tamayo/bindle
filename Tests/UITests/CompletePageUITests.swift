@@ -65,8 +65,12 @@ final class CompletePageUITests: XCTestCase {
             XCTAssertTrue(suggestion.waitForNonExistence(timeout: 5), "an added card leaves the suggestions")
         }
         snapshot(app, "complete-page-added")
+        dragASuggestionOntoAPocket(app)
+    }
 
-        // A suggestion can also be held and dragged onto a pocket, like a bank card.
+    /// A suggestion can also be held and dragged onto a pocket, like a bank card.
+    @MainActor
+    private func dragASuggestionOntoAPocket(_ app: XCUIApplication) {
         let next = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'completePage.'")).firstMatch
         XCTAssertTrue(next.appears(timeout: 10), "more suggestions after the three")
         let name = String(next.label.prefix { $0 != "," })

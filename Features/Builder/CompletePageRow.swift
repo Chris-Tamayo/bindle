@@ -68,23 +68,24 @@ struct CompletePageRow: View {
     }
 
     private func cell(_ suggestion: Recommendations.Suggestion) -> some View {
-        Button { add(suggestion.card) } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                CardThumbnail(card: suggestion.card)
-                    .frame(width: 72)
-                Text(suggestion.card.name)
-                    .font(.inter(.caption, .semibold))
-                    .foregroundStyle(BindleColor.ink)
-                    .lineLimit(1)
-                Text(suggestion.reason)
-                    .font(.inter(.caption2))
-                    .foregroundStyle(BindleColor.secondaryInk)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(width: 80, alignment: .leading)
-            .opacity(drag.origin == .suggestion(suggestion.id) ? 0.25 : 1)
+        // A tap gesture, not a Button, like the card bank: a Button inside the
+        // sideways scroll keeps the page's long press from picking the card up.
+        VStack(alignment: .leading, spacing: 2) {
+            CardThumbnail(card: suggestion.card)
+                .frame(width: 72)
+            Text(suggestion.card.name)
+                .font(.inter(.caption, .semibold))
+                .foregroundStyle(BindleColor.ink)
+                .lineLimit(1)
+            Text(suggestion.reason)
+                .font(.inter(.caption2))
+                .foregroundStyle(BindleColor.secondaryInk)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .buttonStyle(.plain)
+        .frame(width: 80, alignment: .leading)
+        .opacity(drag.origin == .suggestion(suggestion.id) ? 0.25 : 1)
+        .contentShape(Rectangle())
+        .onTapGesture { add(suggestion.card) }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
             drag.suggestionFrames[suggestion.id] = $0
         }
@@ -93,6 +94,7 @@ struct CompletePageRow: View {
         .accessibilityHint("Adds it to the next empty pocket as wanted. Or hold and drag it onto a pocket")
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("completePage.\(suggestion.card.providerId)")
+        .accessibilityAction { add(suggestion.card) }
     }
 
     private func load(cards: [CardRef], excluding: Set<String>) async {

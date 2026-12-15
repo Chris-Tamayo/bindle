@@ -238,7 +238,11 @@ struct MultiCardPicker: View {
         }
         .modifier(PickAccessibility(card: card, number: number, identifier: identifier))
     }
+}
 
+// MARK: Bottom bar and adding
+
+extension MultiCardPicker {
     private var bottomArea: some View {
         VStack(spacing: 0) {
             // Blank Search shows the suggestions as its grid; the strip would repeat them.
@@ -329,4 +333,3 @@ struct MultiCardPicker: View {
         dismiss()
     }
 }
-
