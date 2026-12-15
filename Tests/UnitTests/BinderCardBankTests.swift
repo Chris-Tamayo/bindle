@@ -71,7 +71,12 @@ final class BinderCardBankTests: XCTestCase {
     func testShrinkingPagesMovesOverflowToTheBinderBank() {
         let binder = store.createBinder(title: "Fire", layout: .pocket9)
         let page = store.addPage(to: binder)
-        page.grid = { var grid = page.grid; grid.setCard(card("last"), at: 8); return grid }()
+        // Five cards: four fit on a 4-pocket page, the fifth goes to the bank.
+        page.grid = {
+            var grid = page.grid
+            for (slot, id) in ["a", "b", "c", "d", "last"].enumerated() { grid.setCard(card(id), at: slot) }
+            return grid
+        }()
         XCTAssertTrue(store.setPageLayout(.pocket4, for: binder).isEmpty)
         XCTAssertEqual(binder.bank.cards.map(\.id), ["last"])
     }

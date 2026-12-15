@@ -24,6 +24,10 @@ final class BinderCardBankUITests: XCTestCase {
         let addPage = app.buttons["binder.addPage"]
         XCTAssertTrue(addPage.appears(timeout: 5))
         addPage.tap()
+        let second = app.buttons["page.Page 2"]
+        XCTAssertTrue(second.appears(timeout: 5))
+        for _ in 0..<3 where !second.isHittable { app.swipeUp() }
+        second.tap()
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         let entei = bankCard("neo3-6", app)
         XCTAssertTrue(entei.exists, "a card banked on page 1 is in page 2's bank")
