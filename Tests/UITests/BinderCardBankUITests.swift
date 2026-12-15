@@ -36,9 +36,6 @@ final class BinderCardBankUITests: XCTestCase {
 
         // A tap puts it in the next empty pocket and takes it out of the bank.
         entei.tap()
-        let pocket = app.descendants(matching: .any)["slot.0"].firstMatch
-        let placed = NSPredicate(format: "label CONTAINS %@", "Entei")
-        wait(for: [expectation(for: placed, evaluatedWith: pocket)], timeout: 5)
         XCTAssertTrue(app.descendants(matching: .any)["bank.card.neo3-6"].firstMatch.waitForNonExistence(timeout: 5))
 
         // The x removes a card from the bank.
@@ -47,6 +44,12 @@ final class BinderCardBankUITests: XCTestCase {
         XCTAssertEqual(remove.label, "Remove Charmander from bank")
         remove.tap()
         XCTAssertTrue(app.staticTexts["bank.empty"].appears(timeout: 5), "the bank is empty")
+
+        // Entei went in the first pocket.
+        let pocket = app.descendants(matching: .any)["slot.0"].firstMatch
+        for _ in 0..<3 where !pocket.isHittable { app.swipeDown() }
+        let placed = NSPredicate(format: "label CONTAINS %@", "Entei")
+        wait(for: [expectation(for: placed, evaluatedWith: pocket)], timeout: 5)
 
         // Page 1 shares the same, now empty, bank.
         back.tap()
@@ -86,8 +89,11 @@ final class BinderCardBankUITests: XCTestCase {
 
     @MainActor
     private func bankCard(_ id: String, _ app: XCUIApplication) -> XCUIElement {
+        // The bank sits below the pockets, out of view (and out of the
+        // accessibility tree) until scrolled to.
         let card = app.descendants(matching: .any)["bank.card.\(id)"].firstMatch
-        XCTAssertTrue(card.appears(timeout: 5))
+        for _ in 0..<3 where !card.exists { app.swipeUp() }
+        XCTAssertTrue(card.appears(timeout: 5), id)
         for _ in 0..<3 where !card.isHittable { app.swipeUp() }
         return card
     }
