@@ -38,7 +38,7 @@ struct SaveToBinderSheet: View {
                 }
             }
             .background(BindleColor.background)
-            .navigationTitle(isOwnPage ? "Duplicate page" : "Save page")
+            .navigationTitle(isOwnPage ? "Duplicate page" : "Add to my binder")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(outcome == nil ? "Cancel" : "Done") { dismiss() } }
@@ -66,7 +66,7 @@ struct SaveToBinderSheet: View {
             }
             if !isOwnPage, auth.needsUsername {
                 Section {
-                    Button("Choose a username to save pages") { showUsername = true }
+                    Button("Choose a username to add pages") { showUsername = true }
                 }
             }
             Section("Choose a binder") {
@@ -131,7 +131,7 @@ struct SaveToBinderSheet: View {
                 }
                 outcome = saved
             } catch {
-                errorText = PageSocialModel.message(for: error, doing: "save this page")
+                errorText = PageSocialModel.message(for: error, doing: "add this page")
             }
         }
     }
@@ -149,7 +149,7 @@ private struct SavedCopyView: View {
                 PagePreview(grid: outcome.page.grid)
                     .frame(maxWidth: 260)
                     .frame(maxWidth: .infinity)
-                Text("Saved to \(outcome.page.binder?.title ?? "your binder")")
+                Text("Added to \(outcome.page.binder?.title ?? "your binder")")
                     .font(BindleFont.title)
                     .tracking(BindleTracking.title)
                     .foregroundStyle(BindleColor.ink)

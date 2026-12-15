@@ -53,6 +53,7 @@ struct SearchView: View {
             .navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
+            .navigationDestination(for: PublicBinderRoute.self) { PublicBinderView(id: $0.id) }
             .fullScreenCover(isPresented: $scanning) { ScanView(mode: .collect) }
         }
         .onAppear {
