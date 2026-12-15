@@ -2,27 +2,31 @@ import SwiftUI
 
 struct TopPagesRoute: Hashable {}
 
-/// Discover's entry to Top pages, beside page search.
-struct TopPagesButton: View {
+/// This week's link to the full Top pages (this month, all time), above the feed.
+struct TopPagesLink: View {
     var body: some View {
         NavigationLink(value: TopPagesRoute()) {
             HStack(spacing: BindleSpacing.xxs) {
-                Image(systemName: "chart.bar")
+                Text("Ranked by saves in the last 7 days")
+                    .foregroundStyle(BindleColor.secondaryInk)
+                Spacer(minLength: BindleSpacing.xs)
+                Text("Month, all time")
+                    .foregroundStyle(BindleColor.ink)
+                    .underline()
+                Image(systemName: "chevron.right")
+                    .font(BindleIcon.chevron)
+                    .foregroundStyle(BindleColor.secondaryInk)
                     .accessibilityHidden(true)
-                Text("Top")
-                    .fixedSize()
             }
-            .font(.inter(.callout, .medium))
-            .foregroundStyle(BindleColor.ink)
-            .padding(.horizontal, 14)
-            .frame(minHeight: BindleMetrics.fieldHeight)
-            .background(Rectangle().fill(BindleColor.surface))
-            .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
+            .font(BindleFont.meta)
+            .frame(maxWidth: .infinity, minHeight: BindleMetrics.minTapTarget)
+            .padding(.horizontal, BindleSpacing.pageMargin)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Top pages")
-        .accessibilityHint("Most saved pages this week, this month and of all time")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Top pages this month and of all time")
+        .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("discover.top")
     }
 }

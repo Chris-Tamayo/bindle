@@ -25,9 +25,12 @@ enum TopPeriod: String, CaseIterable, Sendable {
     }
 }
 
-/// The most saved public pages in a period, then most liked.
+/// The most saved public pages in a period, then most liked; and the newest
+/// pages, for Discover's New tab. Both list full pages only (every pocket
+/// filled, migration 20261228000000_discover_tabs).
 protocol TopPagesService: Sendable {
     func topPages(_ period: TopPeriod, limit: Int) async throws -> [PublicPage]
+    func newPages(limit: Int, offset: Int) async throws -> [PublicPage]
 }
 
 extension TopPagesService {
@@ -42,6 +45,23 @@ extension TopPagesService {
         } catch {
             return false
         }
+    }
+
+    /// As `isAvailable`, for New's `new_pages` function.
+    func isNewAvailable() async -> Bool {
+        do {
+            _ = try await newPages(limit: 1, offset: 0)
+            return true
+        } catch SupabaseError.offline {
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// No New list unless a service has one, as for a backend without it.
+    func newPages(limit: Int, offset: Int) async throws -> [PublicPage] {
+        throw SupabaseError.server(status: 404)
     }
 }
 
@@ -59,8 +79,15 @@ struct SupabaseTopPagesService: TopPagesService {
     var accessToken: @Sendable () async -> String?
 
     func topPages(_ period: TopPeriod, limit: Int) async throws -> [PublicPage] {
-        let params: [String: Any] = ["period": period.rawValue, "page_size": limit]
-        let data = try await http.rpc("top_pages", params, bearer: await accessToken())
+        try await call("top_pages", ["period": period.rawValue, "page_size": limit])
+    }
+
+    func newPages(limit: Int, offset: Int) async throws -> [PublicPage] {
+        try await call("new_pages", ["page_size": limit, "page_offset": offset])
+    }
+
+    private func call(_ function: String, _ params: [String: Any]) async throws -> [PublicPage] {
+        let data = try await http.rpc(function, params, bearer: await accessToken())
         do {
             return try SupabaseDate.decoder.decode([PublicPage].self, from: data)
         } catch {
@@ -83,6 +110,11 @@ struct FixtureTopPagesService: TopPagesService {
             page.periodLikes = (ordered.count - index) * scale * 2
             return page
         }
+    }
+
+    /// Newest first. Sample pages aren't full; the real list only has full pages.
+    func newPages(limit: Int, offset: Int) async throws -> [PublicPage] {
+        Array(pages.sorted { ($0.publishedAt ?? .distantPast) > ($1.publishedAt ?? .distantPast) }.dropFirst(offset).prefix(limit))
     }
 }
 
