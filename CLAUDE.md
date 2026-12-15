@@ -46,7 +46,7 @@ Delete a finished worktree's test simulator with
 
 `.github/workflows/ios.yml` runs SwiftLint in its own Linux job and splits the
 tests over four macOS runners. A new UI test class runs in shard 4
-automatically; move it to another shard if shard 4 nears its 25-minute limit. CI is a backstop; the Mac run above is what gives fast answers.
+automatically; move it to another shard if shard 4's test step passes about 15 minutes (slow runners take up to twice as long; the job limit is 35 minutes). CI is a backstop; the Mac run above is what gives fast answers.
 
 ## Rules worth knowing
 
