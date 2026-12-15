@@ -6,6 +6,7 @@ import SwiftUI
 struct DiscoverView: View {
     @Environment(\.discovery) private var discovery
     @Environment(\.analytics) private var analytics
+    @Environment(\.modelContext) private var modelContext
     @State private var model: FeedModel?
     @State private var path = NavigationPath()
 
@@ -32,7 +33,10 @@ struct DiscoverView: View {
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
         }
         .onAppear {
-            if model == nil { model = FeedModel(discovery: discovery) }
+            if model == nil {
+                let context = modelContext
+                model = FeedModel(discovery: discovery) { FeedInterests.current(context: context) }
+            }
             analytics.track(.feedViewed)
         }
         .task(id: model == nil) { await model?.start() }
@@ -142,6 +146,18 @@ struct FeedItemView: View {
                 }
                 .font(BindleFont.meta)
                 PageMetaLine(page: page)
+                if page.isPersonalized {
+                    Label {
+                        Text("For you: cards you collect, want or looked at")
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "sparkle").accessibilityHidden(true)
+                    }
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("feed.forYou")
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

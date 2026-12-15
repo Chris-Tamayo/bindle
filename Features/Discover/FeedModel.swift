@@ -16,10 +16,10 @@ final class FeedModel {
     private(set) var phase: Phase = .loading
     private var isFetching = false
     private let discovery: any DiscoveryService
-    private let interests: () -> [String]
+    private let interests: @MainActor () -> [String]
     private let batch: Int
 
-    init(discovery: any DiscoveryService, batch: Int = 10, interests: @escaping () -> [String] = { [] }) {
+    init(discovery: any DiscoveryService, batch: Int = 10, interests: @escaping @MainActor () -> [String] = { [] }) {
         self.discovery = discovery
         self.batch = batch
         self.interests = interests
