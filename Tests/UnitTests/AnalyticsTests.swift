@@ -37,8 +37,10 @@ final class AnalyticsTests: XCTestCase {
     }
 
     func testEventNamesMatchServerList() {
-        // Mirrors analytics_event_names(), last set in 20261223000000_scan_events.sql.
-        XCTAssertEqual(AnalyticsEvent.allCases.count, 23)
+        // Mirrors analytics_event_names(), last set in 20261227000000_saved_pages_and_binders.sql.
+        XCTAssertEqual(AnalyticsEvent.allCases.count, 25)
+        XCTAssertEqual([AnalyticsEvent.pageBookmarked, .binderBookmarked].map(\.rawValue),
+                       ["page_bookmarked", "binder_bookmarked"])
         XCTAssertEqual([AnalyticsEvent.scanStarted, .scanMatched, .scanAdded].map(\.rawValue),
                        ["scan_started", "scan_matched", "scan_added"])
         XCTAssertEqual(AnalyticsEvent.pageSaved.rawValue, "page_saved")

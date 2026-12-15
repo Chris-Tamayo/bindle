@@ -14,12 +14,33 @@ struct SaveResult: Decodable, Equatable, Sendable {
     let page: PagePayload
 }
 
-/// Which pages the signed-in user has liked or saved.
-struct PageReactions: Decodable, Equatable, Sendable {
+/// Result of `bookmark_page`: Save as a bookmark you can undo.
+struct BookmarkResult: Decodable, Equatable, Sendable {
+    let saved: Bool
+    /// People who saved or copied the page, once each.
+    let saveCount: Int
+}
+
+/// Which pages the signed-in user has liked, copied (`saved`, the server's
+/// name from before bookmarks) or saved (`bookmarked`).
+struct PageReactions: Equatable, Sendable {
     var liked: Set<UUID>
     var saved: Set<UUID>
+    var bookmarked: Set<UUID> = []
 
     static let none = PageReactions(liked: [], saved: [])
+}
+
+extension PageReactions: Decodable {
+    private enum CodingKeys: String, CodingKey { case liked, saved, bookmarked }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        liked = try container.decode(Set<UUID>.self, forKey: .liked)
+        saved = try container.decode(Set<UUID>.self, forKey: .saved)
+        // Servers before the Saved migration don't send it.
+        bookmarked = try container.decodeIfPresent(Set<UUID>.self, forKey: .bookmarked) ?? []
+    }
 }
 
 struct BindleNotification: Decodable, Identifiable, Equatable, Sendable {
@@ -87,6 +108,24 @@ protocol SocialService: Sendable {
     func notifications() async throws -> [BindleNotification]
     func markNotificationsRead() async throws
     func leaderboard() async throws -> Leaderboard
+    /// Save (bookmark) or unsave a public page.
+    func bookmark(_ pageID: UUID, saved: Bool) async throws -> BookmarkResult
+    /// Save or unsave a public binder; returns whether it's saved now.
+    func bookmarkBinder(_ binderID: UUID, saved: Bool) async throws -> Bool
+    /// Profile › Saved.
+    func savedItems() async throws -> SavedItems
+}
+
+extension SocialService {
+    func bookmark(_ pageID: UUID, saved: Bool) async throws -> BookmarkResult {
+        throw SupabaseError.message("Saving isn't available in this build.")
+    }
+
+    func bookmarkBinder(_ binderID: UUID, saved: Bool) async throws -> Bool {
+        throw SupabaseError.message("Saving isn't available in this build.")
+    }
+
+    func savedItems() async throws -> SavedItems { .empty }
 }
 
 struct SupabaseSocialService: SocialService {
@@ -124,6 +163,20 @@ struct SupabaseSocialService: SocialService {
         return try decode(data)
     }
 
+    func bookmark(_ pageID: UUID, saved: Bool) async throws -> BookmarkResult {
+        try await call("bookmark_page", ["target": pageID.uuidString, "saved": saved])
+    }
+
+    func bookmarkBinder(_ binderID: UUID, saved: Bool) async throws -> Bool {
+        struct Result: Decodable { let saved: Bool }
+        let result: Result = try await call("bookmark_binder", ["target": binderID.uuidString, "saved": saved])
+        return result.saved
+    }
+
+    func savedItems() async throws -> SavedItems {
+        try await call("my_saved", [:])
+    }
+
     private func call<T: Decodable>(_ function: String, _ params: [String: Any]) async throws -> T {
         let data = try await http.rpc(function, params, bearer: try await accessToken())
         return try decode(data)
@@ -143,10 +196,21 @@ struct SupabaseSocialService: SocialService {
 actor FixtureSocialService: SocialService {
     private var liked: Set<UUID> = []
     private var saved: Set<UUID> = []
+    /// Saved pages and binders, newest first.
+    private var bookmarks: [UUID] = []
+    private var binderBookmarks: [UUID] = []
     private let pages: [UUID: PublicPage]
+    private let binders: [UUID: PublicBinder]
 
-    init(pages: [PublicPage] = FixtureDiscoveryService().pages) {
-        self.pages = Dictionary(uniqueKeysWithValues: pages.map { ($0.id, $0) })
+    init(discovery: FixtureDiscoveryService = FixtureDiscoveryService()) {
+        pages = Dictionary(uniqueKeysWithValues: discovery.pages.map { ($0.id, $0) })
+        var binder = discovery.sampleBinder
+        binder?.pages = nil
+        binders = binder.map { [$0.id: $0] } ?? [:]
+    }
+
+    init(pages: [PublicPage]) {
+        self.init(discovery: FixtureDiscoveryService(pages: pages))
     }
 
     func like(_ pageID: UUID, liked isLiked: Bool) async throws -> LikeResult {
@@ -167,7 +231,29 @@ actor FixtureSocialService: SocialService {
     }
 
     func reactions(for pageIDs: [UUID]) async throws -> PageReactions {
-        PageReactions(liked: liked.intersection(pageIDs), saved: saved.intersection(pageIDs))
+        PageReactions(
+            liked: liked.intersection(pageIDs), saved: saved.intersection(pageIDs),
+            bookmarked: Set(bookmarks).intersection(pageIDs)
+        )
+    }
+
+    func bookmark(_ pageID: UUID, saved isSaved: Bool) async throws -> BookmarkResult {
+        guard let page = pages[pageID] else { throw SupabaseError.message("This page isn't available.") }
+        bookmarks.removeAll { $0 == pageID }
+        if isSaved { bookmarks.insert(pageID, at: 0) }
+        let counted = bookmarks.contains(pageID) || saved.contains(pageID)
+        return BookmarkResult(saved: isSaved, saveCount: page.saveCount + (counted ? 1 : 0))
+    }
+
+    func bookmarkBinder(_ binderID: UUID, saved isSaved: Bool) async throws -> Bool {
+        guard binders[binderID] != nil else { throw SupabaseError.message("This binder isn't available.") }
+        binderBookmarks.removeAll { $0 == binderID }
+        if isSaved { binderBookmarks.insert(binderID, at: 0) }
+        return isSaved
+    }
+
+    func savedItems() async throws -> SavedItems {
+        SavedItems(pages: bookmarks.compactMap { pages[$0] }, binders: binderBookmarks.compactMap { binders[$0] })
     }
 
     func notifications() async throws -> [BindleNotification] { [] }

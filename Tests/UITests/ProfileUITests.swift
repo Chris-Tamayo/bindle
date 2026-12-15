@@ -1,14 +1,14 @@
 import XCTest
 
-/// Profile tab (owner, 2026-12-12): who you are plus your binders and pages;
-/// everything else sits in Settings behind the gear.
+/// Profile tab (owner, 2026-12-15): who you are, your public binders and
+/// pages, and Saved; everything else sits in Settings behind the gear.
 final class ProfileUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
     @MainActor
-    func testProfileShowsBindersPagesAndOpensSettings() throws {
+    func testProfileShowsOnlyPublicWorkAndOpensSettings() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()
@@ -17,7 +17,7 @@ final class ProfileUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["profile.name"].appears(timeout: 5))
         XCTAssertEqual(app.staticTexts["profile.name"].label, "Not signed in")
         XCTAssertTrue(app.buttons["profile.signIn"].exists, "signed out, the header offers sign-in")
-        XCTAssertEqual(app.staticTexts["profile.counts"].label, "0 binders · 0 pages")
+        XCTAssertEqual(app.staticTexts["profile.counts"].label, "0 public binders · 0 public pages")
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
@@ -29,11 +29,16 @@ final class ProfileUITests: XCTestCase {
 
         app.tabBars.buttons["Profile"].tap()
         XCTAssertTrue(app.staticTexts["profile.counts"].appears(timeout: 5))
-        XCTAssertEqual(app.staticTexts["profile.counts"].label, "1 binder · 1 page")
-        XCTAssertTrue(app.buttons["profile.binder.Johto"].appears(timeout: 5))
+        XCTAssertEqual(app.staticTexts["profile.counts"].label, "0 public binders · 0 public pages",
+                       "a binder with no published page stays off your profile")
+        XCTAssertTrue(app.staticTexts["No public binders yet"].appears(timeout: 5))
+        XCTAssertFalse(app.buttons["profile.binder.Johto"].exists)
 
         app.buttons["profile.segment.Pages"].tap()
-        XCTAssertTrue(app.buttons["pages.item.Page 1"].appears(timeout: 5), "your pages are on your profile")
+        XCTAssertTrue(app.staticTexts["No public pages yet"].appears(timeout: 5), "unpublished pages stay off your profile")
+
+        app.buttons["profile.segment.Saved"].tap()
+        XCTAssertTrue(app.staticTexts["Save pages and binders"].appears(timeout: 5), "signed out, Saved offers sign-in")
 
         app.buttons["profile.settings"].tap()
         let rules = app.buttons["profile.rules"]
