@@ -177,6 +177,24 @@ struct UnderlineTabs<Value: Hashable>: View {
     }
 }
 
+/// English / Japanese as underline tabs, the app's tabs everywhere else.
+/// Tab identifiers are "<identifier>.English" and "<identifier>.Japanese".
+struct LanguageTabs: View {
+    @Binding var selection: CardLanguage
+    let identifier: String
+
+    var body: some View {
+        UnderlineTabs(
+            options: CardLanguage.allCases,
+            selection: $selection,
+            title: { $0 == .en ? "English" : "Japanese" },
+            identifier: identifier
+        )
+        .padding(.horizontal, BindleSpacing.pageMargin)
+        .padding(.top, BindleSpacing.xxs)
+    }
+}
+
 // MARK: - Option boxes
 
 /// A choice among a few values (language, tier): square boxes with a 1pt
