@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// Like and Save for a public page. Signed-out users are asked to sign in
-/// and the action resumes afterwards (PRD: Copy flow, step 2).
+/// Like, Save and Add to my binder for a public page. Save is a bookmark you
+/// can undo (Profile › Saved); Add to my binder copies the page (owner,
+/// 2026-12-15). Signed-out users are asked to sign in and the action resumes
+/// afterwards (PRD: Copy flow, step 2).
 struct PageSocialActions: View {
     enum Style { case feed, detail }
 
@@ -17,8 +19,16 @@ struct PageSocialActions: View {
     @State private var showSave = false
 
     private enum Action: Identifiable {
-        case like, save
+        case like, bookmark, copy
         var id: Self { self }
+
+        var signInMessage: String {
+            switch self {
+            case .like: "Sign in to like this page."
+            case .bookmark: "Sign in to save this page."
+            case .copy: "Sign in to add this page to your binder."
+            }
+        }
     }
 
     private var isOwnPage: Bool { auth.session?.userID == page.creatorId }
@@ -48,8 +58,7 @@ struct PageSocialActions: View {
         .sheet(item: $signInPrompt, onDismiss: resume) { action in
             // The action comes in with the sheet: reading `pending` here would
             // see a stale value, because body never reads it.
-            SignInPromptSheet(message: (action == .save ? "Sign in to save this page." : "Sign in to like this page.")
-                + SignInPromptSheet.localDataNote)
+            SignInPromptSheet(message: action.signInMessage + SignInPromptSheet.localDataNote)
         }
         .sheet(isPresented: $showSave) {
             if let model { SaveToBinderSheet(model: model, isOwnPage: isOwnPage) }
@@ -58,7 +67,7 @@ struct PageSocialActions: View {
 
     // MARK: Layouts
 
-    /// Feed row: like, save, share, then the "Copy to my binder" pill (redesign).
+    /// Feed row: like, save, share, then the "Add to my binder" pill (redesign).
     /// The pill drops to its own line when the row doesn't fit (large text).
     private func feedButtons(_ model: PageSocialModel) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
@@ -87,9 +96,11 @@ struct PageSocialActions: View {
                        label: model.liked ? "Unlike" : "Like") { request(.like) }
                 .accessibilityIdentifier("page.like")
         }
-        iconButton(model.saved ? "bookmark.fill" : "bookmark", count: model.saveCount,
-                   label: isOwnPage ? "Duplicate" : "Save") { request(.save) }
-            .accessibilityIdentifier("page.saveCount")
+        if !isOwnPage {
+            iconButton(model.bookmarked ? "bookmark.fill" : "bookmark", count: model.saveCount,
+                       label: model.bookmarked ? "Saved" : "Save") { request(.bookmark) }
+                .accessibilityIdentifier("page.bookmark")
+        }
         ShareLink(item: "\(page.title) by \(page.creatorLabel) on \(AppBrand.name)") {
             Image(systemName: "square.and.arrow.up")
                 .font(BindleIcon.large)
@@ -100,8 +111,8 @@ struct PageSocialActions: View {
     }
 
     private var copyPill: some View {
-        Button { request(.save) } label: {
-            Text(isOwnPage ? "Duplicate" : "Copy to my binder")
+        Button { request(.copy) } label: {
+            Text(isOwnPage ? "Duplicate" : "Add to my binder")
                 .font(.inter(.footnote, .semibold))
                 .fixedSize()
                 .foregroundStyle(BindleColor.onAccent)
@@ -118,26 +129,38 @@ struct PageSocialActions: View {
 
     private func detailButtons(_ model: PageSocialModel) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            HStack(spacing: BindleSpacing.sm) {
-                Button { request(.save) } label: {
-                    Label(isOwnPage ? "Duplicate" : (model.saved ? "Save again" : "Save"),
-                          systemImage: model.saved ? "bookmark.fill" : "bookmark")
-                }
-                .buttonStyle(PillButtonStyle())
-                .accessibilityIdentifier("page.save")
-                if !isOwnPage {
-                    Button { request(.like) } label: {
-                        Label("\(model.likeCount)", systemImage: model.liked ? "heart.fill" : "heart")
-                            .monospacedDigit()
-                    }
-                    .buttonStyle(PillButtonStyle(kind: .secondary))
-                    .accessibilityLabel(model.liked ? "Unlike, \(model.likeCount) likes" : "Like, \(model.likeCount) likes")
-                    .accessibilityIdentifier("page.like")
-                }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: BindleSpacing.sm) { detailRow(model) }
+                VStack(alignment: .leading, spacing: BindleSpacing.xs) { detailRow(model) }
             }
             if let error = model.errorText {
                 Text(error).font(BindleFont.meta).foregroundStyle(BindleColor.error)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func detailRow(_ model: PageSocialModel) -> some View {
+        Button { request(.copy) } label: {
+            Label(isOwnPage ? "Duplicate" : "Add to my binder", systemImage: "plus.rectangle.on.rectangle")
+        }
+        .buttonStyle(PillButtonStyle())
+        .accessibilityIdentifier("page.save")
+        if !isOwnPage {
+            Button { request(.bookmark) } label: {
+                Label(model.bookmarked ? "Saved" : "Save",
+                      systemImage: model.bookmarked ? "bookmark.fill" : "bookmark")
+            }
+            .buttonStyle(PillButtonStyle(kind: .secondary))
+            .accessibilityLabel(model.bookmarked ? "Saved, tap to unsave" : "Save")
+            .accessibilityIdentifier("page.bookmark")
+            Button { request(.like) } label: {
+                Label("\(model.likeCount)", systemImage: model.liked ? "heart.fill" : "heart")
+                    .monospacedDigit()
+            }
+            .buttonStyle(PillButtonStyle(kind: .secondary))
+            .accessibilityLabel(model.liked ? "Unlike, \(model.likeCount) likes" : "Like, \(model.likeCount) likes")
+            .accessibilityIdentifier("page.like")
         }
     }
 
@@ -189,7 +212,15 @@ struct PageSocialActions: View {
                 await model.toggleLike()
                 if model.liked, model.errorText == nil { analytics.track(.pageLiked, ["pageId": model.page.id.uuidString]) }
             }
-        case .save: showSave = true
+        case .bookmark:
+            Task {
+                guard let model else { return }
+                await model.toggleBookmark()
+                if model.bookmarked, model.errorText == nil {
+                    analytics.track(.pageBookmarked, ["pageId": model.page.id.uuidString])
+                }
+            }
+        case .copy: showSave = true
         }
     }
 }

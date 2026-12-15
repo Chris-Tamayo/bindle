@@ -6,6 +6,15 @@ protocol DiscoveryService: Sendable {
     func pages(_ request: PageSearchRequest) async throws -> [PublicPage]
     func creator(username: String) async throws -> CreatorProfile?
     func pages(byCreator id: UUID) async throws -> [PublicPage]
+    /// A public binder with its public pages, or nil when it isn't public.
+    func binder(_ id: UUID) async throws -> PublicBinder?
+    /// A creator's public binders, without their pages.
+    func binders(byCreator id: UUID) async throws -> [PublicBinder]
+}
+
+extension DiscoveryService {
+    func binder(_ id: UUID) async throws -> PublicBinder? { nil }
+    func binders(byCreator id: UUID) async throws -> [PublicBinder] { [] }
 }
 
 /// Discovery over the Supabase functions from the Phase 4 migration. Uses the
@@ -44,6 +53,24 @@ struct SupabaseDiscoveryService: DiscoveryService {
         try await call("creator_pages", ["creator": id.uuidString])
     }
 
+    func binder(_ id: UUID) async throws -> PublicBinder? {
+        let data = try await http.rpc("public_binder", ["target": id.uuidString], bearer: await accessToken())
+        if String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) == "null" { return nil }
+        return try decode(data)
+    }
+
+    func binders(byCreator id: UUID) async throws -> [PublicBinder] {
+        try decode(try await http.rpc("creator_binders", ["creator": id.uuidString], bearer: await accessToken()))
+    }
+
+    private func decode<T: Decodable>(_ data: Data) throws -> T {
+        do {
+            return try SupabaseDate.decoder.decode(T.self, from: data)
+        } catch {
+            throw SupabaseError.invalidResponse
+        }
+    }
+
     private func call(_ function: String, _ params: [String: Any]) async throws -> [PublicPage] {
         let data = try await http.rpc(function, params, bearer: await accessToken())
         do {
@@ -58,6 +85,10 @@ struct SupabaseDiscoveryService: DiscoveryService {
 /// backend and for UI tests. All are labeled seed pages.
 struct FixtureDiscoveryService: DiscoveryService {
     let pages: [PublicPage]
+
+    /// The one sample binder every sample page sits in.
+    static let binderID = UUID(uuidString: "00000000-0000-0000-0000-0000000b1de0")!
+    static let seedCreator = UUID(uuidString: "00000000-0000-0000-0000-00000000b1d1")!
 
     init(pages: [PublicPage]) {
         self.pages = pages
@@ -93,7 +124,7 @@ struct FixtureDiscoveryService: DiscoveryService {
                 language: .ja
             ),
         ]
-        let seedCreator = UUID(uuidString: "00000000-0000-0000-0000-00000000b1d1")!
+        let seedCreator = Self.seedCreator
         pages = recipes.enumerated().map { index, recipe in
             var grid = PageGrid(layout: .pocket9)
             for (slot, name) in recipe.cards.enumerated() {
@@ -106,7 +137,7 @@ struct FixtureDiscoveryService: DiscoveryService {
                 publishedAt: Date(timeIntervalSince1970: 1_765_000_000 - Double(index) * 86_400),
                 saveCount: 0, likeCount: 0, isSeed: true, sourceCreatorUsername: nil,
                 filled: grid.progress.filled, owned: grid.progress.owned,
-                languages: [recipe.language.rawValue], capacity: 9, grid: grid
+                languages: [recipe.language.rawValue], capacity: 9, grid: grid, binderId: Self.binderID
             )
         }
     }
@@ -147,5 +178,27 @@ struct FixtureDiscoveryService: DiscoveryService {
 
     func pages(byCreator id: UUID) async throws -> [PublicPage] {
         pages.filter { $0.creatorId == id }
+    }
+
+    /// The sample pages' binder, or nil when there are none.
+    var sampleBinder: PublicBinder? {
+        let inBinder = pages.filter { $0.binderId == Self.binderID }
+        guard let first = inBinder.first else { return nil }
+        return PublicBinder(
+            id: Self.binderID, title: "Starter picks", description: "Sample pages to get you going.",
+            creatorId: first.creatorId, creatorUsername: first.creatorUsername, pageCount: inBinder.count,
+            updatedAt: first.publishedAt, cover: first.grid, saved: false, pages: inBinder
+        )
+    }
+
+    func binder(_ id: UUID) async throws -> PublicBinder? {
+        id == Self.binderID ? sampleBinder : nil
+    }
+
+    func binders(byCreator id: UUID) async throws -> [PublicBinder] {
+        guard var binder = sampleBinder, binder.creatorId == id else { return [] }
+        binder.pages = nil
+        binder.saved = nil
+        return [binder]
     }
 }

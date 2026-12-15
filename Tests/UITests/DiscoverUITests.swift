@@ -25,9 +25,11 @@ final class DiscoverUITests: XCTestCase {
         app.launch()
 
         app.tabBars.buttons["Discover"].tap()
-        let save = app.buttons["page.save"].firstMatch
-        XCTAssertTrue(save.appears(timeout: 5), "feed pages have a Save button")
-        XCTAssertEqual(save.label, "Copy to my binder")
+        let copy = app.buttons["page.save"].firstMatch
+        XCTAssertTrue(copy.appears(timeout: 5), "feed pages can be added to your binder")
+        XCTAssertEqual(copy.label, "Add to my binder")
+        let save = app.buttons["page.bookmark"].firstMatch
+        XCTAssertTrue(save.exists, "feed pages have a Save button")
         save.tap()
         XCTAssertTrue(
             app.staticTexts["Sign in to save this page."
