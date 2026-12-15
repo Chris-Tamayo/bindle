@@ -11,6 +11,18 @@ extension EnvironmentValues {
     }
 }
 
+private struct TopPagesKey: EnvironmentKey {
+    static let defaultValue: any TopPagesService = FixtureTopPagesService()
+}
+
+extension EnvironmentValues {
+    /// Top pages this week, this month, all time.
+    var topPages: any TopPagesService {
+        get { self[TopPagesKey.self] }
+        set { self[TopPagesKey.self] = newValue }
+    }
+}
+
 /// Publish and unpublish a page the user owns (PRD: Publishing).
 struct PublishingService: Sendable {
     let http: SupabaseHTTP
