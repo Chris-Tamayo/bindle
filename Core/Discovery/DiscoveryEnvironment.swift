@@ -11,6 +11,18 @@ extension EnvironmentValues {
     }
 }
 
+private struct ThemeKey: EnvironmentKey {
+    static let defaultValue: any ThemeService = FixtureThemeService()
+}
+
+extension EnvironmentValues {
+    /// Weekly themes (PRD v1.1).
+    var themes: any ThemeService {
+        get { self[ThemeKey.self] }
+        set { self[ThemeKey.self] = newValue }
+    }
+}
+
 /// Publish and unpublish a page the user owns (PRD: Publishing).
 struct PublishingService: Sendable {
     let http: SupabaseHTTP

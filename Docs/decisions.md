@@ -295,3 +295,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - It reads `public.price_history`, which ingest already writes and anyone may read (RLS select for anon and authenticated), through a plain PostgREST GET. No backend change. A printing only ever shows its own history, never a substitute.
 - The backend keeps daily rows for 7 days and the last row of each month before that, so the line is daily at the end and monthly before. The note under the line says so.
 - Bundled fixture cards (no catalog id) have no history, so no line.
+
+## 2026-12-15: Weekly themes (PRD v1.1)
+
+- Admins schedule one theme at a time (title, short prompt, tag) for a window, normally Monday to Monday UTC; windows never overlap. Future themes stay hidden until they start. Migration `20261226000000_weekly_themes.sql`: table `weekly_themes` (RLS: anyone reads started themes, nobody writes directly), `recent_themes`, `theme_pages` and admin-only `schedule_theme`.
+- A page is in a theme when it carries the theme's tag and was first published inside the window: themes are for fresh pages, so tagging an old page doesn't enter it. Seed pages never count. Theme pages come from `public_page_cards`, so moderation, privacy and blocks apply as everywhere else.
+- In the app: Discover shows "This week's theme" under the search bar while one runs; the theme screen has the prompt, how to join, its pages (most saved or newest) and earlier themes. Publishing a new page offers "Add to this week's theme" (off by default), which adds the theme's tag.
+- Until the backend has the migration, the theme calls fail and the app shows no theme; nothing else changes. Builds without a backend and UI tests use sample themes.
+- Not yet: notifications for theme featuring (PRD creator incentives) and an admin screen for scheduling; admins call `schedule_theme` for now.

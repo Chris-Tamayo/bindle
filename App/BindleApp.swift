@@ -71,6 +71,7 @@ struct BindleApp: App {
                 .environment(\.appConfiguration, configuration)
                 .environment(\.cardCatalog, cardCatalog)
                 .environment(\.discovery, makeDiscovery())
+                .environment(\.themes, makeThemes())
                 .environment(\.social, makeSocial())
                 .environment(\.moderation, makeModeration())
                 .environment(\.sharing, makeSharing())
@@ -109,6 +110,22 @@ extension BindleApp {
             return emptyFeed ? FixtureDiscoveryService(pages: []) : FixtureDiscoveryService()
         }
         return SupabaseDiscoveryService(http: http) { [auth] in
+            let signedIn = await auth.session != nil
+            return signedIn ? try? await auth.validAccessToken() : nil
+        }
+    }
+}
+
+extension BindleApp {
+    /// Weekly themes from the backend when configured, sample themes otherwise.
+    /// `-no-theme`: none running, to see Discover without the entry point.
+    private func makeThemes() -> any ThemeService {
+        guard !isUITesting, let http = configuration.supabaseHTTP else {
+            if ProcessInfo.processInfo.arguments.contains("-no-theme") { return NoThemeService() }
+            let emptyFeed = ProcessInfo.processInfo.arguments.contains("-empty-feed")
+            return FixtureThemeService(discovery: emptyFeed ? FixtureDiscoveryService(pages: []) : FixtureDiscoveryService())
+        }
+        return SupabaseThemeService(http: http) { [auth] in
             let signedIn = await auth.session != nil
             return signedIn ? try? await auth.validAccessToken() : nil
         }

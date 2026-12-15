@@ -6,7 +6,9 @@ import SwiftUI
 struct DiscoverView: View {
     @Environment(\.discovery) private var discovery
     @Environment(\.analytics) private var analytics
+    @Environment(\.themes) private var themes
     @State private var model: FeedModel?
+    @State private var theme: CurrentThemeModel?
     @State private var path = NavigationPath()
 
     var body: some View {
@@ -19,6 +21,11 @@ struct DiscoverView: View {
                     DiscoverSearchBar()
                         .padding(.horizontal, BindleSpacing.pageMargin)
                         .padding(.top, BindleSpacing.xs)
+                    if let current = theme?.theme {
+                        ThemeBanner(theme: current)
+                            .padding(.horizontal, BindleSpacing.pageMargin)
+                            .padding(.top, BindleSpacing.xs)
+                    }
                     if let model {
                         content(model)
                     } else {
@@ -30,12 +37,15 @@ struct DiscoverView: View {
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .navigationDestination(for: DiscoverSearchRoute.self) { _ in DiscoverSearchView() }
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
+            .navigationDestination(for: WeeklyTheme.self) { ThemeView(theme: $0) }
         }
         .onAppear {
             if model == nil { model = FeedModel(discovery: discovery) }
+            if theme == nil { theme = CurrentThemeModel(service: themes) }
             analytics.track(.feedViewed)
         }
         .task(id: model == nil) { await model?.start() }
+        .task(id: theme == nil) { await theme?.load() }
     }
 
     @ViewBuilder

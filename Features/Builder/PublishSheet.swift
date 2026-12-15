@@ -14,6 +14,10 @@ struct PublishSheet: View {
     @State private var isWorking = false
     @State private var errorText: String?
     @State private var showUsername = false
+    @Environment(\.themes) private var themes
+    @State private var theme: WeeklyTheme?
+    /// Off by default: joining a theme is the creator's choice.
+    @State private var joinTheme = false
 
     var body: some View {
         NavigationStack {
@@ -29,6 +33,9 @@ struct PublishSheet: View {
                     Text(notice)
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
+                    if let theme, !page.isPublic, auth.session != nil, !auth.needsUsername {
+                        themeToggle(theme)
+                    }
                     action
                     if let errorText {
                         Text(errorText)
@@ -45,6 +52,7 @@ struct PublishSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
             }
             .sheet(isPresented: $showUsername) { UsernameView() }
+            .task { theme = await themes.currentTheme() }
             .task(id: auth.session?.userID) {
                 if auth.session != nil, auth.profile == nil { try? await auth.loadProfile() }
             }
@@ -86,6 +94,24 @@ struct PublishSheet: View {
         }
     }
 
+    /// Weekly themes (PRD v1.1): a page published this week can join the
+    /// running theme. It gets the theme's tag, which is public like any tag.
+    private func themeToggle(_ theme: WeeklyTheme) -> some View {
+        Toggle(isOn: $joinTheme) {
+            VStack(alignment: .leading, spacing: BindleSpacing.tight) {
+                Text("Add to this week's theme")
+                    .font(BindleFont.body(.semibold))
+                    .foregroundStyle(BindleColor.ink)
+                Text("\(theme.title). Adds \(theme.hashtag) to this page.")
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .tint(BindleColor.accentFill)
+        .accessibilityIdentifier("publish.theme")
+    }
+
     private func run(publish: Bool) {
         guard let session = auth.session, let http = configuration.supabaseHTTP else { return }
         isWorking = true
@@ -94,6 +120,12 @@ struct PublishSheet: View {
             defer { isWorking = false }
             let token: @Sendable () async throws -> String = { [auth] in try await auth.validAccessToken() }
             do {
+                if publish, joinTheme, let theme {
+                    page.tags = theme.tags(adding: page.tags)
+                    page.updatedAt = .now
+                    page.needsSync = true
+                    BinderStore(context: context).persist()
+                }
                 // The server needs this page before it can publish it, so
                 // publishing turns sync on for this account.
                 if sync.uploadConsent(for: session.userID) != true {
