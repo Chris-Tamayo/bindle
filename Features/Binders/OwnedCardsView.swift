@@ -94,6 +94,8 @@ struct OwnedCardsView: View {
                     Label(sort.title, systemImage: "arrow.up.arrow.down")
                 }
                 .buttonStyle(PillButtonStyle(kind: .secondary, compact: true))
+                // Full label in the scrolling row, never clipped.
+                .fixedSize()
                 .accessibilityIdentifier("owned.sort")
                 chip("EN", selected: filter.language == .en) { filter.language = filter.language == .en ? nil : .en }
                 chip("JP", selected: filter.language == .ja) { filter.language = filter.language == .ja ? nil : .ja }
@@ -103,9 +105,11 @@ struct OwnedCardsView: View {
                         Button(name) { filter.setName = name }
                     }
                 } label: {
-                    Text(filter.setName ?? "Set").lineLimit(1)
+                    Text(filter.setName ?? "Set")
                 }
                 .buttonStyle(PillButtonStyle(kind: filter.setName == nil ? .secondary : .selected, compact: true))
+                // Full label in the scrolling row, never clipped.
+                .fixedSize()
                 .accessibilityIdentifier("owned.setFilter")
             }
             .padding(.horizontal, BindleSpacing.pageMargin)
@@ -116,6 +120,8 @@ struct OwnedCardsView: View {
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
             .buttonStyle(PillButtonStyle(kind: selected ? .selected : .secondary, compact: true))
+            // Full label in the scrolling row, never clipped.
+            .fixedSize()
             .accessibilityAddTraits(selected ? .isSelected : [])
             .accessibilityIdentifier("owned.language.\(title)")
     }

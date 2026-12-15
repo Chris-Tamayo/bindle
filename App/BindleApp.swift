@@ -50,6 +50,8 @@ struct BindleApp: App {
             SupabasePriceService(http: http)
         } else if uiTesting && arguments.contains("-slow-prices") {
             SlowPriceService()
+        } else if uiTesting && arguments.contains("-fixture-prices") {
+            FixturePriceService()
         } else {
             NoPriceService()
         }

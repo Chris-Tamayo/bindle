@@ -289,6 +289,13 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Device-only for now: folders aren't synced, so they don't follow a binder to another device yet. New SwiftData model (`BinderFolder`) and an optional `Binder.folder`: a lightweight migration, no backend change.
 - Profile's own Binders list stays flat.
 
+## 2026-12-14: Price-history sparkline on card detail (PRD v1.1)
+
+- Card detail's price details show a small line under each source and printing that has at least two stored days, with how much it moved ("Up 39% since Jul 2026") and how it was sampled ("Daily for the last 7 days, monthly before that."). No axes or touch interaction for now.
+- It reads `public.price_history`, which ingest already writes and anyone may read (RLS select for anon and authenticated), through a plain PostgREST GET. No backend change. A printing only ever shows its own history, never a substitute.
+- The backend keeps daily rows for 7 days and the last row of each month before that, so the line is daily at the end and monthly before. The note under the line says so.
+- Bundled fixture cards (no catalog id) have no history, so no line.
+
 ## 2026-12-14: Feed personalization from the device (PRD v1.1, "better personalization")
 
 - The app sent the shuffle feed no interests, so its personal share only knew a signed-in user's synced cards. It now sends up to 150 card names from this device, most telling first: wishlist, cards on pages the user liked, cards they opened (card detail, from search or anywhere), cards in their own binders, and the Pokémon behind onboarding's "Eeveelutions", "Starters" and "Legendaries" picks.

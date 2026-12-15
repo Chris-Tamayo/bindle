@@ -129,6 +129,12 @@ protocol PriceService: Sendable {
     func detail(for card: CardRef) async throws -> [PriceDetail]
     func buyLinks(for card: CardRef) async throws -> [BuyLink]
     func recordClick(_ link: BuyLink, card: CardRef) async
+    /// Stored market prices for the card, every source and printing.
+    func history(for card: CardRef) async throws -> [PricePoint]
+}
+
+extension PriceService {
+    func history(for card: CardRef) async throws -> [PricePoint] { [] }
 }
 
 extension CardRef {
@@ -173,6 +179,21 @@ struct SupabasePriceService: PriceService {
         )
     }
 
+    /// Reads `public.price_history` (public, read-only) for a catalog card.
+    /// Bundled fixture cards have no catalog id, so no history.
+    func history(for card: CardRef) async throws -> [PricePoint] {
+        guard UUID(uuidString: card.id) != nil else { return [] }
+        var query = [
+            URLQueryItem(name: "select", value: "source,variant,day,market_price"),
+            URLQueryItem(name: "card_id", value: "eq.\(card.id)"),
+            URLQueryItem(name: "order", value: "day.asc"),
+            URLQueryItem(name: "limit", value: "1000")
+        ]
+        // A printing's history only, never a substitute (PRD v1.4 B).
+        if let variant = card.variant { query.append(URLQueryItem(name: "variant", value: "eq.\(variant)")) }
+        return try decode(try await http.get("rest/v1/price_history", query: query))
+    }
+
     private func decode<T: Decodable>(_ data: Data) throws -> T {
         do {
             return try SupabaseDate.decoder.decode(T.self, from: data)
@@ -199,6 +220,37 @@ struct SlowPriceService: PriceService {
         return [:]
     }
     func detail(for card: CardRef) async throws -> [PriceDetail] { [] }
+    func buyLinks(for card: CardRef) async throws -> [BuyLink] { [] }
+    func recordClick(_ link: BuyLink, card: CardRef) async {}
+}
+
+/// UI tests only (`-fixture-prices`): one TCGplayer price for every card, with
+/// months of history and the last week daily, so card detail's sparkline can be seen.
+struct FixturePriceService: PriceService {
+    static let history: [(day: String, price: Decimal)] = [
+        ("2026-07-31", 62), ("2026-08-31", 64.5), ("2026-09-30", 61), ("2026-10-31", 70),
+        ("2026-11-30", 78), ("2026-12-08", 80), ("2026-12-10", 83.25), ("2026-12-12", 86)
+    ]
+
+    func prices(for cards: [CardRef]) async throws -> [String: CardPrice] {
+        Dictionary(cards.map { card in
+            (card.printingKey, CardPrice(key: card.printingKey, variant: "holofoil", currency: "USD", marketPrice: 86, updatedAt: .now))
+        }, uniquingKeysWith: { first, _ in first })
+    }
+
+    func detail(for card: CardRef) async throws -> [PriceDetail] {
+        [PriceDetail(source: "tcgplayer", variant: "holofoil", currency: "USD", marketPrice: 86, lowPrice: nil,
+                     updatedAt: PricePoint.dayFormat.date(from: "2026-12-12") ?? .now)]
+    }
+
+    func history(for card: CardRef) async throws -> [PricePoint] {
+        Self.history.compactMap { entry in
+            PricePoint.dayFormat.date(from: entry.day).map {
+                PricePoint(source: "tcgplayer", variant: "holofoil", day: $0, marketPrice: entry.price)
+            }
+        }
+    }
+
     func buyLinks(for card: CardRef) async throws -> [BuyLink] { [] }
     func recordClick(_ link: BuyLink, card: CardRef) async {}
 }

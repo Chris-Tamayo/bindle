@@ -16,6 +16,8 @@ struct PageFilterBar: View {
                     Text(model.sort.title)
                 }
                 .buttonStyle(PillButtonStyle(kind: .secondary, compact: true))
+                // Full label in the scrolling row, never clipped.
+                .fixedSize()
 
                 toggle("EN", isOn: model.language == .en) { model.language = model.language == .en ? nil : .en }
                 toggle("JP", isOn: model.language == .ja) { model.language = model.language == .ja ? nil : .ja }
@@ -28,6 +30,8 @@ struct PageFilterBar: View {
                     Text(model.layout?.title ?? "Size")
                 }
                 .buttonStyle(PillButtonStyle(kind: model.layout == nil ? .secondary : .selected, compact: true))
+                // Full label in the scrolling row, never clipped.
+                .fixedSize()
                 toggle("Complete", isOn: model.completeOnly) { model.completeOnly.toggle() }
             }
             .padding(.horizontal, BindleSpacing.pageMargin)
@@ -38,6 +42,8 @@ struct PageFilterBar: View {
     private func toggle(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
             .buttonStyle(PillButtonStyle(kind: isOn ? .selected : .secondary, compact: true))
+            // Full label in the scrolling row, never clipped.
+            .fixedSize()
             .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
@@ -100,6 +106,13 @@ struct PageSearchResults: View {
 /// "See all" for the full list and the exact-printing filter (redesign).
 struct PagesWithCardSection: View {
     let card: CardRef
+
+    /// "Legendary beasts, 2 of 3 owned, with Entei, Entei V, Lugia": the
+    /// preview is a picture, so the label names its cards.
+    static func linkLabel(_ page: PublicPage) -> String {
+        let names = page.grid.cards.map(\.name)
+        return "\(page.title), \(page.countsLabel)" + (names.isEmpty ? "" : ", with " + names.joined(separator: ", "))
+    }
     @Environment(\.discovery) private var discovery
     @Environment(\.analytics) private var analytics
     @State private var model: PageSearchModel?
@@ -151,12 +164,13 @@ struct PagesWithCardSection: View {
                                 Text(page.title)
                                     .font(.inter(.caption2))
                                     .foregroundStyle(BindleColor.secondaryInk)
-                                    .lineLimit(1)
+                                    // Wraps rather than clipping at larger text sizes.
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(width: 108)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(page.title), \(page.countsLabel)")
+                        .accessibilityLabel(Self.linkLabel(page))
                     }
                 }
             }
