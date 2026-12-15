@@ -6,17 +6,19 @@ struct TopPagesRoute: Hashable {}
 struct TopPagesLink: View {
     var body: some View {
         NavigationLink(value: TopPagesRoute()) {
-            HStack(spacing: BindleSpacing.xxs) {
-                Text("Ranked by saves in the last 7 days")
-                    .foregroundStyle(BindleColor.secondaryInk)
-                Spacer(minLength: BindleSpacing.xs)
-                Text("Month, all time")
-                    .foregroundStyle(BindleColor.ink)
-                    .underline()
-                Image(systemName: "chevron.right")
-                    .font(BindleIcon.chevron)
-                    .foregroundStyle(BindleColor.secondaryInk)
-                    .accessibilityHidden(true)
+            // Side by side when it fits, stacked at large text sizes, never clipped.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: BindleSpacing.xxs) {
+                    caption.fixedSize()
+                    Spacer(minLength: BindleSpacing.xs)
+                    link.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: BindleSpacing.tight) {
+                    caption.fixedSize(horizontal: false, vertical: true)
+                    link.fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, BindleSpacing.xs)
             }
             .font(BindleFont.meta)
             .frame(maxWidth: .infinity, minHeight: BindleMetrics.minTapTarget)
@@ -28,6 +30,23 @@ struct TopPagesLink: View {
         .accessibilityLabel("Top pages this month and of all time")
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("discover.top")
+    }
+
+    private var caption: some View {
+        Text("Ranked by saves in the last 7 days")
+            .foregroundStyle(BindleColor.secondaryInk)
+    }
+
+    private var link: some View {
+        HStack(spacing: BindleSpacing.xxs) {
+            Text("Month, all time")
+                .foregroundStyle(BindleColor.ink)
+                .underline()
+            Image(systemName: "chevron.right")
+                .font(BindleIcon.chevron)
+                .foregroundStyle(BindleColor.secondaryInk)
+                .accessibilityHidden(true)
+        }
     }
 }
 
