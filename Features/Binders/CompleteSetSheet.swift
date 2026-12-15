@@ -59,21 +59,21 @@ struct CompleteSetSheet: View {
 
     private var setList: some View {
         VStack(spacing: 0) {
+            // The same underline tabs as Binders and Wishlist (owner, 2026-12-15).
+            LanguageTabs(selection: $language, identifier: "masterSet.language")
             BindleSearchField(text: $filter, prompt: "Find a set")
                 .padding(.horizontal, BindleSpacing.pageMargin)
                 .padding(.top, BindleSpacing.xs)
+            if language == .ja {
+                Text("Japanese sets are their own sets with their own numbering.")
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, BindleSpacing.pageMargin)
+                    .padding(.top, BindleSpacing.xs)
+            }
             List {
-                Section {
-                    OptionBoxes(
-                        options: CardLanguage.allCases,
-                        selection: $language,
-                        title: { $0 == .en ? "English" : "Japanese" },
-                        identifier: "masterSet.language"
-                    )
-                    .listRowBackground(Color.clear)
-                } footer: {
-                    Text("Japanese sets are their own sets with their own numbering.")
-                }
                 if let errorText {
                     Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.error)
                 }
