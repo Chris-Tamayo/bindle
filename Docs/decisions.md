@@ -330,3 +330,13 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Search and All cards were the same catalog. One Search tab: before you type, it shows up to 12 cards recommended for the page (from the page's cards, or your picks on an empty page); with nothing to go on it shows every card, as All cards did. Typing shows results. The strip of suggestions stays on Owned and Wishlist, and on Search once you've typed.
 - Complete this page suggestions can be tapped (next empty pocket) or held and dragged onto a pocket, like bank cards. A card dropped on a full pocket sends that card to the bank, as a bank swap does; nothing moves if the bank is full.
 - Holding a bank card (or a suggestion) shows its name above it while you drag.
+## 2026-12-15: Profile shows public work; Saved
+
+- Chris: Profile and Binders were redundant. Profile now shows what others see of you, Binders (public) and Pages (public), plus a third tab, Saved. The Binders tab stays the private workspace with everything.
+- A binder is public while it has at least one public page, and shows only its public pages. There is no separate binder visibility setting.
+- Save is a bookmark you can undo, for public pages and public binders. The old Save, which copied the page into one of your binders, is now "Add to my binder" and still records a copy (`page_saves`).
+- A saved page links to its creator's profile, the binder it sits in (public pages carry `binder_id`), and Add to my binder. Other collectors' profiles get the same Binders and Pages tabs.
+- `save_count` is the number of distinct people who saved or copied a page (`page_savers` view). Unsaving lowers it unless that person also copied the page; deleting a copy still never lowers it. Top pages and the monthly leaderboard count saves the same way, once per person, at their first save or copy.
+- Your own pages and binders can't be saved. Saved hides anything no longer public, removed or held by moderation, or from a creator either side blocked, without dropping the bookmark, so it comes back if republished.
+- Migration `20261227000000_saved_pages_and_binders.sql`: tables `page_bookmarks` and `binder_bookmarks` (readable only by their owner), functions `bookmark_page`, `bookmark_binder`, `my_saved`, `public_binder`, `creator_binders`, and `bookmarked` in `my_page_state`.
+- Profile's Binders and Pages read the device's own published flag, so pages published from another device show once published here; Saved comes from the server and needs an account.
