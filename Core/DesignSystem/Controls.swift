@@ -194,8 +194,10 @@ struct OptionBoxes<Value: Hashable>: View {
                 Button { selection = option } label: {
                     Text(title(option))
                         .font(BindleFont.body(isSelected ? .semibold : .regular))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        // Wraps at large text sizes rather than shrinking or clipping.
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, BindleSpacing.xxs)
                         .foregroundStyle(isSelected ? BindleColor.background : BindleColor.ink)
                         .frame(maxWidth: .infinity, minHeight: BindleMetrics.minTapTarget)
                         .background(Rectangle().fill(isSelected ? BindleColor.ink : BindleColor.surface))
