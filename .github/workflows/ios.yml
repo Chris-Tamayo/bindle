@@ -42,6 +42,9 @@ jobs:
               -only-testing:BindleUITests/AccessibilityAuditTests
               -only-testing:BindleUITests/OnboardingUITests
               -only-testing:BindleUITests/DiscoverUITests
+              -only-testing:BindleUITests/BinderFolderUITests
+              -only-testing:BindleUITests/CustomMasterSetUITests
+              -only-testing:BindleUITests/OwnedCopiesUITests
           - name: UI tests 2/4
             tests: >-
               -only-testing:BindleUITests/SearchUITests
@@ -66,6 +69,9 @@ jobs:
               -skip-testing:BindleUITests/AccessibilityAuditTests
               -skip-testing:BindleUITests/OnboardingUITests
               -skip-testing:BindleUITests/DiscoverUITests
+              -skip-testing:BindleUITests/BinderFolderUITests
+              -skip-testing:BindleUITests/CustomMasterSetUITests
+              -skip-testing:BindleUITests/OwnedCopiesUITests
               -skip-testing:BindleUITests/SearchUITests
               -skip-testing:BindleUITests/BinderDashboardUITests
               -skip-testing:BindleUITests/PaywallUITests
