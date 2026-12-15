@@ -181,7 +181,8 @@ $$;
 
 grant execute on function public.shuffle_feed(uuid[], text[], integer) to anon, authenticated;
 
--- This week and Top pages: as in 20261226000000_top_pages.sql, full pages only.
+-- This week and Top pages: as in 20261227000000_saved_pages_and_binders.sql
+-- (saves from page_savers), full pages only.
 create or replace function public.top_pages(
   period text default 'week',
   page_size integer default 20,
@@ -207,10 +208,10 @@ as $$
              else '-infinity'::timestamptz
            end as starts
   ), saves as (
-    select s.source_page_id as page_id, count(*)::integer as n
-    from public.page_saves s, bounds
+    select s.page_id, count(*)::integer as n
+    from public.page_savers s, bounds
     where s.created_at >= bounds.starts
-    group by s.source_page_id
+    group by s.page_id
   ), likes as (
     select l.page_id, count(*)::integer as n
     from public.page_likes l, bounds

@@ -42,6 +42,14 @@ struct CustomMasterSetSheet: View {
     // MARK: Criteria
 
     private var criteria: some View {
+        VStack(spacing: 0) {
+            // The same underline tabs as Binders and Wishlist (owner, 2026-12-15).
+            LanguageTabs(selection: $custom.language, identifier: "customSet.language")
+            criteriaForm
+        }
+    }
+
+    private var criteriaForm: some View {
         Form {
             Section {
                 BindleSearchField(text: $custom.pokemon, prompt: "Pokémon name") { search() }
@@ -58,15 +66,6 @@ struct CustomMasterSetSheet: View {
             } footer: {
                 Text(pokemonFooter)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-            Section("Language") {
-                OptionBoxes(
-                    options: CardLanguage.allCases,
-                    selection: $custom.language,
-                    title: { $0 == .en ? "English" : "Japanese" },
-                    identifier: "customSet.language"
-                )
-                .listRowBackground(Color.clear)
             }
             setsSection
             Section {

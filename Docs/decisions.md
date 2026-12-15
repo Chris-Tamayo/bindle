@@ -321,6 +321,17 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Until the backend has the function, Discover leaves the Top button out (offline still shows it). Builds without a backend and UI tests use ranked sample pages.
 - Page cells and option boxes now wrap text at large sizes instead of truncating or shrinking.
 
+## 2026-12-15: Profile shows public work; Saved
+
+- Chris: Profile and Binders were redundant. Profile now shows what others see of you, Binders (public) and Pages (public), plus a third tab, Saved. The Binders tab stays the private workspace with everything.
+- A binder is public while it has at least one public page, and shows only its public pages. There is no separate binder visibility setting.
+- Save is a bookmark you can undo, for public pages and public binders. The old Save, which copied the page into one of your binders, is now "Add to my binder" and still records a copy (`page_saves`).
+- A saved page links to its creator's profile, the binder it sits in (public pages carry `binder_id`), and Add to my binder. Other collectors' profiles get the same Binders and Pages tabs.
+- `save_count` is the number of distinct people who saved or copied a page (`page_savers` view). Unsaving lowers it unless that person also copied the page; deleting a copy still never lowers it. Top pages and the monthly leaderboard count saves the same way, once per person, at their first save or copy.
+- Your own pages and binders can't be saved. Saved hides anything no longer public, removed or held by moderation, or from a creator either side blocked, without dropping the bookmark, so it comes back if republished.
+- Migration `20261227000000_saved_pages_and_binders.sql`: tables `page_bookmarks` and `binder_bookmarks` (readable only by their owner), functions `bookmark_page`, `bookmark_binder`, `my_saved`, `public_binder`, `creator_binders`, and `bookmarked` in `my_page_state`.
+- Profile's Binders and Pages read the device's own published flag, so pages published from another device show once published here; Saved comes from the server and needs an account.
+
 ## 2026-12-15: Discover tabs and full pages only
 
 - Chris picked option A from the Discover mocks: tabs **Popular · This week · New** under page search. Popular is the shuffle feed (trending, personal, new). This week ranks full pages by saves in the last 7 days, likes breaking ties, shown as "#1 · 12 saves this week · 3 likes", with a link to Top pages for this month and all time (Top's button beside search is gone). New is full pages, newest first.
