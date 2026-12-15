@@ -34,6 +34,21 @@ final class TopPagesTests: XCTestCase {
         XCTAssertEqual(pages.first?.periodLabel(.all), "12 saves · 1 like")
     }
 
+    func testNewPagesCallsNewPagesWithPaging() async throws {
+        let service = SupabaseTopPagesService(http: stubbedHTTP(status: 200, body: "[]")) { nil }
+        let pages = try await service.newPages(limit: 20, offset: 40)
+        XCTAssertTrue(pages.isEmpty)
+        XCTAssertEqual(StubURLProtocol.lastRequest?.url?.path, "/rest/v1/rpc/new_pages")
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(StubURLProtocol.lastBody)) as? [String: Any])
+        XCTAssertEqual(body["page_size"] as? Int, 20)
+        XCTAssertEqual(body["page_offset"] as? Int, 40)
+        let missing = SupabaseTopPagesService(http: stubbedHTTP(status: 404, body: #"{"code":"PGRST202"}"#)) { nil }
+        let missingAvailable = await missing.isNewAvailable()
+        XCTAssertFalse(missingAvailable, "no new_pages yet: Discover leaves New out")
+        let noNew = await UnavailableTopPagesService().isNewAvailable()
+        XCTAssertFalse(noNew)
+    }
+
     func testUnavailableOnlyWhenTheBackendLacksIt() async {
         let missing = SupabaseTopPagesService(http: stubbedHTTP(status: 404, body: #"{"code":"PGRST202"}"#)) { nil }
         let missingAvailable = await missing.isAvailable()
@@ -80,4 +95,67 @@ private final class CountingTop: TopPagesService, @unchecked Sendable {
         calls.append(period)
         return try await FixtureTopPagesService().topPages(period, limit: limit)
     }
+}
+
+@MainActor
+final class RankedFeedModelTests: XCTestCase {
+    func testPagesUntilAShortBatchAndRanksInOrder() async {
+        let calls = Calls()
+        let all = FixtureDiscoveryService().pages
+        XCTAssertEqual(all.count, 5)
+        let model = RankedFeedModel(batch: 2) { offset, limit in
+            await calls.add(offset)
+            return Array(all.dropFirst(offset).prefix(limit))
+        }
+        await model.start()
+        XCTAssertEqual(model.pages.count, 2)
+        XCTAssertEqual(model.phase, .ready)
+        await model.loadMoreIfNeeded(current: model.pages[1])
+        await model.loadMoreIfNeeded(current: model.pages[3])
+        XCTAssertEqual(model.pages.map(\.id), all.map(\.id))
+        await model.loadMoreIfNeeded(current: model.pages[4])
+        let offsets = await calls.offsets
+        XCTAssertEqual(offsets, [0, 2, 4], "a short batch ends the list")
+        XCTAssertEqual(model.rank(of: all[3]), 4)
+    }
+
+    func testWeekLoadsOnceFromTopThisWeek() async {
+        let model = RankedFeedModel.week(FixtureTopPagesService())
+        await model.start()
+        XCTAssertFalse(model.pages.isEmpty)
+        XCTAssertEqual(model.rank(of: model.pages[0]), 1)
+        XCTAssertNotNil(model.pages[0].periodSaves)
+    }
+
+    func testNewIsNewestFirst() async {
+        let model = RankedFeedModel.new(FixtureTopPagesService())
+        await model.start()
+        let dates = model.pages.compactMap(\.publishedAt)
+        XCTAssertEqual(dates, dates.sorted(by: >))
+    }
+
+    func testOfflineThenRetry() async {
+        let fail = Flag()
+        let model = RankedFeedModel(batch: 2) { _, _ in
+            if await fail.isOn { throw SupabaseError.offline }
+            return []
+        }
+        await fail.set(true)
+        await model.start()
+        XCTAssertEqual(model.phase, .failed(offline: true))
+        await fail.set(false)
+        await model.refresh()
+        XCTAssertEqual(model.phase, .ready)
+        XCTAssertTrue(model.pages.isEmpty, "an empty list is ready, not failed")
+    }
+}
+
+private actor Calls {
+    var offsets: [Int] = []
+    func add(_ offset: Int) { offsets.append(offset) }
+}
+
+private actor Flag {
+    var isOn = false
+    func set(_ value: Bool) { isOn = value }
 }

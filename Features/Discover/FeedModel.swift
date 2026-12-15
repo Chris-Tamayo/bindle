@@ -1,16 +1,38 @@
 import Foundation
 import Observation
 
+/// Loading state shared by every Discover feed tab.
+enum FeedPhase: Equatable {
+    case loading
+    case ready
+    case failed(offline: Bool)
+}
+
+/// What Discover's paging feed needs from a tab's model: Popular is
+/// `FeedModel`, This week and New are `RankedFeedModel`.
+@MainActor
+protocol DiscoverFeedSource: AnyObject, Observable {
+    var pages: [PublicPage] { get }
+    var phase: FeedPhase { get }
+    func start() async
+    func refresh() async
+    func loadMoreIfNeeded(current page: PublicPage) async
+}
+
+extension DiscoverFeedSource {
+    /// Thumbnails for the next two pages, to prefetch while this one is on screen.
+    func upcomingThumbnails(after page: PublicPage) -> [URL] {
+        guard let index = pages.firstIndex(of: page) else { return [] }
+        return pages.dropFirst(index + 1).prefix(2).flatMap { $0.grid.cards.compactMap(\.thumbnailURL) }
+    }
+}
+
 /// The shuffle feed's session state: pages shown so far, paging, and the
-/// loading / offline states (PRD: Shuffle feed, Q28, Q29).
+/// loading / offline states (PRD: Shuffle feed, Q28, Q29). Discover's Popular tab.
 @MainActor
 @Observable
-final class FeedModel {
-    enum Phase: Equatable {
-        case loading
-        case ready
-        case failed(offline: Bool)
-    }
+final class FeedModel: DiscoverFeedSource {
+    typealias Phase = FeedPhase
 
     private(set) var pages: [PublicPage] = []
     private(set) var phase: Phase = .loading
@@ -37,12 +59,6 @@ final class FeedModel {
     func loadMoreIfNeeded(current page: PublicPage) async {
         guard let index = pages.firstIndex(of: page), index >= pages.count - 3 else { return }
         await loadMore()
-    }
-
-    /// Thumbnails for the next two pages, to prefetch while this one is on screen.
-    func upcomingThumbnails(after page: PublicPage) -> [URL] {
-        guard let index = pages.firstIndex(of: page) else { return [] }
-        return pages.dropFirst(index + 1).prefix(2).flatMap { $0.grid.cards.compactMap(\.thumbnailURL) }
     }
 
     func refresh() async {

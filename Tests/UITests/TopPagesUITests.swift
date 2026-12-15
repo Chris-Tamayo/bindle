@@ -1,7 +1,8 @@
 import XCTest
 
-/// Top pages on Discover (owner, 2026-12-15): most saved this week, this
-/// month and of all time, instead of weekly themes.
+/// Discover's tabs (owner, 2026-12-15, option A): Popular, This week, New;
+/// and Top pages (most saved this week, this month and of all time), reached
+/// from This week.
 final class TopPagesUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -16,11 +17,19 @@ final class TopPagesUITests: XCTestCase {
             app.launch()
 
             app.tabBars.buttons["Discover"].tap()
-            let top = app.buttons["discover.top"]
-            XCTAssertTrue(top.appears(timeout: 5), "Top sits beside page search")
             XCTAssertTrue(app.staticTexts["Legendary beasts"].appears(timeout: 5))
-            try audit(app, screen: "Discover with Top (\(mode))")
-            snapshot(app, "discover-top-\(mode)")
+            let weekTab = app.buttons["discover.tab.This week"]
+            XCTAssertTrue(weekTab.appears(timeout: 5), "This week sits beside Popular")
+            XCTAssertTrue(app.buttons["discover.tab.Popular"].isSelected)
+            weekTab.tap()
+            let rank = app.staticTexts["feed.rank"].firstMatch
+            XCTAssertTrue(rank.appears(timeout: 5), "This week ranks its pages")
+            XCTAssertTrue(rank.label.hasPrefix("#1 · "), rank.label)
+            XCTAssertTrue(rank.label.contains("saves this week"), rank.label)
+            let top = app.buttons["discover.top"]
+            XCTAssertTrue(top.appears(timeout: 5), "This week links to month and all time")
+            try audit(app, screen: "Discover This week (\(mode))")
+            snapshot(app, "discover-week-\(mode)")
 
             top.tap()
             let first = app.buttons["top.page.1"]
@@ -43,7 +52,27 @@ final class TopPagesUITests: XCTestCase {
         }
     }
 
-    /// A backend without top_pages yet: Discover leaves Top out, quietly.
+    @MainActor
+    func testNewTabShowsNewestPages() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+        app.tabBars.buttons["Discover"].tap()
+        let newTab = app.buttons["discover.tab.New"]
+        XCTAssertTrue(newTab.appears(timeout: 5))
+        newTab.tap()
+        XCTAssertTrue(newTab.isSelected)
+        // The sample pages' newest is the first recipe.
+        XCTAssertTrue(app.staticTexts["Legendary beasts"].appears(timeout: 5))
+        XCTAssertFalse(app.staticTexts["feed.rank"].exists, "New isn't ranked")
+        try audit(app, screen: "Discover New")
+        snapshot(app, "discover-new")
+        app.buttons["discover.tab.Popular"].tap()
+        XCTAssertTrue(app.staticTexts["Legendary beasts"].appears(timeout: 5))
+    }
+
+    /// A backend without top_pages or new_pages yet: Discover shows Popular
+    /// only, with no tabs, quietly.
     @MainActor
     func testNoTopWhenTheBackendLacksIt() throws {
         let app = XCUIApplication()
@@ -51,6 +80,8 @@ final class TopPagesUITests: XCTestCase {
         app.launch()
         app.tabBars.buttons["Discover"].tap()
         XCTAssertTrue(app.staticTexts["Legendary beasts"].appears(timeout: 5))
+        XCTAssertFalse(app.buttons["discover.tab.This week"].exists)
+        XCTAssertFalse(app.buttons["discover.tab.Popular"].exists)
         XCTAssertFalse(app.buttons["discover.top"].exists)
     }
 
