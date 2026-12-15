@@ -23,6 +23,9 @@ struct PublicPage: Decodable, Identifiable, Hashable, Sendable {
     /// Saves and likes in the Top period (top_pages); nil elsewhere.
     var periodSaves: Int?
     var periodLikes: Int?
+    /// The binder the page sits in; its other public pages are the
+    /// creator's public binder (public_binder). Nil from older servers.
+    var binderId: UUID?
 
     /// In the feed's personal share: it has cards the user collects, wants or
     /// looked at (the server's "personalized" bucket).
@@ -40,6 +43,7 @@ struct PublicPage: Decodable, Identifiable, Hashable, Sendable {
         case matchingCards = "matching_cards"
         case periodSaves = "period_saves"
         case periodLikes = "period_likes"
+        case binderId = "binder_id"
     }
 
     var progress: PageProgress { PageProgress(owned: owned, wanted: filled - owned, capacity: capacity) }
@@ -62,6 +66,37 @@ struct PublicPage: Decodable, Identifiable, Hashable, Sendable {
     var countsLabel: String {
         "\(saveCount) save\(saveCount == 1 ? "" : "s") · \(likeCount) like\(likeCount == 1 ? "" : "s")"
     }
+}
+
+/// A public binder: one with at least one public page, showing only those
+/// pages (owner, 2026-12-15). Lists leave out `pages`; public_binder fills it.
+struct PublicBinder: Decodable, Identifiable, Hashable, Sendable {
+    let id: UUID
+    let title: String
+    var description: String = ""
+    let creatorId: UUID
+    let creatorUsername: String?
+    let pageCount: Int
+    var updatedAt: Date?
+    /// The first public page's grid, for the row's thumbnail.
+    var cover: PageGrid?
+    /// Whether the signed-in user saved it; only public_binder says.
+    var saved: Bool?
+    var pages: [PublicPage]?
+
+    var creatorLabel: String { creatorUsername.map { "@\($0)" } ?? "Collector" }
+
+    /// "@ash · 4 pages"
+    var subtitle: String { "\(creatorLabel) · \(pageCount) page\(pageCount == 1 ? "" : "s")" }
+}
+
+/// Profile › Saved: pages and binders the user saved that are still public.
+struct SavedItems: Decodable, Equatable, Sendable {
+    var pages: [PublicPage]
+    var binders: [PublicBinder]
+
+    static let empty = SavedItems(pages: [], binders: [])
+    var isEmpty: Bool { pages.isEmpty && binders.isEmpty }
 }
 
 struct CreatorProfile: Decodable, Equatable, Sendable {
