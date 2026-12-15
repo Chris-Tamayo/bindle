@@ -1,8 +1,11 @@
 import SwiftUI
 
 /// A set's picture for set lists (owner, 2026-12-10: sets are hard to recognize
-/// from text alone). The set logo when TCGdex has one (English), else the set's
-/// cover card (its most valuable card), else the grid mark. Never a broken icon.
+/// from text alone). The official picture first (owner, 2026-12-15: the
+/// pokemon.com logo for English sets, the pokemon-card.com booster pack for
+/// Japanese ones), else the TCGdex logo, else the set's cover card (its most
+/// valuable card), else the grid mark. Each falls through to the next when it
+/// fails to load, so there is never a broken icon.
 struct SetArtwork: View {
     let set: CardSetSummary
     var width: CGFloat = 72
@@ -10,20 +13,34 @@ struct SetArtwork: View {
 
     var body: some View {
         Group {
-            if let logo = set.logoURL {
-                CachedImage(url: logo) { phase in
+            if let official = set.officialImageURL {
+                CachedImage(url: official) { phase in
                     switch phase {
                     case .success(let image): image.resizable().scaledToFit()
-                    case .failure: cover
+                    case .failure: logo
                     default: placeholder.modifier(SkeletonShimmer())
                     }
                 }
             } else {
-                cover
+                logo
             }
         }
         .frame(width: width, height: height)
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var logo: some View {
+        if let logo = set.logoURL {
+            CachedImage(url: logo) { phase in
+                switch phase {
+                case .success(let image): image.resizable().scaledToFit()
+                case .failure: cover
+                default: placeholder.modifier(SkeletonShimmer())
+                }
+            }
+        } else {
+            cover
+        }
     }
 
     @ViewBuilder private var cover: some View {
