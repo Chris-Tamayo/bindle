@@ -31,7 +31,7 @@ final class PageSizeUITests: XCTestCase {
         addCards(["Snorlax": "base2-11", "Vaporeon": "base2-12", "Eevee": "base2-51", "Flareon": "base2-3", "Jolteon": "base2-4"],
             order: ["Snorlax", "Vaporeon", "Eevee", "Flareon", "Jolteon"], app)
         XCTAssertFalse(app.buttons["builder.layout.9"].exists, "no per-page size in a binder")
-        app.buttons["builder.options"].press(forDuration: 1.2)
+        holdOptions(app)
         XCTAssertTrue(app.buttons["Rename page"].appears(timeout: 5))
         XCTAssertFalse(app.buttons["Page size"].exists, "a binder's page follows the binder's size")
         app.buttons["Rename page"].tap()
@@ -75,7 +75,7 @@ final class PageSizeUITests: XCTestCase {
         XCTAssertTrue(progress.appears(timeout: 5))
         XCTAssertEqual(progress.label, "0 of 4 owned")
 
-        app.buttons["builder.options"].press(forDuration: 1.2)
+        holdOptions(app)
         let size = app.buttons["Page size"]
         XCTAssertTrue(size.appears(timeout: 5), "a standalone page's menu has Page size")
         size.tap()
@@ -87,6 +87,15 @@ final class PageSizeUITests: XCTestCase {
     }
 
     // MARK: Helpers
+
+    /// Holds the page's options button for its menu. Pressed by coordinate:
+    /// on iOS 18 XCUITest can't scroll a toolbar item "into view" first.
+    @MainActor
+    private func holdOptions(_ app: XCUIApplication) {
+        let options = app.buttons["builder.options"]
+        XCTAssertTrue(options.appears(timeout: 5))
+        options.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.2)
+    }
 
     /// Binder style changes every page; the card that doesn't fit goes to the bank.
     @MainActor
