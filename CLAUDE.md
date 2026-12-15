@@ -1,7 +1,9 @@
 # Working on Bindle (MyBinder)
 
 Read [README.md](README.md) for the layout and [DESIGN.md](DESIGN.md) for the
-visual rules. This file is the workflow every change follows.
+visual rules. This file is the workflow every change follows. For the backend
+rules, merge rules, decisions already made and open work, read
+[Docs/handoff.md](Docs/handoff.md).
 
 ## Change flow: install first, test second
 
