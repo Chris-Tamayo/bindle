@@ -320,3 +320,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Migration `20261226000000_top_pages.sql` adds one function, `top_pages(period, page_size, page_offset)`, no tables. It runs as definer because saves and likes are private per user; only counts leave it.
 - Until the backend has the function, Discover leaves the Top button out (offline still shows it). Builds without a backend and UI tests use ranked sample pages.
 - Page cells and option boxes now wrap text at large sizes instead of truncating or shrinking.
+
+## 2026-12-15: Wishlist is one card list
+
+- Chris: make the Wishlist just the "All cards" list, since each binder and page already shows its own cost to complete. The By binder / By page / All cards tabs are gone.
+- One list of every wanted card, the cost to complete at the top as before. Each row says where the card is wanted ("Pulls · Page 3"); cards added on their own have no place line.
+- A "Sort" menu sits in plain sight above the list: price (high or low), set, binder, page or recently added. Binder and page names sort naturally ("Page 2" before "Page 10"), pockets keep their order on a page, and standalone cards come last. Filters stay in the options menu.
+- The shared checklist is one line per card in the list's order, with where it's wanted.
