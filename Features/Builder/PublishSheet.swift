@@ -61,7 +61,8 @@ struct PublishSheet: View {
     /// Discover only shows full pages (owner, 2026-12-15), so say so before
     /// someone publishes a page with empty pockets.
     private var discoverNote: String? {
-        let filled = page.grid.progress.filled, capacity = page.grid.capacity
+        let progress = page.grid.progress
+        let filled = progress.filled, capacity = progress.capacity
         guard filled < capacity else { return nil }
         return "It shows on Discover once every pocket is filled (\(filled) of \(capacity) so far)."
     }
