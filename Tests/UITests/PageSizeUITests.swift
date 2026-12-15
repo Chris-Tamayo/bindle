@@ -98,7 +98,7 @@ final class PageSizeUITests: XCTestCase {
         XCTAssertTrue(nine.appears(timeout: 5))
         XCTAssertTrue(nine.isSelected)
         app.buttons["style.size.4"].tap()
-        let warning = "1 card won't fit on 4-pocket pages and will move to its page's card bank."
+        let warning = "1 card won't fit on 4-pocket pages and will move to this binder's card bank."
         XCTAssertTrue(app.staticTexts[warning].appears(timeout: 5))
         snapshot(app, "binder-size-confirm")
         app.buttons["Switch to 4-pocket"].tap()

@@ -18,8 +18,8 @@ extension Page {
         grid.cardsRemoved(changingTo: layout)
     }
 
-    /// Changes the page size. Cards that no longer fit go to this page's card
-    /// bank, never dropped. Changes nothing and returns false when the bank
+    /// Changes the page size. Cards that no longer fit go to the card bank
+    /// (the binder's, or a standalone page's own), never dropped. Changes nothing and returns false when the bank
     /// hasn't room for them.
     @discardableResult
     func resize(to layout: PageLayout) -> Bool {
@@ -38,13 +38,13 @@ extension Page {
 }
 
 extension BinderStore {
-    /// How many cards a binder-wide size change would move to card banks.
+    /// How many cards a binder-wide size change would move to its card bank.
     func cardsToBank(_ binder: Binder, resizingTo layout: PageLayout) -> Int {
         binder.pages.reduce(0) { $0 + $1.cardsToBank(resizingTo: layout).count }
     }
 
     /// Sets a binder's page size and applies it to all its pages. Returns the
-    /// pages left at their old size because their card bank was full.
+    /// pages left at their old size because the card bank was full.
     @discardableResult
     func setPageLayout(_ layout: PageLayout, for binder: Binder) -> [Page] {
         binder.defaultLayout = layout

@@ -52,7 +52,7 @@ final class PageSizingTests: XCTestCase {
         XCTAssertEqual(first.grid.cards.map(\.id), ["c0", "c1", "c2", "c3"])
         XCTAssertEqual(first.bank.cards.map(\.id), ["c4", "c5"], "overflow goes to the bank, in order")
         XCTAssertEqual(second.grid.cards.count, 3, "cards that fit stay")
-        XCTAssertTrue(second.bank.isEmpty)
+        XCTAssertEqual(second.bank.cards.map(\.id), ["c4", "c5"], "every page shares the binder's bank")
     }
 
     func testGrowingKeepsEveryCardInPlace() {

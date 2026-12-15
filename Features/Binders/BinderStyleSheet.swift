@@ -60,7 +60,7 @@ struct BinderStyleSheet: View {
                isPresented: Binding(get: { !stuckPages.isEmpty }, set: { if !$0 { stuckPages = [] } })) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("\(ListFormatter.localizedString(byJoining: stuckPages)): the card bank is too full "
+            Text("\(ListFormatter.localizedString(byJoining: stuckPages)): the binder's card bank is too full "
                  + "for the cards that wouldn't fit. Remove some bank cards, then try again.")
         }
     }
@@ -87,7 +87,7 @@ struct BinderStyleSheet: View {
     private func sizeWarning(_ layout: PageLayout) -> String {
         let count = BinderStore(context: context).cardsToBank(binder, resizingTo: layout)
         return "\(count) card\(count == 1 ? "" : "s") won't fit on \(layout.title) pages "
-            + "and will move to \(count == 1 ? "its page's" : "their pages'") card bank."
+            + "and will move to this binder's card bank."
     }
 
     private var preview: some View {

@@ -132,12 +132,36 @@ struct BinderStore {
     /// from another binder. The same page, not a copy.
     func move(_ page: Page, to binder: Binder) {
         guard page.binder?.id != binder.id else { return }
-        // Pages follow their binder's size; cards that don't fit go to the bank.
-        page.resize(to: binder.pageLayout)
-        page.sortOrder = (binder.pages.map(\.sortOrder).max() ?? -1) + 1
+        let order = (binder.pages.map(\.sortOrder).max() ?? -1) + 1
+        // A draft's own bank cards join the binder's bank, which every page
+        // there uses. A page from another binder leaves that binder's bank.
+        let draftBank = page.ownBank
+        page.bankData = nil
         page.binder = binder
+        var bank = binder.bank
+        bank.absorb(draftBank)
+        binder.bank = bank
+        // Pages follow their binder's size; cards that don't fit go to its bank.
+        page.resize(to: binder.pageLayout)
+        page.sortOrder = order
         page.touch()
         persist()
+    }
+
+    /// Moves the bank of every page in a binder into the binder's bank, once,
+    /// for banks made when each page had its own (before 2026-12-15).
+    func moveBanksToBinders() {
+        let pages = (try? context.fetch(FetchDescriptor<Page>(predicate: #Predicate { $0.bankData != nil }))) ?? []
+        var moved = false
+        for page in pages {
+            guard let binder = page.binder else { continue }
+            var bank = binder.bank
+            bank.absorb(page.ownBank)
+            binder.bank = bank
+            page.bankData = nil
+            moved = true
+        }
+        if moved { persist() }
     }
 
     /// Duplicates a page right after the original, with the same cards and
