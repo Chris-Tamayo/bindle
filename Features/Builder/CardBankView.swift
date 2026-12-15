@@ -119,7 +119,7 @@ struct CardBankView: View {
                         .foregroundStyle(BindleColor.ink)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
-                    .frame(minHeight: 30)
+                        .frame(minHeight: 30)
                         .overlay(Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth))
                         .frame(minHeight: BindleMetrics.minTapTarget)
                         .contentShape(Rectangle())
