@@ -42,11 +42,7 @@ struct BinderDetailView: View {
         let readOnly = BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder)
         let dashboard = BinderDashboard(
             pages: pages.compactMap(\.wishlistPage), prices: prices.prices,
-            completeSet: binder.completeSetID == nil ? nil
-                : .init(
-                    name: binder.completeSetName, language: CardLanguage(rawValue: binder.languageFocusRaw) ?? .en,
-                    tier: binder.completeSetTier
-                )
+            completeSet: binder.setScope
         )
         withDialogs(ScrollViewReader { proxy in
             ScrollView {

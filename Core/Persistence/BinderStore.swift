@@ -93,6 +93,31 @@ struct BinderStore {
         persist()
     }
 
+    /// A custom master set (PRD v1.4 B, Pro): one binder with the picked
+    /// cards in the order given, every card wanted.
+    @discardableResult
+    func createCustomSet(_ custom: CustomMasterSet, cards: [CardRef], layout: PageLayout = .pocket9) -> Binder {
+        let binder = createBinder(title: custom.title, layout: layout)
+        binder.languageFocusRaw = custom.language.rawValue
+        binder.completeSetID = CustomMasterSet.binderSetID
+        binder.completeSetCardCount = cards.count
+        binder.completeSetName = custom.title
+        binder.completeSetTier = .standard
+        binder.completeSetSpeciesRaw = custom.species.joined(separator: "\n")
+        for (pageIndex, start) in stride(from: 0, to: cards.count, by: layout.capacity).enumerated() {
+            let page = Page(title: "Page \(pageIndex + 1)", layout: layout, sortOrder: pageIndex)
+            var grid = PageGrid(layout: layout)
+            for (slot, card) in cards[start..<min(start + layout.capacity, cards.count)].enumerated() {
+                grid.setCard(card, at: slot)
+            }
+            page.grid = grid
+            context.insert(page)
+            page.binder = binder
+        }
+        persist()
+        return binder
+    }
+
     /// A blank page that isn't in a binder yet (PRD v1.4 N). Drafts stay on
     /// this device until they're added to a binder, then sync with it.
     @discardableResult
