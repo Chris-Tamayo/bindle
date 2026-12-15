@@ -320,3 +320,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Migration `20261226000000_top_pages.sql` adds one function, `top_pages(period, page_size, page_offset)`, no tables. It runs as definer because saves and likes are private per user; only counts leave it.
 - Until the backend has the function, Discover leaves the Top button out (offline still shows it). Builds without a backend and UI tests use ranked sample pages.
 - Page cells and option boxes now wrap text at large sizes instead of truncating or shrinking.
+
+## 2026-12-15: 12-pocket pages are 4 across × 3 down
+
+- Chris: Vault X 12-pocket binders are 4 across, 3 down. `PageLayout.pocket12` is now 4 columns × 3 rows everywhere (builder, previews, export, public pages, page scan, master sets).
+- Slots stay in the same order (row by row), so existing pages keep their cards in order; they just reflow into four columns.
+- The share link page uses the same shapes and now draws 16-pocket pages with all 16 pockets. Its broken-link state hides "Open in MyBinder".

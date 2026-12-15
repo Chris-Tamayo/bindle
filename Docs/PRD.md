@@ -323,7 +323,7 @@ Do not show a paywall before the user has built, saved, or viewed a page. Show p
 
 ### Pages
 
-- Supported layouts: 2x2 (4 pockets), 3x3 (9 pockets), 3x4 or 4x3 (12 pockets), and 4x4 (16 pockets).
+- Supported layouts: 2x2 (4 pockets), 3x3 (9 pockets), 4 across × 3 down (12 pockets, as in Vault X binders), and 4x4 (16 pockets).
 - Default layout is 3x3.
 - A page has a title, optional description, tags, layout, visibility, ordered slots, creator, source page if copied, and timestamps.
 - Changing layout must preserve cards where possible. If reducing pockets would remove cards, warn the user and require confirmation.
