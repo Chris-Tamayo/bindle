@@ -2,8 +2,8 @@ import Observation
 import SwiftUI
 import UIKit
 
-/// Drag and drop on the binder page: between pockets, from the card bank into
-/// a pocket, and from a pocket back into the bank. Press and hold a card to
+/// Drag and drop on the binder page: between pockets, from the card bank or
+/// "Complete this page" into a pocket, and from a pocket back into the bank. Press and hold a card to
 /// pick it up (a UIKit long press on the page's scroll view, so a quick swipe
 /// still scrolls or turns the page); let go to drop. Modeled on Highlights'
 /// Arrange view. All frames are in global coordinates.
@@ -13,6 +13,7 @@ final class CardDrag {
     enum Origin: Equatable {
         case pocket(Int)
         case bank(String)
+        case suggestion(String)
     }
 
     enum Target: Equatable {
@@ -26,7 +27,8 @@ final class CardDrag {
     private(set) var finger: CGPoint = .zero
     /// Finger offset from the lifted card's center, so the card doesn't jump to the finger.
     private(set) var grab: CGSize = .zero
-    /// The bank card being dragged, drawn floating over the page.
+    /// The bank card or suggestion being dragged, drawn floating over the page
+    /// with its name, so holding a bank card also says which card it is.
     private(set) var liftedBankCard: CardRef?
     private(set) var liftedSize: CGSize = .zero
     private(set) var pickups = 0
@@ -44,11 +46,16 @@ final class CardDrag {
     @ObservationIgnored var bankFrame: CGRect?
     @ObservationIgnored var bankItemFrames: [String: CGRect] = [:]
     @ObservationIgnored var bankCards: [String: CardRef] = [:]
+    /// "Complete this page": its visible area (the row scrolls sideways) and each card.
+    @ObservationIgnored var suggestionArea: CGRect?
+    @ObservationIgnored var suggestionFrames: [String: CGRect] = [:]
+    @ObservationIgnored var suggestionCards: [String: CardRef] = [:]
     @ObservationIgnored var canMove = true
 
     @ObservationIgnored var onMove: (_ from: Int, _ to: Int) -> Void = { _, _ in }
     @ObservationIgnored var onPlace: (_ bankCard: String, _ pocket: Int) -> Void = { _, _ in }
     @ObservationIgnored var onStash: (_ pocket: Int) -> Void = { _ in }
+    @ObservationIgnored var onPlaceSuggestion: (_ card: CardRef, _ pocket: Int) -> Void = { _, _ in }
 
     @ObservationIgnored let scroller = PocketScrollerRef()
     @ObservationIgnored private var autoScroll: Task<Void, Never>?
@@ -78,6 +85,10 @@ final class CardDrag {
         if let id = bankItemFrames.first(where: { $0.value.contains(point) && bankCards[$0.key] != nil })?.key {
             return .bank(id)
         }
+        if let area = suggestionArea, area.contains(point),
+           let id = suggestionFrames.first(where: { $0.value.contains(point) && suggestionCards[$0.key] != nil })?.key {
+            return .suggestion(id)
+        }
         return nil
     }
 
@@ -85,6 +96,7 @@ final class CardDrag {
         switch origin {
         case .pocket(let index): livePockets[index]
         case .bank(let id): bankItemFrames[id]
+        case .suggestion(let id): suggestionFrames[id]
         }
     }
 
@@ -127,7 +139,11 @@ final class CardDrag {
         grab = CGSize(width: point.x - frame.midX, height: point.y - frame.midY)
         finger = point
         liftedSize = frame.size
-        if case .bank(let id) = lifted { liftedBankCard = bankCards[id] }
+        switch lifted {
+        case .bank(let id): liftedBankCard = bankCards[id]
+        case .suggestion(let id): liftedBankCard = suggestionCards[id]
+        case .pocket: break
+        }
         origin = lifted
         target = currentTarget()
         pickups += 1
@@ -155,6 +171,8 @@ final class CardDrag {
                 onStash(source)
             case (.bank(let id), .pocket(let destination)):
                 onPlace(id, destination)
+            case (.suggestion(let id), .pocket(let destination)):
+                if let card = suggestionCards[id] { onPlaceSuggestion(card, destination) }
             default:
                 break
             }
@@ -217,6 +235,17 @@ struct LiftedBankCard: View {
                     .scaleEffect(1.12)
                     .shadow(color: .black.opacity(0.25), radius: 14, y: 8)
                     .position(x: drag.liftedCenter.x - origin.x, y: drag.liftedCenter.y - origin.y)
+                // The name above the finger: bank cards are too small to read.
+                Text(card.name)
+                    .font(BindleFont.meta(.semibold))
+                    .foregroundStyle(BindleColor.background)
+                    .lineLimit(1)
+                    .padding(.horizontal, BindleSpacing.xs)
+                    .padding(.vertical, 4)
+                    .background(Rectangle().fill(BindleColor.ink))
+                    .fixedSize()
+                    .position(x: drag.liftedCenter.x - origin.x,
+                              y: drag.liftedCenter.y - origin.y - drag.liftedSize.height * 0.56 - 18)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

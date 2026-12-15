@@ -320,3 +320,13 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Migration `20261226000000_top_pages.sql` adds one function, `top_pages(period, page_size, page_offset)`, no tables. It runs as definer because saves and likes are private per user; only counts leave it.
 - Until the backend has the function, Discover leaves the Top button out (offline still shows it). Builds without a backend and UI tests use ranked sample pages.
 - Page cells and option boxes now wrap text at large sizes instead of truncating or shrinking.
+
+## 2026-12-15: Page ••• menu, page rename, one Search tab in the picker
+
+- Chris: Publish was too prominent. The page header is now a plain back chevron, the page's title, the eye and a ••• menu with Share link, Make public / Make private, Export image and Binder style (pages in a binder). The share button left the header; the share sheet still offers the page image too.
+- The title no longer repeats the binder's name. A page still called "Page 2" shows "Page 3 of 12" (its real place); a page the user named shows its name over "Page 3 of 12". Tap the title to rename; Save is off while the name is empty.
+- Arrange binder is removed entirely, with no page sort either: Chris expects ordering to be intentional, and drag and drop does it.
+- The picker closes after Add; + on the page opens it again.
+- Search and All cards were the same catalog. One Search tab: before you type, it shows up to 12 cards recommended for the page (from the page's cards, or your picks on an empty page); with nothing to go on it shows every card, as All cards did. Typing shows results. The strip of suggestions stays on Owned and Wishlist, and on Search once you've typed.
+- Complete this page suggestions can be tapped (next empty pocket) or held and dragged onto a pocket, like bank cards. A card dropped on a full pocket sends that card to the bank, as a bank swap does; nothing moves if the bank is full.
+- Holding a bank card (or a suggestion) shows its name above it while you drag.

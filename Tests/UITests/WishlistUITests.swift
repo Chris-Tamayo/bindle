@@ -30,7 +30,6 @@ final class WishlistUITests: XCTestCase {
         XCTAssertTrue(result.appears(timeout: 5))
         result.tap()
         app.buttons["picker.add"].tap()
-        app.buttons["picker.done"].tap()
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
 
         app.tabBars.buttons["Wishlist"].tap()
@@ -81,7 +80,6 @@ final class WishlistUITests: XCTestCase {
         XCTAssertTrue(result.waitForExistence(timeout: 5))
         result.tap()
         app.buttons["picker.add"].tap()
-        app.buttons["picker.done"].tap()
         XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
 
         app.tabBars.buttons["Wishlist"].tap()

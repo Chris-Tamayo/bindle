@@ -31,11 +31,9 @@ final class ExportUITests: XCTestCase {
         XCTAssertTrue(app.buttons["pick.neo3-6"].appears(timeout: 5))
         app.buttons["pick.neo3-6"].tap()
         app.buttons["picker.add"].tap()
-        if app.buttons["picker.done"].appears(timeout: 2) { app.buttons["picker.done"].tap() }
 
         // A page: share its picture.
-        XCTAssertTrue(app.buttons["builder.share"].appears(timeout: 5))
-        app.buttons["builder.share"].tap()
+        app.tapPageMenuItem("builder.share")
         let image = app.buttons["share.image"]
         XCTAssertTrue(image.appears(timeout: 5), "offered without signing in")
         for _ in 0..<3 where !image.isHittable { app.swipeUp() }

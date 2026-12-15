@@ -126,7 +126,6 @@ final class BinderDashboardUITests: XCTestCase {
         if multi.exists {
             multi.tap()
             app.buttons["picker.add"].tap()
-            app.buttons["picker.done"].tap()
         } else {
             single.tap()
         }

@@ -173,24 +173,26 @@ final class PageProgressLabelTests: XCTestCase {
 }
 
 final class BuilderTitleTests: XCTestCase {
-    func testBinderNameOverPagePosition() {
-        let heading = BuilderTitle(binderTitle: "Kanto", pageTitle: "Page 3", index: 2, count: 12)
-        XCTAssertEqual(heading, BuilderTitle(binderTitle: "Kanto", pageTitle: "Page 3", index: 2, count: 12))
-        XCTAssertEqual(heading.title, "Kanto")
-        XCTAssertEqual(heading.subtitle, "Page 3 of 12")
+    func testDefaultTitleShowsThePagePosition() {
+        let heading = BuilderTitle(pageTitle: "Page 3", index: 2, count: 12)
+        XCTAssertEqual(heading, BuilderTitle(pageTitle: "Page 3", index: 2, count: 12))
+        XCTAssertEqual(heading.title, "Page 3 of 12")
+        XCTAssertNil(heading.subtitle, "no binder name and nothing repeated")
+        XCTAssertEqual(BuilderTitle(pageTitle: "Page 3", index: 5, count: 12).title, "Page 6 of 12",
+                       "after a move the position is right, not the old default name")
     }
 
     func testRenamedPageKeepsItsName() {
-        let heading = BuilderTitle(binderTitle: "Kanto", pageTitle: "Starters", index: 0, count: 3)
-        XCTAssertEqual(heading.subtitle, "Starters · 1 of 3")
-        XCTAssertEqual(BuilderTitle(binderTitle: "Kanto", pageTitle: "Starters", index: 0, count: 1).subtitle, "Starters")
+        let heading = BuilderTitle(pageTitle: "Starters", index: 0, count: 3)
+        XCTAssertEqual(heading.title, "Starters")
+        XCTAssertEqual(heading.subtitle, "Page 1 of 3")
+        XCTAssertNil(BuilderTitle(pageTitle: "Starters", index: 0, count: 1).subtitle)
     }
 
-    func testSinglePageAndNoBinder() {
-        XCTAssertNil(BuilderTitle(binderTitle: "Kanto", pageTitle: "Page 1", index: 0, count: 1).subtitle)
-        let loose = BuilderTitle(binderTitle: nil, pageTitle: "Page 1", index: 0, count: 2)
-        XCTAssertEqual(loose.title, "Page 1")
-        XCTAssertEqual(loose.subtitle, "Page 1 of 2")
+    func testSinglePage() {
+        let single = BuilderTitle(pageTitle: "Page 1", index: 0, count: 1)
+        XCTAssertEqual(single.title, "Page 1")
+        XCTAssertNil(single.subtitle)
         XCTAssertFalse(BuilderTitle.isDefaultTitle("Page"))
         XCTAssertFalse(BuilderTitle.isDefaultTitle("Page two"))
     }

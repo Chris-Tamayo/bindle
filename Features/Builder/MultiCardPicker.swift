@@ -1,10 +1,11 @@
 import SwiftData
 import SwiftUI
 
-/// Instagram-style card picker (PRD v1.4 A, I): tabs for Search, Owned,
-/// Wishlist and All cards; tap cards to select them in order, then add the
-/// whole batch at once. The selection survives tab switches, and the picker
-/// stays open after adding so a second batch needs no re-opening.
+/// Instagram-style card picker (PRD v1.4 A, I): tabs for Search, Owned and
+/// Wishlist; tap cards to select them in order, then add the whole batch at
+/// once. The selection survives tab switches. Search shows cards recommended
+/// for the page until you type (every card when there's nothing to go on).
+/// Add closes the picker; + on the page opens it again.
 struct MultiCardPicker: View {
     var title = "Add cards"
     /// Empty pockets left on the page; nil when there is no limit (wishlist).
@@ -29,9 +30,12 @@ struct MultiCardPicker: View {
     @State private var selection = CardSelection()
     @State private var text = ""
     @State private var searchModel: CardSearchModel?
-    @State private var allModel: CardSearchModel?
     @State private var isConfirmingOverflow = false
-    @State private var addedNote: String?
+    /// For the strip: fit the latest picks and the page, without the picks.
+    @State private var suggestions: [Recommendations.Suggestion] = []
+    /// For blank Search: fit the page alone, so the grid holds still while
+    /// you tap through it. From the picks when the page is empty.
+    @State private var pageSuggestions: [Recommendations.Suggestion] = []
     @State private var detailCard: CardRef?
     @State private var scanning = false
     /// Suggestions step aside while typing (see `tracksKeyboard`).
@@ -77,7 +81,6 @@ struct MultiCardPicker: View {
                 // A card in hand is owned: it joins the selection as owned.
                 ScanView(mode: .pick { card in
                     if !selection.contains(card) { selection.toggle(card, state: .owned) }
-                    addedNote = nil
                 })
             }
             .confirmationDialog(
@@ -92,7 +95,6 @@ struct MultiCardPicker: View {
         .presentationDragIndicator(.visible)
         .onAppear {
             if searchModel == nil { searchModel = CardSearchModel(catalog: catalog) }
-            if allModel == nil { allModel = CardSearchModel(catalog: catalog) }
         }
         .tracksKeyboard($isKeyboardUp)
         .onChange(of: text) { _, newValue in
@@ -101,6 +103,20 @@ struct MultiCardPicker: View {
         .onChange(of: current) { _, newValue in
             if newValue == .search { searchModel?.query = text }
         }
+        .task(id: selection.picks.map(\.card.id) + pageCards.map(\.id)) {
+            let picked = selection.picks.map(\.card)
+            let onPage = Set(pageCards.map(\.id))
+            suggestions = await Recommendations.load(selected: picked, onPage: pageCards,
+                                                     excluding: onPage.union(picked.map(\.id)), catalog: catalog)
+            guard !Task.isCancelled else { return }
+            if pageCards.isEmpty {
+                pageSuggestions = await Recommendations.load(selected: picked, onPage: [], excluding: [],
+                                                             catalog: catalog, limit: 12)
+            } else if pageSuggestions.isEmpty {
+                pageSuggestions = await Recommendations.load(selected: [], onPage: pageCards, excluding: onPage,
+                                                             catalog: catalog, limit: 12)
+            }
+        }
     }
 
     @ViewBuilder
@@ -108,8 +124,6 @@ struct MultiCardPicker: View {
         switch current {
         case .search:
             if let searchModel { catalogResults(searchModel) }
-        case .all:
-            if let allModel { catalogResults(allModel) }
         case .owned:
             localGrid(
                 PickerLibrary.filter(PickerLibrary.owned(pages: pages.compactMap(\.wishlistPage)), text: text),
@@ -127,18 +141,51 @@ struct MultiCardPicker: View {
         VStack(spacing: 0) {
             CardFilterBar(model: model)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            CardSearchResults(
-                model: model,
-                layout: CardSearchLayout.three.effective(accessibilitySize: typeSize.isAccessibilitySize)
-            ) { card in
-                Button { toggle(card) } label: {
-                    CardResultRow(card: card, badge: badge(for: card))
-                }
-                .buttonStyle(.plain)
-                .modifier(PickAccessibility(card: card, number: selection.number(of: card)))
-            } cell: { card in
-                cell(card)
+            if showsRecommendedGrid {
+                recommendedGrid
+            } else {
+                searchResults(model)
             }
+        }
+    }
+
+    /// Search before anything is typed: the cards that fit the page.
+    private var recommendedGrid: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+                Text("Recommended for this page")
+                    .font(BindleFont.meta(.semibold))
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .accessibilityAddTraits(.isHeader)
+                LazyVGrid(columns: Self.columns, spacing: BindleSpacing.md) {
+                    ForEach(pageSuggestions) { suggestion in
+                        cell(suggestion.card, identifier: "recommended.\(suggestion.card.providerId)", reason: suggestion.reason)
+                    }
+                }
+            }
+            .padding(.horizontal, BindleSpacing.md)
+            .padding(.vertical, BindleSpacing.sm)
+        }
+        .accessibilityIdentifier("picker.recommendedGrid")
+        .task(id: pageSuggestions.map(\.id)) { await prices.load(pageSuggestions.map(\.card)) }
+    }
+
+    private var showsRecommendedGrid: Bool {
+        current == .search && searchModel?.isBlank == true && !pageSuggestions.isEmpty
+    }
+
+    private func searchResults(_ model: CardSearchModel) -> some View {
+        CardSearchResults(
+            model: model,
+            layout: CardSearchLayout.three.effective(accessibilitySize: typeSize.isAccessibilitySize)
+        ) { card in
+            Button { toggle(card) } label: {
+                CardResultRow(card: card, badge: badge(for: card))
+            }
+            .buttonStyle(.plain)
+            .modifier(PickAccessibility(card: card, number: selection.number(of: card)))
+        } cell: { card in
+            cell(card)
         }
         .task(id: model.loadedCards.map(\.id)) { await prices.load(model.loadedCards) }
     }
@@ -165,30 +212,39 @@ struct MultiCardPicker: View {
 
     private static let columns = Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 3)
 
-    private func cell(_ card: CardRef) -> some View {
+    private func cell(_ card: CardRef, identifier: String? = nil, reason: String? = nil) -> some View {
         let number = selection.number(of: card)
         return Button { toggle(card) } label: {
-            CardGridCell(card: card, isOwned: ownedIDs.contains(card.id), price: prices.price(for: card))
-                .overlay(alignment: .topTrailing) { PickBadge(number: number) }
-                .overlay {
-                    CardShape()
-                        .strokeBorder(BindleColor.accent, lineWidth: number == nil ? 0 : 3)
-                        .padding(-3)
-                        .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                CardGridCell(card: card, isOwned: ownedIDs.contains(card.id), price: prices.price(for: card))
+                    .overlay(alignment: .topTrailing) { PickBadge(number: number) }
+                    .overlay {
+                        CardShape()
+                            .strokeBorder(BindleColor.accent, lineWidth: number == nil ? 0 : 3)
+                            .padding(-3)
+                            .accessibilityHidden(true)
+                    }
+                if let reason {
+                    Text(reason)
+                        .font(.inter(.caption2))
+                        .foregroundStyle(BindleColor.secondaryInk)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+            }
         }
         .buttonStyle(.plain)
         .contextMenu {
             Button("View details", systemImage: "info.circle") { detailCard = card }
         }
-        .modifier(PickAccessibility(card: card, number: number))
+        .modifier(PickAccessibility(card: card, number: number, identifier: identifier))
     }
 
     private var bottomArea: some View {
         VStack(spacing: 0) {
-            if !isKeyboardUp {
+            // Blank Search shows the suggestions as its grid; the strip would repeat them.
+            if !isKeyboardUp && !showsRecommendedGrid {
                 RecommendedStrip(
-                    selected: selection.picks.map(\.card), onPage: pageCards,
+                    suggestions: suggestions,
                     number: { selection.number(of: $0) }, toggle: { toggle($0, from: .search) }
                 )
             }
@@ -206,19 +262,11 @@ struct MultiCardPicker: View {
                 .fixedSize()
                 .frame(minHeight: BindleMetrics.minTapTarget)
                 .accessibilityIdentifier("picker.done")
-            VStack(alignment: .leading, spacing: 2) {
-                Text(selection.isEmpty ? "Tap cards to select" : "\(selection.count) selected")
-                    .font(BindleFont.meta(.semibold))
-                    .foregroundStyle(BindleColor.ink)
-                    .lineLimit(2)
-                    .accessibilityIdentifier("picker.count")
-                if let addedNote {
-                    Text(addedNote)
-                        .font(BindleFont.meta)
-                        .foregroundStyle(BindleColor.secondaryInk)
-                        .accessibilityIdentifier("picker.added")
-                }
-            }
+            Text(selection.isEmpty ? "Tap cards to select" : "\(selection.count) selected")
+                .font(BindleFont.meta(.semibold))
+                .foregroundStyle(BindleColor.ink)
+                .lineLimit(2)
+                .accessibilityIdentifier("picker.count")
             Spacer(minLength: 0)
             Button(selection.isEmpty ? "Add" : selection.addLabel) { add() }
                 .font(.inter(.subheadline, .semibold))
@@ -264,7 +312,6 @@ struct MultiCardPicker: View {
 
     private func toggle(_ card: CardRef, from source: PickerSource? = nil) {
         selection.toggle(card, state: (source ?? current).defaultState(for: card, ownedIDs: ownedIDs))
-        addedNote = nil
         // A pick ends the typing: the keyboard goes, and suggestions for the pick show.
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
@@ -278,105 +325,8 @@ struct MultiCardPicker: View {
     }
 
     private func commit(newPageForRest: Bool) {
-        let count = newPageForRest ? selection.count : min(selection.count, openPockets ?? selection.count)
         onAdd(selection.picks, newPageForRest)
-        addedNote = count == 1 ? "Added 1 card" : "Added \(count) cards"
-        selection.removeAll()
+        dismiss()
     }
 }
 
-/// Number badge on a selected card, like the photo picker.
-private struct PickBadge: View {
-    let number: Int?
-
-    var body: some View {
-        ZStack {
-            if let number {
-                Text("\(number)")
-                    .font(.inter(.caption2, .bold).monospacedDigit())
-                    .foregroundStyle(BindleColor.background)
-                    .frame(width: 24, height: 24)
-                    .background(Circle().fill(BindleColor.ink))
-                    .overlay(Circle().strokeBorder(BindleColor.background, lineWidth: 2))
-            } else {
-                Circle()
-                    .strokeBorder(BindleColor.surface, lineWidth: 2)
-                    .background(Circle().fill(BindleColor.ink.opacity(0.25)))
-                    .frame(width: 24, height: 24)
-                    // It sits on card art, not on the page: keep the light ring and
-                    // dark wash in dark mode too, or it inverts and disappears.
-                    .environment(\.colorScheme, .light)
-            }
-        }
-        .padding(6)
-        .accessibilityHidden(true)
-    }
-}
-
-private struct PickAccessibility: ViewModifier {
-    let card: CardRef
-    let number: Int?
-
-    func body(content: Content) -> some View {
-        content
-            .accessibilityValue(number.map { "Selected, \($0)" } ?? "")
-            .accessibilityAddTraits(number == nil ? [] : .isSelected)
-            .accessibilityIdentifier("pick.\(card.providerId)")
-    }
-}
-
-/// The picker's local sources, as pure functions for tests.
-enum PickerLibrary {
-    /// Every card owned on any page, most recently changed page first, once each.
-    static func owned(pages: [WishlistPage]) -> [CardRef] {
-        unique(pages.sorted { $0.updatedAt > $1.updatedAt }.flatMap { page in
-            page.grid.slots.compactMap { $0.state == .owned ? $0.card : nil }
-        })
-    }
-
-    /// Every wanted card, from pages and standalone items, once each.
-    static func wishlist(pages: [WishlistPage], items: [WishlistItem]) -> [CardRef] {
-        let entries = Wishlist.entries(pages: pages, items: items.compactMap(\.standalone))
-        return unique(entries.sorted { $0.addedAt > $1.addedAt }.map(\.card))
-    }
-
-    static func filter(_ cards: [CardRef], text: String) -> [CardRef] {
-        guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return cards }
-        return cards.filter { SearchNormalizer.matches(text, in: "\($0.name) \($0.setName) \($0.number)") }
-    }
-
-    static func unique(_ cards: [CardRef]) -> [CardRef] {
-        var seen = Set<String>()
-        return cards.filter { seen.insert($0.id).inserted }
-    }
-}
-
-/// Whether the keyboard is on screen. The picker hides its suggestion strip
-/// then: on a small phone, with the keyboard up, the strip and the bottom bar
-/// left no room for search results, and a tap meant for a result hit what
-/// covered it (Done, on iOS 17). Seen on CI's smaller, older iPhone.
-private struct KeyboardTracking: ViewModifier {
-    @Binding var isUp: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in isUp = true }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in isUp = false }
-    }
-}
-
-extension View {
-    fileprivate func tracksKeyboard(_ isUp: Binding<Bool>) -> some View {
-        modifier(KeyboardTracking(isUp: isUp))
-    }
-}
-
-extension PickerSource {
-    fileprivate var searchPrompt: String {
-        switch self {
-        case .search, .all: "Card name, set or number"
-        case .owned: "Search your owned cards"
-        case .wishlist: "Search your wishlist"
-        }
-    }
-}

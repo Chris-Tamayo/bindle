@@ -77,7 +77,6 @@ final class CelebrationUITests: XCTestCase {
         }
         XCTAssertEqual(app.staticTexts["picker.count"].label, "4 selected")
         app.buttons["picker.add"].tap()
-        if app.buttons["picker.done"].appears(timeout: 2) { app.buttons["picker.done"].tap() }
         XCTAssertEqual(app.staticTexts["builder.progress"].label, "0 of 4 owned")
     }
 
