@@ -11,7 +11,9 @@ change flow; this file covers what it doesn't, plus open work.
   in your own git worktree (never `~/Desktop/bindle`). `scripts/fresh.sh`
   installs on the **MyBinder Fresh** simulator (iPhone 18 Pro, iOS 27.2) and
   keeps Chris's data: never erase, uninstall or reset it. `scripts/test.sh`
-  runs lint, unit and UI tests on the worktree's own test simulator.
+  runs lint and unit tests on the worktree's own test simulator. The
+  automated UI tests are paused until launch (see CLAUDE.md for how to bring
+  them back); check each change by hand on the simulator instead.
 - **The Mac's disk is nearly full** (often under 10 GB free). Delete only your
   own rebuildable `build/` folders and test simulators you made. Don't download
   simulator runtimes without asking Chris.
@@ -33,8 +35,8 @@ change flow; this file covers what it doesn't, plus open work.
 
 ## Merging
 
-Chris doesn't review PRs. Merge (squash) when the Mac's full `scripts/test.sh`
-passes, CI is green on the PR head, and a local test merge with the latest main
+Chris doesn't review PRs. Merge (squash) when the Mac's `scripts/test.sh`
+(lint and unit tests) passes, the change looks right on the simulator, CI is green on the PR head, and a local test merge with the latest main
 has no conflicts and no Swift file over about 385 lines (SwiftLint's limit is
 400). If main moved since CI ran, merge main into the branch first. Two PRs
 that each passed can still break main together. `Docs/decisions.md` conflicts

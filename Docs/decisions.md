@@ -361,3 +361,12 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - One list of every wanted card, the cost to complete at the top as before. Each row says where the card is wanted ("Pulls · Page 3"); cards added on their own have no place line.
 - A "Sort" menu sits in plain sight above the list: price (high or low), set, binder, page or recently added. Binder and page names sort naturally ("Page 2" before "Page 10"), pockets keep their order on a page, and standalone cards come last. Filters stay in the options menu.
 - The shared checklist is one line per card in the list's order, with where it's wanted.
+
+## 2026-12-19: UI tests paused until launch
+
+- Chris: the automated UI and CI UI test runs were slowing every change down and costing too many tokens. Keep the unit tests; bring the rest back once the app is launched.
+- CI runs SwiftLint and the unit tests only. The four UI test shards are a separate `ui` job, skipped unless the repository variable `RUN_UI_TESTS` is `true` or the workflow is run by hand with "ui". The shared macOS steps moved to `.github/actions/xcode-test`.
+- `scripts/test.sh` runs lint and unit tests; `RUN_UI_TESTS=1` adds the UI tests, and `scripts/test.sh ui <Class>` still runs named classes.
+- Each change is still checked by hand on the simulator (Chris: "still do your own device ui testing to verify changes actually show up as expected").
+- Nothing was deleted, and the UI test target still builds. The Backend SQL and ingestion tests are unchanged: they run only on Backend changes and take about a minute on Linux.
+- When the UI tests come back, expect fixes: BinderDashboard, BinderCardBank, PriceSparkline and Export were already failing on main.
