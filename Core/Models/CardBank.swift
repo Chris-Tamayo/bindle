@@ -1,13 +1,24 @@
 import Foundation
 
-/// A page's card bank: cards you're considering for the page but haven't put
-/// in a pocket, so you can swap options in and out while deciding. Stored on
-/// the page as a small list of card snapshots (no images), on this device only.
+/// A binder's card bank (owner, 2026-12-15): cards you're considering but
+/// haven't put in a pocket, ready for any page in the binder, so you can swap
+/// options in and out while deciding. A standalone page has its own. Stored
+/// as a small list of card snapshots (no images), on this device only.
 struct CardBank: Codable, Equatable, Sendable {
-    /// Plenty for weighing options, and keeps the stored list small.
-    static let limit = 60
+    /// Plenty for weighing options across a binder, and keeps the stored list small.
+    static let limit = 120
 
     private(set) var cards: [CardRef] = []
+
+    init() {}
+
+    /// A stored bank; empty when there's none or it can't be read.
+    init(data: Data?) {
+        self = data.flatMap { try? JSONDecoder().decode(CardBank.self, from: $0) } ?? CardBank()
+    }
+
+    /// What to store: nil for an empty bank.
+    var data: Data? { isEmpty ? nil : try? JSONEncoder().encode(self) }
 
     var isEmpty: Bool { cards.isEmpty }
     var isFull: Bool { cards.count >= Self.limit }
@@ -22,6 +33,13 @@ struct CardBank: Codable, Equatable, Sendable {
         card.variants = nil
         cards.insert(card, at: min(max(index ?? cards.count, 0), cards.count))
         return true
+    }
+
+    /// Adds another bank's cards after these, skipping ones already here.
+    /// Goes past the limit rather than lose a card, as when page banks join
+    /// their binder's.
+    mutating func absorb(_ other: CardBank) {
+        for card in other.cards where !contains(card.id) { cards.append(card) }
     }
 
     mutating func remove(_ id: String) {

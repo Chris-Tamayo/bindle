@@ -1,16 +1,20 @@
 import SwiftUI
 
 /// Discover tab: a vertical, full-screen, swipeable feed of public pages
-/// (PRD: Shuffle feed, Per-screen design). Follows the phone's light or dark
-/// mode like the rest of the app (owner, 2026-12-10).
+/// (PRD: Shuffle feed, Per-screen design), under tabs Popular, This week and
+/// New (owner, 2026-12-15, option A). Only full pages show (server rule).
+/// Follows the phone's light or dark mode like the rest of the app (owner, 2026-12-10).
 struct DiscoverView: View {
     @Environment(\.discovery) private var discovery
     @Environment(\.analytics) private var analytics
     @Environment(\.modelContext) private var modelContext
     @Environment(\.topPages) private var topPages
-    /// Top is left out while the backend doesn't have it yet.
-    @State private var showsTop = false
+    /// This week and New are left out while the backend doesn't have them yet.
+    @State private var tabs: [DiscoverTab] = [.popular]
+    @State private var tab: DiscoverTab = .popular
     @State private var model: FeedModel?
+    @State private var week: RankedFeedModel?
+    @State private var newest: RankedFeedModel?
     @State private var path = NavigationPath()
 
     var body: some View {
@@ -20,14 +24,16 @@ struct DiscoverView: View {
                 VStack(spacing: 0) {
                     ScreenHeader("Discover")
                     // Page search sits with the community (moved from the Search tab).
-                    HStack(spacing: BindleSpacing.xs) {
-                        DiscoverSearchBar()
-                        if showsTop { TopPagesButton() }
+                    DiscoverSearchBar()
+                        .padding(.horizontal, BindleSpacing.pageMargin)
+                        .padding(.top, BindleSpacing.xs)
+                    if tabs.count > 1 {
+                        UnderlineTabs(options: tabs, selection: $tab, title: \.title, identifier: "discover.tab")
+                            .padding(.horizontal, BindleSpacing.pageMargin)
+                            .padding(.top, BindleSpacing.xs)
                     }
-                    .padding(.horizontal, BindleSpacing.pageMargin)
-                    .padding(.top, BindleSpacing.xs)
-                    if let model {
-                        content(model)
+                    if let source = currentSource {
+                        content(source)
                     } else {
                         Spacer(minLength: 0)
                     }
@@ -37,21 +43,42 @@ struct DiscoverView: View {
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .navigationDestination(for: DiscoverSearchRoute.self) { _ in DiscoverSearchView() }
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
+            .navigationDestination(for: PublicBinderRoute.self) { PublicBinderView(id: $0.id) }
             .navigationDestination(for: TopPagesRoute.self) { _ in TopPagesView() }
         }
         .onAppear {
             if model == nil {
                 let context = modelContext
                 model = FeedModel(discovery: discovery) { FeedInterests.current(context: context) }
+                week = .week(topPages)
+                newest = .new(topPages)
             }
             analytics.track(.feedViewed)
         }
-        .task(id: model == nil) { await model?.start() }
-        .task { if !showsTop { showsTop = await topPages.isAvailable() } }
+        .task(id: TabLoad(tab: tab, ready: model != nil)) { await currentSource?.start() }
+        .task {
+            guard tabs == [.popular] else { return }
+            async let hasWeek = topPages.isAvailable()
+            async let hasNew = topPages.isNewAvailable()
+            tabs = [.popular] + (await hasWeek ? [.week] : []) + (await hasNew ? [.new] : [])
+        }
+    }
+
+    private struct TabLoad: Equatable {
+        let tab: DiscoverTab
+        let ready: Bool
+    }
+
+    private var currentSource: (any DiscoverFeedSource)? {
+        switch tab {
+        case .popular: return model
+        case .week: return week
+        case .new: return newest
+        }
     }
 
     @ViewBuilder
-    private func content(_ model: FeedModel) -> some View {
+    private func content(_ model: any DiscoverFeedSource) -> some View {
         switch model.phase {
         case .loading where model.pages.isEmpty:
             SkeletonFeedItem()
@@ -68,8 +95,8 @@ struct DiscoverView: View {
             }
         case .ready where model.pages.isEmpty:
             EmptyStateView(
-                title: "No pages yet",
-                message: "Published pages will show up here.",
+                title: emptyTitle,
+                message: emptyMessage,
                 actionTitle: "Refresh",
                 actionKind: .selected
             ) {
@@ -80,12 +107,41 @@ struct DiscoverView: View {
         }
     }
 
-    private func feed(_ model: FeedModel) -> some View {
+    private var emptyTitle: String {
+        switch tab {
+        case .popular: "No pages yet"
+        case .week: "No saves this week"
+        case .new: "No new pages yet"
+        }
+    }
+
+    private var emptyMessage: String {
+        switch tab {
+        case .popular: "Published pages show up here once every pocket is filled."
+        case .week: "Pages people save this week show up here."
+        case .new: "Full pages show up here as people publish them."
+        }
+    }
+
+    /// This week's line above each page: "#1 this week · 12 saves this week · 3 likes".
+    private func caption(for page: PublicPage, in model: any DiscoverFeedSource) -> String? {
+        guard tab == .week, let ranked = model as? RankedFeedModel, let rank = ranked.rank(of: page) else { return nil }
+        return "#\(rank) · \(page.periodLabel(.week))"
+    }
+
+    private func feed(_ model: any DiscoverFeedSource) -> some View {
+        VStack(spacing: 0) {
+            if tab == .week { TopPagesLink() }
+            pager(model)
+        }
+    }
+
+    private func pager(_ model: any DiscoverFeedSource) -> some View {
         GeometryReader { proxy in
             ScrollView(.vertical) {
                 LazyVStack(spacing: 0) {
                     ForEach(model.pages) { page in
-                        FeedItemView(page: page)
+                        FeedItemView(page: page, caption: caption(for: page, in: model))
                             .frame(width: proxy.size.width, height: proxy.size.height)
                             .task {
                                 analytics.track(.feedPageImpression, ["pageId": page.id.uuidString])
@@ -101,6 +157,7 @@ struct DiscoverView: View {
             .refreshable { await model.refresh() }
         }
         .clipped() // the next page must not show through below the tab bar
+        .id(tab) // each tab starts at its own first page
         .accessibilityIdentifier("feed")
     }
 }
@@ -110,6 +167,8 @@ struct DiscoverView: View {
 /// Nothing covers the cards.
 struct FeedItemView: View {
     let page: PublicPage
+    /// This week's rank line, above the page's meta.
+    var caption: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.sm) {
@@ -154,6 +213,13 @@ struct FeedItemView: View {
                 }
                 .font(BindleFont.meta)
                 PageMetaLine(page: page)
+                if let caption {
+                    Text(caption)
+                        .font(BindleFont.meta.monospacedDigit())
+                        .foregroundStyle(BindleColor.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("feed.rank")
+                }
                 if page.isPersonalized {
                     Label {
                         Text("For you: cards you collect, want or looked at")

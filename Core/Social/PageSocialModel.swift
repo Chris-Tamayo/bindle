@@ -2,7 +2,9 @@ import Foundation
 import Observation
 import SwiftData
 
-/// Like and save state for one public page, with optimistic likes.
+/// Like, Save and copy state for one public page, with optimistic likes and
+/// saves. `bookmarked` is Save (undoable, Profile › Saved); `saved` means the
+/// user copied it into one of their binders.
 @MainActor
 @Observable
 final class PageSocialModel {
@@ -10,8 +12,10 @@ final class PageSocialModel {
     private(set) var liked = false
     private(set) var likeCount: Int
     private(set) var saved = false
+    private(set) var bookmarked = false
     private(set) var saveCount: Int
     private(set) var isLiking = false
+    private(set) var isBookmarking = false
     var errorText: String?
 
     private let social: any SocialService
@@ -28,6 +32,29 @@ final class PageSocialModel {
         guard let reactions = try? await social.reactions(for: [page.id]) else { return }
         liked = reactions.liked.contains(page.id)
         saved = reactions.saved.contains(page.id)
+        bookmarked = reactions.bookmarked.contains(page.id)
+    }
+
+    /// Save or unsave. The count moves at once unless the user also copied
+    /// the page, which keeps them counted.
+    func toggleBookmark() async {
+        guard !isBookmarking else { return }
+        let want = !bookmarked
+        let before = (bookmarked, saveCount)
+        bookmarked = want
+        if !saved { saveCount = max(0, saveCount + (want ? 1 : -1)) }
+        isBookmarking = true
+        defer { isBookmarking = false }
+        do {
+            let result = try await social.bookmark(page.id, saved: want)
+            bookmarked = result.saved
+            saveCount = result.saveCount
+            errorText = nil
+            if result.saved { InterestLog.standard.recordLike(of: page.grid.cards) }
+        } catch {
+            (bookmarked, saveCount) = before
+            errorText = Self.message(for: error, doing: want ? "save this page" : "unsave this page")
+        }
     }
 
     func toggleLike() async {
@@ -79,10 +106,13 @@ struct PageSaver {
 
     func save(_ source: PublicPage, into binder: Binder, isOwnPage: Bool) async throws -> Outcome {
         let order = (binder.pages.map(\.sortOrder).max() ?? -1) + 1
+        // Pages follow their binder's size; cards that don't fit go to the bank.
+        let binderSize = binder.pages.isEmpty ? nil : binder.pageLayout
         if isOwnPage {
             let copy = Page(title: source.title, layout: source.grid.layout, sortOrder: order)
             copy.tags = source.tags
             copy.grid = source.grid.duplicated()
+            if let binderSize { copy.resize(to: binderSize) }
             context.insert(copy)
             copy.binder = binder
             BinderStore(context: context).persist()
@@ -100,6 +130,7 @@ struct PageSaver {
             copy.sortOrder = order
             copy.touch()
         }
+        if let binderSize, copy.grid.layout != binderSize, copy.resize(to: binderSize) { copy.touch() }
         BinderStore(context: context).persist()
         return Outcome(page: copy, result: result)
     }

@@ -153,12 +153,13 @@ struct PageGrid: Codable, Hashable, Sendable {
         }
     }
 
-    /// The confirmation shown before a layout change that removes cards.
+    /// The confirmation shown before a size change that moves cards to the
+    /// card bank (they're never dropped).
     func layoutWarning(changingTo newLayout: PageLayout) -> String {
-        let removed = cardsRemoved(changingTo: newLayout).map(\.name)
-        let names = ListFormatter.localizedString(byJoining: removed)
-        let verb = removed.count == 1 ? "doesn't" : "don't"
-        return "\(names) \(verb) fit on a \(newLayout.title) page and will be removed."
+        let moved = cardsRemoved(changingTo: newLayout).map(\.name)
+        let names = ListFormatter.localizedString(byJoining: moved)
+        let verb = moved.count == 1 ? "doesn't" : "don't"
+        return "\(names) \(verb) fit on a \(newLayout.title) page and will move to the card bank."
     }
 
     /// Changes layout, preserving cards where possible: cards keep their

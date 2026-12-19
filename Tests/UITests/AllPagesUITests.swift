@@ -15,10 +15,7 @@ final class AllPagesUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Kanto")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Kanto")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         // Back from the builder to the binder, then to the Binders tab.
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -31,6 +28,10 @@ final class AllPagesUITests: XCTestCase {
         XCTAssertTrue(binderPage.label.contains("Kanto"))
 
         app.buttons["pages.new"].tap()
+        // A standalone page asks for its name and size; no name gives "New page".
+        let create = app.buttons["newBinder.create"]
+        XCTAssertTrue(create.appears(timeout: 5))
+        create.tap()
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5), "a blank page opens in the builder")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         let draft = app.buttons["pages.item.New page"]
@@ -48,10 +49,7 @@ final class AllPagesUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Kanto")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Kanto")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars.buttons["nav.back"].appears(timeout: 5))

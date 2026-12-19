@@ -30,11 +30,18 @@ struct BindleApp: App {
             InterestLog.standard.reset()
             UserDefaults.standard.removeObject(forKey: CelebrationMemory.key)
             UserDefaults.standard.removeObject(forKey: CardSearchLayout.storageKey)
-            UserDefaults.standard.removeObject(forKey: BinderArrangement.lastOrderKey)
         }
         cardCatalog = AppConfiguration.current.makeCardCatalog(isUITesting: uiTesting)
         let http = uiTesting ? nil : AppConfiguration.current.supabaseHTTP
-        let authService = AuthService(http: http, store: uiTesting ? MemorySessionStore() : KeychainSessionStore())
+        // `-signed-in`: a local stand-in session, so UI tests can reach Save and
+        // Profile › Saved against the offline services. It never reaches a server.
+        let uiSession = ProcessInfo.processInfo.arguments.contains("-signed-in")
+            ? AuthSession(accessToken: "ui-testing", refreshToken: "ui-testing", expiresAt: .distantFuture,
+                          userID: UUID(uuidString: "00000000-0000-0000-0000-0000000000a1")!)
+            : nil
+        let authService = AuthService(
+            http: http, store: uiTesting ? MemorySessionStore(uiSession) : KeychainSessionStore()
+        )
         _auth = State(initialValue: authService)
         let tracker: Analytics = if let http {
             Analytics(uploader: SupabaseAnalyticsUploader(http: http) { @MainActor in
