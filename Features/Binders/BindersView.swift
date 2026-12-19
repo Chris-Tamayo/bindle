@@ -252,6 +252,8 @@ extension BindersView {
             let loose = layout.loose.compactMap { matches[$0] }
             ForEach(loose, id: \.0.id) { binder, match in binderRow(binder, match: match) }
                 .onMove(perform: isSearching ? nil : { store.reorder(loose.map(\.0), from: $0, to: $1) })
+                // Edit mode's delete control asks first, like every other delete.
+                .onDelete { askToDelete(loose.map(\.0), at: $0) }
         }
         .bindleList()
     }
@@ -282,7 +284,12 @@ extension BindersView {
                 binderRow(binder, match: match).padding(.leading, BindleSpacing.md)
             }
             .onMove(perform: isSearching ? nil : { store.reorder(rows.map(\.0), from: $0, to: $1) })
+            .onDelete { askToDelete(rows.map(\.0), at: $0) }
         }
+    }
+
+    private func askToDelete(_ binders: [Binder], at offsets: IndexSet) {
+        if let index = offsets.first, binders.indices.contains(index) { deleting = binders[index] }
     }
 
     private func binderRow(_ binder: Binder, match: BinderSearch.Match) -> some View {
