@@ -16,15 +16,17 @@ final class BinderEditUITests: XCTestCase {
         makeBinder("Jungle", app)
         makeBinder("Pulls", app)
 
-        app.buttons["binders.edit"].tap()
+        let edit = app.buttons["binders.edit"]
+        XCTAssertTrue(edit.appears(timeout: 5))
+        edit.tap()
         let row = app.buttons["binders.row.Pulls"]
-        // Edit mode's red minus controls, one per binder.
-        let controls = app.images.matching(identifier: "minus.circle.fill")
-        XCTAssertTrue(controls.firstMatch.appears(timeout: 5), "edit mode shows delete controls")
+        // Edit mode: a reorder handle and, at the row's leading edge, the red
+        // minus. Depending on the iOS build, XCUITest reports the minus as an
+        // image or as an unlabelled element, so tap it where it's drawn.
+        XCTAssertTrue(app.buttons["Reorder"].appears(timeout: 5), "edit mode is on")
+        XCTAssertEqual(edit.label, "Done")
         snapshot(app, "binders-edit")
-        let pullsControl = (0..<controls.count).map { controls.element(boundBy: $0) }
-            .last { abs($0.frame.midY - row.frame.midY) < row.frame.height / 2 }
-        try XCTUnwrap(pullsControl, "Pulls has a delete control").tap()
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: 32, dy: 0)).tap()
         let reveal = app.buttons["Delete"]
         XCTAssertTrue(reveal.appears(timeout: 5), "the minus reveals Delete")
         reveal.tap()
@@ -41,10 +43,7 @@ final class BinderEditUITests: XCTestCase {
     @MainActor
     private func makeBinder(_ title: String, _ app: XCUIApplication) {
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText(title)
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder(title)
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         let back = app.navigationBars.buttons["nav.back"]
         while back.waitForExistence(timeout: 2) { back.tap() }
