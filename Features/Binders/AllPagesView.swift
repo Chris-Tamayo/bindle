@@ -19,6 +19,7 @@ struct AllPagesView: View {
     @State private var filter = PageGallery.Filter()
     @State private var deleting: Page?
     @State private var showPaywall = false
+    @State private var isCreatingPage = false
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -80,10 +81,12 @@ struct AllPagesView: View {
         } message: { _ in
             Text("This can't be undone.")
         }
+        .sheet(isPresented: $isCreatingPage) { NewPageSheet { open($0) } }
     }
 
+    /// A standalone page asks for its size up front; it can change later.
     func newDraft() {
-        open(BinderStore(context: context).createDraftPage())
+        isCreatingPage = true
     }
 
     private func filterBar(_ items: [PageGallery.Item]) -> some View {
@@ -108,7 +111,8 @@ struct AllPagesView: View {
                         Button(name) { filter.setName = name }
                     }
                 } label: {
-                    Text(filter.setName ?? "Set")
+                    // A Label, like Sort: iOS 18 gives a Menu's bare Text label a one-line, tight-height box that can clip.
+                    Label(filter.setName ?? "Set", systemImage: "square.stack")
                 }
                 .buttonStyle(PillButtonStyle(kind: filter.setName == nil ? .secondary : .selected, compact: true))
                 // Full label in the scrolling row, never clipped.

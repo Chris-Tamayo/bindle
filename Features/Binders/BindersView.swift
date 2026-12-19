@@ -35,6 +35,7 @@ struct BindersView: View {
     private var binders: [Binder]
 
     @State private var isCreating = false
+    @State private var isCreatingPage = false
     @State private var draftTitle = ""
     @State private var renaming: Binder?
     @State private var deleting: Binder?
@@ -102,11 +103,9 @@ struct BindersView: View {
                     path.append(binder)
                 }
             }
-            .alert("New binder", isPresented: $isCreating) {
-                TextField("Title", text: $draftTitle)
-                    .accessibilityIdentifier("binders.titleField")
-                Button("Create") { create() }
-                Button("Cancel", role: .cancel) {}
+            .sheet(isPresented: $isCreatingPage) { NewPageSheet { path.append($0) } }
+            .sheet(isPresented: $isCreating) {
+                NewBinderSheet { title, layout in create(title: title, layout: layout) }
             }
             .alert("Rename binder", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("Title", text: $draftTitle)
@@ -141,10 +140,7 @@ struct BindersView: View {
         if segment == .owned {
             EmptyView()
         } else if segment == .pages {
-            HeaderIconButton("New blank page", systemImage: "doc.badge.plus") {
-                path.append(store.createDraftPage())
-                analytics.track(.pageCreated, ["draft": "true"])
-            }
+            HeaderIconButton("New blank page", systemImage: "doc.badge.plus") { isCreatingPage = true }
             .accessibilityIdentifier("pages.new")
         } else {
             if !binders.isEmpty {
@@ -210,8 +206,8 @@ struct BindersView: View {
         isCreating = true
     }
 
-    private func create() {
-        let binder = store.createBinder(title: draftTitle)
+    private func create(title: String, layout: PageLayout) {
+        let binder = store.createBinder(title: title, layout: layout)
         let page = store.addPage(to: binder)
         analytics.track(.binderCreated, ["count": "\(binders.count)"])
         analytics.track(.pageCreated)

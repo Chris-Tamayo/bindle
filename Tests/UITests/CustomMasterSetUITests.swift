@@ -29,6 +29,7 @@ final class CustomMasterSetUITests: XCTestCase {
             let app = launch(["-pro"] + (dark ? ["-dark"] : []))
             openSheet(app)
             let name = app.searchFields["customSet.pokemon"]
+            XCTAssertTrue(app.buttons["customSet.language.English"].isSelected, "language is the app's underline tabs")
             name.tap()
             name.typeText("eevee")
             let family = app.switches["customSet.family"]

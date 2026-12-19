@@ -24,6 +24,14 @@ final class MasterSetEntryUITests: XCTestCase {
         snapshot(app, "binders-plus-menu")
         master.tapInPlace()
         XCTAssertTrue(app.buttons["masterSet.set.Base Set"].appears(timeout: 10), "the set list opens")
+        // English / Japanese are the app's underline tabs, as in Binders and Wishlist.
+        XCTAssertTrue(app.buttons["masterSet.language.English"].isSelected)
+        snapshot(app, "master-set-english")
+        app.buttons["masterSet.language.Japanese"].tap()
+        XCTAssertTrue(app.buttons["masterSet.language.Japanese"].isSelected)
+        XCTAssertTrue(app.staticTexts["Japanese sets are their own sets with their own numbering."].appears(timeout: 5))
+        XCTAssertTrue(app.buttons["masterSet.set.Base Set"].waitForNonExistence(timeout: 10), "Japanese sets replace English ones")
+        snapshot(app, "master-set-japanese")
         app.buttons["Cancel"].tap()
 
         secondary.tap()
@@ -82,10 +90,7 @@ final class MasterSetEntryUITests: XCTestCase {
         app.tabBars.buttons["Binders"].tap()
         for title in ["One", "Two", "Three"] {
             app.tapNewBlankBinder()
-            let field = app.alerts.textFields.firstMatch
-            XCTAssertTrue(field.appears(timeout: 5))
-            field.typeText(title)
-            app.alerts.buttons["Create"].tap()
+            app.fillNewBinder(title)
             XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
             app.navigationBars.buttons.element(boundBy: 0).tap()
             app.navigationBars.buttons.element(boundBy: 0).tap()

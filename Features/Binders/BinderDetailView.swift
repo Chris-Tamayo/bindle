@@ -18,9 +18,6 @@ struct BinderDetailView: View {
     @State private var buying: CardRef?
     @State private var isStartingSet = false
     @State private var showPaywall = false
-    @State private var isArranging = false
-    @State private var arrangeToast: UndoToastContent?
-    @State private var beforeArrange: [UUID: PageGrid] = [:]
     @State private var isStyling = false
     @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
     /// The eye: every page in full color with no owned or missing marks.
@@ -81,13 +78,6 @@ struct BinderDetailView: View {
             }
             .plainToolbarItem()
             ShareToolbarItem(title: "Share binder", identifier: "binder.share", target: .binder(binder))
-            if !readOnly && pages.flatMap(\.grid.cards).count > 1 {
-                ToolbarItem(placement: .primaryAction) {
-                    HeaderIconButton("Arrange", systemImage: "arrow.up.arrow.down") { isArranging = true }
-                        .accessibilityIdentifier("binder.arrange")
-                }
-                .plainToolbarItem()
-            }
             if !readOnly {
                 ToolbarItem(placement: .primaryAction) {
                     HeaderIconButton("Add page", systemImage: "plus") { addPage() }
@@ -110,13 +100,6 @@ struct BinderDetailView: View {
             .sheet(item: $buying) { BuySheet(card: $0) }
             .sheet(isPresented: $isStartingSet) { CompleteSetSheet(into: binder) { _ in } }
             .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
-            .sheet(isPresented: $isArranging) {
-                ArrangeBinderSheet(binder: binder) { order, snapshot in
-                    beforeArrange = snapshot
-                    arrangeToast = UndoToastContent(message: "Arranged by \(order.title.lowercased())")
-                }
-            }
-            .undoToast($arrangeToast) { undoArrange() }
             .sheet(isPresented: $isStyling) { BinderStyleSheet(binder: binder) }
             .alert("Rename page", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("Title", text: $draftTitle)
@@ -355,15 +338,6 @@ extension BinderDetailView {
 }
 
 extension BinderDetailView {
-    /// Puts every page back as it was before Arrange.
-    fileprivate func undoArrange() {
-        for page in binder.orderedPages {
-            if let grid = beforeArrange[page.id] { page.grid = grid }
-        }
-        beforeArrange = [:]
-        store.persist()
-    }
-
     /// The cover colour as a thin accent above the title (PRD v1.4 M), and
     /// the style button beside it, out of the crowded navigation bar.
     var titleText: some View {

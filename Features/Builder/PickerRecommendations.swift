@@ -54,60 +54,53 @@ enum Recommendations {
     }
 }
 
+extension Recommendations {
+    /// Same-Pokémon lists first for every seed, then same-set lists, without
+    /// the cards in `excluding`. None when there is nothing to base them on.
+    static func load(selected: [CardRef], onPage: [CardRef], excluding: Set<String>,
+                     catalog: any CardCatalog, limit: Int = 6) async -> [Suggestion] {
+        let seeds = seeds(selected: selected, onPage: onPage)
+        guard !seeds.isEmpty else { return [] }
+        var groups: [[Suggestion]] = []
+        for seed in seeds {
+            groups += await candidates(for: seed, catalog: catalog)
+        }
+        let ordered = groups.enumerated().sorted { ($0.offset % 2, $0.offset) < ($1.offset % 2, $1.offset) }.map(\.element)
+        return rank(ordered, excluding: excluding, limit: limit)
+    }
+}
+
 /// A horizontal strip of suggestions above the picker's bottom bar. Hidden
 /// when there is nothing to base suggestions on, never random cards.
 struct RecommendedStrip: View {
-    let selected: [CardRef]
-    let onPage: [CardRef]
+    let suggestions: [Recommendations.Suggestion]
     let number: (CardRef) -> Int?
     let toggle: (CardRef) -> Void
 
-    @Environment(\.cardCatalog) private var catalog
-    @State private var suggestions: [Recommendations.Suggestion] = []
-
     var body: some View {
-        let seeds = Recommendations.seeds(selected: selected, onPage: onPage)
-        // Not a Group: an empty Group never appears, so its task would never run.
-        VStack(spacing: 0) {
-            Color.clear.frame(height: 0)
-            if !suggestions.isEmpty {
-                VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
-                    Text("Recommended for this page")
-                        .font(BindleFont.meta(.semibold))
-                        .foregroundStyle(BindleColor.secondaryInk)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.horizontal, BindleSpacing.md)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(alignment: .top, spacing: BindleSpacing.sm) {
-                            ForEach(suggestions) { suggestion in
-                                cell(suggestion)
-                            }
+        if !suggestions.isEmpty {
+            VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
+                Text("Recommended for this page")
+                    .font(BindleFont.meta(.semibold))
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.horizontal, BindleSpacing.md)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: BindleSpacing.sm) {
+                        ForEach(suggestions) { suggestion in
+                            cell(suggestion)
                         }
-                        .padding(.horizontal, BindleSpacing.md)
                     }
+                    .padding(.horizontal, BindleSpacing.md)
                 }
-                .padding(.vertical, BindleSpacing.xs)
-                // Same cap as the picker's bottom bar: at accessibility sizes the
-                // strip took half the sheet and cut every reason to "Sa…". The
-                // full card name and reason stay in the VoiceOver label.
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .background(.regularMaterial)
-                .accessibilityIdentifier("picker.recommended")
             }
-        }
-        .task(id: seeds.map(\.id) + onPage.map(\.id)) {
-            guard !seeds.isEmpty else {
-                suggestions = []
-                return
-            }
-            var groups: [[Recommendations.Suggestion]] = []
-            for seed in seeds {
-                groups += await Recommendations.candidates(for: seed, catalog: catalog)
-            }
-            guard !Task.isCancelled else { return }
-            // Same-Pokémon lists first for every seed, then same-set lists.
-            let ordered = groups.enumerated().sorted { ($0.offset % 2, $0.offset) < ($1.offset % 2, $1.offset) }.map(\.element)
-            suggestions = Recommendations.rank(ordered, excluding: Set(selected.map(\.id) + onPage.map(\.id)))
+            .padding(.vertical, BindleSpacing.xs)
+            // Same cap as the picker's bottom bar: at accessibility sizes the
+            // strip took half the sheet and cut every reason to "Sa…". The
+            // full card name and reason stay in the VoiceOver label.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .background(.regularMaterial)
+            .accessibilityIdentifier("picker.recommended")
         }
     }
 

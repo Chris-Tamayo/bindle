@@ -7,14 +7,15 @@ struct PublicPageCell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
             PagePreview(grid: page.grid)
+            // Title and creator wrap in a narrow cell, never clipped.
             Text(page.title)
                 .font(BindleFont.body(.semibold))
                 .foregroundStyle(BindleColor.ink)
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
             Text("\(page.creatorLabel) · \(page.saveCount) save\(page.saveCount == 1 ? "" : "s")")
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
             PageMoneyLabel(grid: page.grid)
                 .font(BindleFont.meta.monospacedDigit())
                 .foregroundStyle(BindleColor.secondaryInk)
@@ -54,6 +55,7 @@ struct PublicPageView: View {
                         .tracking(BindleTracking.largeTitle)
                         .foregroundStyle(BindleColor.ink)
                     creatorLink
+                    binderLink
                     if let source = page.sourceCreatorUsername {
                         Text("Inspired by @\(source)")
                             .font(BindleFont.meta)
@@ -101,6 +103,18 @@ struct PublicPageView: View {
         }
     }
 
+    /// The creator's binder this page sits in, showing its public pages.
+    @ViewBuilder
+    private var binderLink: some View {
+        if let binderID = page.binderId {
+            NavigationLink(value: PublicBinderRoute(id: binderID)) {
+                Label("See the binder", systemImage: "books.vertical")
+                    .font(BindleFont.body)
+            }
+            .accessibilityIdentifier("publicPage.binder")
+        }
+    }
+
     private var shareText: String {
         let cards = page.grid.cards.map(\.name).joined(separator: ", ")
         return "\(page.title) by \(page.creatorLabel) on \(AppBrand.name): \(cards)"
@@ -111,12 +125,28 @@ struct CreatorRoute: Hashable {
     let username: String
 }
 
-/// Creator profile: grid of published pages, two small totals, no followers (PRD).
+/// Public profile tabs: the creator's public binders and public pages.
+enum CreatorSegment: String, CaseIterable, Identifiable {
+    case binders, pages
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .binders: "Binders"
+        case .pages: "Pages"
+        }
+    }
+}
+
+/// Creator profile: totals, then their public binders and public pages; no
+/// followers (PRD). Matches what your own Profile shows of you.
 struct CreatorProfileView: View {
     let username: String
     @Environment(\.discovery) private var discovery
     @State private var profile: CreatorProfile?
     @State private var pages: [PublicPage] = []
+    @State private var binders: [PublicBinder] = []
+    @State private var segment: CreatorSegment = .pages
     @State private var failed = false
 
     var body: some View {
@@ -136,11 +166,29 @@ struct CreatorProfileView: View {
                     Text("Joined \(profile.joinedAt.formatted(.dateTime.month(.wide).year()))")
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: BindleSpacing.sm), GridItem(.flexible())],
-                              spacing: BindleSpacing.md) {
-                        ForEach(pages) { page in
-                            NavigationLink(value: page) { PublicPageCell(page: page) }
-                                .buttonStyle(.plain)
+                    UnderlineTabs(options: CreatorSegment.allCases, selection: $segment, title: \.title,
+                                  identifier: "creator.segment")
+                    switch segment {
+                    case .pages:
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: BindleSpacing.sm), GridItem(.flexible())],
+                                  spacing: BindleSpacing.md) {
+                            ForEach(pages) { page in
+                                NavigationLink(value: page) { PublicPageCell(page: page) }
+                                    .buttonStyle(.plain)
+                            }
+                        }
+                    case .binders:
+                        if binders.isEmpty {
+                            Text("No public binders yet.")
+                                .font(BindleFont.body)
+                                .foregroundStyle(BindleColor.secondaryInk)
+                        }
+                        LazyVStack(alignment: .leading, spacing: BindleSpacing.sm) {
+                            ForEach(binders) { binder in
+                                NavigationLink(value: PublicBinderRoute(id: binder.id)) { PublicBinderRow(binder: binder) }
+                                    .buttonStyle(.plain)
+                                    .accessibilityIdentifier("creator.binder.\(binder.title)")
+                            }
                         }
                     }
                 } else if failed {
@@ -168,7 +216,12 @@ struct CreatorProfileView: View {
         .task {
             do {
                 profile = try await discovery.creator(username: username)
-                if let profile { pages = try await discovery.pages(byCreator: profile.id) } else { failed = true }
+                if let profile {
+                    pages = try await discovery.pages(byCreator: profile.id)
+                    binders = (try? await discovery.binders(byCreator: profile.id)) ?? []
+                } else {
+                    failed = true
+                }
             } catch {
                 failed = true
             }

@@ -15,13 +15,7 @@ final class ExportUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Johto")
-        app.alerts.buttons["Create"].tap()
-        if !app.staticTexts["builder.progress"].appears(timeout: 3), app.alerts.buttons["Create"].exists {
-            app.alerts.buttons["Create"].tap()
-        }
+        app.fillNewBinder("Johto")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         app.descendants(matching: .any)["slot.0"].firstMatch.tap()
         let searchField = app.searchFields.firstMatch
@@ -31,11 +25,9 @@ final class ExportUITests: XCTestCase {
         XCTAssertTrue(app.buttons["pick.neo3-6"].appears(timeout: 5))
         app.buttons["pick.neo3-6"].tap()
         app.buttons["picker.add"].tap()
-        if app.buttons["picker.done"].appears(timeout: 2) { app.buttons["picker.done"].tap() }
 
         // A page: share its picture.
-        XCTAssertTrue(app.buttons["builder.share"].appears(timeout: 5))
-        app.buttons["builder.share"].tap()
+        app.tapPageMenuItem("builder.share")
         let image = app.buttons["share.image"]
         XCTAssertTrue(image.appears(timeout: 5), "offered without signing in")
         for _ in 0..<3 where !image.isHittable { app.swipeUp() }
