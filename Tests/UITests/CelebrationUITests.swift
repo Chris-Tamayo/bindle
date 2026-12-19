@@ -72,7 +72,7 @@ final class CelebrationUITests: XCTestCase {
             pick.tap()
         }
         XCTAssertEqual(app.staticTexts["picker.count"].label, "4 selected")
-        app.buttons["picker.add"].tap()
+        app.addPickedCards()
         XCTAssertEqual(app.staticTexts["builder.progress"].label, "0 of 4 owned")
     }
 

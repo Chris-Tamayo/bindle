@@ -26,7 +26,7 @@ final class WishlistUITests: XCTestCase {
         let result = app.buttons["pick.neo3-6"]
         XCTAssertTrue(result.appears(timeout: 5))
         result.tap()
-        app.buttons["picker.add"].tap()
+        app.addPickedCards()
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
 
         app.tabBars.buttons["Wishlist"].tap()
@@ -70,7 +70,7 @@ final class WishlistUITests: XCTestCase {
         let result = app.buttons["pick.neo3-6"]
         XCTAssertTrue(result.waitForExistence(timeout: 5))
         result.tap()
-        app.buttons["picker.add"].tap()
+        app.addPickedCards()
         XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
 
         app.tabBars.buttons["Wishlist"].tap()
