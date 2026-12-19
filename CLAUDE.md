@@ -19,17 +19,21 @@ checkout, another thread may be using it):
    keeping Chris's data (never erase, uninstall or reset that simulator),
    then launches it. Tell Chris it's installed right away, before testing.
 2. **Test:** `scripts/test.sh`
-   SwiftLint, then a build that reuses step 1's build, then unit tests, then
-   all UI tests spread over 3 parallel clones of this worktree's own test
-   simulator ("Bindle Test (<folder>)", made on the first run, so threads
-   testing at once don't kill each other's runs),
-   with one retry for a flaky UI test. It ends with a summary, the slowest
-   tests and any flaky ones. It never touches MyBinder Fresh.
-   - While fixing a failure, re-run only what failed:
-     `scripts/test.sh ui SearchUITests` or `scripts/test.sh unit`.
-   - After a fix, run `scripts/fresh.sh` again so Chris sees the fixed build.
-3. **Screenshots** only for screens the change touched, not every screen.
-4. **Merge** once the Mac tests pass and CI is green. If the merged main is
+   SwiftLint, then a build that reuses step 1's build, then unit tests.
+   It ends with a summary and the slowest tests. It never touches MyBinder
+   Fresh. While fixing a failure, `scripts/test.sh unit` re-runs the unit
+   tests. After a fix, run `scripts/fresh.sh` again so Chris sees the fixed
+   build.
+   - **The automated UI tests are paused until launch** (Chris, Dec 2026):
+     they are too slow and costly to run on every change. They stay in
+     `Tests/UITests` and still compile. Check each change by hand on a
+     simulator instead (step 3). `scripts/test.sh ui SearchUITests` still
+     runs named classes when one is worth a look. See "Bringing the UI tests
+     back" below.
+3. **Check it on the device:** open the screens the change touched on the
+   simulator and make sure the change shows up and works as expected, and
+   take screenshots of those screens only, not every screen.
+4. **Merge** once the Mac unit tests pass, the device check looks right and CI is green. If the merged main is
    the same code that was installed (the branch was up to date with main),
    don't rebuild and reinstall after the merge. Reinstall main only when the
    merge brought in other changes.
@@ -38,7 +42,7 @@ Both scripts share `build/dd` (derived data) inside the worktree, so keep
 using the same worktree for a branch: a second run builds only what changed.
 `TEST_SIM`, `FRESH_SIM` and `UI_WORKERS` override the simulator names and the
 number of parallel UI test simulators (3 measured fastest on the M3 Pro; 5 was
-slower). In UI tests wait with `appears(timeout:)`, not `waitForExistence`,
+slower). When writing UI tests, wait with `appears(timeout:)`, not `waitForExistence`,
 and don't add endless animations under `-ui-testing`: both cost seconds a test.
 Both scripts keep the Mac awake (`caffeinate -i -s`, which also holds through maintenance wakes on AC power) only while they run.
 Delete a finished worktree's test simulator with
@@ -46,9 +50,29 @@ Delete a finished worktree's test simulator with
 
 ## CI
 
-`.github/workflows/ios.yml` runs SwiftLint in its own Linux job and splits the
-tests over four macOS runners. A new UI test class runs in shard 4
-automatically; move it to another shard if shard 4's test step passes about 15 minutes (slow runners take up to twice as long; the job limit is 35 minutes). CI is a backstop; the Mac run above is what gives fast answers.
+`.github/workflows/ios.yml` runs SwiftLint in its own Linux job and the unit
+tests on one macOS runner. The UI test job (four shards) is kept but skipped
+while the UI tests are paused. When it runs, a new UI test class goes in
+shard 4 automatically; move it to another shard if shard 4's test step passes
+about 15 minutes (slow runners take up to twice as long; the job limit is 35
+minutes). CI is a backstop; the Mac run above is what gives fast answers.
+
+## Bringing the UI tests back
+
+They were paused, not deleted. To turn them back on (at launch, or for a
+one-off run):
+
+- **CI, every push and PR:** set the repository variable `RUN_UI_TESTS` to
+  `true` (Settings > Secrets and variables > Actions > Variables), or delete
+  the `if:` line on the `ui` job in `.github/workflows/ios.yml`.
+- **CI, once:** Actions tab > iOS > Run workflow, tick "ui".
+- **Mac, once:** `RUN_UI_TESTS=1 scripts/test.sh`.
+- **Mac, for good:** change the `RUN_UI_TESTS` default in `scripts/test.sh`
+  to 1, and put the UI test lines back in step 2 above.
+
+Expect some failures the first time: they were already red on main when they
+were paused (BinderDashboard, BinderCardBank, PriceSparkline, Export), and
+screens changed since will need their tests updated.
 
 ## Rules worth knowing
 

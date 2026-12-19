@@ -3,9 +3,13 @@
 # simulator clones. Never touches the "MyBinder Fresh" simulator.
 # Run it AFTER scripts/fresh.sh (it reuses that build). See CLAUDE.md.
 #
-#   scripts/test.sh                       # lint + unit + all UI tests
+# UI TESTS ARE PAUSED UNTIL LAUNCH (Chris, Dec 2026): a plain run is lint +
+# unit tests. RUN_UI_TESTS=1 brings the UI tests back into a plain run; to
+# bring them back for good, change the RUN_UI_TESTS default below to 1.
+#
+#   scripts/test.sh                       # lint + unit (+ all UI tests if RUN_UI_TESTS=1)
 #   scripts/test.sh unit                  # lint + unit tests only
-#   scripts/test.sh ui SearchUITests ...  # only these UI test classes
+#   scripts/test.sh ui SearchUITests ...  # only these UI test classes (always runs them)
 #
 # Env: TEST_SIM (simulator name, default "Bindle Test (<checkout folder>)",
 # created from TEST_DEVICE_TYPE, default iPhone 18 Pro, if missing),
@@ -13,6 +17,7 @@
 source "$(dirname "$0")/lib.sh"
 
 MODE="${1:-all}"; [ $# -gt 0 ] && shift
+RUN_UI_TESTS="${RUN_UI_TESTS:-0}"
 START=$(now)
 SUMMARY=""
 FAILED=0
@@ -142,7 +147,11 @@ if [ "$MODE" = "all" ] || [ "$MODE" = "unit" ]; then
   run_tests unit "$LOGS/unit.log" -only-testing:BindleTests -parallel-testing-enabled NO
 fi
 
-if [ "$MODE" = "all" ] || [ "$MODE" = "ui" ]; then
+if [ "$MODE" = "all" ] && [ "$RUN_UI_TESTS" != "1" ]; then
+  note "ui         SKIPPED (paused until launch; RUN_UI_TESTS=1 runs them)"
+fi
+
+if { [ "$MODE" = "all" ] && [ "$RUN_UI_TESTS" = "1" ]; } || [ "$MODE" = "ui" ]; then
   ONLY=(-only-testing:BindleUITests)
   if [ $# -gt 0 ]; then ONLY=(); for c in "$@"; do ONLY+=("-only-testing:BindleUITests/$c"); done; fi
   step "UI tests on $UI_WORKERS parallel simulators"
