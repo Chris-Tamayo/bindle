@@ -42,10 +42,13 @@ struct PageTitleButton: View {
 }
 
 /// The page's ••• menu: share a link, make the page public or private,
-/// export a picture, and the binder's style. Each opens its own sheet.
+/// export a picture, and the binder's style (or, for a page outside a
+/// binder, its own size). Each opens its own sheet.
 struct PageOptionsMenu: View {
     let page: Page
     let isReadOnly: Bool
+    /// A size picked for a standalone page; the builder confirms and applies it.
+    @Binding var requestedLayout: PageLayout?
 
     @State private var sheet: Sheet?
     @State private var isExporting = false
@@ -70,6 +73,16 @@ struct PageOptionsMenu: View {
             if !isReadOnly, page.binder != nil {
                 Button("Binder style", systemImage: "paintpalette") { sheet = .style }
                     .accessibilityIdentifier("builder.style")
+            }
+            if !isReadOnly, page.binder == nil {
+                // A standalone page keeps its own size; a binder's pages follow the binder.
+                Picker(selection: Binding(get: { page.grid.layout }, set: { requestedLayout = $0 })) {
+                    ForEach(PageLayout.allCases) { Text($0.title).tag($0) }
+                } label: {
+                    Label("Page size", systemImage: "square.grid.3x3")
+                }
+                .pickerStyle(.menu)
+                .accessibilityIdentifier("builder.pageSize")
             }
         } label: {
             HeaderIcon(systemImage: isExporting ? "hourglass" : "ellipsis")

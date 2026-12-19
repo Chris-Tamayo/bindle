@@ -102,16 +102,14 @@ struct BlankPageStart: View {
     }
 }
 
-/// Docked bar: pockets per page and Add card. Cards move by drag and drop.
+/// Docked bar: Add cards. Page size is the binder's setting (or, for a
+/// standalone page, in the page's menu), so it isn't here (owner, 2026-12-15).
 struct BuilderBar: View {
-    let layout: PageLayout
     let canAdd: Bool
-    let changeLayout: (PageLayout) -> Void
     let addCard: () -> Void
 
     var body: some View {
         HStack(spacing: 0) {
-            layoutPicker
             Spacer(minLength: BindleSpacing.xs)
             Button(action: addCard) {
                 Label("Add cards", systemImage: "plus")
@@ -136,31 +134,6 @@ struct BuilderBar: View {
         .background(BindleColor.background)
         .overlay(alignment: .top) {
             Rectangle().fill(BindleColor.hairline).frame(height: BindleMetrics.hairlineWidth)
-        }
-    }
-
-    private var layoutPicker: some View {
-        HStack(spacing: 2) {
-            ForEach(PageLayout.allCases) { option in
-                Button { changeLayout(option) } label: {
-                    Text("\(option.capacity)")
-                        .font(.inter(.footnote, .semibold).monospacedDigit())
-                        .foregroundStyle(layout == option ? BindleColor.background : BindleColor.ink)
-                        .frame(width: 40, height: 40)
-                        .background(Rectangle().fill(layout == option ? BindleColor.ink : BindleColor.surface))
-                        .overlay(
-                            Rectangle()
-                                .strokeBorder(layout == option ? BindleColor.ink : BindleColor.fieldBorder,
-                                              lineWidth: BindleMetrics.hairlineWidth)
-                        )
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(option.capacity) pockets per page")
-                .accessibilityAddTraits(layout == option ? .isSelected : [])
-                .accessibilityIdentifier("builder.layout.\(option.capacity)")
-            }
         }
     }
 }

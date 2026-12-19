@@ -16,10 +16,7 @@ final class PageMenuUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Kanto")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Kanto")
 
         let title = app.buttons["builder.title"]
         XCTAssertTrue(title.appears(timeout: 5))

@@ -340,3 +340,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Your own pages and binders can't be saved. Saved hides anything no longer public, removed or held by moderation, or from a creator either side blocked, without dropping the bookmark, so it comes back if republished.
 - Migration `20261227000000_saved_pages_and_binders.sql`: tables `page_bookmarks` and `binder_bookmarks` (readable only by their owner), functions `bookmark_page`, `bookmark_binder`, `my_saved`, `public_binder`, `creator_binders`, and `bookmarked` in `my_page_state`.
 - Profile's Binders and Pages read the device's own published flag, so pages published from another device show once published here; Saved comes from the server and needs an account.
+
+## 2026-12-15: Discover tabs and full pages only
+
+- Chris picked option A from the Discover mocks: tabs **Popular · This week · New** under page search. Popular is the shuffle feed (trending, personal, new). This week ranks full pages by saves in the last 7 days, likes breaking ties, shown as "#1 · 12 saves this week · 3 likes", with a link to Top pages for this month and all time (Top's button beside search is gone). New is full pages, newest first.
+- Chris: "it should only show up in discover if every pocket is filled". `page_is_full(filled, capacity)` is the one rule, applied in `shuffle_feed`, `top_pages`, `pages_with_card` (card search, "On public pages") and the new `new_pages`. Profiles and share links still show every public page. The publish sheet says so when a page has empty pockets.
+- Migration `20261228000000_discover_tabs.sql` redefines those three functions from their latest versions with only that filter added, and adds `new_pages(page_size, page_offset)`. No tables.
+- Until the backend has `top_pages` and `new_pages`, Discover leaves out This week and New (and shows no tabs when only Popular is left). Sample pages in builds without a backend aren't full and aren't filtered.
+- Buttons follow the app's black and white style (Chris), not the baby blue in the mocks.

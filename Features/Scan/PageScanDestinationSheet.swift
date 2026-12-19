@@ -27,7 +27,7 @@ struct PageScanDestinationSheet: View {
                 }
                 ForEach(editable) { binder in
                     Section(binder.title) {
-                        Button("New \(layout.title) page in \(binder.title)", systemImage: "plus") { newPage(in: binder) }
+                        Button("New \(binder.pageLayout.title) page in \(binder.title)", systemImage: "plus") { newPage(in: binder) }
                             .accessibilityIdentifier("pageScanTo.new.\(binder.title)")
                         ForEach(binder.orderedPages) { page in
                             Button { pick(page) } label: { row(page) }
@@ -66,7 +66,8 @@ struct PageScanDestinationSheet: View {
             showPaywall = true
             return
         }
-        let page = BinderStore(context: context).addPage(to: binder, layout: layout)
+        // Pages follow their binder's size; the scan's cards fill it pocket by pocket.
+        let page = BinderStore(context: context).addPage(to: binder)
         analytics.track(.pageCreated, ["from": "page_scan"])
         pick(page)
     }

@@ -31,10 +31,20 @@ final class Binder {
     var coverColorRaw: String?
     /// The background of every page in this binder (`PageBackground`); nil is the default.
     var pageBackgroundRaw: String?
+    /// The binder's card bank (`CardBank`), shared by every page in it. On
+    /// this device only: not synced or published. Nil until first used.
+    var bankData: Data?
 
     var cover: BinderCover? {
         get { coverColorRaw.flatMap(BinderCover.init(rawValue:)) }
         set { coverColorRaw = newValue?.rawValue }
+    }
+
+    /// Cards being considered for any page in this binder. Local only, so it
+    /// doesn't queue a sync.
+    var bank: CardBank {
+        get { CardBank(data: bankData) }
+        set { bankData = newValue.data }
     }
 
     var pageBackground: PageBackground {
@@ -131,8 +141,9 @@ final class Page {
     var sourcePageID: UUID?
     /// Shown as "Inspired by @creator" on the copy.
     var sourceCreatorUsername: String?
-    /// The page's card bank (`CardBank`), cards being considered for it. On this
-    /// device only: not synced or published. Nil until first used.
+    /// A standalone page's own card bank (`CardBank`). Pages in a binder use
+    /// the binder's bank; theirs is moved there (`BinderStore.moveBanksToBinders`).
+    /// On this device only: not synced or published. Nil until first used.
     var bankData: Data?
     var binder: Binder?
 
@@ -157,10 +168,20 @@ final class Page {
         }
     }
 
-    /// Cards being considered for this page. Local only, so it doesn't queue a sync.
+    /// Cards being considered for this page: its binder's bank, shared by
+    /// every page in the binder, or a standalone page's own. Local only, so it
+    /// doesn't queue a sync.
     var bank: CardBank {
-        get { bankData.flatMap { try? JSONDecoder().decode(CardBank.self, from: $0) } ?? CardBank() }
-        set { bankData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
+        get { binder?.bank ?? ownBank }
+        set {
+            if let binder { binder.bank = newValue } else { ownBank = newValue }
+        }
+    }
+
+    /// The bank stored on this page itself.
+    var ownBank: CardBank {
+        get { CardBank(data: bankData) }
+        set { bankData = newValue.data }
     }
 
     /// Puts a bank card in a pocket; the pocket's card, if any, goes to the bank.

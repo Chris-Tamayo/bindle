@@ -59,13 +59,7 @@ final class ShareUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Johto")
-        app.alerts.buttons["Create"].tap()
-        if !app.staticTexts["builder.progress"].appears(timeout: 3), app.alerts.buttons["Create"].exists {
-            app.alerts.buttons["Create"].tap()
-        }
+        app.fillNewBinder("Johto")
 
         app.tapPageMenuItem("builder.share")
         XCTAssertTrue(app.staticTexts["Sign in to share"].appears(timeout: 5))

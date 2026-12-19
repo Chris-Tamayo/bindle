@@ -15,10 +15,7 @@ final class PickerRecommendationsUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Eevee page")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Eevee page")
 
         let start = app.buttons["blank.search"]
         XCTAssertTrue(start.appears(timeout: 5))
@@ -52,10 +49,7 @@ final class PickerRecommendationsUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Eevee page")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Eevee page")
 
         let start = app.buttons["blank.search"]
         XCTAssertTrue(start.appears(timeout: 5))

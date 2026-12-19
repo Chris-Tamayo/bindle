@@ -42,7 +42,7 @@ private struct PageEditor: View {
     @State private var actionSlot: Int?
     @State private var drag = CardDrag()
     @State private var ownedIDs: Set<String> = []
-    @State private var pendingLayout: PageLayout?
+    @State private var requestedLayout: PageLayout?
     @State private var isRenaming = false
     @State private var showPaywall = false
     @State private var draftTitle = ""
@@ -126,9 +126,7 @@ private struct PageEditor: View {
         .safeAreaInset(edge: .bottom) {
             if !isReadOnly {
                 // One row at every text size, like the tab bar.
-                BuilderBar(layout: grid.layout, canAdd: grid.openPocketCount > 0) { layout in
-                    requestLayout(layout, grid: grid)
-                } addCard: {
+                BuilderBar(canAdd: grid.openPocketCount > 0) {
                     if let index = grid.slots.firstIndex(where: \.isEmpty) { pickerTarget = .add(start: index, source: .search) }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -137,17 +135,7 @@ private struct PageEditor: View {
         .sheet(item: $pickerTarget) { target in
             picker(for: target, grid: grid)
         }
-        .confirmationDialog(
-            pendingLayout.map { grid.layoutWarning(changingTo: $0) } ?? "",
-            isPresented: Binding(get: { pendingLayout != nil }, set: { if !$0 { pendingLayout = nil } }),
-            titleVisibility: .visible,
-            presenting: pendingLayout
-        ) { layout in
-            Button("Switch to \(layout.title)", role: .destructive) {
-                update { $0.changeLayout(to: layout) }
-            }
-            Button("Cancel", role: .cancel) {}
-        }
+        .pageSizeRequests(page, request: $requestedLayout)
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         .sheet(item: $buyCard) { BuySheet(card: $0) }
         .sheet(item: $copiesCard) { OwnedCopiesSheet(card: $0) }
@@ -180,7 +168,7 @@ extension PageEditor {
         }
         .plainToolbarItem()
         ToolbarItem(placement: .primaryAction) {
-            PageOptionsMenu(page: page, isReadOnly: isReadOnly)
+            PageOptionsMenu(page: page, isReadOnly: isReadOnly, requestedLayout: $requestedLayout)
         }
         .plainToolbarItem()
     }
@@ -345,21 +333,12 @@ extension PageEditor {
                 showPaywall = true
                 break
             }
-            let next = store.addPage(to: binder, layout: page.grid.layout)
+            let next = store.addPage(to: binder)
             var grid = next.grid
             leftover = grid.fill(with: leftover)
             next.grid = grid
         }
         store.persist()
-    }
-
-    private func requestLayout(_ layout: PageLayout, grid: PageGrid) {
-        guard layout != grid.layout else { return }
-        if grid.cardsLost(changingTo: layout) > 0 {
-            pendingLayout = layout
-        } else {
-            update { $0.changeLayout(to: layout) }
-        }
     }
 
     private func update(_ change: (inout PageGrid) -> Void) {

@@ -56,12 +56,8 @@ final class CelebrationUITests: XCTestCase {
     private func makeFourPocketPageOfWantedCards(_ app: XCUIApplication) {
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Eevees")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Eevees", pockets: 4)
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
-        app.buttons["builder.layout.4"].tap()
         app.descendants(matching: .any)["slot.0"].firstMatch.tap()
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.appears(timeout: 5))

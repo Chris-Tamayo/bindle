@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// The card bank under the pockets: cards you're considering for this page.
-/// Hold one and drag it onto a pocket to swap it in (the pocket's card comes
-/// back here), or drag a pocket's card here to set it aside. "Owned only"
-/// narrows it to cards you've marked owned on any page.
+/// The card bank under the pockets: cards you're considering, shared by every
+/// page in the binder (a standalone page has its own). Tap one to put it in
+/// the next empty pocket, or hold and drag it onto a pocket to swap it in (the
+/// pocket's card comes back here); drag a pocket's card here to set it aside.
+/// Each card's x removes it. "Owned only" narrows it to cards you've marked
+/// owned on any page.
 struct CardBankView: View {
     let page: Page
     let bank: CardBank
@@ -15,7 +17,6 @@ struct CardBankView: View {
 
     @Environment(\.modelContext) private var context
     @AppStorage("bank.ownedOnly") private var ownedOnly = false
-    @State private var actionCard: CardRef?
     @State private var isAdding = false
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 5)
@@ -59,20 +60,6 @@ struct CardBankView: View {
             drag.bankItemFrames = [:]
             drag.bankCards = [:]
         }
-        .confirmationDialog(
-            actionCard.map { "\($0.name) · \($0.subtitle)" } ?? "",
-            isPresented: Binding(get: { actionCard != nil }, set: { if !$0 { actionCard = nil } }),
-            titleVisibility: .visible,
-            presenting: actionCard
-        ) { card in
-            if hasOpenPocket {
-                Button("Put in an empty pocket") { putInPocket(card) }
-            }
-            Button("Remove from bank", role: .destructive) {
-                change { $0.remove(card.id) }
-            }
-            Button("Cancel", role: .cancel) {}
-        }
         .sheet(isPresented: $isAdding) {
             let grid = page.grid
             MultiCardPicker(
@@ -97,7 +84,9 @@ struct CardBankView: View {
 
     private var emptyText: String {
         if ownedOnly && !bank.isEmpty { return "None of the cards in your bank are owned yet." }
-        return "Keep cards you're considering here. Hold one and drag it onto a pocket to swap it in, or drag a card here to set it aside."
+        let scope = page.binder == nil ? "" : " They're ready for any page in this binder."
+        return "Keep cards you're considering here.\(scope) Tap one to put it in the next empty pocket, "
+            + "or hold and drag it onto a pocket. Drag a card here to set it aside."
     }
 
     private var header: some View {
@@ -112,7 +101,8 @@ struct CardBankView: View {
                     .font(BindleFont.meta(.semibold))
                     .foregroundStyle(ownedOnly ? BindleColor.background : BindleColor.ink)
                     .padding(.horizontal, 10)
-                    .frame(height: 30)
+                    .padding(.vertical, 4)
+                    .frame(minHeight: 30)
                     .background(Rectangle().fill(ownedOnly ? BindleColor.ink : .clear))
                     .overlay(Rectangle().strokeBorder(ownedOnly ? BindleColor.ink : BindleColor.fieldBorder,
                                                       lineWidth: BindleMetrics.hairlineWidth))
@@ -128,7 +118,8 @@ struct CardBankView: View {
                         .font(BindleFont.meta(.semibold))
                         .foregroundStyle(BindleColor.ink)
                         .padding(.horizontal, 10)
-                        .frame(height: 30)
+                        .padding(.vertical, 4)
+                        .frame(minHeight: 30)
                         .overlay(Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth))
                         .frame(minHeight: BindleMetrics.minTapTarget)
                         .contentShape(Rectangle())
@@ -144,10 +135,11 @@ struct CardBankView: View {
 
     private func item(_ card: CardRef) -> some View {
         let isLifted = drag.origin == .bank(card.id)
+        let owned = ownedIDs.contains(card.id)
         return CardThumbnail(card: card, cornerRadius: 4)
             .aspectRatio(CardThumbnail.aspectRatio, contentMode: .fit)
-            .overlay(alignment: .topTrailing) {
-                if ownedIDs.contains(card.id) {
+            .overlay(alignment: .bottomTrailing) {
+                if owned {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.caption2)
                         .symbolRenderingMode(.palette)
@@ -159,13 +151,42 @@ struct CardBankView: View {
             .opacity(isLifted ? 0.25 : 1)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { drag.bankItemFrames[card.id] = $0 }
             .contentShape(Rectangle())
-            .onTapGesture { if canEdit { actionCard = card } }
+            .onTapGesture { putIn(card) }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(card.name), \(card.subtitle)\(ownedIDs.contains(card.id) ? ", owned" : "")")
-            .accessibilityHint("In the card bank. Shows options")
+            .accessibilityLabel("\(card.name), \(card.subtitle)\(owned ? ", owned" : "")")
+            .accessibilityHint(hasOpenPocket ? "In the card bank. Puts it in the next empty pocket" : "In the card bank")
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("bank.card.\(card.id)")
-            .accessibilityAction { if canEdit { actionCard = card } }
+            .accessibilityAction { putIn(card) }
+            .overlay(alignment: .topTrailing) {
+                if canEdit && !isLifted { removeButton(card) }
+            }
+    }
+
+    /// A small x at the card's corner, with a full-size tap target that
+    /// reaches past the corner so the rest of the card stays tappable.
+    private func removeButton(_ card: CardRef) -> some View {
+        Button {
+            change { $0.remove(card.id) }
+        } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 8, weight: .bold))
+                .foregroundStyle(BindleColor.background)
+                .frame(width: 18, height: 18)
+                .background(Circle().fill(BindleColor.ink))
+                .overlay(Circle().strokeBorder(BindleColor.surface, lineWidth: 1))
+                .frame(width: BindleMetrics.minTapTarget, height: BindleMetrics.minTapTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .offset(x: BindleMetrics.minTapTarget / 2 - 12, y: 12 - BindleMetrics.minTapTarget / 2)
+        .accessibilityLabel("Remove \(card.name) from bank")
+        .accessibilityIdentifier("bank.remove.\(card.id)")
+    }
+
+    private func putIn(_ card: CardRef) {
+        guard canEdit, hasOpenPocket else { return }
+        putInPocket(card)
     }
 
     private func report() {
