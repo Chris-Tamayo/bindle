@@ -145,7 +145,7 @@ final class PageSizeUITests: XCTestCase {
             XCTAssertTrue(pick.appears(timeout: 5), name)
             pick.tap()
         }
-        app.buttons["picker.add"].tap()
+        app.addPickedCards()
         XCTAssertEqual(app.staticTexts["builder.progress"].label, "0 of 9 owned")
     }
 

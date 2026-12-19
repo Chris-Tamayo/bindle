@@ -7,7 +7,7 @@
   const PUBLISHABLE_KEY = "sb_publishable_P1JbgBFbm65QnLDOVrcZyA_ElODXzWt";
   const TCGPLAYER = "https://tcgplayer-cdn.tcgplayer.com/product/";
   const TCGDEX = "https://assets.tcgdex.net/";
-  const LAYOUTS = { pocket4: [2, 2], pocket9: [3, 3], pocket12: [4, 3] };
+  const LAYOUTS = { pocket4: [2, 2], pocket9: [3, 3], pocket12: [3, 4], pocket16: [4, 4] };
 
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => {
@@ -24,6 +24,8 @@
     $("shared-kind").textContent = "Shared on MyBinder";
     $("shared-title").textContent = title;
     $("shared-meta").textContent = message;
+    $("shared-actions").hidden = true;
+    $("shared-note").hidden = true;
   }
 
   function imageURL(base) {

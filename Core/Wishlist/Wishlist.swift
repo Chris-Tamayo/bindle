@@ -34,6 +34,11 @@ struct WishlistEntry: Identifiable, Hashable, Sendable {
     let binderTitle: String?
     let addedAt: Date
 
+    /// Where the card is wanted, "Pulls · Page 3"; nil for a card added on its own.
+    var location: String? {
+        pageTitle.map { page in [binderTitle, page].compactMap { $0 }.joined(separator: " · ") }
+    }
+
     var id: String {
         switch source {
         case .slot(let page, let index): "\(page)-\(index)"
@@ -56,20 +61,6 @@ struct WishlistPage: Sendable {
     let binderTitle: String
     let grid: PageGrid
     let updatedAt: Date
-}
-
-/// How the wishlist is laid out, picked with tabs under the header
-/// (owner, 2026-12-11): by binder, by page, or one list of every card.
-enum WishlistGrouping: String, CaseIterable, Identifiable, Sendable {
-    case binder, page, all
-    var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .binder: "By binder"
-        case .page: "By page"
-        case .all: "All cards"
-        }
-    }
 }
 
 enum WishlistSort: String, CaseIterable, Identifiable, Sendable {
@@ -174,18 +165,6 @@ enum Wishlist {
         return slots + standalone
     }
 
-    static func groups(
-        _ entries: [WishlistEntry], by grouping: WishlistGrouping, sort: WishlistSort, prices: [String: CardPrice]
-    ) -> [WishlistGroup] {
-        groups(entries, sort: sort, prices: prices) { entry in
-            switch grouping {
-            case .page: entry.pageTitle.map { "\(entry.binderTitle ?? "") › \($0)" } ?? "Standalone cards"
-            case .binder: entry.binderTitle ?? "Standalone cards"
-            case .all: "All cards"
-            }
-        }
-    }
-
     /// Groups by card set, for a binder's Missing list (not a wishlist tab).
     static func groupsBySet(_ entries: [WishlistEntry], sort: WishlistSort, prices: [String: CardPrice]) -> [WishlistGroup] {
         groups(entries, sort: sort, prices: prices) { $0.card.setName }
@@ -223,12 +202,31 @@ enum Wishlist {
                     ? CardRef.setOrder(lhs.card, rhs.card)
                     : lhs.card.setName < rhs.card.setName
             case .binder:
-                return (lhs.binderTitle ?? "~", lhs.pageTitle ?? "~", lhs.id) < (rhs.binderTitle ?? "~", rhs.pageTitle ?? "~", rhs.id)
+                return placeOrder(lhs, rhs, keys: [\.binderTitle, \.pageTitle])
             case .page:
-                return (lhs.pageTitle ?? "~", lhs.id) < (rhs.pageTitle ?? "~", rhs.id)
+                return placeOrder(lhs, rhs, keys: [\.pageTitle, \.binderTitle])
             case .recent:
                 return lhs.addedAt > rhs.addedAt
             }
+        }
+    }
+
+    /// Binder and page names in natural order ("Page 2" before "Page 10"),
+    /// standalone cards last, then pocket order on the same page.
+    private static func placeOrder(_ lhs: WishlistEntry, _ rhs: WishlistEntry, keys: [KeyPath<WishlistEntry, String?>]) -> Bool {
+        for key in keys {
+            switch (lhs[keyPath: key], rhs[keyPath: key]) {
+            case let (left?, right?) where left != right:
+                return left.localizedStandardCompare(right) == .orderedAscending
+            case (.some, nil): return true
+            case (nil, .some): return false
+            default: continue
+            }
+        }
+        switch (lhs.source, rhs.source) {
+        case let (.slot(leftPage, left), .slot(rightPage, right)):
+            return leftPage == rightPage ? left < right : leftPage.uuidString < rightPage.uuidString
+        default: return lhs.addedAt > rhs.addedAt
         }
     }
 
@@ -248,16 +246,15 @@ enum Wishlist {
         return (priced.reduce(0, +), priced.count)
     }
 
-    /// Plain-text checklist for the share sheet (PRD: MVP may share plain text).
-    static func checklist(_ groups: [WishlistGroup], prices: [String: CardPrice]) -> String {
-        groups.map { group in
-            let lines = group.entries.map { entry in
-                let price = prices[entry.card.printingKey].map { " — \(Money.format($0.marketPrice))" } ?? ""
-                return "☐ \(entry.card.name) · \(entry.card.subtitle) · \(entry.card.language.shortLabel)\(price)"
-            }
-            return ([group.title] + lines).joined(separator: "\n")
+    /// Plain-text checklist for the share sheet (PRD: MVP may share plain text),
+    /// one line per card in the list's order, with where it's wanted.
+    static func checklist(_ entries: [WishlistEntry], prices: [String: CardPrice]) -> String {
+        entries.map { entry in
+            let price = prices[entry.card.printingKey].map { " — \(Money.format($0.marketPrice))" } ?? ""
+            let place = entry.location.map { " (\($0))" } ?? ""
+            return "☐ \(entry.card.name) · \(entry.card.subtitle) · \(entry.card.language.shortLabel)\(price)\(place)"
         }
-        .joined(separator: "\n\n")
+        .joined(separator: "\n")
     }
 }
 

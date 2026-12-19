@@ -119,6 +119,7 @@ struct SetRow: Decodable {
     let language: String
     let releaseDate: String?
     let totalCards: Int?
+    var officialImageURL: String?
     var logoURL: String?
     var symbolURL: String?
     var coverImage: String?
@@ -127,6 +128,7 @@ struct SetRow: Decodable {
         case id, name, language
         case releaseDate = "release_date"
         case totalCards = "total_cards"
+        case officialImageURL = "official_image_url"
         case logoURL = "logo_url"
         case symbolURL = "symbol_url"
         case coverImage = "cover_image"
@@ -136,7 +138,7 @@ struct SetRow: Decodable {
         guard let language = CardLanguage(rawValue: language) else { return nil }
         return CardSetSummary(
             id: id, name: name, language: language, releaseDate: releaseDate, totalCards: totalCards,
-            logoBase: logoURL, symbolBase: symbolURL, coverImageBase: coverImage
+            officialImage: officialImageURL, logoBase: logoURL, symbolBase: symbolURL, coverImageBase: coverImage
         )
     }
 }

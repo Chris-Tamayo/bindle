@@ -30,7 +30,7 @@ final class BuilderUITests: XCTestCase {
         let result = app.buttons["pick.neo3-6"]
         XCTAssertTrue(result.appears(timeout: 5))
         result.tap()
-        app.buttons["picker.add"].tap()
+        app.addPickedCards()
 
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         XCTAssertEqual(app.staticTexts["builder.progress"].label, "0 of 9 owned")
@@ -103,8 +103,7 @@ final class BuilderUITests: XCTestCase {
         app.buttons["picker.source.Search"].tap()
         XCTAssertEqual(app.buttons["pick.base2-51"].value as? String, "Selected, 1")
 
-        app.buttons["picker.add"].tap()
-        XCTAssertTrue(app.buttons["picker.add"].disappears(timeout: 5), "Add closes the picker")
+        app.addPickedCards()
 
         let progress = app.staticTexts["builder.progress"]
         XCTAssertTrue(progress.appears(timeout: 5))
@@ -135,7 +134,7 @@ final class BuilderUITests: XCTestCase {
         let result = app.buttons["pick.neo3-6"]
         XCTAssertTrue(result.appears(timeout: 5))
         result.tap()
-        app.buttons["picker.add"].tap()
+        app.addPickedCards()
 
         let banked = app.descendants(matching: .any)["bank.card.neo3-6"].firstMatch
         XCTAssertTrue(banked.appears(timeout: 5))

@@ -349,6 +349,19 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Until the backend has `top_pages` and `new_pages`, Discover leaves out This week and New (and shows no tabs when only Popular is left). Sample pages in builds without a backend aren't full and aren't filtered.
 - Buttons follow the app's black and white style (Chris), not the baby blue in the mocks.
 
+## 2026-12-15: 12-pocket pages are 4 across × 3 down
+
+- Chris: Vault X 12-pocket binders are 4 across, 3 down. `PageLayout.pocket12` is now 4 columns × 3 rows everywhere (builder, previews, export, public pages, page scan, master sets).
+- Slots stay in the same order (row by row), so existing pages keep their cards in order; they just reflow into four columns.
+- The share link page uses the same shapes and now draws 16-pocket pages with all 16 pockets. Its broken-link state hides "Open in MyBinder".
+
+## 2026-12-15: Wishlist is one card list
+
+- Chris: make the Wishlist just the "All cards" list, since each binder and page already shows its own cost to complete. The By binder / By page / All cards tabs are gone.
+- One list of every wanted card, the cost to complete at the top as before. Each row says where the card is wanted ("Pulls · Page 3"); cards added on their own have no place line.
+- A "Sort" menu sits in plain sight above the list: price (high or low), set, binder, page or recently added. Binder and page names sort naturally ("Page 2" before "Page 10"), pockets keep their order on a page, and standalone cards come last. Filters stay in the options menu.
+- The shared checklist is one line per card in the list's order, with where it's wanted.
+
 ## 2026-12-19: UI tests paused until launch
 
 - Chris: the automated UI and CI UI test runs were slowing every change down and costing too many tokens. Keep the unit tests; bring the rest back once the app is launched.

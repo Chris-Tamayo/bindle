@@ -1,8 +1,10 @@
 import SwiftData
 import SwiftUI
 
-/// Wishlist tab: every wanted card from your pages plus standalone cards,
-/// grouped, with cost to complete (PRD: Wishlist and fill-in). Clean list:
+/// Wishlist tab: one list of every wanted card from your pages plus standalone
+/// cards, with the cost to complete at the top (PRD: Wishlist and fill-in).
+/// Each binder and page shows its own cost, so there are no group tabs
+/// (owner, 2026-12-15); each row says where it's wanted. Clean list:
 /// thumbnail left, name + set middle, price right, "No price data" never $0.
 struct WishlistView: View {
     @Environment(\.modelContext) private var context
@@ -12,7 +14,6 @@ struct WishlistView: View {
     @Query private var pages: [Page]
     @Query(sort: \WishlistItem.createdAt, order: .reverse) private var items: [WishlistItem]
 
-    @AppStorage("wishlist.grouping") private var grouping: WishlistGrouping = .binder
     @AppStorage("wishlist.sort") private var sort: WishlistSort = .priceHigh
     @State private var obtaining: WishlistEntry?
     @State private var buying: CardRef?
@@ -23,11 +24,11 @@ struct WishlistView: View {
     var body: some View {
         let all = Wishlist.entries(pages: pages.compactMap(\.wishlistPage), items: items.compactMap(\.standalone))
         let entries = all.filter { filter.matches($0, prices: prices.prices) }
-        let groups = Wishlist.groups(entries, by: grouping, sort: sort, prices: prices.prices)
+        let sorted = Wishlist.sorted(entries, by: sort, prices: prices.prices)
         NavigationStack {
             VStack(spacing: 0) {
                 // Actions on the title's row, never above it (owner, 2026-12-10).
-                ScreenHeader("Wishlist") { headerActions(groups, setNames: Array(Set(all.map(\.card.setName))).sorted()) }
+                ScreenHeader("Wishlist") { headerActions(sorted, setNames: Array(Set(all.map(\.card.setName))).sorted()) }
                 if all.isEmpty {
                     EmptyStateView(
                         title: "Your wishlist is empty",
@@ -36,10 +37,7 @@ struct WishlistView: View {
                         actionTitle: "Add a card"
                     ) { isAdding = true }
                 } else {
-                    UnderlineTabs(options: WishlistGrouping.allCases, selection: $grouping, title: \.title,
-                                  identifier: "wishlist.grouping")
-                        .padding(.horizontal, BindleSpacing.pageMargin)
-                    list(entries: entries, groups: groups)
+                    list(entries: sorted)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -66,12 +64,15 @@ struct WishlistView: View {
         }
     }
 
-    private func list(entries: [WishlistEntry], groups: [WishlistGroup]) -> some View {
+    private func list(entries: [WishlistEntry]) -> some View {
         let total = Wishlist.total(entries, prices: prices.prices)
         return List {
             costToComplete(entries: entries, total: total)
             .bindleRow(vertical: BindleSpacing.sm)
             .listRowSeparator(.hidden)
+            sortMenu
+                .bindleRow(vertical: 0)
+                .listRowSeparator(.hidden)
             if filter.isActive {
                 HStack {
                     Text(entries.isEmpty ? "No cards match \(filter.summary)" : "Filtered: \(filter.summary)")
@@ -89,38 +90,11 @@ struct WishlistView: View {
                 .bindleRow(vertical: 0)
                 .listRowSeparator(.hidden)
             }
-            ForEach(groups) { group in
-                Section {
-                    ForEach(group.entries) { entry in
-                        row(entry).bindleRow()
-                    }
-                } header: {
-                    // One list needs no "All cards" label over it.
-                    if grouping != .all { groupHeader(group) }
-                }
+            ForEach(entries) { entry in
+                row(entry).bindleRow()
             }
         }
         .bindleList()
-    }
-
-    /// Eyebrow title and the group's total, on the page background.
-    private func groupHeader(_ group: WishlistGroup) -> some View {
-        stacking(spacing: BindleSpacing.xxs) {
-            EyebrowLabel(group.title).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-            if !typeSize.isAccessibilitySize { Spacer(minLength: BindleSpacing.xs) }
-            // Rows already say "No price data"; the header only shows a real total.
-            if group.priced > 0 {
-                Text(group.totalLabel)
-                    .font(BindleFont.eyebrow.monospacedDigit())
-                    .foregroundStyle(BindleColor.secondaryInk)
-            }
-        }
-        .padding(.top, BindleSpacing.md)
-        .padding(.bottom, BindleSpacing.xxs)
-        .padding(.horizontal, BindleSpacing.pageMargin)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(BindleColor.background)
-        .listRowInsets(EdgeInsets())
     }
 
     /// Side by side normally; stacked at accessibility text sizes, where a
@@ -143,8 +117,11 @@ struct WishlistView: View {
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
-                if let page = entry.pageTitle {
-                    Text(page).font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
+                if let location = entry.location {
+                    Text(location)
+                        .font(BindleFont.meta)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if !typeSize.isAccessibilitySize { Spacer() }
@@ -213,7 +190,7 @@ struct WishlistView: View {
     }
 
     @ViewBuilder
-    private func headerActions(_ groups: [WishlistGroup], setNames: [String]) -> some View {
+    private func headerActions(_ entries: [WishlistEntry], setNames: [String]) -> some View {
         Menu {
             Section("Filter") {
                 Picker("Language", selection: $filter.language) {
@@ -228,11 +205,7 @@ struct WishlistView: View {
                     ForEach(WishlistPriceRange.allCases) { Text($0.title).tag($0) }
                 }
             }
-            Picker("Sort", selection: $sort) {
-                ForEach(WishlistSort.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.menu)
-            ShareLink(item: Wishlist.checklist(groups, prices: prices.prices)) {
+            ShareLink(item: Wishlist.checklist(entries, prices: prices.prices)) {
                 Label("Share checklist", systemImage: "square.and.arrow.up")
             }
         } label: {
@@ -282,6 +255,24 @@ extension WishlistView {
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
         }
+    }
+
+    /// One list, so the sort sits in plain sight above it rather than in the
+    /// options menu: price, set, binder, page or recently added.
+    private var sortMenu: some View {
+        Menu {
+            Picker("Sort", selection: $sort) {
+                ForEach(WishlistSort.allCases) { Text($0.title).tag($0) }
+            }
+        } label: {
+            Label("Sort: \(sort.title)", systemImage: "arrow.up.arrow.down")
+                .font(BindleFont.meta(.semibold))
+                .foregroundStyle(BindleColor.ink)
+                .frame(minHeight: BindleMetrics.minTapTarget)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel("Sort by \(sort.title)")
+        .accessibilityIdentifier("wishlist.sort")
     }
 
     /// The market price, a skeleton while it loads, or "No price data".

@@ -47,3 +47,7 @@ verify_jwt = false
 # Same INGEST_TOKEN check as ingest-tcgdex, not a Supabase JWT.
 [functions.ingest-tcgplayer]
 verify_jwt = false
+
+# Same INGEST_TOKEN check as the ingest functions, not a Supabase JWT.
+[functions.sync-set-images]
+verify_jwt = false
