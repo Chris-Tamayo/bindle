@@ -37,6 +37,16 @@ provider's current documentation and filled in before launch.
 | Japanese prices | Every Japanese group's `/prices` nightly, 07:00-08:55 UTC in 24 slots of 25 groups (`ingest-tcgplayer?prices=1`) |
 | Matching (English images) | A group's products are matched to our cards by printed number and name; a group only fills a set where most of its products line up, so a shared name + number never pulls an image from the wrong set. The same pass records `provider_ids.tcgplayer` on every matched English card (for price history), keeping its TCGdex image. TCGdex's own link wins when present: the price job stores `variants_detailed[].thirdParty.tcgplayer` per printing (`provider_ids.tcgplayer_printings`), which also covers reprint sets like 30th Classic Collection where TCGplayer uses the original numbers |
 
+## Set pictures — pokemon.com and pokemon-card.com (decided 2026-12-15)
+
+The owner asked for the official pictures: pokemon.com's expansion logos for
+English sets, pokemon-card.com's booster packs for Japanese ones (the closest
+official equivalent; pokemon-card.com has no logo list). Both come from the
+JSON feeds those pages load, are copied once into our own storage
+(`sync-set-images`, weekly) rather than hotlinked, and are only shown as the
+set's picture in set lists, under the app's unofficial-fan-app notice.
+TCGdex logos and cover cards stay as the fallback. See Backend/README.md.
+
 ## Prices — TCGdex embedded snapshot (MVP)
 
 TCGplayer USD and Cardmarket EUR values inside TCGdex card responses.

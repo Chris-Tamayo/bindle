@@ -14,12 +14,19 @@ struct CardSetSummary: Identifiable, Hashable, Sendable, Decodable {
     let language: CardLanguage
     var releaseDate: String?
     var totalCards: Int?
+    /// The set's picture from the official site, copied to our storage: the
+    /// pokemon.com logo (English) or the pokemon-card.com booster pack (Japanese).
+    var officialImage: String?
     /// TCGdex set logo and symbol, without extension. English sets only.
     var logoBase: String?
     var symbolBase: String?
     /// Image base of the set's cover card (its most valuable card, else its first).
     var coverImageBase: String?
 
+    var officialImageURL: URL? {
+        guard let officialImage, officialImage.hasPrefix("https://") else { return nil }
+        return URL(string: officialImage)
+    }
     var logoURL: URL? { Self.assetURL(logoBase) }
     var symbolURL: URL? { Self.assetURL(symbolBase) }
     var coverThumbnailURL: URL? { CardRef.imageURL(base: coverImageBase, quality: "low") }

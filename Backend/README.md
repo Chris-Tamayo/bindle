@@ -132,6 +132,38 @@ cards, pictures and links going missing:
 curl -s https://<ref>.supabase.co/functions/v1/health | python3 -m json.tool
 ```
 
+### Set pictures
+
+Set lists show each set's official picture (owner, 2026-12-15), copied into
+the public `set-images` storage bucket so the app never loads from the
+official sites directly:
+
+- **English:** the logo from pokemon.com's
+  [expansions page](https://www.pokemon.com/us/pokemon-tcg/trading-card-expansions),
+  EX Ruby & Sapphire (2003) onwards. Matched to TCGdex sets by name; Trainer
+  Galleries, Shiny Vaults and the like show their main set's logo.
+  pokemon.com's bot protection refuses its set-list feed to servers (the
+  pictures load fine), so the function falls back to the list in
+  `functions/_shared/english-expansions.ts`: add a row there when pokemon.com
+  lists a new set.
+- **Japanese:** the booster pack from pokemon-card.com's
+  [product search](https://www.pokemon-card.com/products/index.html?productType=expansion)
+  (every expansion back to 1996), cropped to the pack. Matched to TCGplayer
+  groups by the set code in the picture's file name, else by being the only
+  pack released that week; same-day twins whose files carry no code are
+  listed by hand in `JAPANESE_OVERRIDES` (`functions/_shared/official-sets.ts`).
+
+Anything neither site lists (Base Set to Skyridge, promos, decks, boxes) keeps
+the TCGdex logo, else its cover card. The `sync-set-images` function copies
+up to 8 English or 2 Japanese new or changed pictures per call; a weekly cron (Monday 07:10 UTC)
+picks up new sets. First fill, or to see the matches:
+
+```sh
+supabase functions deploy sync-set-images
+SUPABASE_URL=https://<ref>.supabase.co scripts/sync-set-images.sh          # en and ja
+SUPABASE_URL=https://<ref>.supabase.co scripts/sync-set-images.sh ja dry   # matches only
+```
+
 ## Tests
 
 SQL tests run on plain Postgres with `Backend/tests/00_supabase_stub.sql`
