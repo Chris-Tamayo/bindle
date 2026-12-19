@@ -44,7 +44,6 @@ private struct PageEditor: View {
     @State private var ownedIDs: Set<String> = []
     @State private var requestedLayout: PageLayout?
     @State private var isRenaming = false
-    @State private var isPublishing = false
     @State private var showPaywall = false
     @State private var draftTitle = ""
     @State private var buyCard: CardRef?
@@ -88,7 +87,7 @@ private struct PageEditor: View {
                 }
                 gridView(grid)
                     .zIndex(1)
-                if !isReadOnly && !isDesignView { CompletePageRow(page: page, ownedIDs: ownedIDs) }
+                if !isReadOnly && !isDesignView { CompletePageRow(page: page, ownedIDs: ownedIDs, drag: drag) }
                 let bank = page.bank
                 if !isReadOnly || !bank.isEmpty {
                     bankView(bank, grid: grid)
@@ -137,7 +136,6 @@ private struct PageEditor: View {
             picker(for: target, grid: grid)
         }
         .pageSizeRequests(page, request: $requestedLayout)
-        .sheet(isPresented: $isPublishing) { PublishSheet(page: page) }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         .sheet(item: $buyCard) { BuySheet(card: $0) }
         .sheet(item: $copiesCard) { OwnedCopiesSheet(card: $0) }
@@ -145,7 +143,9 @@ private struct PageEditor: View {
         .task(id: grid.cards.map(\.id)) { await prices.load(grid.cards) }
         .alert("Rename page", isPresented: $isRenaming) {
             TextField("Title", text: $draftTitle)
+                .accessibilityIdentifier("builder.renameField")
             Button("Save") { BinderStore(context: context).rename(page, to: draftTitle) }
+                .disabled(draftTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             Button("Cancel", role: .cancel) {}
         }
     }
@@ -157,64 +157,20 @@ extension PageEditor {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            let heading = BuilderTitle(binderTitle: page.binder?.title, pageTitle: page.title,
-                                       index: pageIndex, count: pages.count)
-            VStack(spacing: 0) {
-                Text(heading.title)
-                    .font(.inter(.headline))
-                    .foregroundStyle(BindleColor.ink)
-                    .lineLimit(1)
-                if let subtitle = heading.subtitle {
-                    Text(subtitle)
-                        .font(.inter(.caption))
-                        .foregroundStyle(BindleColor.secondaryInk)
-                        .lineLimit(1)
-                }
+            PageTitleButton(heading: BuilderTitle(pageTitle: page.title, index: pageIndex, count: pages.count),
+                            canRename: !isReadOnly) {
+                draftTitle = page.title
+                isRenaming = true
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
         }
         ToolbarItem(placement: .primaryAction) {
             DesignViewButton(isOn: $isDesignView, identifier: "builder.designView")
         }
         .plainToolbarItem()
-        ShareToolbarItem(title: "Share page", identifier: "builder.share", target: .page(page))
-        if !isReadOnly {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Button(page.isPublic ? "Published" : "Publish", systemImage: "globe") { isPublishing = true }
-                        .accessibilityIdentifier("builder.publish")
-                    Button("Rename page", systemImage: "pencil") {
-                        draftTitle = page.title
-                        isRenaming = true
-                    }
-                    if page.binder == nil {
-                        // A standalone page keeps its own size; a binder's pages follow the binder.
-                        Picker(selection: Binding(get: { page.grid.layout }, set: { requestedLayout = $0 })) {
-                            ForEach(PageLayout.allCases) { Text($0.title).tag($0) }
-                        } label: {
-                            Label("Page size", systemImage: "square.grid.3x3")
-                        }
-                        .pickerStyle(.menu)
-                        .accessibilityIdentifier("builder.pageSize")
-                    }
-                } label: {
-                    // Compact secondary button (DESIGN.md): 1pt ink outline, no fill.
-                    Text(page.isPublic ? "Published" : "Publish")
-                        .font(BindleFont.body(.semibold))
-                        .foregroundStyle(BindleColor.ink)
-                        .padding(.horizontal, BindleSpacing.row)
-                        .frame(height: 34)
-                        .overlay(Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth))
-                        .frame(minHeight: BindleMetrics.minTapTarget)
-                } primaryAction: {
-                    isPublishing = true
-                }
-                .accessibilityIdentifier("builder.options")
-                .accessibilityHint("Hold for rename")
-            }
-            .plainToolbarItem()
+        ToolbarItem(placement: .primaryAction) {
+            PageOptionsMenu(page: page, isReadOnly: isReadOnly, requestedLayout: $requestedLayout)
         }
+        .plainToolbarItem()
     }
 
     private func gridView(_ grid: PageGrid) -> some View {
@@ -306,6 +262,7 @@ extension PageEditor {
         drag.onMove = { source, destination in update { $0.move(from: source, to: destination) } }
         drag.onPlace = { id, pocket in place(id, into: pocket) }
         drag.onStash = { pocket in stash(pocket) }
+        drag.onPlaceSuggestion = { card, pocket in placeSuggestion(card, into: pocket) }
     }
 
     /// A bank card into a pocket; the pocket's card, if any, goes to the bank.
@@ -313,6 +270,16 @@ extension PageEditor {
         guard !isReadOnly else { return }
         page.placeFromBank(id, into: pocket, state: ownedIDs.contains(id) ? .owned : .wanted)
         BinderStore(context: context).persist()
+    }
+
+    /// A "Complete this page" card dropped on a pocket. A card already there
+    /// goes to the bank first, as when a bank card swaps in; if the bank is
+    /// full, nothing moves.
+    private func placeSuggestion(_ card: CardRef, into pocket: Int) {
+        guard !isReadOnly, page.grid.slots.indices.contains(pocket) else { return }
+        if !page.grid.slots[pocket].isEmpty { page.stashInBank(pocket) }
+        guard page.grid.slots[pocket].isEmpty else { return }
+        update { $0.setCard(card, at: pocket, state: ownedIDs.contains(card.id) ? .owned : .wanted) }
     }
 
     /// A pocket's card out to the bank.

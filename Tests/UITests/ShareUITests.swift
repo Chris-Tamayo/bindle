@@ -61,8 +61,7 @@ final class ShareUITests: XCTestCase {
         app.tapNewBlankBinder()
         app.fillNewBinder("Johto")
 
-        XCTAssertTrue(app.buttons["builder.share"].appears(timeout: 5))
-        app.buttons["builder.share"].tap()
+        app.tapPageMenuItem("builder.share")
         XCTAssertTrue(app.staticTexts["Sign in to share"].appears(timeout: 5))
         app.navigationBars.buttons["Close"].tap()
 

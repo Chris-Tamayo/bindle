@@ -31,11 +31,13 @@ final class PageSizeUITests: XCTestCase {
         addCards(["Snorlax": "base2-11", "Vaporeon": "base2-12", "Eevee": "base2-51", "Flareon": "base2-3", "Jolteon": "base2-4"],
             order: ["Snorlax", "Vaporeon", "Eevee", "Flareon", "Jolteon"], app)
         XCTAssertFalse(app.buttons["builder.layout.9"].exists, "no per-page size in a binder")
-        holdOptions(app)
-        XCTAssertTrue(app.buttons["Rename page"].appears(timeout: 5))
+        openOptions(app)
+        XCTAssertTrue(app.buttons["builder.style"].appears(timeout: 5))
         XCTAssertFalse(app.buttons["Page size"].exists, "a binder's page follows the binder's size")
-        app.buttons["Rename page"].tap()
-        app.alerts.buttons["Cancel"].tap()
+        app.buttons["builder.style"].tap()
+        let styleDone = app.buttons["style.done"]
+        XCTAssertTrue(styleDone.appears(timeout: 5))
+        styleDone.tap()
 
         // A new page takes the binder's size without asking.
         let back = app.navigationBars.buttons["nav.back"]
@@ -75,7 +77,7 @@ final class PageSizeUITests: XCTestCase {
         XCTAssertTrue(progress.appears(timeout: 5))
         XCTAssertEqual(progress.label, "0 of 4 owned")
 
-        holdOptions(app)
+        openOptions(app)
         let size = app.buttons["Page size"]
         XCTAssertTrue(size.appears(timeout: 5), "a standalone page's menu has Page size")
         size.tap()
@@ -88,13 +90,13 @@ final class PageSizeUITests: XCTestCase {
 
     // MARK: Helpers
 
-    /// Holds the page's options button for its menu. Pressed by coordinate:
-    /// on iOS 18 XCUITest can't scroll a toolbar item "into view" first.
+    /// Opens the page's ••• menu. Tapped by coordinate: on iOS 18 XCUITest
+    /// can't scroll a toolbar item "into view" first.
     @MainActor
-    private func holdOptions(_ app: XCUIApplication) {
+    private func openOptions(_ app: XCUIApplication) {
         let options = app.buttons["builder.options"]
         XCTAssertTrue(options.appears(timeout: 5))
-        options.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.2)
+        options.tapInPlace()
     }
 
     /// Binder style changes every page; the card that doesn't fit goes to the bank.
@@ -144,7 +146,6 @@ final class PageSizeUITests: XCTestCase {
             pick.tap()
         }
         app.buttons["picker.add"].tap()
-        if app.buttons["picker.done"].appears(timeout: 2) { app.buttons["picker.done"].tap() }
         XCTAssertEqual(app.staticTexts["builder.progress"].label, "0 of 9 owned")
     }
 

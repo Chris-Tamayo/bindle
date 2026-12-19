@@ -48,24 +48,22 @@ struct PageDots: View {
     }
 }
 
-/// The builder's two-line title, as in the mock: the binder's name over
-/// "Page 3 of 12". A page the user renamed keeps its name in the second line.
+/// The builder's title: the page's name, with "Page 3 of 12" under a name
+/// the user gave it. A page still called "Page 2" shows its place instead,
+/// which stays right after pages move. The binder's name isn't repeated:
+/// the back chevron leads to it.
 struct BuilderTitle: Equatable {
     let title: String
     let subtitle: String?
 
-    init(binderTitle: String?, pageTitle: String, index: Int, count: Int) {
+    init(pageTitle: String, index: Int, count: Int) {
         let position = count > 1 ? "Page \(index + 1) of \(count)" : nil
-        guard let binderTitle, !binderTitle.isEmpty else {
+        if Self.isDefaultTitle(pageTitle) {
+            title = position ?? pageTitle
+            subtitle = nil
+        } else {
             title = pageTitle
             subtitle = position
-            return
-        }
-        title = binderTitle
-        if Self.isDefaultTitle(pageTitle) {
-            subtitle = position
-        } else {
-            subtitle = count > 1 ? "\(pageTitle) · \(index + 1) of \(count)" : pageTitle
         }
     }
 

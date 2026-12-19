@@ -34,7 +34,6 @@ final class SixteenPocketUITests: XCTestCase {
             XCTAssertTrue(entei.appears(timeout: 10))
             entei.tap()
             app.buttons["picker.add"].tap()
-            if app.buttons["picker.done"].appears(timeout: 2) { app.buttons["picker.done"].tap() }
             XCTAssertTrue(app.staticTexts["1 needed · 15 open pockets"].appears(timeout: 5))
             try audit(app, screen: dark ? "16-pocket page (dark)" : "16-pocket page")
             snapshot(app, dark ? "sixteen-builder-dark" : "sixteen-builder")

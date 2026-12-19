@@ -83,7 +83,6 @@ final class BinderCardBankUITests: XCTestCase {
             pick.tap()
         }
         app.buttons["picker.add"].tap()
-        if app.buttons["picker.done"].appears(timeout: 2) { app.buttons["picker.done"].tap() }
         for id in ids.values { XCTAssertTrue(bankCard(id, app).exists, id) }
     }
 

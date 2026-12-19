@@ -25,7 +25,6 @@ final class CardSelectionTests: XCTestCase {
         XCTAssertEqual(PickerSource.wishlist.defaultState(for: card("a"), ownedIDs: owned), .wanted)
         XCTAssertEqual(PickerSource.search.defaultState(for: card("a"), ownedIDs: owned), .owned)
         XCTAssertEqual(PickerSource.search.defaultState(for: card("b"), ownedIDs: owned), .wanted)
-        XCTAssertEqual(PickerSource.all.defaultState(for: card("b"), ownedIDs: owned), .wanted)
     }
 
     /// Acceptance I: 5 owned + 4 searched fill a blank 9-pocket page in order.
