@@ -15,9 +15,10 @@ final class PageSplitTests: XCTestCase {
         let four = PageSplit.cells(in: CGSize(width: 800, height: 1000), layout: .pocket4, inset: 0)
         XCTAssertEqual(four.count, 4)
         XCTAssertEqual(four[1], CGRect(x: 400, y: 0, width: 400, height: 500))
-        let twelve = PageSplit.cells(in: CGSize(width: 900, height: 1600), layout: .pocket12, inset: 0)
+        let twelve = PageSplit.cells(in: CGSize(width: 1200, height: 1200), layout: .pocket12, inset: 0)
         XCTAssertEqual(twelve.count, 12)
-        XCTAssertEqual(twelve[11], CGRect(x: 600, y: 1200, width: 300, height: 400), "4 rows of 3")
+        XCTAssertEqual(twelve[3], CGRect(x: 900, y: 0, width: 300, height: 400), "4 across, like Vault X")
+        XCTAssertEqual(twelve[11], CGRect(x: 900, y: 800, width: 300, height: 400), "3 rows of 4")
     }
 
     func testCellsAreInsetFromTheSeams() {
@@ -41,7 +42,7 @@ final class PageSplitTests: XCTestCase {
 
     func testPageAspectFollowsTheCardShape() {
         XCTAssertEqual(PageSplit.pageAspect(.pocket9), 63.0 / 88.0, accuracy: 0.0001)
-        XCTAssertEqual(PageSplit.pageAspect(.pocket12), (3 * 63.0) / (4 * 88.0), accuracy: 0.0001)
+        XCTAssertEqual(PageSplit.pageAspect(.pocket12), (4 * 63.0) / (3 * 88.0), accuracy: 0.0001)
     }
 }
 
