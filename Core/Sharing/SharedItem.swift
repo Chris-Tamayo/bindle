@@ -175,10 +175,13 @@ struct SharedCopier {
     @discardableResult
     func copy(_ page: SharedItem.SharedPage, from item: SharedItem, isOwn: Bool, into binder: Binder) -> Page {
         let order = (binder.pages.map(\.sortOrder).max() ?? -1) + 1
+        let binderSize = binder.pages.isEmpty ? nil : binder.pageLayout
         let copy = Page(title: BinderStore.cleanTitle(page.title, fallback: "Page \(binder.pages.count + 1)"),
                         layout: page.grid.layout, sortOrder: order)
         copy.grid = isOwn ? page.grid.duplicated() : page.grid.savedCopy()
         if !isOwn { copy.sourceCreatorUsername = item.ownerUsername }
+        // Pages follow their binder's size; cards that don't fit go to the bank.
+        if let binderSize { copy.resize(to: binderSize) }
         context.insert(copy)
         copy.binder = binder
         BinderStore(context: context).persist()

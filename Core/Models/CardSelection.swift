@@ -2,7 +2,7 @@ import Foundation
 
 /// Where a card was picked from in the multi-select picker (PRD v1.4 A, I).
 enum PickerSource: String, CaseIterable, Identifiable, Sendable {
-    case search, owned, wishlist, all
+    case search, owned, wishlist
 
     var id: String { rawValue }
 
@@ -11,7 +11,6 @@ enum PickerSource: String, CaseIterable, Identifiable, Sendable {
         case .search: "Search"
         case .owned: "Owned"
         case .wishlist: "Wishlist"
-        case .all: "All cards"
         }
     }
 
@@ -21,7 +20,7 @@ enum PickerSource: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .owned: .owned
         case .wishlist: .wanted
-        case .search, .all: ownedIDs.contains(card.id) ? .owned : .wanted
+        case .search: ownedIDs.contains(card.id) ? .owned : .wanted
         }
     }
 }

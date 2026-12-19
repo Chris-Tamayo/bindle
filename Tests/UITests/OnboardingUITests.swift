@@ -37,10 +37,7 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertEqual(create.label, "Blank binder")
         XCTAssertTrue(app.buttons["emptyState.secondaryAction"].exists, "a master set binder is offered too")
         create.tap()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Guest binder")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Guest binder")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         XCTAssertFalse(app.staticTexts["Sign in"].exists, "no sign-in wall before building")
     }

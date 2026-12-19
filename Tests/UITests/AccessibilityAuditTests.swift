@@ -22,12 +22,7 @@ final class AccessibilityAuditTests: XCTestCase {
         // mid-transition fails XCTest's scroll-to-visible.
         try open("Binders", in: app)
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Audit")
-        let create = app.alerts.buttons["Create"]
-        XCTAssertTrue(create.appears(timeout: 5))
-        create.tap()
+        app.fillNewBinder("Audit")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         try audit(app, screen: "Builder")
     }

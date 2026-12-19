@@ -1,6 +1,6 @@
 import XCTest
 
-/// 16-pocket (4x4) pages: in the builder and in whole-page scan.
+/// 16-pocket (4x4) pages: a new binder's size, in the builder and in whole-page scan.
 final class SixteenPocketUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -14,17 +14,10 @@ final class SixteenPocketUITests: XCTestCase {
             app.launch()
             app.tabBars.buttons["Binders"].tap()
             app.tapNewBlankBinder()
-            let field = app.alerts.textFields.firstMatch
-            XCTAssertTrue(field.appears(timeout: 5))
-            field.typeText("Big pages")
-            app.alerts.buttons["Create"].tap()
+            // A fourth size beside 4, 9 and 12, chosen for the whole binder.
+            app.fillNewBinder("Big pages", pockets: 16)
             let progress = app.staticTexts["builder.progress"]
             XCTAssertTrue(progress.appears(timeout: 5))
-
-            let sixteen = app.buttons["builder.layout.16"]
-            XCTAssertTrue(sixteen.exists, "a fourth size beside 4, 9 and 12")
-            sixteen.tap()
-            XCTAssertTrue(sixteen.isSelected)
             XCTAssertEqual(progress.label, "0 of 16 owned")
             let last = app.descendants(matching: .any)["slot.15"].firstMatch
             XCTAssertTrue(last.exists)
@@ -41,7 +34,6 @@ final class SixteenPocketUITests: XCTestCase {
             XCTAssertTrue(entei.appears(timeout: 10))
             entei.tap()
             app.buttons["picker.add"].tap()
-            if app.buttons["picker.done"].appears(timeout: 2) { app.buttons["picker.done"].tap() }
             XCTAssertTrue(app.staticTexts["1 needed · 15 open pockets"].appears(timeout: 5))
             try audit(app, screen: dark ? "16-pocket page (dark)" : "16-pocket page")
             snapshot(app, dark ? "sixteen-builder-dark" : "sixteen-builder")

@@ -42,9 +42,8 @@ private struct PageEditor: View {
     @State private var actionSlot: Int?
     @State private var drag = CardDrag()
     @State private var ownedIDs: Set<String> = []
-    @State private var pendingLayout: PageLayout?
+    @State private var requestedLayout: PageLayout?
     @State private var isRenaming = false
-    @State private var isPublishing = false
     @State private var showPaywall = false
     @State private var draftTitle = ""
     @State private var buyCard: CardRef?
@@ -88,7 +87,7 @@ private struct PageEditor: View {
                 }
                 gridView(grid)
                     .zIndex(1)
-                if !isReadOnly && !isDesignView { CompletePageRow(page: page, ownedIDs: ownedIDs) }
+                if !isReadOnly && !isDesignView { CompletePageRow(page: page, ownedIDs: ownedIDs, drag: drag) }
                 let bank = page.bank
                 if !isReadOnly || !bank.isEmpty {
                     bankView(bank, grid: grid)
@@ -127,9 +126,7 @@ private struct PageEditor: View {
         .safeAreaInset(edge: .bottom) {
             if !isReadOnly {
                 // One row at every text size, like the tab bar.
-                BuilderBar(layout: grid.layout, canAdd: grid.openPocketCount > 0) { layout in
-                    requestLayout(layout, grid: grid)
-                } addCard: {
+                BuilderBar(canAdd: grid.openPocketCount > 0) {
                     if let index = grid.slots.firstIndex(where: \.isEmpty) { pickerTarget = .add(start: index, source: .search) }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -138,18 +135,7 @@ private struct PageEditor: View {
         .sheet(item: $pickerTarget) { target in
             picker(for: target, grid: grid)
         }
-        .confirmationDialog(
-            pendingLayout.map { grid.layoutWarning(changingTo: $0) } ?? "",
-            isPresented: Binding(get: { pendingLayout != nil }, set: { if !$0 { pendingLayout = nil } }),
-            titleVisibility: .visible,
-            presenting: pendingLayout
-        ) { layout in
-            Button("Switch to \(layout.title)", role: .destructive) {
-                update { $0.changeLayout(to: layout) }
-            }
-            Button("Cancel", role: .cancel) {}
-        }
-        .sheet(isPresented: $isPublishing) { PublishSheet(page: page) }
+        .pageSizeRequests(page, request: $requestedLayout)
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         .sheet(item: $buyCard) { BuySheet(card: $0) }
         .sheet(item: $copiesCard) { OwnedCopiesSheet(card: $0) }
@@ -157,7 +143,9 @@ private struct PageEditor: View {
         .task(id: grid.cards.map(\.id)) { await prices.load(grid.cards) }
         .alert("Rename page", isPresented: $isRenaming) {
             TextField("Title", text: $draftTitle)
+                .accessibilityIdentifier("builder.renameField")
             Button("Save") { BinderStore(context: context).rename(page, to: draftTitle) }
+                .disabled(draftTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             Button("Cancel", role: .cancel) {}
         }
     }
@@ -169,54 +157,20 @@ extension PageEditor {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            let heading = BuilderTitle(binderTitle: page.binder?.title, pageTitle: page.title,
-                                       index: pageIndex, count: pages.count)
-            VStack(spacing: 0) {
-                Text(heading.title)
-                    .font(.inter(.headline))
-                    .foregroundStyle(BindleColor.ink)
-                    .lineLimit(1)
-                if let subtitle = heading.subtitle {
-                    Text(subtitle)
-                        .font(.inter(.caption))
-                        .foregroundStyle(BindleColor.secondaryInk)
-                        .lineLimit(1)
-                }
+            PageTitleButton(heading: BuilderTitle(pageTitle: page.title, index: pageIndex, count: pages.count),
+                            canRename: !isReadOnly) {
+                draftTitle = page.title
+                isRenaming = true
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
         }
         ToolbarItem(placement: .primaryAction) {
             DesignViewButton(isOn: $isDesignView, identifier: "builder.designView")
         }
         .plainToolbarItem()
-        ShareToolbarItem(title: "Share page", identifier: "builder.share", target: .page(page))
-        if !isReadOnly {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Button(page.isPublic ? "Published" : "Publish", systemImage: "globe") { isPublishing = true }
-                        .accessibilityIdentifier("builder.publish")
-                    Button("Rename page", systemImage: "pencil") {
-                        draftTitle = page.title
-                        isRenaming = true
-                    }
-                } label: {
-                    // Compact secondary button (DESIGN.md): 1pt ink outline, no fill.
-                    Text(page.isPublic ? "Published" : "Publish")
-                        .font(BindleFont.body(.semibold))
-                        .foregroundStyle(BindleColor.ink)
-                        .padding(.horizontal, BindleSpacing.row)
-                        .frame(height: 34)
-                        .overlay(Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth))
-                        .frame(minHeight: BindleMetrics.minTapTarget)
-                } primaryAction: {
-                    isPublishing = true
-                }
-                .accessibilityIdentifier("builder.options")
-                .accessibilityHint("Hold for rename")
-            }
-            .plainToolbarItem()
+        ToolbarItem(placement: .primaryAction) {
+            PageOptionsMenu(page: page, isReadOnly: isReadOnly, requestedLayout: $requestedLayout)
         }
+        .plainToolbarItem()
     }
 
     private func gridView(_ grid: PageGrid) -> some View {
@@ -308,6 +262,7 @@ extension PageEditor {
         drag.onMove = { source, destination in update { $0.move(from: source, to: destination) } }
         drag.onPlace = { id, pocket in place(id, into: pocket) }
         drag.onStash = { pocket in stash(pocket) }
+        drag.onPlaceSuggestion = { card, pocket in placeSuggestion(card, into: pocket) }
     }
 
     /// A bank card into a pocket; the pocket's card, if any, goes to the bank.
@@ -315,6 +270,16 @@ extension PageEditor {
         guard !isReadOnly else { return }
         page.placeFromBank(id, into: pocket, state: ownedIDs.contains(id) ? .owned : .wanted)
         BinderStore(context: context).persist()
+    }
+
+    /// A "Complete this page" card dropped on a pocket. A card already there
+    /// goes to the bank first, as when a bank card swaps in; if the bank is
+    /// full, nothing moves.
+    private func placeSuggestion(_ card: CardRef, into pocket: Int) {
+        guard !isReadOnly, page.grid.slots.indices.contains(pocket) else { return }
+        if !page.grid.slots[pocket].isEmpty { page.stashInBank(pocket) }
+        guard page.grid.slots[pocket].isEmpty else { return }
+        update { $0.setCard(card, at: pocket, state: ownedIDs.contains(card.id) ? .owned : .wanted) }
     }
 
     /// A pocket's card out to the bank.
@@ -368,21 +333,12 @@ extension PageEditor {
                 showPaywall = true
                 break
             }
-            let next = store.addPage(to: binder, layout: page.grid.layout)
+            let next = store.addPage(to: binder)
             var grid = next.grid
             leftover = grid.fill(with: leftover)
             next.grid = grid
         }
         store.persist()
-    }
-
-    private func requestLayout(_ layout: PageLayout, grid: PageGrid) {
-        guard layout != grid.layout else { return }
-        if grid.cardsLost(changingTo: layout) > 0 {
-            pendingLayout = layout
-        } else {
-            update { $0.changeLayout(to: layout) }
-        }
     }
 
     private func update(_ change: (inout PageGrid) -> Void) {
