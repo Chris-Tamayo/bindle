@@ -15,13 +15,7 @@ final class ExportUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Johto")
-        app.alerts.buttons["Create"].tap()
-        if !app.staticTexts["builder.progress"].appears(timeout: 3), app.alerts.buttons["Create"].exists {
-            app.alerts.buttons["Create"].tap()
-        }
+        app.fillNewBinder("Johto")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         app.descendants(matching: .any)["slot.0"].firstMatch.tap()
         let searchField = app.searchFields.firstMatch

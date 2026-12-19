@@ -17,10 +17,7 @@ final class BinderStyleUITests: XCTestCase {
 
             app.tabBars.buttons["Binders"].tap()
             app.tapNewBlankBinder()
-            let field = app.alerts.textFields.firstMatch
-            XCTAssertTrue(field.appears(timeout: 5))
-            field.typeText("Pulls")
-            app.alerts.buttons["Create"].tap()
+            app.fillNewBinder("Pulls")
             XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
             app.navigationBars.buttons.element(boundBy: 0).tap()
 

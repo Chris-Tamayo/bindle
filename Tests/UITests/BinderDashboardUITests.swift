@@ -15,14 +15,7 @@ final class BinderDashboardUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Johto")
-        app.alerts.buttons["Create"].tap()
-        // A tap right after typing can be dropped while the keyboard settles.
-        if !app.staticTexts["builder.progress"].appears(timeout: 3), app.alerts.buttons["Create"].exists {
-            app.alerts.buttons["Create"].tap()
-        }
+        app.fillNewBinder("Johto")
 
         // Add a wanted card on the first page, then go back to the binder.
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
@@ -76,10 +69,7 @@ final class BinderDashboardUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Kanto")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Kanto")
         // Wait for the builder before going back, or the tap can land mid-push.
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()

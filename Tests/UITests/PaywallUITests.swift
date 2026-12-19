@@ -85,9 +85,6 @@ final class PaywallUITests: XCTestCase {
 
     private func createBinder(_ title: String, in app: XCUIApplication) {
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText(title)
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder(title)
     }
 }

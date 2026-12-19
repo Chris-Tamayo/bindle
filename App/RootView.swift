@@ -57,6 +57,7 @@ struct RootView: View {
     /// A share link the app was opened with (universal link or mybinder://).
     @State private var sharedLink: SharedLinkToken?
     @Environment(\.analytics) private var analytics
+    @Environment(\.modelContext) private var context
 
     /// First launch only. UI tests skip it unless launched with `-onboarding`.
     private static var needsOnboarding: Bool {
@@ -85,7 +86,11 @@ struct RootView: View {
         .celebratesCompletions()
         .sheet(item: $sharedLink) { SharedItemView(token: $0.token) }
         .onOpenURL(perform: open)
-        .task { if let url = Self.uiTestURL { open(url) } }
+        .task {
+            // Card banks moved from each page to its binder (2026-12-15).
+            BinderStore(context: context).moveBanksToBinders()
+            if let url = Self.uiTestURL { open(url) }
+        }
         .environment(\.openTab, OpenTabAction { selection = $0 })
     }
 

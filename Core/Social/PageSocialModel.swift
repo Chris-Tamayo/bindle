@@ -106,10 +106,13 @@ struct PageSaver {
 
     func save(_ source: PublicPage, into binder: Binder, isOwnPage: Bool) async throws -> Outcome {
         let order = (binder.pages.map(\.sortOrder).max() ?? -1) + 1
+        // Pages follow their binder's size; cards that don't fit go to the bank.
+        let binderSize = binder.pages.isEmpty ? nil : binder.pageLayout
         if isOwnPage {
             let copy = Page(title: source.title, layout: source.grid.layout, sortOrder: order)
             copy.tags = source.tags
             copy.grid = source.grid.duplicated()
+            if let binderSize { copy.resize(to: binderSize) }
             context.insert(copy)
             copy.binder = binder
             BinderStore(context: context).persist()
@@ -127,6 +130,7 @@ struct PageSaver {
             copy.sortOrder = order
             copy.touch()
         }
+        if let binderSize, copy.grid.layout != binderSize, copy.resize(to: binderSize) { copy.touch() }
         BinderStore(context: context).persist()
         return Outcome(page: copy, result: result)
     }

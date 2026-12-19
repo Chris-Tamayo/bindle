@@ -48,6 +48,7 @@ struct CompleteSetSheet: View {
             }
             .task(id: language) { await loadSets() }
             .onAppear {
+                if let into { layout = into.pageLayout }
                 guard let preselected, !openedPreselected else { return }
                 openedPreselected = true
                 language = preselected.language
@@ -101,8 +102,14 @@ struct CompleteSetSheet: View {
     private func confirm(_ set: CardSetSummary) -> some View {
         Form {
             Section {
-                Picker("Page size", selection: $layout) {
-                    ForEach(PageLayout.allCases) { Text($0.title).tag($0) }
+                if let into {
+                    // Pages follow their binder's size (owner, 2026-12-15).
+                    LabeledContent("Page size", value: into.pageLayout.title)
+                        .accessibilityIdentifier("masterSet.binderSize")
+                } else {
+                    Picker("Page size", selection: $layout) {
+                        ForEach(PageLayout.allCases) { Text($0.title).tag($0) }
+                    }
                 }
             }
             if let cards {

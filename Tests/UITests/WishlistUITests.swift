@@ -15,10 +15,7 @@ final class WishlistUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Beasts")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Beasts")
 
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         app.descendants(matching: .any)["slot.0"].firstMatch.tap()
@@ -64,13 +61,7 @@ final class WishlistUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.typeText("Beasts")
-        app.alerts.buttons["Create"].tap()
-        if !app.staticTexts["builder.progress"].waitForExistence(timeout: 3), app.alerts.buttons["Create"].exists {
-            app.alerts.buttons["Create"].tap()
-        }
+        app.fillNewBinder("Beasts")
         XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))
         app.descendants(matching: .any)["slot.0"].firstMatch.tap()
         let searchField = app.searchFields.firstMatch
