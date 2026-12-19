@@ -1,6 +1,6 @@
 import Foundation
 
-/// Supported pocket layouts (PRD: Pages): 2x2, 3x3, 3x4 and 4x4.
+/// Supported pocket layouts (PRD: Pages): 2x2, 3x3, 4 across x 3 down (Vault X) and 4x4.
 enum PageLayout: String, Codable, CaseIterable, Identifiable, Sendable {
     case pocket4
     case pocket9
@@ -13,15 +13,15 @@ enum PageLayout: String, Codable, CaseIterable, Identifiable, Sendable {
     var rows: Int {
         switch self {
         case .pocket4: 2
-        case .pocket9: 3
-        case .pocket12, .pocket16: 4
+        case .pocket9, .pocket12: 3
+        case .pocket16: 4
         }
     }
     var columns: Int {
         switch self {
         case .pocket4: 2
-        case .pocket9, .pocket12: 3
-        case .pocket16: 4
+        case .pocket9: 3
+        case .pocket12, .pocket16: 4
         }
     }
     var capacity: Int { rows * columns }

@@ -62,8 +62,9 @@ final class ExportTests: XCTestCase {
         let four = try render(.pocket4)
         let twelve = try render(.pocket12)
         XCTAssertEqual(four.size.width, nine.size.width)
-        XCTAssertLessThan(nine.size.height, twelve.size.height)
-        XCTAssertLessThan(four.size.height, twelve.size.height)
+        XCTAssertEqual(twelve.size.width, nine.size.width)
+        XCTAssertLessThan(twelve.size.height, nine.size.height, "12-pocket is 4 across x 3 down, so its pockets are smaller")
+        XCTAssertLessThan(twelve.size.height, four.size.height)
     }
 
     @MainActor

@@ -16,6 +16,8 @@ final class PageGridTests: XCTestCase {
         XCTAssertEqual(PageLayout.pocket4.capacity, 4)
         XCTAssertEqual(PageLayout.pocket9.capacity, 9)
         XCTAssertEqual(PageLayout.pocket12.capacity, 12)
+        XCTAssertEqual(PageLayout.pocket12.columns, 4, "Vault X 12-pocket pages are 4 across")
+        XCTAssertEqual(PageLayout.pocket12.rows, 3)
         XCTAssertEqual(PageLayout.default, .pocket9)
     }
 

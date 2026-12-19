@@ -65,8 +65,8 @@ unless it already runs the same code. Never skip or weaken a test.
 - No auto-arrange and no page sort: drag and drop is the ordering.
 - Binder style follows PRD M: covers and page backgrounds only, no tints or
   textures.
-- 12-pocket pages should be 4 across × 3 down, matching Vault X (not done yet,
-  see below).
+- 12-pocket pages are 4 across × 3 down, matching Vault X (done, item 7
+  below).
 
 ## Open work (approved by Chris, not started unless noted)
 
@@ -100,7 +100,7 @@ unless it already runs the same code. Never skip or weaken a test.
 4. **Page ••• menu, rename, picker cleanup:** branch
    `claude/project-thread-li44s9`. See the 2026-12-15 entry in
    `Docs/decisions.md`. The bank's own tap and remove x are item 3's.
-7. **12-pocket as 4 × 3:** `PageLayout.pocket12` becomes 4 columns × 3 rows,
+7. **12-pocket as 4 × 3 (done):** `PageLayout.pocket12` becomes 4 columns × 3 rows,
    keeping card order.
    - Check the builder, previews, export, public pages, page scan pocket
      detection and master-set generation.

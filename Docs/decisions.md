@@ -348,3 +348,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Migration `20261228000000_discover_tabs.sql` redefines those three functions from their latest versions with only that filter added, and adds `new_pages(page_size, page_offset)`. No tables.
 - Until the backend has `top_pages` and `new_pages`, Discover leaves out This week and New (and shows no tabs when only Popular is left). Sample pages in builds without a backend aren't full and aren't filtered.
 - Buttons follow the app's black and white style (Chris), not the baby blue in the mocks.
+
+## 2026-12-15: 12-pocket pages are 4 across × 3 down
+
+- Chris: Vault X 12-pocket binders are 4 across, 3 down. `PageLayout.pocket12` is now 4 columns × 3 rows everywhere (builder, previews, export, public pages, page scan, master sets).
+- Slots stay in the same order (row by row), so existing pages keep their cards in order; they just reflow into four columns.
+- The share link page uses the same shapes and now draws 16-pocket pages with all 16 pockets. Its broken-link state hides "Open in MyBinder".
