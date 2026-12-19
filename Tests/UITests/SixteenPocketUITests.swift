@@ -33,7 +33,7 @@ final class SixteenPocketUITests: XCTestCase {
             let entei = app.buttons["pick.neo3-6"]
             XCTAssertTrue(entei.appears(timeout: 10))
             entei.tap()
-            app.buttons["picker.add"].tap()
+            app.addPickedCards()
             XCTAssertTrue(app.staticTexts["1 needed · 15 open pockets"].appears(timeout: 5))
             try audit(app, screen: dark ? "16-pocket page (dark)" : "16-pocket page")
             snapshot(app, dark ? "sixteen-builder-dark" : "sixteen-builder")

@@ -24,7 +24,7 @@ final class ExportUITests: XCTestCase {
         searchField.typeText("Entei")
         XCTAssertTrue(app.buttons["pick.neo3-6"].appears(timeout: 5))
         app.buttons["pick.neo3-6"].tap()
-        app.buttons["picker.add"].tap()
+        app.addPickedCards()
 
         // A page: share its picture.
         app.tapPageMenuItem("builder.share")

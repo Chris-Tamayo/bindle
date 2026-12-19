@@ -115,7 +115,7 @@ final class BinderDashboardUITests: XCTestCase {
         guard multi.appears(timeout: 5) || single.exists else { return false }
         if multi.exists {
             multi.tap()
-            app.buttons["picker.add"].tap()
+            app.addPickedCards()
         } else {
             single.tap()
         }

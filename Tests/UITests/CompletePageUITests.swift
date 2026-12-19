@@ -37,7 +37,7 @@ final class CompletePageUITests: XCTestCase {
             pick.tap()
         }
         XCTAssertEqual(app.staticTexts["picker.count"].label, "3 selected")
-        app.buttons["picker.add"].tap()
+        app.addPickedCards()
 
         let row = app.descendants(matching: .any)["completePage"]
         XCTAssertTrue(row.appears(timeout: 10), "three cards of a family bring up suggestions")

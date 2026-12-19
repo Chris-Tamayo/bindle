@@ -65,8 +65,7 @@ final class PickerRecommendationsUITests: XCTestCase {
         let eevee = app.buttons["pick.base2-51"]
         XCTAssertTrue(eevee.appears(timeout: 5))
         eevee.tap()
-        app.buttons["picker.add"].tap()
-        XCTAssertTrue(app.buttons["picker.add"].disappears(timeout: 5), "Add closes the picker")
+        app.addPickedCards()
 
         app.buttons["builder.addCard"].tap()
         let grid = app.descendants(matching: .any)["picker.recommendedGrid"]
