@@ -186,12 +186,11 @@ final class WishlistTests: XCTestCase {
         XCTAssertEqual(entries().map(\.card.name), ["Entei", "Celebi", "Lugia"], "owned cards aren't wanted")
     }
 
-    func testGroupsAndTotalsWithCoverage() {
+    func testOneListWithTotalAndWhereEachCardIsWanted() {
         let prices = ["a": price("a", 50), "d": price("d", 30)]
-        let groups = Wishlist.groups(entries(), by: .page, sort: .priceHigh, prices: prices)
-        XCTAssertEqual(groups.map(\.title), ["Neo › Beasts", "Standalone cards"])
-        XCTAssertEqual(groups[0].entries.map(\.card.name), ["Entei", "Celebi"], "unpriced last")
-        XCTAssertEqual(groups[0].totalLabel, "$50 to complete · based on 1 of 2 cards")
+        let list = Wishlist.sorted(entries(), by: .priceHigh, prices: prices)
+        XCTAssertEqual(list.map(\.card.name), ["Entei", "Lugia", "Celebi"], "unpriced last")
+        XCTAssertEqual(list.map(\.location), ["Neo · Beasts", nil, "Neo · Beasts"], "standalone cards have no place")
         let total = Wishlist.total(entries(), prices: prices)
         XCTAssertEqual(total.amount, 80)
         XCTAssertEqual(total.priced, 2)
@@ -216,17 +215,39 @@ final class WishlistTests: XCTestCase {
         XCTAssertEqual(Wishlist.sorted(entries(), by: .set, prices: [:]).map(\.card.name), ["Celebi", "Entei", "Lugia"])
     }
 
-    func testAllCardsIsOneGroup() {
-        let groups = Wishlist.groups(entries(), by: .all, sort: .set, prices: [:])
-        XCTAssertEqual(groups.map(\.title), ["All cards"])
-        XCTAssertEqual(groups[0].entries.map(\.card.name), ["Celebi", "Entei", "Lugia"])
-        XCTAssertEqual(groups[0].totalLabel, "No price data")
+    /// Binder and page sorts read names naturally, keep pocket order on a
+    /// page, and put standalone cards last.
+    func testBinderAndPageSorts() {
+        func page(_ title: String, binder: String, _ cards: [CardRef]) -> WishlistPage {
+            var grid = PageGrid(layout: .pocket4)
+            for (index, card) in cards.enumerated() { grid.setCard(card, at: index, state: .wanted) }
+            return WishlistPage(id: UUID(), title: title, binderTitle: binder, grid: grid, updatedAt: .now)
+        }
+        let pages = [
+            page("Page 10", binder: "Pulls", [card("p10", "Mew")]),
+            page("Page 2", binder: "Pulls", [card("p2a", "Zapdos"), card("p2b", "Abra")]),
+            page("Page 1", binder: "Kanto", [card("k1", "Onix")])
+        ]
+        let item = WishlistStandalone(id: UUID(), card: card("s", "Aerodactyl"), createdAt: .now)
+        let all = Wishlist.entries(pages: pages, items: [item])
+        XCTAssertEqual(Wishlist.sorted(all, by: .binder, prices: [:]).map(\.card.name),
+                       ["Onix", "Zapdos", "Abra", "Mew", "Aerodactyl"])
+        XCTAssertEqual(Wishlist.sorted(all, by: .page, prices: [:]).map(\.card.name),
+                       ["Onix", "Zapdos", "Abra", "Mew", "Aerodactyl"])
+        XCTAssertEqual(Wishlist.sorted(all, by: .binder, prices: [:]).first?.location, "Kanto · Page 1")
+    }
+
+    func testBinderMissingListGroupsBySet() {
+        let groups = Wishlist.groupsBySet(entries(), sort: .set, prices: [:])
+        XCTAssertEqual(groups.map(\.title), ["Neo Discovery", "Neo Revelation"])
+        XCTAssertEqual(groups[1].totalLabel, "No price data")
     }
 
     func testChecklistText() {
         let prices = ["a": price("a", 50)]
-        let text = Wishlist.checklist(Wishlist.groups(entries(), by: .binder, sort: .set, prices: prices), prices: prices)
-        XCTAssertTrue(text.contains("☐ Entei · Neo Revelation #6 · EN — $50"))
+        let text = Wishlist.checklist(Wishlist.sorted(entries(), by: .set, prices: prices), prices: prices)
+        XCTAssertTrue(text.contains("☐ Entei · Neo Revelation #6 · EN — $50 (Neo · Beasts)"))
+        XCTAssertEqual(text.components(separatedBy: "\n").count, 3, "one line per card")
     }
 
     func testSetOrder() {

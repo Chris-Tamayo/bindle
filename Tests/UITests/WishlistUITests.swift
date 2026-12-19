@@ -33,6 +33,9 @@ final class WishlistUITests: XCTestCase {
         let entry = app.descendants(matching: .any)["wishlist.entry.Entei"].firstMatch
         XCTAssertTrue(entry.appears(timeout: 5), "the wanted slot is on the wishlist")
         XCTAssertTrue(app.staticTexts["No price data yet"].exists, "no prices offline, and never $0")
+        XCTAssertTrue(entry.label.contains("Beasts · Page 1"), "each row says where the card is wanted")
+        XCTAssertFalse(app.buttons["By binder"].exists, "one list, no grouping tabs")
+        XCTAssertTrue(app.descendants(matching: .any)["wishlist.sort"].firstMatch.exists, "the sort sits above the list")
 
         // Tapping a wanted card jumps to its page.
         entry.tap()
