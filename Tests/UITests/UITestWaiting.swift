@@ -40,4 +40,22 @@ extension XCUIApplication {
         XCTAssertTrue(blank.appears(timeout: 5), "the + menu offers a blank binder")
         blank.tapInPlace()
     }
+
+    /// Fills the New binder sheet (from `tapNewBlankBinder` or the empty
+    /// state): a name and, optionally, the binder's pockets per page.
+    func fillNewBinder(_ title: String, pockets: Int? = nil) {
+        let field = textFields["newBinder.title"]
+        XCTAssertTrue(field.appears(timeout: 5), "New binder asks for a name")
+        field.tap()
+        field.typeText(title)
+        if let pockets {
+            let size = buttons["newBinder.size.\(pockets)"]
+            XCTAssertTrue(size.exists, "New binder offers \(pockets) pockets per page")
+            size.tap()
+            XCTAssertTrue(size.isSelected)
+        }
+        let create = buttons["newBinder.create"]
+        XCTAssertTrue(create.appears(timeout: 5))
+        create.tap()
+    }
 }

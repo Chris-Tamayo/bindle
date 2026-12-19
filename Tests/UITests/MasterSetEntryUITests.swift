@@ -90,10 +90,7 @@ final class MasterSetEntryUITests: XCTestCase {
         app.tabBars.buttons["Binders"].tap()
         for title in ["One", "Two", "Three"] {
             app.tapNewBlankBinder()
-            let field = app.alerts.textFields.firstMatch
-            XCTAssertTrue(field.appears(timeout: 5))
-            field.typeText(title)
-            app.alerts.buttons["Create"].tap()
+            app.fillNewBinder(title)
             XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
             app.navigationBars.buttons.element(boundBy: 0).tap()
             app.navigationBars.buttons.element(boundBy: 0).tap()

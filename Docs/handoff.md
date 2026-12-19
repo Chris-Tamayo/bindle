@@ -103,20 +103,9 @@ so Chris always ends up on main with every merged change. Never skip or weaken a
    - Add a small x at the top right of each bank card to remove it, with a
      44 pt target and the label "Remove <card> from bank".
    - Keep drag and drop.
-4. **Page ••• menu:**
-   - Replace the prominent Publish button with a ••• menu holding Share link,
-     Make public / private, Export and Binder style.
-   - Drop the binder name beside the back arrow.
-   - Remove Arrange binder entirely.
-5. **Rename a page:** tap the page title at the top to rename it. Empty names
-   aren't allowed.
-6. **Picker cleanup:**
-   - The multi-card picker closes after Add.
-   - Merge the Search and All cards tabs into one Search tab that shows
-     recommendations until you type.
-   - Complete this page suggestions and bank cards both work by tap (fills
-     the next empty pocket) and by drag.
-   - Bank cards show their name on long-press.
+4. **Page ••• menu, rename, picker cleanup:** branch
+   `claude/project-thread-li44s9`. See the 2026-12-15 entry in
+   `Docs/decisions.md`. The bank's own tap and remove x are item 3's.
 7. **12-pocket as 4 × 3:** `PageLayout.pocket12` becomes 4 columns × 3 rows,
    keeping card order.
    - Check the builder, previews, export, public pages, page scan pocket

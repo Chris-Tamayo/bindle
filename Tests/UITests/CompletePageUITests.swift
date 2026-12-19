@@ -16,10 +16,7 @@ final class CompletePageUITests: XCTestCase {
 
         app.tabBars.buttons["Binders"].tap()
         app.tapNewBlankBinder()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.appears(timeout: 5))
-        field.typeText("Eeveelutions")
-        app.alerts.buttons["Create"].tap()
+        app.fillNewBinder("Eeveelutions")
 
         let start = app.buttons["blank.search"]
         XCTAssertTrue(start.appears(timeout: 5))
@@ -41,7 +38,6 @@ final class CompletePageUITests: XCTestCase {
         }
         XCTAssertEqual(app.staticTexts["picker.count"].label, "3 selected")
         app.buttons["picker.add"].tap()
-        if app.buttons["picker.done"].appears(timeout: 2) { app.buttons["picker.done"].tap() }
 
         let row = app.descendants(matching: .any)["completePage"]
         XCTAssertTrue(row.appears(timeout: 10), "three cards of a family bring up suggestions")
@@ -66,6 +62,22 @@ final class CompletePageUITests: XCTestCase {
             XCTAssertTrue(suggestion.waitForNonExistence(timeout: 5), "an added card leaves the suggestions")
         }
         snapshot(app, "complete-page-added")
+        dragASuggestionOntoAPocket(app)
+    }
+
+    /// A suggestion can also be held and dragged onto a pocket, like a bank card.
+    @MainActor
+    private func dragASuggestionOntoAPocket(_ app: XCUIApplication) {
+        let next = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'completePage.'")).firstMatch
+        XCTAssertTrue(next.appears(timeout: 10), "more suggestions after the three")
+        let name = String(next.label.prefix { $0 != "," })
+        let pocket = app.descendants(matching: .any)["slot.6"].firstMatch
+        for _ in 0..<3 where !next.isHittable { app.swipeUp() }
+        for _ in 0..<3 where !pocket.isHittable { app.swipeDown() }
+        XCTAssertTrue(next.isHittable && pocket.isHittable)
+        next.press(forDuration: 0.6, thenDragTo: pocket)
+        let placed = NSPredicate(format: "label CONTAINS %@", name)
+        wait(for: [expectation(for: placed, evaluatedWith: pocket)], timeout: 5)
     }
 
     @MainActor
