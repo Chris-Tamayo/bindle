@@ -4,9 +4,11 @@ import UIKit
 
 /// "Continue with Apple" in the same outlined style as the other sign-in
 /// buttons (a custom Sign in with Apple button: Apple logo plus "Continue
-/// with Apple", per the Human Interface Guidelines). Wired to Supabase Auth.
+/// with Apple", per the Human Interface Guidelines). Native sheet with Supabase
+/// Auth; Cognito builds open Apple's web sign-in instead.
 struct SignInWithAppleButtonView: View {
     @Environment(AuthService.self) private var auth
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     @State private var request = AppleSignInRequest()
     @State private var errorText: String?
     @State private var isWorking = false
@@ -35,6 +37,13 @@ struct SignInWithAppleButtonView: View {
     private func signIn() async {
         isWorking = true
         defer { isWorking = false }
+        // Cognito takes Apple only through its own sign-in page, like Google.
+        guard auth.usesNativeApple else {
+            errorText = await SignInWithGoogleButtonView.webSignIn(
+                provider: "apple", name: "Apple", auth: auth, session: webAuthenticationSession
+            )
+            return
+        }
         let rawNonce = AppleNonce.random()
         let authorization: ASAuthorization
         do {

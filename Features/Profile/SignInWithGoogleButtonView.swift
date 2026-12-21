@@ -1,8 +1,8 @@
 import AuthenticationServices
 import SwiftUI
 
-/// Sign in with Google through Supabase Auth (OAuth with PKCE) in a private
-/// browser sheet. No Google SDK: Supabase holds the Google client.
+/// Sign in with Google through Supabase Auth or Cognito (OAuth with PKCE) in a
+/// private browser sheet. No Google SDK: the auth backend holds the Google client.
 struct SignInWithGoogleButtonView: View {
     @Environment(AuthService.self) private var auth
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
@@ -33,22 +33,28 @@ struct SignInWithGoogleButtonView: View {
     private func signIn() async {
         isWorking = true
         defer { isWorking = false }
+        errorText = await Self.webSignIn(provider: "google", name: "Google", auth: auth, session: webAuthenticationSession)
+    }
+
+    /// Runs an OAuth sign-in (PKCE) in a private browser sheet. Returns the
+    /// error to show, or nil when it worked or the person backed out.
+    static func webSignIn(provider: String, name: String, auth: AuthService, session: WebAuthenticationSession) async -> String? {
         let pkce = PKCE.make()
         do {
-            let url = try auth.oauthURL(provider: "google", pkce: pkce)
-            let callback = try await webAuthenticationSession.authenticate(
+            let url = try auth.oauthURL(provider: provider, pkce: pkce)
+            let callback = try await session.authenticate(
                 using: url,
                 callbackURLScheme: AuthService.oauthCallbackScheme,
                 preferredBrowserSession: .ephemeral
             )
             try await auth.finishOAuth(callback: callback, pkce: pkce)
-            errorText = nil
+            return nil
         } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
-            return
+            return nil
         } catch SupabaseError.offline {
-            errorText = "You're offline. Connect and try again."
+            return "You're offline. Connect and try again."
         } catch {
-            errorText = "Couldn't sign in with Google right now. Try again in a moment."
+            return "Couldn't sign in with \(name) right now. Try again in a moment."
         }
     }
 }

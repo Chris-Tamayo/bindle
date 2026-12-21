@@ -27,7 +27,7 @@ export class DeployRoleStack extends cdk.Stack {
       }).attrArn;
 
     this.role = new iam.Role(this, 'Role', {
-      roleName: 'bindle-github-deploy',
+      roleName: 'mybinder-github-deploy',
       maxSessionDuration: cdk.Duration.hours(1),
       assumedBy: new iam.WebIdentityPrincipal(providerArn, {
         StringEquals: {

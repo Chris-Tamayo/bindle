@@ -9,7 +9,7 @@ import * as sns from 'aws-cdk-lib/aws-sns';
 import * as subs from 'aws-cdk-lib/aws-sns-subscriptions';
 import { Construct } from 'constructs';
 
-export interface BindleStackProps extends cdk.StackProps {
+export interface MyBinderStackProps extends cdk.StackProps {
   /** Email subscribed to alarms and budget alerts. Unset: the topic has no subscriber. */
   readonly alertEmail?: string;
   /** Monthly cost budget in USD. */
@@ -19,20 +19,20 @@ export interface BindleStackProps extends cdk.StackProps {
 /** AL2023 arm64, read when the instance launches, so a new AMI doesn't replace the server. */
 const AL2023_ARM64 = '/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64';
 
-export const DATABASE_NAME = 'bindle';
+export const DATABASE_NAME = 'mybinder';
 
 /**
  * The whole API backend: a VPC with no NAT, one small server with a fixed IP
  * (api.mybinder.tamago.studio points at it), Postgres reachable only from that
  * server, alarms and a cost budget.
  */
-export class BindleStack extends cdk.Stack {
+export class MyBinderStack extends cdk.Stack {
   public readonly vpc: ec2.Vpc;
   public readonly server: ec2.Instance;
   public readonly database: rds.DatabaseInstance;
   public readonly alerts: sns.Topic;
 
-  constructor(scope: Construct, id: string, props: BindleStackProps = {}) {
+  constructor(scope: Construct, id: string, props: MyBinderStackProps = {}) {
     super(scope, id, props);
 
     // Network: public subnets for the server, isolated ones for the database.
@@ -51,7 +51,7 @@ export class BindleStack extends cdk.Stack {
     // API server.
     const serverSg = new ec2.SecurityGroup(this, 'ServerSg', {
       vpc: this.vpc,
-      description: 'Bindle API server: HTTP and HTTPS from anywhere, no SSH',
+      description: 'MyBinder API server: HTTP and HTTPS from anywhere, no SSH',
     });
     serverSg.addIngressRule(ec2.Peer.anyIpv4(), ec2.Port.tcp(80), 'HTTP (ACME and redirect)');
     serverSg.addIngressRule(ec2.Peer.anyIpv4(), ec2.Port.tcp(443), 'HTTPS');
@@ -79,7 +79,7 @@ export class BindleStack extends cdk.Stack {
 
     // Fixed public IP for the DNS A record. Kept if the stack is ever torn
     // down, so the record doesn't silently point at someone else's server.
-    const eip = new ec2.CfnEIP(this, 'ServerIp', { tags: [{ key: 'Name', value: 'bindle-api' }] });
+    const eip = new ec2.CfnEIP(this, 'ServerIp', { tags: [{ key: 'Name', value: 'mybinder-api' }] });
     eip.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
     new ec2.CfnEIPAssociation(this, 'ServerIpAssociation', {
       allocationId: eip.attrAllocationId,
@@ -89,7 +89,7 @@ export class BindleStack extends cdk.Stack {
     // Database: Postgres 17 with pg_cron, in the isolated subnets.
     const parameterGroup = new rds.ParameterGroup(this, 'DbParams', {
       engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_17 }),
-      description: 'Bindle Postgres 17 with pg_cron',
+      description: 'MyBinder Postgres 17 with pg_cron',
       parameters: {
         shared_preload_libraries: 'pg_cron',
         'cron.database_name': DATABASE_NAME,
@@ -105,8 +105,8 @@ export class BindleStack extends cdk.Stack {
       publiclyAccessible: false,
       databaseName: DATABASE_NAME,
       port: 5432,
-      credentials: rds.Credentials.fromGeneratedSecret('bindle_admin', {
-        secretName: 'bindle/db/admin',
+      credentials: rds.Credentials.fromGeneratedSecret('mybinder_admin', {
+        secretName: 'mybinder/db/admin',
       }),
       parameterGroup,
       allocatedStorage: 20,
@@ -126,7 +126,7 @@ export class BindleStack extends cdk.Stack {
     this.database.secret!.grantRead(this.server);
 
     // Alerts: alarms and the budget publish to one topic.
-    this.alerts = new sns.Topic(this, 'Alerts', { displayName: 'Bindle alerts' });
+    this.alerts = new sns.Topic(this, 'Alerts', { displayName: 'MyBinder alerts' });
     if (props.alertEmail) {
       this.alerts.addSubscription(new subs.EmailSubscription(props.alertEmail));
     }
@@ -142,7 +142,7 @@ export class BindleStack extends cdk.Stack {
 
     new budgets.CfnBudget(this, 'Budget', {
       budget: {
-        budgetName: 'bindle-monthly',
+        budgetName: 'mybinder-monthly',
         budgetType: 'COST',
         timeUnit: 'MONTHLY',
         budgetLimit: { amount: props.monthlyBudgetUsd ?? 30, unit: 'USD' },

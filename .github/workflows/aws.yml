@@ -2,7 +2,7 @@ name: AWS
 
 # The CDK app in Backend/aws (VPC, Postgres, API server, alarms, budget).
 # Pull requests: type check, unit tests and synth, no AWS access needed.
-# Pushes to main: the same, then `cdk deploy Bindle` once the repository
+# Pushes to main: the same, then `cdk deploy MyBinder MyBinderAuthDev` once the repository
 # variable AWS_DEPLOY_ROLE_ARN is set. Bootstrap steps: Backend/aws/README.md.
 
 on:
@@ -61,7 +61,7 @@ jobs:
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
-      - name: cdk deploy Bindle
+      - name: cdk deploy MyBinder MyBinderAuthDev
         env:
           ALERT_EMAIL: ${{ vars.ALERT_EMAIL }}
-        run: npx cdk deploy Bindle --require-approval never --ci --context "alertEmail=${ALERT_EMAIL}"
+        run: npx cdk deploy MyBinder MyBinderAuthDev --require-approval never --ci --context "alertEmail=${ALERT_EMAIL}"

@@ -40,7 +40,9 @@ struct BindleApp: App {
                           userID: UUID(uuidString: "00000000-0000-0000-0000-0000000000a1")!)
             : nil
         let authService = AuthService(
-            http: http, store: uiTesting ? MemorySessionStore(uiSession) : KeychainSessionStore()
+            http: http,
+            backend: AppConfiguration.current.authBackend(http: http),
+            store: uiTesting ? MemorySessionStore(uiSession) : AppConfiguration.current.sessionStore
         )
         _auth = State(initialValue: authService)
         let tracker: Analytics = if let http {

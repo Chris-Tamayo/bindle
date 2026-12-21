@@ -1,5 +1,5 @@
 {
-  "app": "npx ts-node --prefer-ts-exts bin/bindle.ts",
+  "app": "npx ts-node --prefer-ts-exts bin/mybinder.ts",
   "watch": {
     "include": [
       "bin/**",
@@ -11,7 +11,11 @@
     "@aws-cdk/aws-iam:minimizePolicies": true,
     "@aws-cdk/core:target-partitions": [
       "aws"
-    ]
+    ],
+    "mybinderAuthDev": {
+      "sesVerified": false,
+      "providers": []
+    }
   },
   "notices": false
 }

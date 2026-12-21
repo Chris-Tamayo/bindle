@@ -1,8 +1,8 @@
 {
-  "name": "bindle-aws",
+  "name": "mybinder-aws",
   "version": "0.1.0",
   "private": true,
-  "bin": { "bindle-aws": "bin/bindle.js" },
+  "bin": { "mybinder-aws": "bin/mybinder.js" },
   "scripts": {
     "build": "tsc --noEmit",
     "test": "jest",
