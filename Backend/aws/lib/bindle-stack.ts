@@ -38,6 +38,7 @@ export class BindleStack extends cdk.Stack {
     // Network: public subnets for the server, isolated ones for the database.
     // No NAT gateway (about $32/month); the server reaches out through its own
     // public IP, and the database needs no internet.
+    // The AZ list is cached in cdk.context.json, so synth needs no AWS credentials.
     this.vpc = new ec2.Vpc(this, 'Vpc', {
       maxAzs: 2,
       natGateways: 0,
