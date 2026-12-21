@@ -1,13 +1,13 @@
 import * as cdk from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
-import { BindleStack } from '../lib/bindle-stack';
+import { MyBinderStack } from '../lib/mybinder-stack';
 import { DeployRoleStack } from '../lib/deploy-role-stack';
 
 const env = { account: '148592180258', region: 'us-east-1' };
 
-describe('Bindle stack', () => {
+describe('MyBinder stack', () => {
   const app = new cdk.App();
-  const template = Template.fromStack(new BindleStack(app, 'Bindle', { env, alertEmail: 'ops@example.com' }));
+  const template = Template.fromStack(new MyBinderStack(app, 'MyBinder', { env, alertEmail: 'ops@example.com' }));
 
   test('VPC has public and isolated subnets over two AZs and no NAT', () => {
     template.resourceCountIs('AWS::EC2::Subnet', 4);
@@ -34,7 +34,7 @@ describe('Bindle stack', () => {
 
   test('pg_cron is preloaded', () => {
     template.hasResourceProperties('AWS::RDS::DBParameterGroup', {
-      Parameters: { shared_preload_libraries: 'pg_cron', 'cron.database_name': 'bindle' },
+      Parameters: { shared_preload_libraries: 'pg_cron', 'cron.database_name': 'mybinder' },
     });
   });
 

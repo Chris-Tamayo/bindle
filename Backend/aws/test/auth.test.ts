@@ -10,7 +10,7 @@ const env = { account: '148592180258', region: 'us-east-1' };
 function synth(extra: Partial<AuthStackProps> = {}): Template {
   const app = new cdk.App();
   return Template.fromStack(
-    new AuthStack(app, 'BindleAuthDev', {
+    new AuthStack(app, 'MyBinderAuthDev', {
       env,
       stage: 'dev',
       domainPrefix: 'mybinder-dev',
@@ -77,13 +77,13 @@ describe('Auth stack', () => {
     on.hasResourceProperties('AWS::Cognito::UserPoolIdentityProvider', {
       ProviderName: 'Google',
       ProviderDetails: Match.objectLike({
-        client_secret: '{{resolve:secretsmanager:bindle/auth/google:SecretString:clientSecret::}}',
+        client_secret: '{{resolve:secretsmanager:mybinder/auth/google:SecretString:clientSecret::}}',
       }),
     });
     on.hasResourceProperties('AWS::Cognito::UserPoolIdentityProvider', {
       ProviderName: 'SignInWithApple',
       ProviderDetails: Match.objectLike({
-        private_key: '{{resolve:secretsmanager:bindle/auth/apple:SecretString:privateKey::}}',
+        private_key: '{{resolve:secretsmanager:mybinder/auth/apple:SecretString:privateKey::}}',
       }),
     });
     on.hasResourceProperties('AWS::Cognito::UserPoolClient', {

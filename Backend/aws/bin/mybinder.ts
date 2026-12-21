@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import * as cdk from 'aws-cdk-lib';
 import { AuthStack, AuthStackProps } from '../lib/auth-stack';
-import { BindleStack } from '../lib/bindle-stack';
+import { MyBinderStack } from '../lib/mybinder-stack';
 import { DeployRoleStack } from '../lib/deploy-role-stack';
 
 // One account, one region. Nothing here does a context lookup, so `cdk synth`
@@ -13,35 +13,35 @@ const app = new cdk.App();
 // variable as `-c alertEmail=...`, so the address stays out of the repo.
 const alertEmail = app.node.tryGetContext('alertEmail') as string | undefined;
 
-new BindleStack(app, 'Bindle', {
+new MyBinderStack(app, 'MyBinder', {
   env,
   alertEmail: alertEmail || undefined,
-  description: 'Bindle API: VPC, Postgres, API server, alarms and budget',
+  description: 'MyBinder API: VPC, Postgres, API server, alarms and budget',
 });
 
 // Accounts (Cognito). Flip `sesVerified` and add `providers` in cdk.json's
-// bindleAuthDev once the DKIM records and the provider secrets exist.
-// (`-c bindleAuthDev='{...}'` on the command line arrives as a string.)
-const authContext = app.node.tryGetContext('bindleAuthDev') ?? {};
+// mybinderAuthDev once the DKIM records and the provider secrets exist.
+// (`-c mybinderAuthDev='{...}'` on the command line arrives as a string.)
+const authContext = app.node.tryGetContext('mybinderAuthDev') ?? {};
 const authDev = (typeof authContext === 'string' ? JSON.parse(authContext) : authContext) as Pick<
   AuthStackProps,
   'sesVerified' | 'providers'
 >;
-new AuthStack(app, 'BindleAuthDev', {
+new AuthStack(app, 'MyBinderAuthDev', {
   env,
   stage: 'dev',
   domainPrefix: 'mybinder-dev',
   emailDomain: 'mybinder.tamago.studio',
   ...authDev,
-  description: 'Bindle accounts (dev): Cognito user pool, email codes, Apple and Google',
+  description: 'MyBinder accounts (dev): Cognito user pool, email codes, Apple and Google',
 });
 
-// Deployed once by hand (see Backend/aws/README.md); CI only deploys Bindle.
-new DeployRoleStack(app, 'BindleDeployRole', {
+// Deployed once by hand (see Backend/aws/README.md); CI only deploys MyBinder.
+new DeployRoleStack(app, 'MyBinderDeployRole', {
   env,
   repo: 'Chris-Tamayo/bindle',
   existingOidcProviderArn: app.node.tryGetContext('githubOidcProviderArn'),
-  description: 'Role GitHub Actions assumes to deploy the Bindle stack',
+  description: 'Role GitHub Actions assumes to deploy the MyBinder stack',
 });
 
-cdk.Tags.of(app).add('app', 'bindle');
+cdk.Tags.of(app).add('app', 'mybinder');

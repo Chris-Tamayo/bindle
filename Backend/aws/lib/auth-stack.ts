@@ -23,8 +23,8 @@ export interface AuthStackProps extends cdk.StackProps {
   readonly sesVerified?: boolean;
   /**
    * Social sign-in to turn on. Each needs its secret in Secrets Manager first:
-   * bindle/auth/google {clientId, clientSecret} and
-   * bindle/auth/apple {servicesId, teamId, keyId, privateKey}.
+   * mybinder/auth/google {clientId, clientSecret} and
+   * mybinder/auth/apple {servicesId, teamId, keyId, privateKey}.
    */
   readonly providers?: SocialProvider[];
 }
@@ -59,7 +59,7 @@ export class AuthStack extends cdk.Stack {
     );
 
     this.userPool = new cognito.UserPool(this, 'Users', {
-      userPoolName: `bindle-${props.stage}`,
+      userPoolName: `mybinder-${props.stage}`,
       featurePlan: cognito.FeaturePlan.ESSENTIALS,
       selfSignUpEnabled: true,
       signInAliases: { email: true },
@@ -171,7 +171,7 @@ export class AuthStack extends cdk.Stack {
 
   private identityProvider(provider: SocialProvider): cognito.IUserPoolIdentityProvider {
     const secret = (name: string, field: string) =>
-      cdk.SecretValue.secretsManager(`bindle/auth/${name}`, { jsonField: field });
+      cdk.SecretValue.secretsManager(`mybinder/auth/${name}`, { jsonField: field });
     const attributeMapping: cognito.AttributeMapping = {
       email: cognito.ProviderAttribute.other('email'),
       emailVerified: cognito.ProviderAttribute.other('email_verified'),
