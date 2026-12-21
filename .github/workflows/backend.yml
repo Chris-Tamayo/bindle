@@ -9,27 +9,29 @@ on:
 
 jobs:
   database:
+    # Plain PostgreSQL 17 with pg_cron, as on RDS: the platform file stands in
+    # for what Supabase provides, then every migration, the seed and the tests.
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       PGHOST: localhost
       PGUSER: postgres
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
-      - name: Apply migrations, seed and SQL tests
+      - name: Start PostgreSQL 17 with pg_cron
         run: |
-          for f in Backend/tests/00_supabase_stub.sql Backend/supabase/migrations/*.sql Backend/supabase/seed.sql Backend/tests/[1-9]*.sql; do
+          docker run -d --name pg -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:17 \
+            bash -c "apt-get update -qq && apt-get install -y -qq postgresql-17-cron >/dev/null && exec docker-entrypoint.sh postgres -c shared_preload_libraries=pg_cron -c cron.database_name=postgres"
+          for i in $(seq 1 60); do pg_isready -q && psql -qAtc 'select 1' >/dev/null 2>&1 && break; sleep 2; done
+          psql -qAtc "show shared_preload_libraries"
+      - name: Apply platform, migrations, seed and SQL tests
+        run: |
+          for f in Backend/postgres/platform.sql Backend/supabase/migrations/*.sql Backend/supabase/seed.sql Backend/tests/[1-9]*.sql; do
             echo "-> $f"
             psql -v ON_ERROR_STOP=1 -q -f "$f"
           done
+          psql -v ON_ERROR_STOP=1 -q -f Backend/postgres/platform.sql
+          psql -qAtc "select jobname, schedule from cron.job order by jobname"
 
   ingestion:
     runs-on: ubuntu-latest

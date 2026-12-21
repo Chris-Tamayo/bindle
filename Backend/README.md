@@ -166,14 +166,39 @@ SUPABASE_URL=https://<ref>.supabase.co scripts/sync-set-images.sh ja dry   # mat
 
 ## Tests
 
-SQL tests run on plain Postgres with `Backend/tests/00_supabase_stub.sql`
-standing in for Supabase's roles. CI runs them on every backend change:
+SQL tests run on plain PostgreSQL 17 with pg_cron, as on RDS.
+`Backend/postgres/platform.sql` stands in for what Supabase provides (see
+below). CI runs them on every backend change:
 
 ```sh
-for f in Backend/tests/00_supabase_stub.sql Backend/supabase/migrations/*.sql \
+for f in Backend/postgres/platform.sql Backend/supabase/migrations/*.sql \
          Backend/supabase/seed.sql Backend/tests/[1-9]*.sql; do psql -v ON_ERROR_STOP=1 -f "$f"; done
 node --experimental-strip-types --test Backend/tests/*.test.ts
 ```
+
+## Plain PostgreSQL (AWS)
+
+The same migrations run on RDS PostgreSQL 17 behind PostgREST, with Cognito
+sign-in. Before the first migration, apply `Backend/postgres/platform.sql`
+once, as the user that runs the migrations. It provides:
+
+- Roles `anon`, `authenticated`, `service_role`, and `authenticator`, the
+  login role PostgREST connects as (give it `LOGIN` and a password).
+- `auth.uid()`, the `sub` claim of the token PostgREST verified. The Cognito
+  sub is the user id; there is no mapping table.
+- `auth.users`, one row per person who has signed in, and
+  `auth.ensure_user()`, PostgREST's pre-request hook, which adds that row (and
+  so the profile) on the first write request after sign-in.
+
+PostgREST settings this relies on: `db-anon-role = "anon"`,
+`db-pre-request = "auth.ensure_user"`, `db-schemas = "public"`, and a token
+whose role claim is `authenticated` for signed-in users (`jwt-role-claim-key`).
+
+Scheduled jobs: the SQL-only ones (telemetry purge, set covers, price history
+pruning) stay in pg_cron, which needs `shared_preload_libraries = pg_cron` and
+`cron.database_name` set to the app database in the RDS parameter group. The
+jobs that called edge functions over pg_net with Vault secrets aren't created
+on RDS; EventBridge Scheduler calls the Lambdas instead.
 
 ## Environments
 
