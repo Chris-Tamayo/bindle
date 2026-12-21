@@ -116,7 +116,9 @@ describe('MyBinder stack', () => {
 describe('Deploy role stack', () => {
   test('only main of the repo can assume it, and it can only assume CDK roles', () => {
     const app = new cdk.App();
-    const template = Template.fromStack(new DeployRoleStack(app, 'Role', { env, repo: 'Chris-Tamayo/bindle' }));
+    const template = Template.fromStack(
+      new DeployRoleStack(app, 'Role', { env, repo: 'Chris-Tamayo/bindle', ownerId: 67858310, repoId: 1488238862 }),
+    );
     template.resourceCountIs('AWS::IAM::OIDCProvider', 1);
     template.hasResourceProperties('AWS::IAM::Role', {
       AssumeRolePolicyDocument: {
@@ -125,7 +127,10 @@ describe('Deploy role stack', () => {
             Condition: {
               StringEquals: {
                 'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
-                'token.actions.githubusercontent.com:sub': 'repo:Chris-Tamayo/bindle:ref:refs/heads/main',
+                'token.actions.githubusercontent.com:sub': [
+                  'repo:Chris-Tamayo/bindle:ref:refs/heads/main',
+                  'repo:Chris-Tamayo@67858310/bindle@1488238862:ref:refs/heads/main',
+                ],
               },
             },
           }),
@@ -150,6 +155,8 @@ describe('Deploy role stack', () => {
       new DeployRoleStack(app, 'Role', {
         env,
         repo: 'Chris-Tamayo/bindle',
+        ownerId: 67858310,
+        repoId: 1488238862,
         existingOidcProviderArn: 'arn:aws:iam::148592180258:oidc-provider/token.actions.githubusercontent.com',
       }),
     );
