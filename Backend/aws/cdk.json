@@ -11,7 +11,11 @@
     "@aws-cdk/aws-iam:minimizePolicies": true,
     "@aws-cdk/core:target-partitions": [
       "aws"
-    ]
+    ],
+    "bindleAuthDev": {
+      "sesVerified": false,
+      "providers": []
+    }
   },
   "notices": false
 }

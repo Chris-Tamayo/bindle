@@ -56,3 +56,38 @@ aws ssm start-session --target <ServerInstanceId output>
 ```
 
 There's no SSH key and port 22 is closed.
+
+## Accounts (`BindleAuthDev`)
+
+A Cognito user pool (Essentials) for the app's sign-in: email codes, Sign in
+with Apple and Google, all through one public app client (PKCE). Two Lambdas:
+
+- **Pre token generation (V2):** adds `role: authenticated` to both tokens and
+  `email` to the access token, which PostgREST and `auth.ensure_user()` read.
+- **Pre sign-up:** links a first Apple or Google sign-in to the email user with
+  the same verified address (making one if needed), so a person has one `sub`
+  however they sign in.
+
+Turned on in steps, in `cdk.json` > `context` > `bindleAuthDev`:
+
+1. **First deploy** (as is): the pool, the `mybinder-dev` sign-in domain and
+   the SES identity for `mybinder.tamago.studio`. The stack outputs three DKIM
+   CNAME records: add them to DNS. Email codes stay off until SES verifies
+   them (SES console > Identities shows "Verified").
+2. **`"sesVerified": true`:** sign-in emails come from
+   `signin@mybinder.tamago.studio` and email codes turn on. While the account
+   is in the SES sandbox, codes reach only verified addresses; request
+   production access in the SES console before launch.
+3. **`"providers": ["google", "apple"]`:** once the secrets exist in Secrets
+   Manager (us-east-1). Never put them in the repo.
+   - `bindle/auth/google`: `clientId`, `clientSecret` (Google Cloud OAuth
+     client, type Web application).
+   - `bindle/auth/apple`: `servicesId`, `teamId`, `keyId`, `privateKey` (the
+     .p8 text).
+   - Both providers' redirect URL is
+     `https://mybinder-dev.auth.us-east-1.amazoncognito.com/oauth2/idpresponse`.
+
+The app picks Cognito with `BINDLE_AUTH = cognito` and the `AppClientId`
+output as `COGNITO_CLIENT_ID` (Config/*.xcconfig). With Cognito, Apple opens
+Apple's web sign-in in a browser sheet, since a user pool can't take the
+native Apple token.

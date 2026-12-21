@@ -34,9 +34,11 @@ struct UserProfile: Decodable, Equatable, Sendable {
     }
 }
 
-/// Sign in with Apple, Google or an emailed code through Supabase Auth, session refresh, username and
+/// Sign in with Apple, Google or an emailed code, session refresh, username and
 /// account deletion (PRD: accounts and sync). Accounts are optional: the app
 /// asks only when the user publishes, likes, saves, syncs or restores Pro.
+/// Sessions come from an `AuthBackend` (Supabase or Cognito); the profile
+/// calls go to the API (`http`).
 @MainActor
 @Observable
 final class AuthService {
@@ -49,18 +51,30 @@ final class AuthService {
     private(set) var profile: UserProfile?
 
     private let http: SupabaseHTTP?
+    private let backend: (any AuthBackend)?
     private let store: SessionStore
     private let now: @Sendable () -> Date
+    /// The email code in flight, by address.
+    private var pendingEmail: (email: String, challenge: EmailCodeChallenge)?
 
-    /// `http` is nil when this build has no backend; sign-in is then unavailable.
-    init(http: SupabaseHTTP?, store: SessionStore, now: @escaping @Sendable () -> Date = { .now }) {
+    /// Supabase Auth on `http`. `http` is nil when this build has no backend;
+    /// sign-in is then unavailable.
+    convenience init(http: SupabaseHTTP?, store: SessionStore, now: @escaping @Sendable () -> Date = { .now }) {
+        self.init(http: http, backend: http.map(SupabaseAuthBackend.init(http:)), store: store, now: now)
+    }
+
+    init(http: SupabaseHTTP?, backend: (any AuthBackend)?, store: SessionStore, now: @escaping @Sendable () -> Date = { .now }) {
         self.http = http
+        self.backend = backend
         self.store = store
         self.now = now
         state = store.load().map(State.signedIn) ?? .signedOut
     }
 
-    var isAvailable: Bool { http != nil }
+    var isAvailable: Bool { http != nil && backend != nil }
+
+    /// Apple's native sheet (Supabase), or the web sign-in like Google (Cognito).
+    var usesNativeApple: Bool { backend?.usesNativeApple ?? true }
 
     var session: AuthSession? {
         if case .signedIn(let session) = state { return session }
@@ -71,70 +85,44 @@ final class AuthService {
 
     // MARK: Sign in / out
 
-    /// Exchanges Apple's identity token for a Supabase session.
+    /// Exchanges Apple's identity token for a session.
     func signInWithApple(idToken: String, rawNonce: String) async throws {
-        let http = try requireHTTP()
-        let data = try await http.post(
-            "auth/v1/token",
-            query: [URLQueryItem(name: "grant_type", value: "id_token")],
-            json: ["provider": "apple", "id_token": idToken, "nonce": rawNonce]
-        )
-        try setSession(AuthSession.from(tokenResponse: data, now: now()))
-        try? await loadProfile()
+        try await signIn { try await $0.signInWithApple(idToken: idToken, rawNonce: rawNonce, now: $1) }
     }
 
-    /// Where OAuth providers send the user back to. Must be listed in the
-    /// Supabase project's Auth > URL Configuration > Redirect URLs.
+    /// Where OAuth providers send the user back to (Supabase: Auth > URL
+    /// Configuration > Redirect URLs; Cognito: the app client's callback URLs).
     static let oauthCallbackScheme = "bindle"
     static let oauthRedirect = "bindle://auth-callback"
 
-    /// The Supabase page that starts Sign in with Google (PKCE flow).
+    /// The page that starts Sign in with Google or Apple (PKCE flow).
     func oauthURL(provider: String, pkce: PKCE) throws -> URL {
-        let http = try requireHTTP()
-        var components = URLComponents(url: http.baseURL.appending(path: "auth/v1/authorize"), resolvingAgainstBaseURL: false)
-        components?.queryItems = [
-            URLQueryItem(name: "provider", value: provider),
-            URLQueryItem(name: "redirect_to", value: Self.oauthRedirect),
-            URLQueryItem(name: "code_challenge", value: pkce.challenge),
-            URLQueryItem(name: "code_challenge_method", value: "s256"),
-        ]
-        guard let url = components?.url else { throw SupabaseError.invalidResponse }
-        return url
+        try requireBackend().oauthURL(provider: provider, pkce: pkce)
     }
 
-    /// Finishes an OAuth sign-in from the callback URL Supabase redirected to.
+    /// Finishes an OAuth sign-in from the callback URL.
     func finishOAuth(callback: URL, pkce: PKCE) async throws {
         let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
         guard let code = items.first(where: { $0.name == "code" })?.value, !code.isEmpty else {
             let reason = items.first { $0.name == "error_description" }?.value
             throw SupabaseError.message(reason ?? "Sign-in didn't finish. Try again.")
         }
-        let http = try requireHTTP()
-        let data = try await http.post(
-            "auth/v1/token",
-            query: [URLQueryItem(name: "grant_type", value: "pkce")],
-            json: ["auth_code": code, "code_verifier": pkce.verifier]
-        )
-        try setSession(AuthSession.from(tokenResponse: data, now: now()))
-        try? await loadProfile()
+        try await signIn { try await $0.finishOAuth(code: code, pkce: pkce, now: $1) }
     }
 
-    /// Emails a one-time sign-in code (Supabase OTP). Creates the account on first use.
+    /// Emails a one-time sign-in code. Creates the account on first use.
     func sendEmailCode(to email: String) async throws {
-        let http = try requireHTTP()
-        _ = try await http.post("auth/v1/otp", json: ["email": Self.normalizedEmail(email), "create_user": true])
+        let email = Self.normalizedEmail(email)
+        let challenge = try await requireBackend().sendEmailCode(to: email)
+        pendingEmail = (email, challenge)
     }
 
     /// Signs in with the code from the email.
     func verifyEmailCode(_ code: String, email: String) async throws {
-        let http = try requireHTTP()
-        let token = code.filter(\.isNumber)
-        let data = try await http.post(
-            "auth/v1/verify",
-            json: ["type": "email", "email": Self.normalizedEmail(email), "token": token]
-        )
-        try setSession(AuthSession.from(tokenResponse: data, now: now()))
-        try? await loadProfile()
+        let email = Self.normalizedEmail(email)
+        let challenge = pendingEmail.flatMap { $0.email == email ? $0.challenge : nil } ?? .plain
+        try await signIn { try await $0.verifyEmailCode(code.filter(\.isNumber), email: email, challenge: challenge, now: $1) }
+        pendingEmail = nil
     }
 
     static func normalizedEmail(_ email: String) -> String {
@@ -147,9 +135,7 @@ final class AuthService {
     }
 
     func signOut() async {
-        if let http, let session {
-            _ = try? await http.post("auth/v1/logout", json: [:], bearer: session.accessToken)
-        }
+        if let backend, let session { await backend.signOut(session) }
         clear()
     }
 
@@ -158,20 +144,12 @@ final class AuthService {
     func validAccessToken() async throws -> String {
         guard let session else { throw SupabaseError.unauthorized }
         guard session.isExpiring(at: now()) else { return session.accessToken }
-        let http = try requireHTTP()
+        let backend = try requireBackend()
         do {
-            let data = try await http.post(
-                "auth/v1/token",
-                query: [URLQueryItem(name: "grant_type", value: "refresh_token")],
-                json: ["refresh_token": session.refreshToken]
-            )
-            let refreshed = try AuthSession.from(tokenResponse: data, now: now())
+            let refreshed = try await backend.refresh(session, now: now())
             setSession(refreshed)
             return refreshed.accessToken
         } catch SupabaseError.unauthorized {
-            clear()
-            throw SupabaseError.unauthorized
-        } catch SupabaseError.message {
             clear()
             throw SupabaseError.unauthorized
         }
@@ -197,15 +175,28 @@ final class AuthService {
     func deleteAccount() async throws {
         let http = try requireHTTP()
         _ = try await http.rpc("delete_my_account", bearer: try await validAccessToken())
+        if let backend, let session { try? await backend.deleteUser(session) }
         clear()
     }
 
     // MARK: Private
 
+    private func signIn(_ step: (any AuthBackend, Date) async throws -> AuthSession) async throws {
+        setSession(try await step(try requireBackend(), now()))
+        try? await loadProfile()
+    }
+
     private func requireHTTP() throws -> SupabaseHTTP {
-        guard let http else { throw SupabaseError.message("Accounts aren't available in this build.") }
+        guard let http else { throw Self.unavailable }
         return http
     }
+
+    private func requireBackend() throws -> any AuthBackend {
+        guard let backend, http != nil else { throw Self.unavailable }
+        return backend
+    }
+
+    private static let unavailable = SupabaseError.message("Accounts aren't available in this build.")
 
     private func setSession(_ session: AuthSession) {
         store.save(session)

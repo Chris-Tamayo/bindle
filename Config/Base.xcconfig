@@ -10,6 +10,13 @@ BINDLE_TEAM_ID = 5XZ89CDW5B
 SUPABASE_URL = http:/$()/127.0.0.1:54321
 SUPABASE_ANON_KEY =
 
+// Who signs people in: supabase, or cognito (the AWS move) with the pool's
+// public app client and sign-in domain (Backend/aws BindleAuthDev outputs).
+BINDLE_AUTH = supabase
+COGNITO_REGION = us-east-1
+COGNITO_CLIENT_ID =
+COGNITO_DOMAIN = mybinder-dev.auth.us-east-1.amazoncognito.com
+
 // Legal and support links shown in Profile and the paywall. Empty hides the link.
 // Write URLs as https:/$()/example.com so xcconfig doesn't read // as a comment.
 BINDLE_TERMS_URL =
