@@ -40,6 +40,8 @@ new AuthStack(app, 'MyBinderAuthDev', {
 new DeployRoleStack(app, 'MyBinderDeployRole', {
   env,
   repo: 'Chris-Tamayo/bindle',
+  ownerId: 67858310,
+  repoId: 1488238862,
   existingOidcProviderArn: app.node.tryGetContext('githubOidcProviderArn'),
   description: 'Role GitHub Actions assumes to deploy the MyBinder stack',
 });
