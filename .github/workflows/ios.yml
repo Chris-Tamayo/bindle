@@ -2,10 +2,10 @@ name: iOS
 
 on:
   pull_request:
-    paths-ignore: ["Backend/**", "Docs/**", "**/*.md", ".github/workflows/backend.yml"]
+    paths-ignore: ["Backend/**", "Docs/**", "**/*.md", ".github/workflows/backend.yml", ".github/workflows/aws.yml"]
   push:
     branches: [main]
-    paths-ignore: ["Backend/**", "Docs/**", "**/*.md", ".github/workflows/backend.yml"]
+    paths-ignore: ["Backend/**", "Docs/**", "**/*.md", ".github/workflows/backend.yml", ".github/workflows/aws.yml"]
   # Run by hand from the Actions tab; tick "ui" to include the paused UI tests.
   workflow_dispatch:
     inputs:

@@ -1,0 +1,234 @@
+import * as cdk from 'aws-cdk-lib';
+import * as budgets from 'aws-cdk-lib/aws-budgets';
+import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
+import * as cwActions from 'aws-cdk-lib/aws-cloudwatch-actions';
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import * as rds from 'aws-cdk-lib/aws-rds';
+import * as sns from 'aws-cdk-lib/aws-sns';
+import * as subs from 'aws-cdk-lib/aws-sns-subscriptions';
+import { Construct } from 'constructs';
+
+export interface BindleStackProps extends cdk.StackProps {
+  /** Email subscribed to alarms and budget alerts. Unset: the topic has no subscriber. */
+  readonly alertEmail?: string;
+  /** Monthly cost budget in USD. */
+  readonly monthlyBudgetUsd?: number;
+}
+
+/** AL2023 arm64, read when the instance launches, so a new AMI doesn't replace the server. */
+const AL2023_ARM64 = '/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64';
+
+export const DATABASE_NAME = 'bindle';
+
+/**
+ * The whole API backend: a VPC with no NAT, one small server with a fixed IP
+ * (api.mybinder.tamago.studio points at it), Postgres reachable only from that
+ * server, alarms and a cost budget.
+ */
+export class BindleStack extends cdk.Stack {
+  public readonly vpc: ec2.Vpc;
+  public readonly server: ec2.Instance;
+  public readonly database: rds.DatabaseInstance;
+  public readonly alerts: sns.Topic;
+
+  constructor(scope: Construct, id: string, props: BindleStackProps = {}) {
+    super(scope, id, props);
+
+    // Network: public subnets for the server, isolated ones for the database.
+    // No NAT gateway (about $32/month); the server reaches out through its own
+    // public IP, and the database needs no internet.
+    this.vpc = new ec2.Vpc(this, 'Vpc', {
+      maxAzs: 2,
+      natGateways: 0,
+      subnetConfiguration: [
+        { name: 'public', subnetType: ec2.SubnetType.PUBLIC, cidrMask: 24 },
+        { name: 'db', subnetType: ec2.SubnetType.PRIVATE_ISOLATED, cidrMask: 24 },
+      ],
+    });
+
+    // API server.
+    const serverSg = new ec2.SecurityGroup(this, 'ServerSg', {
+      vpc: this.vpc,
+      description: 'Bindle API server: HTTP and HTTPS from anywhere, no SSH',
+    });
+    serverSg.addIngressRule(ec2.Peer.anyIpv4(), ec2.Port.tcp(80), 'HTTP (ACME and redirect)');
+    serverSg.addIngressRule(ec2.Peer.anyIpv4(), ec2.Port.tcp(443), 'HTTPS');
+
+    this.server = new ec2.Instance(this, 'Server', {
+      vpc: this.vpc,
+      vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
+      instanceType: ec2.InstanceType.of(ec2.InstanceClass.T4G, ec2.InstanceSize.NANO),
+      machineImage: ec2.MachineImage.resolveSsmParameterAtLaunch(AL2023_ARM64, {
+        os: ec2.OperatingSystemType.LINUX,
+      }),
+      securityGroup: serverSg,
+      ssmSessionPermissions: true, // shell access through SSM Session Manager only
+      requireImdsv2: true,
+      blockDevices: [
+        {
+          deviceName: '/dev/xvda',
+          volume: ec2.BlockDeviceVolume.ebs(8, {
+            volumeType: ec2.EbsDeviceVolumeType.GP3,
+            encrypted: true,
+          }),
+        },
+      ],
+    });
+
+    // Fixed public IP for the DNS A record. Kept if the stack is ever torn
+    // down, so the record doesn't silently point at someone else's server.
+    const eip = new ec2.CfnEIP(this, 'ServerIp', { tags: [{ key: 'Name', value: 'bindle-api' }] });
+    eip.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
+    new ec2.CfnEIPAssociation(this, 'ServerIpAssociation', {
+      allocationId: eip.attrAllocationId,
+      instanceId: this.server.instanceId,
+    });
+
+    // Database: Postgres 17 with pg_cron, in the isolated subnets.
+    const parameterGroup = new rds.ParameterGroup(this, 'DbParams', {
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_17 }),
+      description: 'Bindle Postgres 17 with pg_cron',
+      parameters: {
+        shared_preload_libraries: 'pg_cron',
+        'cron.database_name': DATABASE_NAME,
+      },
+    });
+
+    this.database = new rds.DatabaseInstance(this, 'Db', {
+      engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_17 }),
+      instanceType: ec2.InstanceType.of(ec2.InstanceClass.T4G, ec2.InstanceSize.MICRO),
+      vpc: this.vpc,
+      vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_ISOLATED },
+      multiAz: false,
+      publiclyAccessible: false,
+      databaseName: DATABASE_NAME,
+      port: 5432,
+      credentials: rds.Credentials.fromGeneratedSecret('bindle_admin', {
+        secretName: 'bindle/db/admin',
+      }),
+      parameterGroup,
+      allocatedStorage: 20,
+      maxAllocatedStorage: 50,
+      storageType: rds.StorageType.GP3,
+      storageEncrypted: true,
+      backupRetention: cdk.Duration.days(7),
+      preferredBackupWindow: '08:00-08:30', // after midnight Pacific
+      preferredMaintenanceWindow: 'sun:09:00-sun:09:30',
+      autoMinorVersionUpgrade: true,
+      deletionProtection: true,
+      removalPolicy: cdk.RemovalPolicy.SNAPSHOT,
+    });
+
+    // Only the API server can reach Postgres, and it can read the password.
+    this.database.connections.allowDefaultPortFrom(this.server, 'API server');
+    this.database.secret!.grantRead(this.server);
+
+    // Alerts: alarms and the budget publish to one topic.
+    this.alerts = new sns.Topic(this, 'Alerts', { displayName: 'Bindle alerts' });
+    if (props.alertEmail) {
+      this.alerts.addSubscription(new subs.EmailSubscription(props.alertEmail));
+    }
+    this.alerts.addToResourcePolicy(
+      new iam.PolicyStatement({
+        actions: ['sns:Publish'],
+        principals: [new iam.ServicePrincipal('budgets.amazonaws.com')],
+        resources: [this.alerts.topicArn],
+        conditions: { StringEquals: { 'aws:SourceAccount': this.account } },
+      }),
+    );
+    this.addAlarms();
+
+    new budgets.CfnBudget(this, 'Budget', {
+      budget: {
+        budgetName: 'bindle-monthly',
+        budgetType: 'COST',
+        timeUnit: 'MONTHLY',
+        budgetLimit: { amount: props.monthlyBudgetUsd ?? 30, unit: 'USD' },
+      },
+      notificationsWithSubscribers: [
+        { threshold: 80, notificationType: 'ACTUAL' },
+        { threshold: 100, notificationType: 'FORECASTED' },
+      ].map(({ threshold, notificationType }) => ({
+        notification: {
+          notificationType,
+          comparisonOperator: 'GREATER_THAN',
+          threshold,
+          thresholdType: 'PERCENTAGE',
+        },
+        subscribers: [{ subscriptionType: 'SNS', address: this.alerts.topicArn }],
+      })),
+    });
+
+    new cdk.CfnOutput(this, 'ServerPublicIp', {
+      value: eip.attrPublicIp,
+      description: 'A record for api.mybinder.tamago.studio',
+    });
+    new cdk.CfnOutput(this, 'ServerInstanceId', {
+      value: this.server.instanceId,
+      description: 'aws ssm start-session --target <this>',
+    });
+    new cdk.CfnOutput(this, 'DbEndpoint', { value: this.database.dbInstanceEndpointAddress });
+    new cdk.CfnOutput(this, 'DbSecretArn', { value: this.database.secret!.secretArn });
+  }
+
+  private addAlarms(): void {
+    const notify = new cwActions.SnsAction(this.alerts);
+    const ec2Metric = (metricName: string, statistic = 'Maximum') =>
+      new cloudwatch.Metric({
+        namespace: 'AWS/EC2',
+        metricName,
+        dimensionsMap: { InstanceId: this.server.instanceId },
+        statistic,
+        period: cdk.Duration.minutes(1),
+      });
+
+    // A host problem: move the instance to healthy hardware (same IP, same disk).
+    const hostFailed = ec2Metric('StatusCheckFailed_System').createAlarm(this, 'ServerHostFailed', {
+      alarmDescription: 'EC2 system status check failed; recovering the instance',
+      threshold: 1,
+      evaluationPeriods: 2,
+      comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    });
+    hostFailed.addAlarmAction(new cwActions.Ec2Action(cwActions.Ec2InstanceAction.RECOVER), notify);
+
+    // The OS stopped answering: reboot it.
+    const osFailed = ec2Metric('StatusCheckFailed_Instance').createAlarm(this, 'ServerOsFailed', {
+      alarmDescription: 'EC2 instance status check failed; rebooting',
+      threshold: 1,
+      evaluationPeriods: 3,
+      comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+    });
+    osFailed.addAlarmAction(new cwActions.Ec2Action(cwActions.Ec2InstanceAction.REBOOT), notify);
+
+    const alarms: cloudwatch.Alarm[] = [
+      new cloudwatch.Alarm(this, 'ServerCpuHigh', {
+        alarmDescription: 'API server CPU above 80% for 15 minutes',
+        metric: ec2Metric('CPUUtilization', 'Average').with({ period: cdk.Duration.minutes(5) }),
+        threshold: 80,
+        evaluationPeriods: 3,
+      }),
+      new cloudwatch.Alarm(this, 'DbCpuHigh', {
+        alarmDescription: 'Database CPU above 80% for 15 minutes',
+        metric: this.database.metricCPUUtilization({ period: cdk.Duration.minutes(5) }),
+        threshold: 80,
+        evaluationPeriods: 3,
+      }),
+      new cloudwatch.Alarm(this, 'DbStorageLow', {
+        alarmDescription: 'Database free storage below 2 GiB',
+        metric: this.database.metricFreeStorageSpace({ period: cdk.Duration.minutes(5) }),
+        threshold: 2 * 1024 ** 3,
+        evaluationPeriods: 1,
+        comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
+      }),
+      new cloudwatch.Alarm(this, 'DbMemoryLow', {
+        alarmDescription: 'Database freeable memory below 64 MiB for 15 minutes',
+        metric: this.database.metricFreeableMemory({ period: cdk.Duration.minutes(5) }),
+        threshold: 64 * 1024 ** 2,
+        evaluationPeriods: 3,
+        comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
+      }),
+    ];
+    for (const alarm of alarms) alarm.addAlarmAction(notify);
+  }
+}

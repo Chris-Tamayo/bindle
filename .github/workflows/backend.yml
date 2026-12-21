@@ -2,10 +2,10 @@ name: Backend
 
 on:
   pull_request:
-    paths: ["Backend/**", ".github/workflows/backend.yml"]
+    paths: ["Backend/**", "!Backend/aws/**", ".github/workflows/backend.yml"]
   push:
     branches: [main]
-    paths: ["Backend/**"]
+    paths: ["Backend/**", "!Backend/aws/**"]
 
 jobs:
   database:
