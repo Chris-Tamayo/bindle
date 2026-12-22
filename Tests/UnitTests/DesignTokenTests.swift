@@ -51,6 +51,16 @@ final class DesignTokenTests: XCTestCase {
         }
     }
 
+    /// The white knob and the row behind both stand out from a switch that's on.
+    func testSwitchReadsInLightAndDark() {
+        let track = BindleHex.switchOn
+        let back = BindleHex.background
+        for (track, back) in [(track.light, back.light), (track.dark, back.dark)] {
+            XCTAssertGreaterThanOrEqual(RGB(hex: track).contrast(with: RGB(hex: 0xFFFFFF)), 3)
+            XCTAssertGreaterThanOrEqual(RGB(hex: track).contrast(with: RGB(hex: back)), 3)
+        }
+    }
+
     /// The scan screen's card frame and its message sit on the black camera area.
     func testCameraGuideReadsOnTheCameraBackground() {
         let guide = BindleHex.cameraGuide

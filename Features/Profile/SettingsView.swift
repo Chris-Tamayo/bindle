@@ -10,7 +10,6 @@ struct SettingsView: View {
     @Environment(\.appConfiguration) private var configuration
     @Environment(\.modelContext) private var context
     @Environment(\.analytics) private var analytics
-    @Query private var binders: [Binder]
 
     @State private var showUsername = false
     @State private var confirmDelete = false
@@ -139,31 +138,7 @@ struct SettingsView: View {
         accountHeader
             .bindleRow(vertical: BindleSpacing.sm)
 
-        Section {
-            switch sync.uploadConsent(for: session.userID) {
-            case .some(true):
-                LabeledContent("Sync", value: syncStatusText)
-                Button("Sync now") { Task { await syncNow(session) } }
-            case .some(false), .none:
-                VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-                    Text(binders.isEmpty
-                         ? "Turn on sync to back up the binders you make."
-                         : "Upload the \(binders.count) binder\(binders.count == 1 ? "" : "s") on this iPhone to your account?")
-                        .font(BindleFont.body)
-                    Text("Nothing in your account is overwritten. You can keep building offline either way.")
-                        .font(BindleFont.meta)
-                        .foregroundStyle(BindleColor.secondaryInk)
-                }
-                Button(binders.isEmpty ? "Turn on sync" : "Upload and turn on sync") {
-                    sync.setUploadConsent(true, for: session.userID)
-                    Task { await syncNow(session) }
-                }
-                .accessibilityIdentifier("profile.enableSync")
-            }
-        } header: {
-            ListSectionLabel("Sync")
-        }
-        .bindleRow()
+        SyncSection(user: session.userID)
 
         Section {
             Button("Sign out") { confirmSignOut = true }
@@ -178,25 +153,12 @@ struct SettingsView: View {
         .bindleRow()
     }
 
-    private var syncStatusText: String {
-        switch sync.status {
-        case .idle: "On"
-        case .syncing: "Syncing…"
-        case .synced(let date): "Synced \(date.formatted(.relative(presentation: .named)))"
-        case .failed(let message): message
-        }
-    }
-
-    private func syncNow(_ session: AuthSession) async {
-        guard let http = configuration.supabaseHTTP else { return }
-        let remote = SupabaseSyncRemote(http: http) { [auth] in try await auth.validAccessToken() }
-        await sync.sync(user: session.userID, remote: remote, context: context)
-    }
-
     private func deleteAccount() {
+        guard let user = auth.session?.userID else { return }
         Task {
             do {
                 try await auth.deleteAccount()
+                try? sync.accountDeleted(user, context: context)
                 await analytics.resetInstallID()
                 errorText = nil
             } catch SupabaseError.offline {

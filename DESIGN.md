@@ -55,6 +55,7 @@ Tokens live in `Core/DesignSystem/` (`ColorTokens.swift`, `Typography.swift`,
 | `accentFill` | #111111 | #F5F5F2 | Action buttons: the primary button and Buy (= ink) |
 | `onAccent` | #FAFAF8 | #121212 | Text on `accentFill` (= background) |
 | `actionBorder` | #111111 | #F5F5F2 | 1pt edge of an action button (= ink) |
+| `switchOn` | #111111 | #747474 | Track of a switch that is on (its knob is always white) |
 | `error` | #C2261F | #FF8A80 | Error text, invalid field outline |
 | `success` | #1E7A3C | #6CCB8A | Saved / synced confirmations |
 

@@ -8,6 +8,7 @@ struct SaveToBinderSheet: View {
     let isOwnPage: Bool
 
     @Environment(AuthService.self) private var auth
+    @Environment(SyncEngine.self) private var sync
     @Environment(\.social) private var social
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -119,6 +120,10 @@ struct SaveToBinderSheet: View {
         Task {
             defer { isWorking = false }
             do {
+                // The server makes the copy, in a binder this account owns.
+                if !isOwnPage, let user = auth.session?.userID {
+                    try sync.checkBindersBelong(to: user, context: context)
+                }
                 let saved = try await PageSaver(context: context, social: social)
                     .save(model.page, into: binder, isOwnPage: isOwnPage)
                 if let result = saved.result {

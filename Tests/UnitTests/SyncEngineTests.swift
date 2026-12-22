@@ -9,11 +9,15 @@ final class FakeSyncRemote: SyncRemote, @unchecked Sendable {
     var deletes: [(SyncTombstone.Kind, UUID)] = []
     var serverTime = Date(timeIntervalSince1970: 2_000_000_000)
     var offline = false
+    var pulls = 0
+    /// Runs while a binder is uploading.
+    var onPush: (@MainActor () -> Void)?
 
     func push(_ binder: BinderPayload) async throws -> SyncWriteResult {
         if offline { throw SupabaseError.offline }
         if let existing = binders[binder.id], existing.updatedAt > binder.updatedAt { return .stale }
         binders[binder.id] = binder
+        await onPush?()
         return .saved
     }
 
@@ -35,6 +39,7 @@ final class FakeSyncRemote: SyncRemote, @unchecked Sendable {
 
     func changes(since: Date?) async throws -> ChangeSet {
         if offline { throw SupabaseError.offline }
+        pulls += 1
         return ChangeSet(binders: Array(binders.values), pages: Array(pages.values), serverTime: serverTime)
     }
 }
@@ -55,20 +60,18 @@ final class SyncEngineTests: XCTestCase {
         defaults = UserDefaults(suiteName: "SyncEngineTests.\(UUID())")
     }
 
-    private func engine(consent: Bool? = true) -> SyncEngine {
-        let engine = SyncEngine(defaults: defaults)
-        if let consent { engine.setUploadConsent(consent, for: user) }
-        return engine
-    }
+    private func engine() -> SyncEngine { SyncEngine(defaults: defaults) }
 
     private func entei() -> CardRef {
         CardRef(id: "neo3-6", name: "Entei", setName: "Neo Revelation", number: "6", language: .en)
     }
 
-    func testNothingSyncsWithoutUploadConsent() async {
+    func testNothingSyncsWhenSwitchedOff() async {
         store.createBinder(title: "Local only")
         let remote = FakeSyncRemote()
-        await engine(consent: nil).sync(user: user, remote: remote, context: context)
+        let sync = engine()
+        sync.setOn(false, for: user)
+        await sync.sync(user: user, remote: remote, context: context)
         XCTAssertTrue(remote.binders.isEmpty)
     }
 

@@ -84,7 +84,7 @@ struct UsageDataSection: View {
                     .listRowInsets(EdgeInsets())
             }
             .bindleRow()
-            .tint(BindleColor.ink)
+            .tint(BindleColor.switchOn)
         } else {
             Color.clear.frame(height: 0)
                 .task {
