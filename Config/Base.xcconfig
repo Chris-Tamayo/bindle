@@ -17,10 +17,10 @@ COGNITO_REGION = us-east-1
 COGNITO_CLIENT_ID = 7cq0fqr9elaecu89q8c1khng1l
 COGNITO_DOMAIN = auth.mybinder.tamago.studio
 
-// Legal and support links shown in Profile and the paywall. Empty hides the link.
+// Legal and support links shown in Settings, sign-in and the paywall. Empty hides the link.
 // Write URLs as https:/$()/example.com so xcconfig doesn't read // as a comment.
-BINDLE_TERMS_URL =
-BINDLE_PRIVACY_URL =
-BINDLE_SUPPORT_EMAIL =
+BINDLE_TERMS_URL = https:/$()/mybinder.tamago.studio/terms/
+BINDLE_PRIVACY_URL = https:/$()/mybinder.tamago.studio/privacy/
+BINDLE_SUPPORT_EMAIL = support@tamago.studio
 
 #include? "Secrets.xcconfig"
