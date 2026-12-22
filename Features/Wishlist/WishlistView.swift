@@ -51,13 +51,8 @@ struct WishlistView: View {
                 }
             }
             .sheet(item: $buying) { BuySheet(card: $0) }
-            .confirmationDialog(
-                obtaining.map { "Got \($0.card.name)?" } ?? "",
-                isPresented: Binding(get: { obtaining != nil }, set: { if !$0 { obtaining = nil } }),
-                titleVisibility: .visible,
-                presenting: obtaining
-            ) { entry in
-                obtainedActions(entry)
+            .confirmSheet(item: $obtaining) { entry in
+                ConfirmPrompt(title: "Got \(entry.card.name)?", actions: obtainedActions(entry))
             }
             .task(id: all.map(\.card.id)) { await prices.load(all.map(\.card)) }
             .onAppear { analytics.track(.wishlistViewed, ["entries": "\(entries.count)"]) }
@@ -166,27 +161,27 @@ struct WishlistView: View {
         }
     }
 
-    @ViewBuilder
-    private func obtainedActions(_ entry: WishlistEntry) -> some View {
+    private func obtainedActions(_ entry: WishlistEntry) -> [ConfirmAction] {
         let actions = WishlistActions(context: context)
         let matches = actions.matchingSlotCount(for: entry.card)
+        var choices: [ConfirmAction] = []
         switch entry.source {
         case .slot:
-            Button(entry.pageTitle.map { "Mark owned on \($0)" } ?? "Mark owned on this page") {
+            choices.append(ConfirmAction(entry.pageTitle.map { "Mark owned on \($0)" } ?? "Mark owned on this page") {
                 actions.markObtained(entry, everywhere: false)
                 analytics.track(.slotMarkedOwned, ["from": "wishlist"])
-            }
+            })
         case .standalone:
-            Button("Remove from wishlist") { actions.markObtained(entry, everywhere: false) }
+            choices.append(ConfirmAction("Remove from wishlist") { actions.markObtained(entry, everywhere: false) })
         }
         if matches > 1 || (matches == 1 && entry.pageTitle == nil) {
-            Button("Mark all \(matches) matching pockets owned") {
+            choices.append(ConfirmAction("Mark all \(matches) matching pockets owned") {
                 actions.markObtained(entry, everywhere: true)
                 analytics.track(.slotMarkedOwned, ["from": "wishlist", "count": "\(matches)"])
-            }
+            })
         }
-        Button("Buy this card") { buying = entry.card }
-        Button("Cancel", role: .cancel) {}
+        choices.append(ConfirmAction("Buy this card") { buying = entry.card })
+        return choices
     }
 
     @ViewBuilder

@@ -21,14 +21,12 @@ private struct PageSizeRequests: ViewModifier {
                     apply(layout)
                 }
             }
-            .confirmationDialog(
-                confirming.map { page.grid.layoutWarning(changingTo: $0) } ?? "",
-                isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
-                titleVisibility: .visible,
-                presenting: confirming
-            ) { layout in
-                Button("Switch to \(layout.title)") { apply(layout) }
-                Button("Cancel", role: .cancel) {}
+            .confirmSheet(item: $confirming) { layout in
+                ConfirmPrompt(
+                    title: "Switch to \(layout.title)?",
+                    message: page.grid.layoutWarning(changingTo: layout),
+                    actions: [ConfirmAction("Switch to \(layout.title)") { apply(layout) }]
+                )
             }
             .alert("Page size not changed", isPresented: $bankFull) {
                 Button("OK", role: .cancel) {}

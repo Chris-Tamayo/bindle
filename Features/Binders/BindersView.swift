@@ -114,18 +114,16 @@ struct BindersView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             }
-            .confirmationDialog(
-                "Delete \u{201C}\(deleting?.title ?? "")\u{201D}?",
-                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                titleVisibility: .visible,
-                presenting: deleting
-            ) { binder in
-                Button("Delete binder and \(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s")", role: .destructive) {
-                    store.delete(binder)
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: { _ in
-                Text("All pages in this binder will be deleted. This can't be undone.")
+            .confirmSheet(item: $deleting) { binder in
+                ConfirmPrompt(
+                    title: "Delete \u{201C}\(binder.title)\u{201D}?",
+                    message: "All pages in this binder will be deleted. This can't be undone.",
+                    actions: [
+                        ConfirmAction("Delete binder and \(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s")") {
+                            store.delete(binder)
+                        }
+                    ]
+                )
             }
             .modifier(FolderDialogs(
                 isNaming: $isNamingFolder, draft: $folderDraft, renaming: $renamingFolder, deleting: $deletingFolder,

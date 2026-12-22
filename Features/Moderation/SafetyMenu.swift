@@ -30,11 +30,12 @@ struct SafetyMenu: View {
             }
             .accessibilityIdentifier("safety.menu")
             .sheet(item: $reporting) { ReportSheet(target: $0, subject: subject(for: $0)) }
-            .confirmationDialog("Block \(handle)?", isPresented: $confirmBlock, titleVisibility: .visible) {
-                Button("Block", role: .destructive) { block() }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("You won't see their pages, and they can't like or save yours. They aren't told.")
+            .confirmSheet(isPresented: $confirmBlock) {
+                ConfirmPrompt(
+                    title: "Block \(handle)?",
+                    message: "You won't see their pages, and they can't like or save yours. They aren't told.",
+                    actions: [ConfirmAction("Block") { block() }]
+                )
             }
             .alert(resultText ?? "", isPresented: Binding(get: { resultText != nil }, set: { if !$0 { resultText = nil } })) {
                 Button("OK") {}

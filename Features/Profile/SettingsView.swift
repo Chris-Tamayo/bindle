@@ -67,19 +67,20 @@ struct SettingsView: View {
             guard auth.session != nil else { return }
             try? await auth.loadProfile()
         }
-        .confirmationDialog("Delete your account?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete account", role: .destructive) { deleteAccount() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Your account, username and everything synced to it are deleted from our servers. Binders on this iPhone stay here.")
+        .confirmSheet(isPresented: $confirmDelete) {
+            ConfirmPrompt(
+                title: "Delete your account?",
+                message: "Your account, username and everything synced to it are deleted from our servers. "
+                    + "Binders on this iPhone stay here.",
+                actions: [ConfirmAction("Delete account") { deleteAccount() }]
+            )
         }
-        .confirmSheet(
-            "Sign out?",
-            isPresented: $confirmSignOut,
-            message: "Your binders stay on this iPhone.",
-            confirmTitle: "Sign out"
-        ) {
-            Task { await auth.signOut() }
+        .confirmSheet(isPresented: $confirmSignOut) {
+            ConfirmPrompt(
+                title: "Sign out?",
+                message: "Your binders stay on this iPhone.",
+                actions: [ConfirmAction("Sign out") { Task { await auth.signOut() } }]
+            )
         }
     }
 

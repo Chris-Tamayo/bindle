@@ -106,17 +106,13 @@ struct FolderDialogs: ViewModifier {
                 }
                 Button("Cancel", role: .cancel) {}
             }
-            .confirmationDialog(
-                "Delete \u{201C}\(deleting?.name ?? "")\u{201D}?",
-                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                titleVisibility: .visible,
-                presenting: deleting
-            ) { folder in
-                Button("Delete folder", role: .destructive) { BinderStore(context: context).delete(folder) }
-                Button("Cancel", role: .cancel) {}
-            } message: { folder in
-                Text(folder.binders.isEmpty ? "The folder is empty."
-                     : "Its \(BinderFolderLayout.countLabel(folder.binders.count)) stay, outside any folder.")
+            .confirmSheet(item: $deleting) { folder in
+                ConfirmPrompt(
+                    title: "Delete \u{201C}\(folder.name)\u{201D}?",
+                    message: folder.binders.isEmpty ? "The folder is empty."
+                        : "Its \(BinderFolderLayout.countLabel(folder.binders.count)) stay, outside any folder.",
+                    actions: [ConfirmAction("Delete folder") { BinderStore(context: context).delete(folder) }]
+                )
             }
     }
 }

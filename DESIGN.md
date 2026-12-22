@@ -114,8 +114,10 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
 - **Empty pocket**: 8pt corner, 1pt dashed (4, 3) `fieldBorder`, 17pt plus.
 - **Sheets**: inline title, Cancel leading, confirm trailing (Body SemiBold).
   Bottom bars: surface + top hairline + one primary button.
-- **Confirm sheet**: `.confirmSheet`, a short sheet from the bottom edge: title,
-  one line, the primary button, then Cancel as plain text. Sign out uses it.
+- **Confirm sheet**: `.confirmSheet`, for every "are you sure?" question. A short
+  sheet from the bottom edge: title, one line, the solid button, any other
+  choices outlined, then Cancel as plain text. No `confirmationDialog`, except
+  the options menu on a tapped pocket. Prompts with a text field stay alerts.
 - **Errors**: inline `meta` in `error` with an SF Symbol; post a VoiceOver
   announcement.
 - **Empty states**: `EmptyStateView` (title, one line, one primary action).
