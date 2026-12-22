@@ -1,0 +1,6 @@
+[Unit]
+Description=Install security updates
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/dnf upgrade -y -q --security --releasever=latest
