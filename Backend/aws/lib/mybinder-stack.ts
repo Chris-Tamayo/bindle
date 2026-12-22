@@ -1,3 +1,4 @@
+import * as path from 'node:path';
 import * as cdk from 'aws-cdk-lib';
 import * as budgets from 'aws-cdk-lib/aws-budgets';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
@@ -5,8 +6,11 @@ import * as cwActions from 'aws-cdk-lib/aws-cloudwatch-actions';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as rds from 'aws-cdk-lib/aws-rds';
+import * as s3 from 'aws-cdk-lib/aws-s3';
+import * as assets from 'aws-cdk-lib/aws-s3-assets';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import * as subs from 'aws-cdk-lib/aws-sns-subscriptions';
+import * as ssm from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
 
 export interface MyBinderStackProps extends cdk.StackProps {
@@ -14,12 +18,19 @@ export interface MyBinderStackProps extends cdk.StackProps {
   readonly alertEmail?: string;
   /** Monthly cost budget in USD. */
   readonly monthlyBudgetUsd?: number;
+  /** Where the API answers. Its DNS A record points at the server's fixed IP. */
+  readonly apiDomain: string;
+  /** The Cognito pool whose access tokens the API accepts. */
+  readonly userPoolId: string;
 }
 
 /** AL2023 arm64, read when the instance launches, so a new AMI doesn't replace the server. */
 const AL2023_ARM64 = '/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64';
 
 export const DATABASE_NAME = 'mybinder';
+
+/** Where the server keeps the token the catalog jobs write with. */
+export const SERVICE_TOKEN_PARAMETER = '/mybinder/api/service-token';
 
 /**
  * The whole API backend: a VPC with no NAT, one small server with a fixed IP
@@ -31,8 +42,10 @@ export class MyBinderStack extends cdk.Stack {
   public readonly server: ec2.Instance;
   public readonly database: rds.DatabaseInstance;
   public readonly alerts: sns.Topic;
+  /** Public pictures, served by the API at /storage/v1/object/public/. */
+  public readonly publicFiles: s3.Bucket;
 
-  constructor(scope: Construct, id: string, props: MyBinderStackProps = {}) {
+  constructor(scope: Construct, id: string, props: MyBinderStackProps) {
     super(scope, id, props);
 
     // Network: public subnets for the server, isolated ones for the database.
@@ -125,6 +138,17 @@ export class MyBinderStack extends cdk.Stack {
     this.database.connections.allowDefaultPortFrom(this.server, 'API server');
     this.database.secret!.grantRead(this.server);
 
+    this.publicFiles = new s3.Bucket(this, 'PublicFiles', {
+      publicReadAccess: true,
+      blockPublicAccess: new s3.BlockPublicAccess({
+        blockPublicAcls: true, ignorePublicAcls: true, blockPublicPolicy: false, restrictPublicBuckets: false,
+      }),
+      enforceSSL: true,
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+
+    this.setUpServer(props);
+
     // Alerts: alarms and the budget publish to one topic.
     this.alerts = new sns.Topic(this, 'Alerts', { displayName: 'MyBinder alerts' });
     if (props.alertEmail) {
@@ -171,6 +195,49 @@ export class MyBinderStack extends cdk.Stack {
     });
     new cdk.CfnOutput(this, 'DbEndpoint', { value: this.database.dbInstanceEndpointAddress });
     new cdk.CfnOutput(this, 'DbSecretArn', { value: this.database.secret!.secretArn });
+  }
+
+  /**
+   * PostgREST, Caddy and the database schema, installed by server/setup.sh.
+   * State Manager runs it on the server when the instance is new and whenever
+   * the scripts, migrations or settings change (they're in the parameters), and
+   * the deploy waits for it: a failed setup rolls the stack back.
+   */
+  private setUpServer(props: MyBinderStackProps): void {
+    const files = new assets.Asset(this, 'ServerFiles', {
+      path: path.join(__dirname, '..', '..'), // Backend/
+      exclude: ['/*', '!/aws', '/aws/*', '!/aws/server', '!/postgres', '!/supabase', '/supabase/*', '!/supabase/migrations'],
+      ignoreMode: cdk.IgnoreMode.GIT,
+    });
+    files.grantRead(this.server);
+    this.server.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ['ssm:PutParameter'],
+        resources: [this.formatArn({ service: 'ssm', resource: 'parameter', resourceName: SERVICE_TOKEN_PARAMETER.slice(1) })],
+      }),
+    );
+
+    const setup = new ssm.CfnAssociation(this, 'ServerSetup', {
+      name: 'AWS-RunShellScript',
+      associationName: 'mybinder-server-setup',
+      targets: [{ key: 'InstanceIds', values: [this.server.instanceId] }],
+      parameters: {
+        commands: [
+          'set -eu',
+          'dir=$(mktemp -d)',
+          `trap 'rm -rf "$dir"' EXIT`,
+          `aws s3 cp --only-show-errors ${files.s3ObjectUrl} "$dir/files.zip"`,
+          'python3 -m zipfile -e "$dir/files.zip" "$dir/backend"',
+          `export AWS_REGION=${this.region} API_DOMAIN=${props.apiDomain} USER_POOL_ID=${props.userPoolId} DB_SECRET_ARN=${this.database.secret!.secretArn} SERVICE_TOKEN_PARAMETER=${SERVICE_TOKEN_PARAMETER} PUBLIC_FILES_HOST=${this.publicFiles.bucketRegionalDomainName}`,
+          'bash "$dir/backend/aws/server/setup.sh" >/var/log/mybinder-setup.log 2>&1 || { tail -c 2000 /var/log/mybinder-setup.log; exit 1; }',
+          'tail -n 5 /var/log/mybinder-setup.log',
+        ],
+        executionTimeout: ['1200'],
+      },
+      waitForSuccessTimeoutSeconds: 1500,
+    });
+    // The server must be allowed to read the files and the password first.
+    setup.node.addDependency(this.server, this.database);
   }
 
   private addAlarms(): void {

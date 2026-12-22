@@ -46,13 +46,17 @@ struct UsernameView: View {
             do {
                 try await auth.claimUsername(username)
                 dismiss()
-            } catch SupabaseError.message(let message) {
-                errorText = message
-            } catch SupabaseError.offline {
-                errorText = "You're offline. Connect and try again."
             } catch {
-                errorText = "Couldn't save your username. Try again."
+                errorText = Self.message(for: error)
             }
+        }
+    }
+
+    static func message(for error: Error) -> String {
+        switch error {
+        case SupabaseError.message(let message): message
+        case SupabaseError.offline: "You're offline. Connect and try again."
+        default: "Couldn't save your username. Try again."
         }
     }
 }

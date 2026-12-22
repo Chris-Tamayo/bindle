@@ -9,7 +9,7 @@
 // until it is 0 (Backend/scripts/sync-set-images.sh does). A set whose picture
 // fails keeps its old one and is tried again next run. Same INGEST_TOKEN bearer
 // auth as the ingest functions.
-import { decode, Image } from "https://deno.land/x/imagescript@1.3.0/mod.ts";
+import { decode, Image } from "imagescript";
 import {
   contentBox, EN_FEED, jaFeed, matchEnglish, matchJapanese, type OfficialImage, type OurSet, parseEnglishFeed,
   parseJapaneseFeed, type SetImageMatch, storagePath,
@@ -97,6 +97,20 @@ async function prepare(language: "en" | "ja", bytes: Uint8Array, contentType: st
   return { body: await image.encodeJPEG(85), type: "image/jpeg", extension: "jpg" };
 }
 
+/** Lambda provides this, to store in S3 (Backend/aws/lambda/ingest); Supabase has its own storage API. */
+type StorePublicFile = (bucket: string, path: string, body: Uint8Array, contentType: string) => Promise<void>;
+const storePublicFile = (globalThis as { storePublicFile?: StorePublicFile }).storePublicFile;
+
+async function store(path: string, body: Uint8Array, contentType: string): Promise<void> {
+  if (storePublicFile) return await storePublicFile(BUCKET, path, body, contentType);
+  const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+    method: "POST",
+    headers: { ...authHeaders(), "content-type": contentType, "x-upsert": "true", "cache-control": "max-age=31536000" },
+    body,
+  });
+  if (!upload.ok) throw new Error(`upload ${upload.status}: ${(await upload.text()).slice(0, 200)}`);
+}
+
 async function copy(match: SetImageMatch): Promise<string> {
   const response = await fetch(match.image.url, { headers: { ...HEADERS, referer: new URL(match.image.url).origin + "/" } });
   if (!response.ok) throw new Error(`download ${response.status}`);
@@ -105,12 +119,7 @@ async function copy(match: SetImageMatch): Promise<string> {
   if (bytes.byteLength === 0 || bytes.byteLength > MAX_BYTES) throw new Error(`size ${bytes.byteLength}`);
   const ready = await prepare(match.set.language, bytes, type);
   const path = storagePath(match.set, match.image.url, ready.extension);
-  const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
-    method: "POST",
-    headers: { ...authHeaders(), "content-type": ready.type, "x-upsert": "true", "cache-control": "max-age=31536000" },
-    body: ready.body,
-  });
-  if (!upload.ok) throw new Error(`upload ${upload.status}: ${(await upload.text()).slice(0, 200)}`);
+  await store(path, ready.body, ready.type);
   const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
   await rpc("ingest_official_set_image", {
     language: match.set.language, set: match.set.tcgdexId, url: publicUrl, source: match.image.url,

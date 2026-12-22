@@ -62,6 +62,10 @@ so Chris always ends up on main with every merged change. Never skip or weaken a
   run `supabase migration list` and push only if the expected file is the one
   pending. Never `db reset`, `repair` or drop anything on the live project.
   Afterwards, verify with the publishable key.
+- **AWS:** the same migrations also run on the new AWS database, by themselves,
+  when they reach main (Backend/aws/README.md). `20261229000000` and
+  `20261230000000` exist for AWS, so they may show as pending on Supabase; both are
+  harmless there.
 - Ship app code that degrades quietly when its backend function isn't there
   yet, with fixtures for UI tests.
 
