@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """Check that the card catalog on AWS is complete, by comparing it with Supabase.
 
 Reads both through their public APIs (read only, nothing is changed) and checks:
@@ -11,14 +11,14 @@ Reads both through their public APIs (read only, nothing is changed) and checks:
             different times, so the amounts are not compared)
   - pictures, with --pictures: the files really load on AWS
 
-Usage, from the repository (Python 3.9+, nothing to install, about 2 minutes):
+Usage, from the repository (Python 3.9+, nothing to install, a few minutes):
   Backend/scripts/verify-catalog.py
   Backend/scripts/verify-catalog.py --pictures 500      # also load 500 random card pictures and every set picture
   Backend/scripts/verify-catalog.py --csv ~/Desktop/differences.csv
 
-The Supabase address and public key come from Config/Secrets.xcconfig (looked up
-here, then in ~/Desktop/bindle), or from OLD_URL and OLD_KEY. NEW_URL replaces
-the AWS address. Exit code: 0 when everything matches, 1 when something differs,
+It connects by itself: both addresses are below, and the Supabase key is the
+public one the app used to ship with. OLD_URL, OLD_KEY and NEW_URL replace them.
+Exit code: 0 when everything matches, 1 when something differs,
 2 when the check could not run.
 """
 import argparse
@@ -29,13 +29,14 @@ import json
 import os
 import pathlib
 import random
-import re
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
+OLD_URL = "https://hzaoaxicbgthpyuxmmsh.supabase.co"
+OLD_KEY = "sb_publishable_P1JbgBFbm65QnLDOVrcZyA_ElODXzWt"  # public, read only
 NEW_URL = "https://api.mybinder.tamago.studio"
 PAGE = 1000  # both APIs return at most 1,000 rows a request
 WORKERS = 6
@@ -120,23 +121,6 @@ class Api:
             if any(len(rows) < PAGE for rows in pages):
                 return found
             offset += PAGE * WORKERS
-
-
-def supabase_settings():
-    url, key = os.environ.get("OLD_URL"), os.environ.get("OLD_KEY")
-    if url and key:
-        return url, key
-    here = pathlib.Path(__file__).resolve().parents[2]
-    for root in (here, pathlib.Path.home() / "Desktop/bindle"):
-        path = root / "Config/Secrets.xcconfig"
-        if not path.exists():
-            continue
-        text = path.read_text()
-        values = dict(re.findall(r"^\s*(SUPABASE_URL|SUPABASE_ANON_KEY)\s*=\s*(\S+)", text, re.M))
-        old_url = values.get("SUPABASE_URL", "").replace("$()", "")
-        if ".supabase.co" in old_url and values.get("SUPABASE_ANON_KEY"):
-            return url or old_url, key or values["SUPABASE_ANON_KEY"]
-    raise CannotRun("No Supabase address and key found. Set OLD_URL and OLD_KEY (the public sb_publishable_ key).")
 
 
 def without_host(url):
@@ -226,9 +210,8 @@ def main():
     parser.add_argument("--show", type=int, default=5, help="differences to print for each check (default 5)")
     args = parser.parse_args()
 
-    old_url, old_key = supabase_settings()
     print("Reading both databases...")
-    old_sets, old_cards = load(Api("Supabase", old_url, old_key))
+    old_sets, old_cards = load(Api("Supabase", os.environ.get("OLD_URL", OLD_URL), os.environ.get("OLD_KEY", OLD_KEY)))
     new_sets, new_cards = load(Api("AWS", os.environ.get("NEW_URL", NEW_URL), os.environ.get("NEW_KEY", "mybinder")))
     report = Report(args.show)
 
