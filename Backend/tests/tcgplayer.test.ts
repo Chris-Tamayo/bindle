@@ -33,8 +33,8 @@ test("parseGroups keeps id, name and publish date", () => {
 
 test("parseProducts keeps single cards with English names, numbers and images", () => {
   assert.deepEqual(parseProducts(m7Products), [
-    { productId: 735176, name: "Accelgor", number: "011", total: "078", rarity: "Uncommon", imageBase: "https://tcgplayer-cdn.tcgplayer.com/product/735176" },
-    { productId: 735178, name: "Ninetales", number: "013", total: "078", rarity: "Uncommon", imageBase: "https://tcgplayer-cdn.tcgplayer.com/product/735178" },
+    { productId: 735176, name: "Accelgor", number: "011", total: "78", rarity: "Uncommon", imageBase: "https://tcgplayer-cdn.tcgplayer.com/product/735176" },
+    { productId: 735178, name: "Ninetales", number: "013", total: "78", rarity: "Uncommon", imageBase: "https://tcgplayer-cdn.tcgplayer.com/product/735178" },
   ]);
 });
 

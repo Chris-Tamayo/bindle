@@ -120,7 +120,7 @@ applied in code plus anything decided during implementation.
 | Block | Hides their pages from you and stops them liking or saving yours; they aren't told. Unblock from Profile | App Store 1.2. |
 | Admin queue | `profiles.is_admin` only. Restore, hold, remove (owner notified), suspend 7 days (pages held, owner notified), dismiss | PRD: Moderation. Admins are set by hand in SQL. |
 | Content check | `publish_page` rejects titles, descriptions and tags with listed slurs or profanity; suspended accounts can't publish, like or save | PRD: Moderation. The term list is short and lives in the migration. |
-| Legal links | `BINDLE_TERMS_URL`, `BINDLE_PRIVACY_URL`, `BINDLE_SUPPORT_EMAIL` in xcconfig; a missing link is hidden | Owner hasn't provided them yet. |
+| Legal links | `BINDLE_TERMS_URL`, `BINDLE_PRIVACY_URL`, `BINDLE_SUPPORT_EMAIL` in xcconfig; a missing link is hidden | Set 2026-12-22 to the website's /terms/ and /privacy/ pages and support@tamago.studio. |
 
 ## Phase 8 (2026-12-09)
 
