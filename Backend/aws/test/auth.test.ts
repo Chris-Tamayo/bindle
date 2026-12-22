@@ -92,6 +92,18 @@ describe('Auth stack', () => {
   });
 });
 
+test('custom sign-in domain sits beside the prefix domain', () => {
+  const custom = synth({
+    customDomain: { name: 'auth.mybinder.tamago.studio', certificateArn: 'arn:aws:acm:us-east-1:148592180258:certificate/x' },
+  });
+  custom.resourceCountIs('AWS::Cognito::UserPoolDomain', 2);
+  custom.hasResourceProperties('AWS::Cognito::UserPoolDomain', {
+    Domain: 'auth.mybinder.tamago.studio',
+    CustomDomainConfig: { CertificateArn: 'arn:aws:acm:us-east-1:148592180258:certificate/x' },
+  });
+  custom.hasResourceProperties('AWS::Cognito::UserPoolDomain', { Domain: 'mybinder-dev' });
+});
+
 describe('pre-token Lambda', () => {
   test('adds role to both tokens and email to the access token', async () => {
     const event = await preToken.handler({ request: { userAttributes: { email: 'a@b.co' } } });

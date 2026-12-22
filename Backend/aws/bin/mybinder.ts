@@ -20,7 +20,7 @@ const alertEmail = app.node.tryGetContext('alertEmail') as string | undefined;
 const authContext = app.node.tryGetContext('mybinderAuthDev') ?? {};
 const authDev = (typeof authContext === 'string' ? JSON.parse(authContext) : authContext) as Pick<
   AuthStackProps,
-  'sesVerified' | 'providers'
+  'sesVerified' | 'providers' | 'customDomain'
 >;
 const auth = new AuthStack(app, 'MyBinderAuthDev', {
   env,
