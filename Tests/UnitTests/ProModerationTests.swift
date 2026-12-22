@@ -1,54 +1,118 @@
+import SwiftData
 import XCTest
 @testable import Bindle
 
+@MainActor
 final class BinderLimitsTests: XCTestCase {
-    func testFreeTierAllowsThreeBinders() {
-        XCTAssertTrue(BinderLimits.canCreateBinder(existing: 2, isPro: false))
-        XCTAssertFalse(BinderLimits.canCreateBinder(existing: 3, isPro: false))
-        XCTAssertTrue(BinderLimits.canCreateBinder(existing: 40, isPro: true))
+    private var container: ModelContainer!
+    private var store: BinderStore!
+
+    override func setUp() async throws {
+        container = try ModelContainer(
+            for: Binder.self, Page.self, SyncTombstone.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        store = BinderStore(context: container.mainContext)
     }
 
-    func testLapsedProKeepsOldestThreeEditable() {
-        let start = Date(timeIntervalSince1970: 0)
-        let binders = (0..<5).map { (id: UUID(), createdAt: start.addingTimeInterval(Double($0) * 60)) }
-        let readOnly = BinderLimits.readOnlyBinderIDs(binders.reversed(), isPro: false)
-        XCTAssertEqual(readOnly, Set(binders.suffix(2).map(\.id)))
-        XCTAssertTrue(BinderLimits.readOnlyBinderIDs(binders, isPro: true).isEmpty)
+    private func access(isPro: Bool = false) throws -> BinderAccess {
+        BinderAccess(pages: try store.context.fetch(FetchDescriptor<Page>()), isPro: isPro)
+    }
+
+    @discardableResult
+    private func makeMasterSet(cards count: Int = 270) -> Binder {
+        let set = CardSetSummary(id: "neo3", name: "Neo Revelation", language: .en)
+        let cards = (1...count).map {
+            CardRef(id: "c\($0)", name: "Card \($0)", setName: "Neo Revelation", number: "\($0)", language: .en)
+        }
+        return store.createCompleteSet(set, cards: cards)
+    }
+
+    func testFreePlanHoldsTwentyPages() {
+        XCTAssertTrue(BinderLimits.canAddPages(existing: 19, isPro: false))
+        XCTAssertFalse(BinderLimits.canAddPages(existing: 20, isPro: false))
+        XCTAssertTrue(BinderLimits.canAddPages(8, existing: 12, isPro: false), "an 8-page shared binder fits exactly")
+        XCTAssertFalse(BinderLimits.canAddPages(9, existing: 12, isPro: false))
+        XCTAssertFalse(BinderLimits.canAddPages(existing: 55, isPro: false), "over the limit after Pro lapses")
+        XCTAssertTrue(BinderLimits.canAddPages(existing: 400, isPro: true))
+    }
+
+    func testPagesCountAcrossBindersAndDrafts() throws {
+        for title in ["A", "B", "C", "D"] {
+            let binder = store.createBinder(title: title)
+            for _ in 0..<4 { store.addPage(to: binder) }
+        }
+        for _ in 0..<3 { store.createDraftPage() }
+        XCTAssertEqual(try access().ownPageCount, 19)
+        XCTAssertTrue(try access().canAddPages())
+        store.createDraftPage()
+        XCTAssertFalse(try access().canAddPages())
+        XCTAssertTrue(try access(isPro: true).canAddPages())
+    }
+
+    func testMasterSetDoesNotUseFreePages() throws {
+        XCTAssertTrue(try access().canStartMasterSet)
+        let binder = makeMasterSet()
+        XCTAssertEqual(binder.pages.count, 30)
+        XCTAssertEqual(try access().ownPageCount, 0)
+        XCTAssertFalse(try access().canStartMasterSet)
+        XCTAssertTrue(try access(isPro: true).canStartMasterSet)
+
+        store.addPage(to: binder)
+        store.duplicate(binder.orderedPages[0])
+        XCTAssertEqual(try access().ownPageCount, 2, "pages added beside the set are the user's own")
+
+        store.delete(binder)
+        XCTAssertTrue(try access().canStartMasterSet, "deleting it frees the master set")
+    }
+
+    func testMovingPages() throws {
+        let set = makeMasterSet(cards: 18)
+        let mine = store.createBinder(title: "Mine")
+        for _ in 0..<20 { store.addPage(to: mine) }
+        XCTAssertTrue(try access().canMove(mine.orderedPages[0]), "moving your own page adds none")
+        let setPage = set.orderedPages[0]
+        XCTAssertFalse(try access().canMove(setPage), "a set page becomes your own when it leaves")
+        store.move(setPage, to: mine)
+        XCTAssertFalse(setPage.isSetPage)
+        XCTAssertEqual(try access().ownPageCount, 21)
+    }
+
+    func testArchivedBindersDontCount() throws {
+        let old = store.createBinder(title: "Old")
+        store.addPage(to: old)
+        old.archivedAt = .now
+        XCTAssertEqual(try access().ownPageCount, 0)
+    }
+
+    func testOlderMasterSetsAreMarkedOnce() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "setPages.\(UUID())"))
+        let binder = makeMasterSet(cards: 18)
+        let blank = store.addPage(to: binder)
+        for page in binder.pages {
+            page.isSetPage = false
+            page.needsSync = false
+        }
+        store.markSetPages(defaults: defaults)
+        XCTAssertEqual(binder.pages.filter(\.isSetPage).count, 2)
+        XCTAssertTrue(binder.orderedPages[0].needsSync)
+        XCTAssertFalse(blank.isSetPage)
+
+        for page in binder.pages { page.isSetPage = false }
+        store.markSetPages(defaults: defaults)
+        XCTAssertFalse(binder.pages.contains(where: \.isSetPage), "runs once")
     }
 
     func testUsageLabel() {
-        XCTAssertEqual(BinderLimits.usageLabel(2), "2 of 3 free binders used")
-        XCTAssertEqual(BinderLimits.usageLabel(7), "3 of 3 free binders used")
+        XCTAssertEqual(BinderLimits.usageLabel(12), "12 of 20 free pages used")
+        XCTAssertEqual(BinderLimits.usageLabel(55), "20 of 20 free pages used")
     }
 
-    func testFreeBindersHoldFortyPages() {
-        XCTAssertTrue(BinderLimits.canAddPages(existing: 39, isPro: false))
-        XCTAssertFalse(BinderLimits.canAddPages(existing: 40, isPro: false))
-        XCTAssertTrue(BinderLimits.canAddPages(existing: 400, isPro: true))
-        XCTAssertTrue(BinderLimits.canAddPages(23, existing: 17, isPro: false), "a 23-page master set fits exactly")
-        XCTAssertFalse(BinderLimits.canAddPages(24, existing: 17, isPro: false))
-        XCTAssertFalse(BinderLimits.canAddPages(existing: 55, isPro: false), "a lapsed binder over the limit can't grow")
-    }
-
-    func testPageUsageLabel() {
-        XCTAssertEqual(BinderLimits.pageUsageLabel(12), "12 of 40 pages")
-        XCTAssertEqual(BinderLimits.pageUsageLabel(55), "40 of 40 pages")
-    }
-
-    func testPaywallHeadlineNamesTheWall() {
-        XCTAssertEqual(PaywallView.headline(.binders), "You've used your 3 free binders")
-        XCTAssertEqual(PaywallView.headline(.pages), "This binder is full")
-        XCTAssertTrue(PaywallView.pitch.contains("40 pages"))
-    }
-
-    func testArchivedBindersDontCount() {
-        let live = [Binder(title: "A"), Binder(title: "B"), Binder(title: "C")]
-        let archived = Binder(title: "Old")
-        archived.archivedAt = .now
-        let access = BinderAccess(binders: live + [archived], isPro: false)
-        XCTAssertEqual(access.liveCount, 3)
-        XCTAssertFalse(access.canCreate)
-        XCTAssertTrue(access.readOnlyIDs.isEmpty)
+    func testPaywallNamesTheWall() {
+        XCTAssertEqual(PaywallView.headline(.pages), "You've used your 20 free pages")
+        XCTAssertEqual(PaywallView.headline(.masterSets), "You've used your free master set")
+        XCTAssertNotNil(PaywallView.lead(.masterSets))
+        XCTAssertTrue(PaywallView.pitch.contains("20 pages"))
     }
 }
 

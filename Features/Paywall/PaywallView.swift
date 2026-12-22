@@ -1,16 +1,17 @@
 import SwiftUI
 
-/// The paywall: shown when creating a 4th binder or adding a 41st page to a
-/// free binder (PRD: Paywall rules), or from Profile. Plain sheet, price and terms up front, visible close button, restore,
+/// The paywall: shown when adding a 21st page or starting a second master set
+/// on the free plan (PRD: Paywall rules), or from Profile. Plain sheet, price
+/// and terms up front, visible close button, restore,
 /// no trial, no gold styling, no dark patterns.
 struct PaywallView: View {
     enum Reason: Identifiable {
-        case binders, pages, upgrade, customMasterSet
+        case pages, masterSets, upgrade, customMasterSet
 
         var id: Self { self }
     }
 
-    var reason: Reason = .binders
+    var reason: Reason = .pages
     @Environment(ProStore.self) private var pro
     @Environment(\.dismiss) private var dismiss
     @Environment(\.analytics) private var analytics
@@ -103,31 +104,34 @@ struct PaywallView: View {
 
     static func headline(_ reason: Reason) -> String {
         switch reason {
-        case .binders: "You've used your \(BinderLimits.freeBinders) free binders"
-        case .pages: "This binder is full"
-        case .upgrade: "Unlimited binders and pages"
+        case .pages: "You've used your \(BinderLimits.freePages) free pages"
+        case .masterSets: "You've used your free master set"
+        case .upgrade: "Unlimited pages and master sets"
         case .customMasterSet: "Custom master sets are \(AppBrand.pro)"
         }
     }
 
     /// What the reason adds above the plan's pitch.
     static func lead(_ reason: Reason) -> String? {
-        reason == .customMasterSet
-            ? "Collect every card of one Pokémon or its family, across sets, in a binder of its own."
-            : nil
+        switch reason {
+        case .customMasterSet:
+            "Collect every card of one Pokémon or its family, across sets, in a binder of its own."
+        case .masterSets:
+            "To start a different set for free, delete your master set binder first."
+        case .pages, .upgrade:
+            nil
+        }
     }
 
-    static let pitch = "Free binders hold \(BinderLimits.freePagesPerBinder) pages each, and you get "
-        + "\(BinderLimits.freeBinders). \(AppBrand.pro) gives you unlimited binders and pages."
+    static let pitch = "The free plan has \(BinderLimits.freePages) pages, in as many binders as you like, "
+        + "plus one master set of any size. \(AppBrand.pro) gives you unlimited pages and master sets."
 
-    static let cancelTerms = "If you cancel, you keep every binder and page. "
-        + "The first \(BinderLimits.freeBinders) binders stay editable and the rest become read-only "
-        + "until you resubscribe. A binder over \(BinderLimits.freePagesPerBinder) pages keeps them all "
-        + "but can't take new ones."
+    static let cancelTerms = "If you cancel, you keep every binder and page and can still edit them. "
+        + "You just can't add pages past \(BinderLimits.freePages) or start another master set."
 }
 
-/// Free-tier capacity, always visible on the Binders tab (PRD: Free tier).
-struct BinderUsageView: View {
+/// Free pages used, always visible on the Binders tab (PRD: Free tier).
+struct PageUsageView: View {
     let count: Int
 
     var body: some View {
@@ -135,24 +139,10 @@ struct BinderUsageView: View {
             Text(BinderLimits.usageLabel(count))
                 .font(BindleFont.meta.monospacedDigit())
                 .foregroundStyle(BindleColor.secondaryInk)
-                .accessibilityIdentifier("binders.usage")
-            ProgressView(value: Double(min(count, BinderLimits.freeBinders)), total: Double(BinderLimits.freeBinders))
+                .accessibilityIdentifier("pages.usage")
+            ProgressView(value: Double(min(count, BinderLimits.freePages)), total: Double(BinderLimits.freePages))
                 .tint(BindleColor.accent)
                 .accessibilityHidden(true)
         }
-    }
-}
-
-/// Shown on binders that are over the free limit after Pro lapses.
-struct ReadOnlyBanner: View {
-    var body: some View {
-        Text("Read-only. Resubscribe to Pro, or delete a binder to get back to 3, to edit this one.")
-            .font(BindleFont.meta)
-            .foregroundStyle(BindleColor.ink)
-            .padding(BindleSpacing.sm)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Rectangle().fill(BindleColor.surface))
-            .overlay(Rectangle().strokeBorder(BindleColor.hairline))
-            .accessibilityIdentifier("binder.readOnly")
     }
 }

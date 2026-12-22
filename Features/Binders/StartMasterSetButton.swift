@@ -15,7 +15,7 @@ struct StartMasterSetButton: View {
     @Environment(\.cardCatalog) private var catalog
     @Environment(ProStore.self) private var pro
     @Environment(\.analytics) private var analytics
-    @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }) private var binders: [Binder]
+    @Query private var pages: [Page]
 
     @State private var sheetSet: SheetSet?
     @State private var showPaywall = false
@@ -57,14 +57,14 @@ struct StartMasterSetButton: View {
                 created = binder
             }
         }
-        .sheet(isPresented: $showPaywall) { PaywallView(reason: .binders) }
+        .sheet(isPresented: $showPaywall) { PaywallView(reason: .masterSets) }
         .navigationDestination(item: $created) { BinderDetailView(binder: $0) }
     }
 
     private var setName: String? { cardSet?.name ?? card?.setName }
 
     private func start() {
-        guard BinderAccess(binders: binders, isPro: pro.isPro).canCreate else {
+        guard BinderAccess(pages: pages, isPro: pro.isPro).canStartMasterSet else {
             showPaywall = true
             return
         }

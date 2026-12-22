@@ -802,11 +802,11 @@ homepages / App Store listings, 2026-12-08.
 
 ### Free tier (locked, Q13 / Q21)
 
-- Build and keep 3 binders free, forever, with up to 40 pages in each binder (about what a real 9-pocket binder holds). Changed 2026-12-10 by the owner: without a page cap, a user who saves design pages can fill one binder forever and never meet the paywall.
+- 20 pages free, forever, in as many binders as the user likes, plus one master set binder of any size. Master set pages don't count toward the 20: the app decides those pages, and one big set can fill 20 to 30 by itself. Changed 2026-12-22 by the owner (was 3 binders of 40 pages each). Likes and Discover saves don't count; a page copied into a binder does.
 - Full access to Discover, Search, liking, and saving/copying within free binder limits. Discovery/search are free forever — do not lock them behind a trial or Pro.
 - Wishlist and master-set progress for free binders.
 - Basic price display and cost to complete.
-- Always show capacity visibly: Binder list shows "X of 3 free binders used" with a thin progress bar, so the user can see the wall coming from binder #1. Each free binder shows "X of 40 pages".
+- Always show capacity visibly: the Binders and Pages lists show "X of 20 free pages used" with a thin progress bar.
 
 The free tier must let a new user feel the full loop: discover, save, mark owned, and publish. Do not paywall the first save or first published page.
 
@@ -837,10 +837,10 @@ Do not gate discovery, search, like, or save behind Pro. Do not gate the save th
 ### Paywall rules
 
 - Show price, billing period, renewal, and cancellation before purchase. There is no trial at launch, so show no trial terms.
-- The paywall moments are when the user tries to save/create a 4th binder, or to add a 41st page to a free binder (new page, duplicate, move, save/copy, or a master set that doesn't fit): one clear screen, "$4.99/mo for unlimited, cancel anytime, you keep your 3 binders if you cancel".
+- The paywall moments are when the user tries to add a 21st page (new page or binder, duplicate, save/copy) or start a second master set: one clear screen, "$4.99/mo for unlimited, cancel anytime, you keep everything if you cancel".
 - Restore purchases must be available.
 - Do not use dark patterns or hide the close button.
-- If a subscription lapses, keep user data. Excess binders become read-only; prevent creating new content above free limits until the user resubscribes or deletes/archives content to get back under 3. A binder over 40 pages keeps all its pages but can't take new ones.
+- If a subscription lapses, keep user data. Every binder and page stays, and stays editable; the user can't add pages past 20 or start another master set until they resubscribe or delete enough to get back under.
 - Use StoreKit for iOS subscriptions and validate entitlements server-side if the backend grants Pro features.
 
 ## Intellectual property and App Store compliance
@@ -1150,7 +1150,7 @@ Resolve these before or during Phase 0. Claude Code should ask rather than inven
    only if history / per-condition / graded is needed.
 4a. Affiliate programs: apply to TCGplayer via Impact and eBay Partner
     Network before launch; record rates, windows, and disclosure text.
-5. Free-tier binder/page limits: 3 binders free, forever, 40 pages each — decided (Q13/Q21; page cap added 2026-12-10).
+5. Free-tier binder/page limits: 3 binders free, forever, 40 pages each — replaced 2026-12-22 by 20 free pages in total plus one master set (see Free tier).
 6. Pro price: $4.99/month, no annual at launch, no trial at launch — decided (Q13/Q21).
 7. Whether avatar upload is in MVP or deferred to reduce moderation load.
 8. Support email, privacy policy URL, terms URL, and DMCA contact. Owner to provide support email + privacy/terms URLs before TestFlight (Q33). Generator as a starting point; lawyer only if owner decides later.

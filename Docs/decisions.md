@@ -378,3 +378,12 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Only a profile that loaded counts as having no username. If it can't be loaded, nobody is asked.
 - There's no skip at first. "Skip for now" appears once a save fails for a reason another name can't fix (offline, server error). A taken or blocked name just asks for a different one.
 - It asks once per sign-in, not on relaunch. The Profile row and the publish check stay for anyone who skipped or signed in earlier.
+
+## 2026-12-22: Free plan is 20 pages plus one master set
+
+- Chris: 20 pages in total, in as many binders as you like, replacing 3 binders of 40 pages each. Drafts and pages copied into a binder count; likes and Discover saves don't.
+- Plus one master set binder of any size. Its pages don't count toward the 20, because the app decides them and one big set can fill 20 to 30. Deleting it frees the slot for another set. Pro has unlimited pages and master sets; custom master sets stay Pro.
+- A page the user adds or duplicates beside a master set is their own and counts. A master set page moved to another binder becomes their own too.
+- Master set pages can't be made public: everyone's would look the same in Discover. The app hides the option and `publish_page` refuses.
+- When Pro lapses, nothing is lost and nothing becomes read-only. Everything stays editable, but new pages past 20 and another master set need Pro. The old rule (first 3 binders editable, the rest read-only) had no equivalent without a binder limit.
+- `pages.is_set_page` (migration `20261231000100`) carries the marker between devices.

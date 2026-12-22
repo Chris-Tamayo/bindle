@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Pick a set, language and tier, then generate a binder in set order with
-/// every card wanted (PRD: Master sets, v1.4 B tiers).
+/// every card wanted (PRD: Master sets, v1.4 B tiers). Callers check the free
+/// plan's one master set first; its pages never use up free pages.
 struct CompleteSetSheet: View {
     /// Adds the set's pages to this binder instead of making a new one.
     var into: Binder?
@@ -12,7 +13,6 @@ struct CompleteSetSheet: View {
     @Environment(\.cardCatalog) private var catalog
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Environment(ProStore.self) private var pro
 
     @State private var language: CardLanguage = .en
     @State private var layout: PageLayout = .pocket9
@@ -22,7 +22,6 @@ struct CompleteSetSheet: View {
     @State private var chosen: CardSetSummary?
     @State private var cards: [CardRef]?
     @State private var errorText: String?
-    @State private var showPaywall = false
     /// Back from a preselected set shows the list, not the set again.
     @State private var openedPreselected = false
 
@@ -55,7 +54,6 @@ struct CompleteSetSheet: View {
                 language = preselected.language
                 choose(preselected)
             }
-            .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         }
     }
 
@@ -121,13 +119,6 @@ struct CompleteSetSheet: View {
                     Text("\(slots) cards on \(pageCount) page\(pageCount == 1 ? "" : "s"), in set order. "
                          + "Every card starts as wanted.")
                         .accessibilityIdentifier("masterSet.count")
-                    if !fits(cards) {
-                        Text("Free binders hold \(BinderLimits.freePagesPerBinder) pages. "
-                             + "Try a bigger page size, or get \(AppBrand.pro) for unlimited pages.")
-                            .font(BindleFont.meta)
-                            .foregroundStyle(BindleColor.secondaryInk)
-                            .accessibilityIdentifier("masterSet.overLimit")
-                    }
                 }
             } else if let errorText {
                 Section { Text(errorText) }
@@ -140,7 +131,7 @@ struct CompleteSetSheet: View {
         .sheetActionBar {
             let loaded = cards ?? []
             Button {
-                if fits(loaded) { create(set, cards: loaded) } else { showPaywall = true }
+                create(set, cards: loaded)
             } label: {
                 Text("Create \(tier.title.lowercased()) set").frame(maxWidth: .infinity)
             }
@@ -152,10 +143,6 @@ struct CompleteSetSheet: View {
 
     private func pagesNeeded(_ cards: [CardRef]) -> Int {
         (tier.slots(for: cards).count + layout.capacity - 1) / layout.capacity
-    }
-
-    private func fits(_ cards: [CardRef]) -> Bool {
-        BinderLimits.canAddPages(pagesNeeded(cards), existing: into?.pages.count ?? 0, isPro: pro.isPro)
     }
 
     /// Standard, Master or Grand Master, with what each includes. Without

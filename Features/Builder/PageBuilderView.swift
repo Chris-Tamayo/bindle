@@ -31,7 +31,6 @@ private struct PageEditor: View {
     @Environment(PriceStore.self) private var prices
     @Environment(ProStore.self) private var pro
     @Environment(\.analytics) private var analytics
-    @Query private var allBinders: [Binder]
     @Query private var allPages: [Page]
     @Bindable var page: Page
     let pages: [Page]
@@ -66,9 +65,6 @@ private struct PageEditor: View {
         let grid = page.grid
         ScrollView {
             VStack(spacing: BindleSpacing.md) {
-                if isReadOnly {
-                    ReadOnlyBanner()
-                }
                 if let creator = page.sourceCreatorUsername {
                     // Attribution stays while the page is derived from the source (PRD: Copy flow).
                     Text("Inspired by @\(creator)")
@@ -79,18 +75,15 @@ private struct PageEditor: View {
                 }
                 // On a blank page the ways to start come first, so they're never
                 // under the docked bar.
-                if grid.cards.isEmpty && !isReadOnly {
+                if grid.cards.isEmpty {
                     BlankPageStart { source in
                         pickerTarget = .add(start: 0, source: source)
                     }
                 }
                 gridView(grid)
                     .zIndex(1)
-                if !isReadOnly && !isDesignView { CompletePageRow(page: page, ownedIDs: ownedIDs, drag: drag) }
-                let bank = page.bank
-                if !isReadOnly || !bank.isEmpty {
-                    bankView(bank, grid: grid)
-                }
+                if !isDesignView { CompletePageRow(page: page, ownedIDs: ownedIDs, drag: drag) }
+                bankView(page.bank, grid: grid)
                 if pages.count > 1 {
                     PageDots(count: pages.count, selected: pageIndex) { select(pages[$0]) }
                 }
@@ -112,7 +105,6 @@ private struct PageEditor: View {
             refreshOwned()
         }
         .onChange(of: page.gridData) { refreshOwned() }
-        .onChange(of: isReadOnly) { configureDrag() }
         .onDisappear {
             drag.cancel()
             drag.scroller.detach()
@@ -123,13 +115,11 @@ private struct PageEditor: View {
         .plainBackButton()
         .toolbar { toolbar }
         .safeAreaInset(edge: .bottom) {
-            if !isReadOnly {
-                // One row at every text size, like the tab bar.
-                BuilderBar(canAdd: grid.openPocketCount > 0) {
-                    if let index = grid.slots.firstIndex(where: \.isEmpty) { pickerTarget = .add(start: index, source: .search) }
-                }
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            // One row at every text size, like the tab bar.
+            BuilderBar(canAdd: grid.openPocketCount > 0) {
+                if let index = grid.slots.firstIndex(where: \.isEmpty) { pickerTarget = .add(start: index, source: .search) }
             }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .sheet(item: $pickerTarget) { target in
             picker(for: target, grid: grid)
@@ -154,8 +144,7 @@ extension PageEditor {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            PageTitleButton(heading: BuilderTitle(pageTitle: page.title, index: pageIndex, count: pages.count),
-                            canRename: !isReadOnly) {
+            PageTitleButton(heading: BuilderTitle(pageTitle: page.title, index: pageIndex, count: pages.count)) {
                 isRenaming = true
             }
         }
@@ -164,7 +153,7 @@ extension PageEditor {
         }
         .plainToolbarItem()
         ToolbarItem(placement: .primaryAction) {
-            PageOptionsMenu(page: page, isReadOnly: isReadOnly, requestedLayout: $requestedLayout)
+            PageOptionsMenu(page: page, requestedLayout: $requestedLayout)
         }
         .plainToolbarItem()
     }
@@ -174,7 +163,6 @@ extension PageEditor {
             grid: grid,
             drag: drag,
             actionSlot: $actionSlot,
-            canMove: !isReadOnly,
             onTap: tapped,
             onMove: { source, destination in update { $0.move(from: source, to: destination) } },
             actions: slotActions
@@ -186,7 +174,7 @@ extension PageEditor {
     }
 
     private func bankView(_ bank: CardBank, grid: PageGrid) -> some View {
-        CardBankView(page: page, bank: bank, ownedIDs: ownedIDs, drag: drag, canEdit: !isReadOnly,
+        CardBankView(page: page, bank: bank, ownedIDs: ownedIDs, drag: drag,
                      hasOpenPocket: grid.openPocketCount > 0) { card in
             if let pocket = page.grid.slots.firstIndex(where: \.isEmpty) { place(card.id, into: pocket) }
         }
@@ -240,12 +228,6 @@ extension PageEditor {
             }
     }
 
-    /// Over the free limit after Pro lapsed: viewable, not editable.
-    private var isReadOnly: Bool {
-        guard let binder = page.binder else { return false }
-        return BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder)
-    }
-
     /// Cards marked owned on any page, for the bank's "Owned only" and for
     /// placing bank cards as owned. Cached: it decodes every page.
     private func refreshOwned() {
@@ -253,7 +235,6 @@ extension PageEditor {
     }
 
     private func configureDrag() {
-        drag.canMove = !isReadOnly
         drag.onMove = { source, destination in update { $0.move(from: source, to: destination) } }
         drag.onPlace = { id, pocket in place(id, into: pocket) }
         drag.onStash = { pocket in stash(pocket) }
@@ -262,7 +243,6 @@ extension PageEditor {
 
     /// A bank card into a pocket; the pocket's card, if any, goes to the bank.
     private func place(_ id: String, into pocket: Int) {
-        guard !isReadOnly else { return }
         page.placeFromBank(id, into: pocket, state: ownedIDs.contains(id) ? .owned : .wanted)
         BinderStore(context: context).persist()
     }
@@ -271,7 +251,7 @@ extension PageEditor {
     /// goes to the bank first, as when a bank card swaps in; if the bank is
     /// full, nothing moves.
     private func placeSuggestion(_ card: CardRef, into pocket: Int) {
-        guard !isReadOnly, page.grid.slots.indices.contains(pocket) else { return }
+        guard page.grid.slots.indices.contains(pocket) else { return }
         if !page.grid.slots[pocket].isEmpty { page.stashInBank(pocket) }
         guard page.grid.slots[pocket].isEmpty else { return }
         update { $0.setCard(card, at: pocket, state: ownedIDs.contains(card.id) ? .owned : .wanted) }
@@ -279,13 +259,11 @@ extension PageEditor {
 
     /// A pocket's card out to the bank.
     private func stash(_ pocket: Int) {
-        guard !isReadOnly else { return }
         page.stashInBank(pocket)
         BinderStore(context: context).persist()
     }
 
     private func tapped(_ index: Int, slot: Slot) {
-        guard !isReadOnly else { return }
         if slot.isEmpty {
             pickerTarget = .add(start: index, source: .search)
         } else {
@@ -321,14 +299,16 @@ extension PageEditor {
         ownedFeedback = OwnedMoves(context: context).feedback(forOwned: picks.filter { $0.state == .owned }.map(\.card))
         guard newPageForRest, !leftover.isEmpty, let binder = page.binder else { return }
         let store = BinderStore(context: context)
-        let access = BinderAccess(binders: allBinders, isPro: pro.isPro)
+        let access = BinderAccess(pages: allPages, isPro: pro.isPro)
+        var added = 0
         while !leftover.isEmpty {
-            // Free binders stop at 40 pages; the rest stays unplaced.
-            guard access.canAddPages(to: binder) else {
+            // The free plan stops at 20 pages; the rest stays unplaced.
+            guard access.canAddPages(added + 1) else {
                 showPaywall = true
                 break
             }
             let next = store.addPage(to: binder)
+            added += 1
             var grid = next.grid
             leftover = grid.fill(with: leftover)
             next.grid = grid
@@ -337,7 +317,6 @@ extension PageEditor {
     }
 
     private func update(_ change: (inout PageGrid) -> Void) {
-        guard !isReadOnly else { return }
         var grid = page.grid
         change(&grid)
         page.grid = grid

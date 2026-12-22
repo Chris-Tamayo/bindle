@@ -89,13 +89,14 @@ private struct SharedItemContent: View {
     @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder)
     private var binders: [Binder]
 
+    @Query private var pages: [Page]
+
     @State private var savedBinder: Binder?
     @State private var savedPage: Page?
     @State private var choosingBinder = false
     @State private var showPaywall = false
-    @State private var paywallReason: PaywallView.Reason = .binders
 
-    private var access: BinderAccess { BinderAccess(binders: binders, isPro: pro.isPro) }
+    private var access: BinderAccess { BinderAccess(pages: pages, isPro: pro.isPro) }
 
     var body: some View {
         ScrollView {
@@ -142,18 +143,18 @@ private struct SharedItemContent: View {
             .padding(BindleSpacing.pageMargin)
         }
         .sheet(isPresented: $choosingBinder) {
-            SharedPageBinderPicker(binders: binders.filter { !access.isReadOnly($0) }) { binder in
+            SharedPageBinderPicker(binders: binders) { binder in
                 choosingBinder = false
                 guard let page = item.pages.first else { return }
-                if access.canAddPages(to: binder) {
+                if access.canAddPages() {
                     savedPage = SharedCopier(context: context).copy(page, from: item, isOwn: isOwn, into: binder)
                 } else {
-                    openPaywall(.pages)
+                    showPaywall = true
                 }
             } newBinder: { title in
                 choosingBinder = false
-                guard access.canCreate, let page = item.pages.first else {
-                    openPaywall(.binders)
+                guard access.canAddPages(), let page = item.pages.first else {
+                    showPaywall = true
                     return
                 }
                 let binder = BinderStore(context: context).createBinder(title: title, layout: page.grid.layout)
@@ -163,7 +164,7 @@ private struct SharedItemContent: View {
             // on Create was lost.
             .presentationDetents([.large])
         }
-        .sheet(isPresented: $showPaywall) { PaywallView(reason: paywallReason) }
+        .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
     }
 
     @ViewBuilder
@@ -204,19 +205,14 @@ private struct SharedItemContent: View {
     private func save() {
         switch item.kind {
         case .binder:
-            guard access.canCreate else {
-                openPaywall(.binders)
+            guard access.canAddPages(item.pages.count) else {
+                showPaywall = true
                 return
             }
             savedBinder = SharedCopier(context: context).copyBinder(item, isOwn: isOwn)
         case .page:
             choosingBinder = true
         }
-    }
-
-    private func openPaywall(_ reason: PaywallView.Reason) {
-        paywallReason = reason
-        showPaywall = true
     }
 }
 

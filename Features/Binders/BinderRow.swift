@@ -2,7 +2,6 @@ import SwiftUI
 
 struct BinderRow: View {
     let binder: Binder
-    var isReadOnly = false
     /// Matching cards while searching, e.g. "Charizard, Charizard ex".
     var matchSummary: String?
 
@@ -19,8 +18,7 @@ struct BinderRow: View {
                 Text(binder.title)
                     .font(BindleFont.body(.semibold))
                     .foregroundStyle(BindleColor.ink)
-                Text("\(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s") · \(binder.progress.label)"
-                     + (isReadOnly ? " · Read-only" : ""))
+                Text("\(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s") · \(binder.progress.label)")
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
                 if let matchSummary {

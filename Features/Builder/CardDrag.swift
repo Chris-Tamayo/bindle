@@ -50,7 +50,6 @@ final class CardDrag {
     @ObservationIgnored var suggestionArea: CGRect?
     @ObservationIgnored var suggestionFrames: [String: CGRect] = [:]
     @ObservationIgnored var suggestionCards: [String: CardRef] = [:]
-    @ObservationIgnored var canMove = true
 
     @ObservationIgnored var onMove: (_ from: Int, _ to: Int) -> Void = { _, _ in }
     @ObservationIgnored var onPlace: (_ bankCard: String, _ pocket: Int) -> Void = { _, _ in }
@@ -78,7 +77,6 @@ final class CardDrag {
     }
 
     private func liftable(at point: CGPoint) -> Origin? {
-        guard canMove else { return nil }
         if let pocket = livePockets.first(where: { $0.value.contains(point) })?.key, filledPockets.contains(pocket) {
             return .pocket(pocket)
         }
