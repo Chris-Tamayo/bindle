@@ -1,0 +1,6 @@
+[Unit]
+Description=Refresh Cognito signing keys
+
+[Service]
+Type=oneshot
+ExecStart=/opt/mybinder/refresh-jwks.sh

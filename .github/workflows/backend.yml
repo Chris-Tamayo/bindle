@@ -2,10 +2,10 @@ name: Backend
 
 on:
   pull_request:
-    paths: ["Backend/**", "!Backend/aws/**", ".github/workflows/backend.yml"]
+    paths: ["Backend/**", "!Backend/aws/**", "Backend/aws/server/**", ".github/workflows/backend.yml"]
   push:
     branches: [main]
-    paths: ["Backend/**", "!Backend/aws/**"]
+    paths: ["Backend/**", "!Backend/aws/**", "Backend/aws/server/**"]
 
 jobs:
   database:
@@ -32,6 +32,36 @@ jobs:
           done
           psql -v ON_ERROR_STOP=1 -q -f Backend/postgres/platform.sql
           psql -qAtc "select jobname, schedule from cron.job order by jobname"
+
+  api:
+    # The API as it runs on AWS: migrate.sh applies the schema as a user that,
+    # like the RDS admin, isn't a superuser; PostgREST serves it.
+    runs-on: ubuntu-latest
+    env:
+      PGHOST: localhost
+      PGPASSWORD: postgres
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migrate as a non-superuser, twice
+        run: |
+          psql -U postgres -qc "create role mybinder_admin login createrole password 'postgres'" \
+            -c "create database mybinder owner mybinder_admin"
+          export PGUSER=mybinder_admin PGDATABASE=mybinder
+          for run in 1 2; do bash Backend/aws/server/migrate.sh Backend/postgres/platform.sql Backend/supabase/migrations; done
+          psql -qc "alter role authenticator login password 'postgres'"
+      - name: Call the API as the app does
+        env:
+          PGRST_DB_URI: postgresql://authenticator:postgres@localhost/mybinder
+        run: |
+          version=$(sed -n 's/^POSTGREST=//p' Backend/aws/server/setup.sh)
+          curl -fsSL "https://github.com/PostgREST/postgrest/releases/download/v$version/postgrest-v$version-linux-static-x86-64.tar.xz" | tar -xJ -C /tmp
+          python3 Backend/tests/api_test.py /tmp/postgrest
 
   ingestion:
     runs-on: ubuntu-latest
