@@ -10,6 +10,8 @@ import SwiftData
 /// - Push first, then pull. Each side keeps the newer `updatedAt`.
 /// - A local edit that hasn't been pushed is never overwritten by a pull.
 /// - Deletes travel as tombstones.
+/// - Signing in turns sync on, unless this device's binders belong to another
+///   account (`SyncEngine+Accounts`).
 @MainActor
 @Observable
 final class SyncEngine {
@@ -21,69 +23,79 @@ final class SyncEngine {
     }
 
     private(set) var status: Status = .idle
-    private let defaults: UserDefaults
+    let defaults: UserDefaults
+    /// Bumped when a setting in `defaults` changes, so views redraw.
+    var settingsVersion = 0
+    @ObservationIgnored private var running: Task<Void, Never>?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
     }
 
-    // MARK: First sign-in consent
-
-    /// Whether this user chose to upload this device's binders. Nil until asked.
-    func uploadConsent(for user: UUID) -> Bool? {
-        defaults.object(forKey: "sync.consent.\(user)") as? Bool
-    }
-
-    func setUploadConsent(_ consent: Bool, for user: UUID) {
-        defaults.set(consent, forKey: "sync.consent.\(user)")
-    }
-
-    private func lastPull(for user: UUID) -> Date? {
-        defaults.object(forKey: "sync.lastPull.\(user)") as? Date
-    }
-
-    private func setLastPull(_ date: Date, for user: UUID) {
-        defaults.set(date, forKey: "sync.lastPull.\(user)")
-    }
-
     // MARK: Sync
 
-    /// Runs one push + pull. Safe to call often; a call while syncing is ignored.
+    /// Runs one push + pull, unless sync is off for this user. Safe to call
+    /// often: calls take turns, so when one returns, every edit made before it
+    /// was called has had its chance to upload.
     func sync(user: UUID, remote: any SyncRemote, context: ModelContext) async {
-        guard status != .syncing else { return }
-        guard uploadConsent(for: user) == true else { return }
-        status = .syncing
+        while let running { await running.value }
+        // Its own task, so a screen closing doesn't cut a sync short.
+        let task = Task { await run(user: user, remote: remote, context: context) }
+        running = task
+        await task.value
+    }
+
+    private func run(user: UUID, remote: any SyncRemote, context: ModelContext) async {
+        defer { running = nil }
         do {
-            try await push(remote: remote, context: context)
-            let changes = try await remote.changes(since: lastPull(for: user))
+            guard isOn(for: user), try claimDevice(for: user, context: context) else { return }
+            status = .syncing
+            let catchingUp = needsCatchUp(for: user)
+            if catchingUp {
+                try prepareToCatchUp(with: try await remote.changes(since: nil), user: user, context: context)
+            }
+            try await push(remote: remote, context: context) { [self] in isOn(for: user) }
+            let changes = try await remote.changes(since: catchingUp ? nil : lastPull(for: user))
+            guard isOn(for: user) else { throw CancellationError() }
             try apply(changes, context: context)
             try context.save()
-            setLastPull(changes.serverTime, for: user)
+            finishedSync(at: changes.serverTime, for: user)
             status = .synced(.now)
         } catch SupabaseError.offline {
             status = .failed("You're offline. Changes are saved on this device and will sync later.")
+        } catch is CancellationError {
+            // Turned off, or signed out, part way. What's left waits for next time.
+            status = .idle
         } catch {
             status = .failed("Sync didn't finish. Try again in a moment.")
         }
     }
 
-    func push(remote: any SyncRemote, context: ModelContext) async throws {
+    func push(
+        remote: any SyncRemote, context: ModelContext, while allowed: () -> Bool = { true }
+    ) async throws {
+        func check() throws { if !allowed() { throw CancellationError() } }
         for tombstone in try context.fetch(FetchDescriptor<SyncTombstone>()) {
+            try check()
             try await remote.delete(kind: tombstone.kind, id: tombstone.targetID, at: tombstone.deletedAt)
             context.delete(tombstone)
         }
         let dirtyBinders = #Predicate<Binder> { $0.needsSync == true }
         let binders = try context.fetch(FetchDescriptor(predicate: dirtyBinders))
-        for binder in binders {
-            _ = try await remote.push(binder.payload)
-            binder.needsSync = false
+        for binder in binders where binder.stillExists {
+            try check()
+            let payload = binder.payload
+            _ = try await remote.push(payload)
+            // An edit made during the upload still has to go up.
+            if binder.stillExists, binder.updatedAt == payload.updatedAt { binder.needsSync = false }
         }
         let dirtyPages = #Predicate<Page> { $0.needsSync == true }
         let pages = try context.fetch(FetchDescriptor(predicate: dirtyPages))
-        for page in pages {
+        for page in pages where page.stillExists {
+            try check()
             guard let payload = page.payload else { continue }
             _ = try await remote.push(payload)
-            page.needsSync = false
+            if page.stillExists, page.updatedAt == payload.updatedAt { page.needsSync = false }
         }
     }
 
@@ -142,6 +154,11 @@ final class SyncEngine {
     }
 }
 
+private extension PersistentModel {
+    /// False once it's deleted, which can happen while another row uploads.
+    var stillExists: Bool { !isDeleted && modelContext != nil }
+}
+
 /// `SyncRemote` over the Supabase sync functions.
 struct SupabaseSyncRemote: SyncRemote {
     let http: SupabaseHTTP
@@ -179,5 +196,16 @@ struct SupabaseSyncRemote: SyncRemote {
         let data = try await http.rpc(function, ["payload": json], bearer: try await accessToken())
         let result = (try? JSONDecoder().decode(String.self, from: data)) ?? "saved"
         return SyncWriteResult(rawValue: result) ?? .saved
+    }
+}
+
+extension SupabaseSyncRemote {
+    /// Syncs as `user` only: stops if they sign out, or someone else signs in, part way.
+    init(http: SupabaseHTTP, auth: AuthService, user: UUID) {
+        self.http = http
+        accessToken = { @MainActor in
+            guard auth.session?.userID == user else { throw CancellationError() }
+            return try await auth.validAccessToken()
+        }
     }
 }

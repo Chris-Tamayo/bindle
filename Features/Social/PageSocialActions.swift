@@ -226,7 +226,7 @@ struct PageSocialActions: View {
 /// Closes itself when done; the action then carries on from `onDismiss`.
 struct SignInPromptSheet: View {
     /// What happens to guest data (PRD v1.4 L), said at every sign-in prompt.
-    static let localDataNote = " Your binders on this iPhone are kept, and you choose whether to upload them. Nothing is overwritten."
+    static let localDataNote = " Your binders on this iPhone are kept and backed up privately to your account. Nothing is overwritten."
     let message: String
     @Environment(AuthService.self) private var auth
     @Environment(\.dismiss) private var dismiss

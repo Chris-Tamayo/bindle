@@ -59,7 +59,7 @@ struct CustomMasterSetSheet: View {
             Section {
                 if let family = custom.family, family.count > 1 {
                     Toggle("Include its evolution family", isOn: $custom.includesFamily)
-                        .tint(BindleColor.accent)
+                        .tint(BindleColor.switchOn)
                         .accessibilityIdentifier("customSet.family")
                 }
             } footer: {

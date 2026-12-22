@@ -33,7 +33,7 @@ final class DiscoverUITests: XCTestCase {
         save.tap()
         XCTAssertTrue(
             app.staticTexts["Sign in to save this page."
-                + " Your binders on this iPhone are kept, and you choose whether to upload them. Nothing is overwritten."]
+                + " Your binders on this iPhone are kept and backed up privately to your account. Nothing is overwritten."]
                 .appears(timeout: 5)
         )
         app.buttons["Not now"].tap()
