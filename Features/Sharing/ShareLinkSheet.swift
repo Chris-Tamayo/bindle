@@ -86,7 +86,10 @@ struct ShareLinkSheet: View {
             .navigationTitle(target.kind == .binder ? "Share binder" : "Share page")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    HeaderTextButton(title: "Close") { dismiss() }
+                }
+                .plainToolbarItem()
             }
             .confirmationDialog("Stop sharing?", isPresented: $confirmStop, titleVisibility: .visible) {
                 Button("Stop sharing", role: .destructive) { stop() }

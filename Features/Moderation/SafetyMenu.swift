@@ -117,14 +117,16 @@ struct ReportSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(sent ? "Done" : "Cancel") { dismiss() }
+                    HeaderTextButton(title: sent ? "Done" : "Cancel") { dismiss() }
                 }
+                .plainToolbarItem()
                 if !sent {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Send") { send() }
+                        HeaderTextButton(title: "Send", weight: .semibold) { send() }
                             .disabled(reason == nil || isSending)
                             .accessibilityIdentifier("report.send")
                     }
+                    .plainToolbarItem()
                 }
             }
         }

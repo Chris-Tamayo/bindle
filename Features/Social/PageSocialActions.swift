@@ -244,7 +244,10 @@ struct SignInPromptSheet: View {
             .navigationTitle("Sign in")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Not now") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    HeaderTextButton(title: "Not now") { dismiss() }
+                }
+                .plainToolbarItem()
             }
         }
         .presentationDetents([.medium])

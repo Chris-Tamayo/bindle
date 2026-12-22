@@ -28,7 +28,11 @@ Tokens live in `Core/DesignSystem/` (`ColorTokens.swift`, `Typography.swift`,
    outline button (`PillButtonStyle(kind: .secondary, compact: true)`), or a text link.
 8. Toolbar and header buttons are plain: 20pt ink icon or Body Medium ink text,
    44×44pt target, never a glass circle or capsule. Hide the system shared
-   background on iOS 26 toolbars (`.sharedBackgroundVisibility(.hidden)`).
+   background on iOS 26 toolbars: every `ToolbarItem` gets `.plainToolbarItem()`.
+9. Buttons that leave or finish a screen (Later, Cancel, Close, Done, Skip, Not now)
+   are bare ink text, never outlined or filled: `HeaderTextButton` in a toolbar,
+   `PlainTextButtonStyle()` under a primary button. The confirming action of a
+   sheet (Save, Create) is the same in SemiBold.
 
 ## Color
 

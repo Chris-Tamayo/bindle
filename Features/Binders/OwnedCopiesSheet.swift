@@ -63,10 +63,11 @@ struct OwnedCopiesSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    HeaderTextButton(title: "Cancel") { dismiss() }
                 }
+                .plainToolbarItem()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    HeaderTextButton(title: "Save", weight: .semibold) {
                         OwnedCopiesStore(context: context).save(
                             CopiesRecord(quantity: quantity, condition: condition), for: card, pockets: pockets
                         )
@@ -74,6 +75,7 @@ struct OwnedCopiesSheet: View {
                     }
                     .accessibilityIdentifier("copies.save")
                 }
+                .plainToolbarItem()
             }
             .onAppear {
                 guard !loaded else { return }

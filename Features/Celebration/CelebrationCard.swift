@@ -50,7 +50,7 @@ struct CelebrationCard: View {
             Button(action: onDone) {
                 Text("Done").frame(maxWidth: .infinity)
             }
-            .buttonStyle(PillButtonStyle(kind: .secondary))
+            .buttonStyle(PlainTextButtonStyle())
             .accessibilityIdentifier("celebration.done")
         }
         .padding(BindleSpacing.md)

@@ -352,8 +352,9 @@ private struct SignInSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    HeaderTextButton(title: "Cancel") { dismiss() }
                 }
+                .plainToolbarItem()
             }
         }
         .onChange(of: auth.session?.userID) { _, userID in
