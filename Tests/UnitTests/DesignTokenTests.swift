@@ -32,6 +32,13 @@ final class DesignTokenTests: XCTestCase {
         }
     }
 
+    /// The sign-in buttons are ink text on `quietFill`.
+    func testInkReadsOnTheQuietFill() {
+        let ink = BindleHex.ink, fill = BindleHex.quietFill
+        XCTAssertGreaterThanOrEqual(RGB(hex: ink.light).contrast(with: RGB(hex: fill.light)), 4.5)
+        XCTAssertGreaterThanOrEqual(RGB(hex: ink.dark).contrast(with: RGB(hex: fill.dark)), 4.5)
+    }
+
     /// WCAG 1.4.11: field, chip and option outlines are at least 3:1 against
     /// the page and the field fill, light and dark. Dividers (`hairline`) are exempt.
     func testControlOutlinesMeetNonTextContrast() {

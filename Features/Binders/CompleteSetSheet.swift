@@ -115,15 +115,10 @@ struct CompleteSetSheet: View {
                 tierSection(cards)
                 Section {
                     let slots = tier.slots(for: cards).count
-                    let pageCount = (slots + layout.capacity - 1) / layout.capacity
+                    let pageCount = pagesNeeded(cards)
                     Text("\(slots) cards on \(pageCount) page\(pageCount == 1 ? "" : "s"), in set order. "
                          + "Every card starts as wanted.")
                         .accessibilityIdentifier("masterSet.count")
-                    Button("Create \(tier.title.lowercased()) set") {
-                        create(set, cards: cards)
-                    }
-                        .disabled(cards.isEmpty)
-                        .accessibilityIdentifier("masterSet.create")
                 }
             } else if let errorText {
                 Section { Text(errorText) }
@@ -132,6 +127,22 @@ struct CompleteSetSheet: View {
             }
         }
         .scrollContentBackground(.hidden)
+        // In a bar, not a form row: a form clips its rows to rounded corners.
+        .sheetActionBar {
+            let loaded = cards ?? []
+            Button {
+                create(set, cards: loaded)
+            } label: {
+                Text("Create \(tier.title.lowercased()) set").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PillButtonStyle())
+            .disabled(loaded.isEmpty)
+            .accessibilityIdentifier("masterSet.create")
+        }
+    }
+
+    private func pagesNeeded(_ cards: [CardRef]) -> Int {
+        (tier.slots(for: cards).count + layout.capacity - 1) / layout.capacity
     }
 
     /// Standard, Master or Grand Master, with what each includes. Without

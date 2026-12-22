@@ -46,6 +46,10 @@ struct CustomMasterSetSheet: View {
         VStack(spacing: 0) {
             // The same underline tabs as Binders and Wishlist (owner, 2026-12-15).
             LanguageTabs(selection: $custom.language, identifier: "customSet.language")
+            BindleSearchField(text: $custom.pokemon, prompt: "Pokémon name") { search() }
+                .padding(.horizontal, BindleSpacing.pageMargin)
+                .padding(.top, BindleSpacing.xs)
+                .accessibilityIdentifier("customSet.pokemon")
             criteriaForm
         }
     }
@@ -53,30 +57,28 @@ struct CustomMasterSetSheet: View {
     private var criteriaForm: some View {
         Form {
             Section {
-                BindleSearchField(text: $custom.pokemon, prompt: "Pokémon name") { search() }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                    .accessibilityIdentifier("customSet.pokemon")
                 if let family = custom.family, family.count > 1 {
                     Toggle("Include its evolution family", isOn: $custom.includesFamily)
                         .tint(BindleColor.accent)
                         .accessibilityIdentifier("customSet.family")
                 }
-            } header: {
-                Text("Pokémon")
             } footer: {
                 Text(pokemonFooter)
                     .fixedSize(horizontal: false, vertical: true)
             }
             setsSection
-            Section {
-                Button(isSearching ? "Finding cards…" : "Find cards") { search() }
-                    .disabled(custom.species.isEmpty || isSearching)
-                    .accessibilityIdentifier("customSet.find")
-                if let errorText {
-                    Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.error)
-                }
+        }
+        // In a bar, not a form row: a form clips its rows to rounded corners.
+        .sheetActionBar {
+            if let errorText {
+                Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.error)
             }
+            Button { search() } label: {
+                Text(isSearching ? "Finding cards…" : "Find cards").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PillButtonStyle())
+            .disabled(custom.species.isEmpty || isSearching)
+            .accessibilityIdentifier("customSet.find")
         }
         .onChange(of: custom.language) { _, _ in
             custom.firstSet = nil
