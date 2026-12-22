@@ -59,7 +59,7 @@ applied in code plus anything decided during implementation.
 | Cloud tables | `binders`, `pages`, `slots`, `blocks` with RLS: owners see their own; others see only live public pages from creators they haven't blocked | PRD acceptance: private data inaccessible to other users. Tested in `20_accounts_sync_test.sql`. |
 | Client-writable page columns | Title, layout, tags, order, binder, timestamps. Not visibility, counters or attribution | Publishing and save counts go through server functions in Phases 4-5. |
 | Sync model | Device-made UUIDs; push dirty rows then pull changes since the last pull; newer `updatedAt` wins; unpushed local edits are never overwritten; deletes as tombstones | A first sign-in can only add rows, so it never silently overwrites cloud data. |
-| First sign-in | Profile asks "Upload the N binders on this iPhone?"; nothing syncs until the user says yes | PRD: offer to upload local binders, merge carefully. |
+| First sign-in | Sync turns on by itself, with a switch in Settings (changed 2026-12-22, see below). It used to ask first | PRD: offer to upload local binders, merge carefully. |
 | Slots on the server | One row per pocket with a `card_snapshot` and a `card_id` link when the card is in the catalog | Search by card (Phase 4) needs `card_id`; snapshots keep fixture cards and missing cards rendering. |
 | Account deletion | `delete_my_account()` deletes the auth user; profile, binders, pages, slots and blocks cascade; other users' copies keep existing but lose attribution | PRD + App Store requirement. Local binders stay on the device. |
 
@@ -160,7 +160,7 @@ applied in code plus anything decided during implementation.
 | Name | MyBinder on the home screen, paywall, Pro, share text and seed-page label, from one constant (`AppBrand`). Bundle ID unchanged | Owner decision in the addendum. Bundle IDs aren't shown to users. |
 | Onboarding | First launch only: value proposition with an example page and a "Continue as guest" button; optional language and interests; then Build a page / Search a card / Browse the feed. Skip on every screen | Addendum L: max 3 screens, all skippable, no login. |
 | Preferences | Language focus sets the card search's starting filter (English, Japanese or both). Interests are stored for later feed personalisation | Addendum L: a filter, not a lock-in. |
-| Sign-in prompts | Name the action ("Sign in to save this page.") and say local binders are kept and the upload is the user's choice | Addendum L. Matches how sync already works. |
+| Sign-in prompts | Name the action ("Sign in to save this page.") and say local binders are kept and backed up privately to the account | Addendum L. Matches how sync works (2026-12-22). |
 
 ## v1.4 addendum: multi-select add and blank page (2026-12-09)
 
@@ -385,6 +385,16 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Every language is the default, with neither chip selected, as on Owned. "Pages with this card" no longer starts on the card's own language.
 - A mixed page says "EN + JP" under its preview; pages in one language carry no extra line. Filters on single cards (Owned, Wishlist, card search) still go by the card.
 - Migration `20261231000000_mixed_language_pages.sql` redefines `pages_with_card` with only the language condition changed. No tables or data.
+
+## 2026-12-22: Sync is on by default
+
+- Chris asked whether "Upload and turn on sync" should just be on. It is now: signing in starts sync, and Settings › Sync has a switch to turn it off. Someone already signed in who never chose gets it on too.
+- Why it used to ask: the PRD wants no silent overwrite. Uploads can't overwrite, since binder ids are made on the device, so a first sign-in only adds. Uploaded binders are private; only Make public and Share show anything to others.
+- The app now records which account this device's binders sync with (`sync.owner`). If a different account signs in, nothing syncs until the person picks "Add to this account" or "Keep sync off" in Settings › Sync. Adding makes private copies with new ids, so the first account keeps its own. A device with no binders just switches.
+- Turning sync back on compares both sides first. A page changed here and elsewhere is kept twice ("(this iPhone)"); a binder deleted elsewhere but edited here stays as a new binder.
+- Deleting the account frees the binders on the device, so the next sign-in uploads them again.
+- With sync off, sharing or publishing says it turns sync back on.
+- Known gap, older than this change: the server returns changes by the time they were edited, not when they arrived. An edit made offline can be missed by a device that synced in between. Catch-up syncs fetch everything; closing the gap fully needs a server change.
 
 ## 2026-12-22: Free plan is 20 pages plus one master set
 

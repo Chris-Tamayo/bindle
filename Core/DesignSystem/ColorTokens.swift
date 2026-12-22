@@ -32,6 +32,9 @@ enum BindleColor {
     static let onAccent = Color(BindleHex.onAccent)
     /// 1pt edge of an action button.
     static let actionBorder = Color(BindleHex.actionBorder)
+    /// A switch's track when it's on. Its knob is always white, so in dark mode
+    /// this is a mid gray rather than ink, where the knob would disappear.
+    static let switchOn = Color(BindleHex.switchOn)
     /// Error text and invalid field outlines, always with words, never color alone.
     static let error = Color(BindleHex.error)
     /// Saved and synced confirmations.
@@ -66,6 +69,7 @@ enum BindleHex {
     static let accentFill = HexPair(light: 0x111111, dark: 0xF5F5F2)
     static let onAccent = HexPair(light: 0xFAFAF8, dark: 0x121212)
     static let actionBorder = HexPair(light: 0x111111, dark: 0xF5F5F2)
+    static let switchOn = HexPair(light: 0x111111, dark: 0x747474)
     static let error = HexPair(light: 0xC2261F, dark: 0xFF8A80)
     static let success = HexPair(light: 0x1E7A3C, dark: 0x6CCB8A)
     static let cameraGuide = HexPair(light: 0xFFFFFF, dark: 0xFFFFFF)

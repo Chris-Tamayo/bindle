@@ -182,7 +182,7 @@ struct PocketCheckSheet: View {
                                 }
                             }
                         }
-                        .tint(BindleColor.ink)
+                        .tint(BindleColor.switchOn)
                         .accessibilityIdentifier("pocketCheck.include")
                     }
                     alternatives

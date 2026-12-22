@@ -22,7 +22,7 @@ struct SyncCoordinator: ViewModifier {
 
     private func run() async {
         guard let user = auth.session?.userID, let http = configuration.supabaseHTTP else { return }
-        let remote = SupabaseSyncRemote(http: http) { [auth] in try await auth.validAccessToken() }
+        let remote = SupabaseSyncRemote(http: http, auth: auth, user: user)
         await sync.sync(user: user, remote: remote, context: context)
     }
 }
