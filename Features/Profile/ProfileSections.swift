@@ -17,7 +17,10 @@ struct ProSection: View {
             } else {
                 LabeledContent("Plan", value: "Free · \(BinderLimits.freePages) pages")
                     .accessibilityIdentifier("profile.proStatus")
+                // On the button, not the section: a List gives a section's sheet to
+                // every row, and the first tap then opened nothing.
                 Button("Get \(AppBrand.pro)") { showPaywall = true }
+                    .sheet(isPresented: $showPaywall) { PaywallView(reason: .upgrade) }
             }
             Button("Restore purchases") {
                 Task {
@@ -33,7 +36,6 @@ struct ProSection: View {
             ListSectionLabel(AppBrand.pro)
         }
         .bindleRow()
-        .sheet(isPresented: $showPaywall) { PaywallView(reason: .upgrade) }
     }
 }
 
