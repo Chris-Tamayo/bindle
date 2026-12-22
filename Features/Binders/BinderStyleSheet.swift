@@ -55,12 +55,12 @@ struct BinderStyleSheet: View {
                 actions: [ConfirmAction("Switch to \(layout.title)") { applySize(layout) }]
             )
         }
-        .alert("Some pages kept their size",
-               isPresented: Binding(get: { !stuckPages.isEmpty }, set: { if !$0 { stuckPages = [] } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("\(ListFormatter.localizedString(byJoining: stuckPages)): the binder's card bank is too full "
-                 + "for the cards that wouldn't fit. Remove some bank cards, then try again.")
+        .confirmSheet(isPresented: Binding(get: { !stuckPages.isEmpty }, set: { if !$0 { stuckPages = [] } })) {
+            .notice(
+                "Some pages kept their size",
+                message: "\(ListFormatter.localizedString(byJoining: stuckPages)): the binder's card bank is too full "
+                    + "for the cards that wouldn't fit. Remove some bank cards, then try again."
+            )
         }
     }
 

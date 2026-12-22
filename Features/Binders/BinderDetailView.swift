@@ -14,7 +14,6 @@ struct BinderDetailView: View {
 
     @State private var deleting: Page?
     @State private var renaming: Page?
-    @State private var draftTitle = ""
     @State private var buying: CardRef?
     @State private var isStartingSet = false
     @State private var showPaywall = false
@@ -101,12 +100,8 @@ struct BinderDetailView: View {
             .sheet(isPresented: $isStartingSet) { CompleteSetSheet(into: binder) { _ in } }
             .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
             .sheet(isPresented: $isStyling) { BinderStyleSheet(binder: binder) }
-            .alert("Rename page", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-                TextField("Title", text: $draftTitle)
-                Button("Save") {
-                    if let renaming { store.rename(renaming, to: draftTitle) }
-                }
-                Button("Cancel", role: .cancel) {}
+            .nameSheet(item: $renaming) { page in
+                NamePrompt(title: "Rename page", placeholder: "Title", current: page.title) { store.rename(page, to: $0) }
             }
             .confirmSheet(item: $deleting) { page in
                 ConfirmPrompt(
@@ -223,7 +218,6 @@ struct BinderDetailView: View {
     private func pageMenu(_ page: Page, index: Int, pages: [Page], readOnly: Bool) -> some View {
         if !readOnly {
             Button("Rename", systemImage: "pencil") {
-                draftTitle = page.title
                 renaming = page
             }
             Button("Duplicate", systemImage: "plus.square.on.square") {

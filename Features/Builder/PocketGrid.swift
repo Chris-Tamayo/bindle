@@ -5,7 +5,7 @@ import SwiftUI
 /// and a dashed outline shows where yours will land. Let go to drop (the two
 /// swap). Cards dragged in from the card bank land the same way. The gesture
 /// itself lives in `CardDrag`.
-struct PocketGrid<Actions: View>: View {
+struct PocketGrid: View {
     let grid: PageGrid
     let drag: CardDrag
     /// The pocket whose options are showing.
@@ -13,8 +13,8 @@ struct PocketGrid<Actions: View>: View {
     let canMove: Bool
     let onTap: (Int, Slot) -> Void
     let onMove: (_ from: Int, _ to: Int) -> Void
-    /// The options for a tapped card, attached per pocket so the sheet points at it.
-    @ViewBuilder let actions: (Int, Slot) -> Actions
+    /// The options for a tapped card.
+    let actions: (Int, Slot) -> [ConfirmAction]
 
     /// Pocket frames in this view's own coordinate space, for drawing.
     @State private var frames: [Int: CGRect] = [:]
@@ -120,12 +120,13 @@ struct PocketGrid<Actions: View>: View {
                     }
                 }
             }
-            .confirmationDialog(
-                slot.card.map { "\($0.name) · \($0.subtitle)" } ?? "",
-                isPresented: Binding(get: { actionSlot == index }, set: { if !$0 { actionSlot = nil } }),
-                titleVisibility: .visible
-            ) {
-                actions(index, slot)
+            .confirmSheet(isPresented: Binding(get: { actionSlot == index }, set: { if !$0 { actionSlot = nil } })) {
+                ConfirmPrompt(
+                    title: slot.card?.name ?? "Pocket \(index + 1)",
+                    message: slot.card?.subtitle,
+                    actions: actions(index, slot),
+                    style: .list
+                )
             }
             .scaleEffect(isLifted ? 1.06 : 1)
             .shadow(color: .black.opacity(isLifted ? 0.25 : 0), radius: isLifted ? 14 : 0, y: isLifted ? 8 : 0)

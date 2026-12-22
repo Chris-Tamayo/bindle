@@ -25,13 +25,13 @@ final class PageMenuUITests: XCTestCase {
 
         // Tap the title to rename; an empty name can't be saved.
         title.tap()
-        let rename = app.alerts.textFields.firstMatch
+        let rename = app.textFields["nameSheet.field"]
         XCTAssertTrue(rename.appears(timeout: 5))
         rename.tap()
         rename.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12))
-        XCTAssertFalse(app.alerts.buttons["Save"].isEnabled, "an empty name isn't allowed")
+        XCTAssertFalse(app.buttons["nameSheet.save"].isEnabled, "an empty name isn't allowed")
         rename.typeText("Starters")
-        app.alerts.buttons["Save"].tap()
+        app.buttons["nameSheet.save"].tap()
         XCTAssertTrue(title.appears(timeout: 5))
         let renamed = NSPredicate(format: "label CONTAINS %@", "Starters")
         wait(for: [expectation(for: renamed, evaluatedWith: title)], timeout: 5)

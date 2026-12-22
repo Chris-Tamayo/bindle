@@ -28,10 +28,9 @@ private struct PageSizeRequests: ViewModifier {
                     actions: [ConfirmAction("Switch to \(layout.title)") { apply(layout) }]
                 )
             }
-            .alert("Page size not changed", isPresented: $bankFull) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("The card bank is too full to take the cards that wouldn't fit. Remove some bank cards first.")
+            .confirmSheet(isPresented: $bankFull) {
+                .notice("Page size not changed",
+                        message: "The card bank is too full to take the cards that wouldn't fit. Remove some bank cards first.")
             }
     }
 

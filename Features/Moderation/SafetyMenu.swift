@@ -13,7 +13,7 @@ struct SafetyMenu: View {
 
     @State private var reporting: ReportTarget?
     @State private var confirmBlock = false
-    @State private var resultText: String?
+    @State private var result: ConfirmPrompt?
 
     var body: some View {
         if auth.session?.userID != creatorID {
@@ -37,9 +37,7 @@ struct SafetyMenu: View {
                     actions: [ConfirmAction("Block") { block() }]
                 )
             }
-            .alert(resultText ?? "", isPresented: Binding(get: { resultText != nil }, set: { if !$0 { resultText = nil } })) {
-                Button("OK") {}
-            }
+            .confirmSheet(item: $result) { $0 }
         }
     }
 
@@ -57,9 +55,9 @@ struct SafetyMenu: View {
             do {
                 try await moderation.block(creatorID)
                 analytics.track(.userBlocked)
-                resultText = "Blocked \(handle). You can unblock in Profile › Blocked collectors."
+                result = .notice("Blocked \(handle)", message: "You can unblock in Profile › Blocked collectors.")
             } catch {
-                resultText = PageSocialModel.message(for: error, doing: "block")
+                result = .notice("Not blocked", message: PageSocialModel.message(for: error, doing: "block"))
             }
         }
     }
