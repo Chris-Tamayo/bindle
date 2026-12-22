@@ -78,6 +78,7 @@ final class SyncEngineTests: XCTestCase {
         var grid = page.grid
         grid.setCard(entei(), at: 0, state: .owned)
         page.grid = grid
+        page.isSetPage = true
 
         let remote = FakeSyncRemote()
         let sync = engine()
@@ -85,6 +86,7 @@ final class SyncEngineTests: XCTestCase {
 
         XCTAssertEqual(sync.status.isSynced, true)
         XCTAssertEqual(remote.binders[binder.id]?.title, "Beasts")
+        XCTAssertEqual(remote.pages[page.id]?.isSetPage, true)
         XCTAssertEqual(remote.pages[page.id]?.grid, grid)
         XCTAssertEqual(remote.pages[page.id]?.binderId, binder.id)
         XCTAssertFalse(binder.needsSync)
@@ -103,7 +105,7 @@ final class SyncEngineTests: XCTestCase {
         )
         remote.pages[pageID] = PagePayload(
             id: pageID, binderId: binderID, title: "Page 1", description: "", tags: [], sortOrder: 0,
-            updatedAt: Date(timeIntervalSince1970: 1_000), grid: grid
+            updatedAt: Date(timeIntervalSince1970: 1_000), grid: grid, isSetPage: true
         )
 
         await engine().sync(user: user, remote: remote, context: context)
@@ -111,6 +113,7 @@ final class SyncEngineTests: XCTestCase {
         let binders = try context.fetch(FetchDescriptor<Binder>())
         XCTAssertEqual(binders.map(\.title), ["From iPad"])
         XCTAssertEqual(binders.first?.pages.first?.grid, grid)
+        XCTAssertEqual(binders.first?.pages.first?.isSetPage, true)
         XCTAssertEqual(binders.first?.needsSync, false)
     }
 

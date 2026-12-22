@@ -1,46 +1,15 @@
 import XCTest
 
-/// PRD: the free tier holds 3 binders; the 4th opens the paywall, which
+/// PRD: the free tier holds 20 pages; the 21st opens the paywall, which
 /// can always be closed, and subscribing lets the user carry on.
 final class PaywallUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
+    /// The free plan holds 20 pages; the 21st opens the paywall, and Pro lifts it.
     @MainActor
-    func testFourthBinderShowsPaywall() throws {
-        let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing"]
-        app.launch()
-        app.tabBars.buttons["Binders"].tap()
-
-        for title in ["One", "Two", "Three"] {
-            createBinder(title, in: app)
-            XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-        }
-        XCTAssertTrue(app.staticTexts["3 of 3 free binders used"].appears(timeout: 5))
-
-        app.tapNewBlankBinder()
-        let subscribe = app.buttons["paywall.subscribe"]
-        XCTAssertTrue(subscribe.appears(timeout: 5), "the 4th binder opens the paywall")
-        XCTAssertTrue(app.staticTexts["$4.99/month"].exists)
-
-        app.buttons["paywall.close"].tap()
-        XCTAssertFalse(subscribe.appears(timeout: 2))
-
-        app.tapNewBlankBinder()
-        XCTAssertTrue(subscribe.appears(timeout: 5))
-        subscribe.tap()
-        XCTAssertFalse(app.staticTexts["3 of 3 free binders used"].appears(timeout: 3), "Pro hides the free-tier meter")
-        createBinder("Four", in: app)
-        XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5), "Pro can make a 4th binder")
-    }
-
-    /// Free binders hold 40 pages; the 41st opens the paywall, and Pro lifts it.
-    @MainActor
-    func testFortyFirstPageShowsPaywall() throws {
+    func testTwentyFirstPageShowsPaywall() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()
@@ -51,19 +20,23 @@ final class PaywallUITests: XCTestCase {
 
         let add = app.buttons["binder.addPage"]
         XCTAssertTrue(add.appears(timeout: 5))
-        for _ in 0..<39 { add.tap() }
-        XCTAssertTrue(app.staticTexts["40 of 40 pages"].appears(timeout: 5))
-
+        for _ in 0..<19 { add.tap() }
         add.tap()
         let headline = app.staticTexts["paywall.headline"]
-        XCTAssertTrue(headline.appears(timeout: 5), "the 41st page opens the paywall")
-        XCTAssertEqual(headline.label, "This binder is full")
-        app.buttons["paywall.subscribe"].tap()
-        XCTAssertFalse(headline.appears(timeout: 3))
+        XCTAssertTrue(headline.appears(timeout: 5), "the 21st page opens the paywall")
+        XCTAssertEqual(headline.label, "You've used your 20 free pages")
+        XCTAssertTrue(app.staticTexts["$4.99/month"].exists)
+        app.buttons["paywall.close"].tap()
+        XCTAssertFalse(headline.appears(timeout: 2))
 
-        add.tap()
-        XCTAssertFalse(app.staticTexts["paywall.headline"].appears(timeout: 2), "Pro adds a 41st page")
-        XCTAssertTrue(app.staticTexts["41"].appears(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["20 of 20 free pages used"].appears(timeout: 5))
+        app.tapNewBlankBinder()
+        XCTAssertTrue(headline.appears(timeout: 5), "a new binder needs a page too")
+        app.buttons["paywall.subscribe"].tap()
+        XCTAssertFalse(app.staticTexts["20 of 20 free pages used"].appears(timeout: 3), "Pro hides the free-tier meter")
+        createBinder("More", in: app)
+        XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5), "Pro adds a 21st page")
     }
 
     @MainActor

@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Pick a set, language and tier, then generate a binder in set order with
-/// every card wanted (PRD: Master sets, v1.4 B tiers).
+/// every card wanted (PRD: Master sets, v1.4 B tiers). Callers check the free
+/// plan's one master set first; its pages never use up free pages.
 struct CompleteSetSheet: View {
     /// Adds the set's pages to this binder instead of making a new one.
     var into: Binder?
@@ -12,7 +13,6 @@ struct CompleteSetSheet: View {
     @Environment(\.cardCatalog) private var catalog
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Environment(ProStore.self) private var pro
 
     @State private var language: CardLanguage = .en
     @State private var layout: PageLayout = .pocket9
@@ -22,7 +22,6 @@ struct CompleteSetSheet: View {
     @State private var chosen: CardSetSummary?
     @State private var cards: [CardRef]?
     @State private var errorText: String?
-    @State private var showPaywall = false
     /// Back from a preselected set shows the list, not the set again.
     @State private var openedPreselected = false
 
@@ -55,7 +54,6 @@ struct CompleteSetSheet: View {
                 language = preselected.language
                 choose(preselected)
             }
-            .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         }
     }
 
@@ -121,16 +119,8 @@ struct CompleteSetSheet: View {
                     Text("\(slots) cards on \(pageCount) page\(pageCount == 1 ? "" : "s"), in set order. "
                          + "Every card starts as wanted.")
                         .accessibilityIdentifier("masterSet.count")
-                    let fits = BinderLimits.canAddPages(pageCount, existing: into?.pages.count ?? 0, isPro: pro.isPro)
-                    if !fits {
-                        Text("Free binders hold \(BinderLimits.freePagesPerBinder) pages. "
-                             + "Try a bigger page size, or get \(AppBrand.pro) for unlimited pages.")
-                            .font(BindleFont.meta)
-                            .foregroundStyle(BindleColor.secondaryInk)
-                            .accessibilityIdentifier("masterSet.overLimit")
-                    }
                     Button("Create \(tier.title.lowercased()) set") {
-                        if fits { create(set, cards: cards) } else { showPaywall = true }
+                        create(set, cards: cards)
                     }
                         .disabled(cards.isEmpty)
                         .accessibilityIdentifier("masterSet.create")
