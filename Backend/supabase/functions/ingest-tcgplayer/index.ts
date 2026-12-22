@@ -14,7 +14,7 @@
 //
 // Same INGEST_TOKEN bearer auth as ingest-tcgdex.
 import {
-  ENGLISH_EXTRA_GROUPS, type Group, parseGroupIds, parseProducts, type PriceRow, type ProductCard, processGroups, setIdFor,
+  ENGLISH_EXTRA_GROUPS, type Group, markReprints, parseGroupIds, parseProducts, type PriceRow, type ProductCard, processGroups, setIdFor,
   sendInSlices, toEnglishExtraPayload, toJapaneseSetPayload, toPricePayload, USER_AGENT,
 } from "../_shared/tcgplayer.ts";
 import { intParam, json, rejectUnauthorized, reporter, rpc } from "../_shared/server.ts";
@@ -41,10 +41,11 @@ async function writePricesOnly(group: Group, _products: ProductCard[], prices: P
 const IMAGE_SLICE = 250;
 
 async function fillImages(group: Group, products: ProductCard[], exactOnly: boolean): Promise<number> {
+  const reprints = markReprints(products);
   return await sendInSlices(products, (slice) => rpc("fill_card_images", {
     group: group.groupId,
     ...(exactOnly ? { exactOnly: true } : {}),
-    products: slice.map((p) => ({ productId: p.productId, name: p.name, number: p.number, image: p.imageBase })),
+    products: slice.map((p) => ({ productId: p.productId, name: p.name, number: p.number, image: p.imageBase, ...(reprints.has(p.productId) ? { reprint: true } : {}) })),
   }), IMAGE_SLICE);
 }
 
