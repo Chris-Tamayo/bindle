@@ -38,7 +38,7 @@ export interface ProductCard {
    * cards printed without one (vintage Japanese sets, some promos).
    */
   number: string;
-  /** The set total printed after the number: "102" of "4/102", "TG30" of "TG01/TG30". */
+  /** The set total printed after the number: "102" of "4/102", "73" of "013/073", "TG30" of "TG01/TG30". */
   total?: string;
   /** TCGplayer's card type ("Grass", "Trainer", "Energy"...), used to order numberless sets. */
   cardType?: string;
@@ -151,7 +151,8 @@ export function parseProducts(json: unknown, options: ParseOptions = {}): Produc
     if (!printed && !isCard && !options.acceptBare) return [];
     const number = printed ? printed.split("/")[0].trim() : "";
     if (printed && !number) return [];
-    const total = printed?.split("/")[1]?.trim();
+    // "13/73" and "013/073" are the same set.
+    const total = printed?.split("/")[1]?.trim().replace(/^0+(?=\d)/, "");
     const rarity = extended(p, "Rarity");
     const cardType = extended(p, "CardType");
     const { name, variant } = splitCardName(rawName, printed);

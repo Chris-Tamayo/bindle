@@ -75,4 +75,38 @@ select pg_temp.check_link('zz5-23', '123');
 select pg_temp.check_link('zz5-34', '134');
 select pg_temp.check_link('zz5-83', '183');
 
+-- TCGdex links every printing itself: the main link is never a reprint when
+-- another printing isn't one, whichever arrives first.
+select from public.ingest_tcgdex_set('{
+  "language": "en",
+  "set": {"id": "zz1", "name": "Test HeartGold", "cardCount": {"total": 4, "official": 123}},
+  "cards": [
+    {"id": "zz1-1", "localId": "1", "name": "Arcanine"},
+    {"id": "zz1-4", "localId": "4", "name": "Metagross"},
+    {"id": "zz1-8", "localId": "8", "name": "Noctowl"},
+    {"id": "zz1-9", "localId": "9", "name": "Heat Factory ◇"}
+  ]}'::jsonb);
+select from public.ingest_card_prices('{"language": "en", "set": "zz1", "cards": [
+  {"tcgdexId": "zz1-1", "tcgplayerIds": {"normal": 8801, "holo": 801, "reverse": 801}},
+  {"tcgdexId": "zz1-4", "tcgplayerIds": {"holo-cracked-ice": 8804, "reverse": 804}}]}'::jsonb);
+select pg_temp.check_link('zz1-1', '8801');
+select from public.fill_card_images('{"group": 1840, "products": [
+  {"productId": 8801, "name": "Arcanine (Non-Holo)", "number": "1", "reprint": true},
+  {"productId": 8804, "name": "Metagross (Cracked Ice Holo)", "number": "4", "reprint": true},
+  {"productId": 8808, "name": "Noctowl (Non-Holo)", "number": "8", "reprint": true}]}'::jsonb);
+select pg_temp.check_link('zz1-1', '801');
+select pg_temp.check_link('zz1-4', '804');
+select from public.ingest_card_prices('{"language": "en", "set": "zz1", "cards": [
+  {"tcgdexId": "zz1-1", "tcgplayerIds": {"normal": 8801, "holo": 801}},
+  {"tcgdexId": "zz1-8", "tcgplayerIds": {"normal": 8808, "holo": 808}},
+  {"tcgdexId": "zz1-9", "prices": []}]}'::jsonb);
+select pg_temp.check_link('zz1-1', '801');
+select pg_temp.check_link('zz1-8', '808');
+do $$ begin
+  if public.main_tcgplayer_link('{"normal": 8801, "holo": 8808}') <> '8801' then
+    raise exception 'with only reprints, the normal printing should stay'; end if;
+  if public.card_name_key('Heat Factory ◇') <> public.card_name_key('Heat Factory Prism Star') then
+    raise exception 'the prism star sign should read as its name'; end if;
+end $$;
+
 rollback;
