@@ -21,7 +21,7 @@
       ],
       "customDomain": {
         "name": "auth.mybinder.tamago.studio",
-        "certificateArn": "arn:aws:acm:us-east-1:148592180258:certificate/7b5fde89-9e90-4182-8f8b-fc72c9a21291"
+        "certificateArn": "arn:aws:acm:us-east-1:148592180258:certificate/c1cf1d53-22b6-4f96-9ff9-aec88437b09f"
       }
     }
   },
