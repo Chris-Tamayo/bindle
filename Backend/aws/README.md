@@ -49,6 +49,30 @@ a DNS **A record** for `api.mybinder.tamago.studio` pointing at the
 `ServerPublicIp` output (shown at the end of the deploy job, and in
 CloudFormation > MyBinder > Outputs).
 
+## What runs on the server
+
+`server/setup.sh` installs PostgREST (127.0.0.1:3000) behind Caddy (HTTPS for
+`api.mybinder.tamago.studio`), and `server/migrate.sh` applies
+`Backend/postgres/platform.sql` and every migration that hasn't run yet
+(recorded in `deploy.migrations`). A deploy runs both through SSM whenever
+they, the migrations or their settings change, and fails if they do. So
+**merging a migration to main applies it to the AWS database**.
+
+- The app's paths stay the same: `/rest/v1/rpc/...`. `/healthz` answers `ok`.
+- PostgREST accepts access tokens of the `MyBinderAuthDev` user pool. Its
+  signing keys are refreshed daily (`mybinder-jwks.timer`).
+- PostgREST's database password is made on the server at each setup and kept
+  only in `/etc/mybinder/postgrest.env`.
+- Security updates install weekly (`mybinder-updates.timer`).
+- Logs: `/var/log/mybinder-setup.log`, `journalctl -u postgrest -u caddy`.
+
+An app build uses it with `SUPABASE_URL = https:/$()/api.mybinder.tamago.studio`,
+`SUPABASE_ANON_KEY = mybinder` (any text; the API ignores it) and
+`BINDLE_AUTH = cognito`.
+
+`Backend/tests/api_test.py` checks the same setup against a local database
+(the `api` job in backend.yml).
+
 ## Shell on the server
 
 ```sh

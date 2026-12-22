@@ -13,12 +13,6 @@ const app = new cdk.App();
 // variable as `-c alertEmail=...`, so the address stays out of the repo.
 const alertEmail = app.node.tryGetContext('alertEmail') as string | undefined;
 
-new MyBinderStack(app, 'MyBinder', {
-  env,
-  alertEmail: alertEmail || undefined,
-  description: 'MyBinder API: VPC, Postgres, API server, alarms and budget',
-});
-
 // Accounts (Cognito). Flip `sesVerified` and add `providers` in cdk.json's
 // mybinderAuthDev once the DKIM records and the provider secrets exist.
 // (`-c mybinderAuthDev='{...}'` on the command line arrives as a string.)
@@ -27,13 +21,21 @@ const authDev = (typeof authContext === 'string' ? JSON.parse(authContext) : aut
   AuthStackProps,
   'sesVerified' | 'providers'
 >;
-new AuthStack(app, 'MyBinderAuthDev', {
+const auth = new AuthStack(app, 'MyBinderAuthDev', {
   env,
   stage: 'dev',
   domainPrefix: 'mybinder-dev',
   emailDomain: 'mybinder.tamago.studio',
   ...authDev,
   description: 'MyBinder accounts (dev): Cognito user pool, email codes, Apple and Google',
+});
+
+new MyBinderStack(app, 'MyBinder', {
+  env,
+  apiDomain: 'api.mybinder.tamago.studio',
+  userPoolId: auth.userPool.userPoolId,
+  alertEmail: alertEmail || undefined,
+  description: 'MyBinder API: VPC, Postgres, API server, alarms and budget',
 });
 
 // Deployed once by hand (see Backend/aws/README.md); CI only deploys MyBinder.
