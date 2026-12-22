@@ -10,7 +10,6 @@ struct PocketGrid: View {
     let drag: CardDrag
     /// The pocket whose options are showing.
     @Binding var actionSlot: Int?
-    let canMove: Bool
     let onTap: (Int, Slot) -> Void
     let onMove: (_ from: Int, _ to: Int) -> Void
     /// The options for a tapped card.
@@ -111,7 +110,7 @@ struct PocketGrid: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { onTap(index, slot) }
             .accessibilityActions {
-                if canMove, !slot.isEmpty {
+                if !slot.isEmpty {
                     if index > 0 {
                         Button("Move earlier") { onMove(index, index - 1) }
                     }

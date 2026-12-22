@@ -228,17 +228,18 @@ struct AddCardToPageSheet: View {
     @Environment(ProStore.self) private var pro
     @Environment(\.analytics) private var analytics
     @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder) private var binders: [Binder]
+    @Query private var pages: [Page]
     @State private var fullPage: String?
     @State private var showPaywall = false
 
     var body: some View {
         NavigationStack {
             List {
-                if editableBinders.isEmpty {
+                if binders.isEmpty {
                     Text("Make a binder first, in the Binders tab.")
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
-                ForEach(editableBinders) { binder in
+                ForEach(binders) { binder in
                     Section(binder.title) {
                         ForEach(binder.orderedPages) { page in
                             Button { add(to: page) } label: {
@@ -256,7 +257,7 @@ struct AddCardToPageSheet: View {
                             .accessibilityIdentifier("addToPage.\(page.title)")
                         }
                         Button("New page in \(binder.title)", systemImage: "plus") {
-                            guard BinderAccess(binders: binders, isPro: pro.isPro).canAddPages(to: binder) else {
+                            guard BinderAccess(pages: pages, isPro: pro.isPro).canAddPages() else {
                                 showPaywall = true
                                 return
                             }
@@ -281,11 +282,6 @@ struct AddCardToPageSheet: View {
         // A half-height sheet is see-through glass on iOS 26, so the blue
         // Add to page button behind it bled into the rows. Keep it solid.
         .presentationBackground(BindleColor.background)
-    }
-
-    private var editableBinders: [Binder] {
-        let access = BinderAccess(binders: binders, isPro: pro.isPro)
-        return binders.filter { !access.isReadOnly($0) }
     }
 
     private func freeLabel(_ grid: PageGrid) -> String {

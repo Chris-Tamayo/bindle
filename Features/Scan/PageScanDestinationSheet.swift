@@ -2,8 +2,8 @@ import SwiftData
 import SwiftUI
 
 /// Where a page scan's cards go: a new page in one of your binders (the
-/// usual case: you scanned a page you have), or an existing page. Free
-/// binders hold 40 pages; a full one opens the paywall.
+/// usual case: you scanned a page you have), or an existing page. The
+/// free plan holds 20 pages; past that, the paywall opens.
 struct PageScanDestinationSheet: View {
     let layout: PageLayout
     let onPick: (Page) -> Void
@@ -13,19 +13,19 @@ struct PageScanDestinationSheet: View {
     @Environment(ProStore.self) private var pro
     @Environment(\.analytics) private var analytics
     @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder) private var binders: [Binder]
+    @Query private var pages: [Page]
     @State private var showPaywall = false
 
-    private var access: BinderAccess { BinderAccess(binders: binders, isPro: pro.isPro) }
-    private var editable: [Binder] { binders.filter { !access.isReadOnly($0) } }
+    private var access: BinderAccess { BinderAccess(pages: pages, isPro: pro.isPro) }
 
     var body: some View {
         NavigationStack {
             List {
-                if editable.isEmpty {
+                if binders.isEmpty {
                     Button("New page in a new binder", systemImage: "plus") { newBinder() }
                         .accessibilityIdentifier("pageScanTo.newBinder")
                 }
-                ForEach(editable) { binder in
+                ForEach(binders) { binder in
                     Section(binder.title) {
                         Button("New \(binder.pageLayout.title) page in \(binder.title)", systemImage: "plus") { newPage(in: binder) }
                             .accessibilityIdentifier("pageScanTo.new.\(binder.title)")
@@ -65,7 +65,7 @@ struct PageScanDestinationSheet: View {
     }
 
     private func newPage(in binder: Binder) {
-        guard access.canAddPages(to: binder) else {
+        guard access.canAddPages() else {
             showPaywall = true
             return
         }
@@ -76,7 +76,7 @@ struct PageScanDestinationSheet: View {
     }
 
     private func newBinder() {
-        guard access.canCreate else {
+        guard access.canAddPages() else {
             showPaywall = true
             return
         }

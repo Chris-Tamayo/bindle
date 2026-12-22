@@ -87,6 +87,7 @@ struct BinderStore {
             var grid = PageGrid(layout: layout)
             for (slot, card) in chunk.enumerated() { grid.setCard(card, at: slot) }
             page.grid = grid
+            page.isSetPage = true
             context.insert(page)
             page.binder = binder
         }
@@ -111,6 +112,7 @@ struct BinderStore {
                 grid.setCard(card, at: slot)
             }
             page.grid = grid
+            page.isSetPage = true
             context.insert(page)
             page.binder = binder
         }
@@ -137,6 +139,7 @@ struct BinderStore {
         // there uses. A page from another binder leaves that binder's bank.
         let draftBank = page.ownBank
         page.bankData = nil
+        page.isSetPage = false
         page.binder = binder
         var bank = binder.bank
         bank.absorb(draftBank)
@@ -162,6 +165,26 @@ struct BinderStore {
             moved = true
         }
         if moved { persist() }
+    }
+
+    /// Marks the pages of master sets made before pages knew they were part of
+    /// one (2026-12-22). Runs once per device; pages added by hand, with other
+    /// sets' cards or none, stay the user's own.
+    func markSetPages(defaults: UserDefaults = .standard) {
+        let key = "migration.setPagesMarked"
+        guard !defaults.bool(forKey: key) else { return }
+        let binders = (try? context.fetch(FetchDescriptor<Binder>(predicate: #Predicate { $0.completeSetID != nil }))) ?? []
+        for binder in binders where !binder.pages.contains(where: \.isSetPage) {
+            let setName = binder.customSetSpecies == nil ? binder.completeSetName : nil
+            for page in binder.pages {
+                let cards = page.grid.cards
+                guard !cards.isEmpty, setName == nil || cards.allSatisfy({ $0.setName == setName }) else { continue }
+                page.isSetPage = true
+                page.needsSync = true
+            }
+        }
+        persist()
+        defaults.set(true, forKey: key)
     }
 
     /// Duplicates a page right after the original, with the same cards and

@@ -42,7 +42,7 @@ Everything needed to submit MyBinder, in the order you'll need it. Items marked
 > Generate a binder for a whole set in set order, English or Japanese.
 >
 > FREE AND PRO
-> Make up to 3 binders free, forever. MyBinder Pro ($4.99/month) unlocks unlimited binders. Discover, search, likes and saves are always free.
+> Make 20 pages in as many binders as you like, plus one master set of any size, free, forever. MyBinder Pro ($4.99/month) unlocks unlimited pages and master sets. Discover, search, likes and saves are always free.
 >
 > MyBinder is an unofficial fan app. It is not affiliated with, endorsed by, or sponsored by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.
 

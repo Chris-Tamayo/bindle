@@ -15,7 +15,7 @@ struct ProSection: View {
                     Link("Manage subscription", destination: manage)
                 }
             } else {
-                LabeledContent("Plan", value: "Free · 3 binders")
+                LabeledContent("Plan", value: "Free · \(BinderLimits.freePages) pages")
                     .accessibilityIdentifier("profile.proStatus")
                 Button("Get \(AppBrand.pro)") { showPaywall = true }
             }

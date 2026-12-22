@@ -388,3 +388,12 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Deleting the account frees the binders on the device, so the next sign-in uploads them again.
 - With sync off, sharing or publishing says it turns sync back on.
 - Known gap, older than this change: the server returns changes by the time they were edited, not when they arrived. An edit made offline can be missed by a device that synced in between. Catch-up syncs fetch everything; closing the gap fully needs a server change.
+
+## 2026-12-22: Free plan is 20 pages plus one master set
+
+- Chris: 20 pages in total, in as many binders as you like, replacing 3 binders of 40 pages each. Drafts and pages copied into a binder count; likes and Discover saves don't.
+- Plus one master set binder of any size. Its pages don't count toward the 20, because the app decides them and one big set can fill 20 to 30. Deleting it frees the slot for another set. Pro has unlimited pages and master sets; custom master sets stay Pro.
+- A page the user adds or duplicates beside a master set is their own and counts. A master set page moved to another binder becomes their own too.
+- Master set pages can't be made public: everyone's would look the same in Discover. The app hides the option and `publish_page` refuses.
+- When Pro lapses, nothing is lost and nothing becomes read-only. Everything stays editable, but new pages past 20 and another master set need Pro. The old rule (first 3 binders editable, the rest read-only) had no equivalent without a binder limit.
+- `pages.is_set_page` (migration `20261231000100`) carries the marker between devices.

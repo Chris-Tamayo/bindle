@@ -47,6 +47,7 @@ struct BindersView: View {
     /// One search bar for both segments, so it doesn't come and go on switch.
     @State private var searchText = ""
     @State private var editMode: EditMode = .inactive
+    @Query private var pages: [Page]
     @Query(sort: \BinderFolder.sortOrder) private var folders: [BinderFolder]
     /// Naming a new folder; the binder to put in it, when made from a binder's menu.
     @State private var isNamingFolder = false
@@ -54,7 +55,7 @@ struct BindersView: View {
     @State private var renamingFolder: BinderFolder?
     @State private var deletingFolder: BinderFolder?
 
-    private var access: BinderAccess { BinderAccess(binders: binders, isPro: pro.isPro) }
+    private var access: BinderAccess { BinderAccess(pages: pages, isPro: pro.isPro) }
 
     private var store: BinderStore { BinderStore(context: context) }
 
@@ -132,7 +133,7 @@ struct BindersView: View {
         if segment == .owned {
             EmptyView()
         } else if segment == .pages {
-            HeaderIconButton("New blank page", systemImage: "doc.badge.plus") { isCreatingPage = true }
+            HeaderIconButton("New blank page", systemImage: "doc.badge.plus") { startPage() }
             .accessibilityIdentifier("pages.new")
         } else {
             if !binders.isEmpty {
@@ -175,26 +176,21 @@ struct BindersView: View {
     }
 
     private func startMasterSet() {
-        if access.canCreate { isCreatingCompleteSet = true } else { paywall = .binders }
+        if access.canStartMasterSet { isCreatingCompleteSet = true } else { paywall = .masterSets }
     }
 
     /// Custom master sets are Pro (PRD v1.4 B).
     private func startCustomSet() {
-        if !access.isPro {
-            paywall = .customMasterSet
-        } else if access.canCreate {
-            isCreatingCustomSet = true
-        } else {
-            paywall = .binders
-        }
+        if access.isPro { isCreatingCustomSet = true } else { paywall = .customMasterSet }
     }
 
+    /// A new binder starts with a page, so it needs room for one.
     private func startCreate() {
-        guard access.canCreate else {
-            paywall = .binders
-            return
-        }
-        isCreating = true
+        if access.canAddPages() { isCreating = true } else { paywall = .pages }
+    }
+
+    private func startPage() {
+        if access.canAddPages() { isCreatingPage = true } else { paywall = .pages }
     }
 
     private func create(title: String, layout: PageLayout) {
@@ -223,7 +219,7 @@ extension BindersView {
         let byID = Dictionary(uniqueKeysWithValues: folders.map { ($0.id, $0) })
         return List {
             if !access.isPro, !isSearching {
-                BinderUsageView(count: binders.count)
+                PageUsageView(count: access.ownPageCount)
                     .bindleRow()
                     .listRowSeparator(.hidden)
             }
@@ -284,7 +280,7 @@ extension BindersView {
 
     private func binderRow(_ binder: Binder, match: BinderSearch.Match) -> some View {
         NavigationLink(value: binder) {
-            BinderRow(binder: binder, isReadOnly: access.isReadOnly(binder), matchSummary: match.summary)
+            BinderRow(binder: binder, matchSummary: match.summary)
         }
         .bindleRow()
         .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
