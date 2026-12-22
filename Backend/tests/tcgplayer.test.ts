@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  cleanCardName, ENGLISH_EXTRA_GROUPS, japaneseSeries, numberlessOrder, splitCardName, parseGroups, parsePrices, parseProducts,
+  cleanCardName, ENGLISH_EXTRA_GROUPS, japaneseSeries, markReprints, numberlessOrder, splitCardName, parseGroups, parsePrices, parseProducts,
   parseGroupIds, processGroups, sendInSlices, toEnglishExtraPayload, toJapaneseSetPayload, toPricePayload, uniqueLetterNumbers, variantName, withRetry, type Fetch,
 } from "../supabase/functions/_shared/tcgplayer.ts";
 import { rotationOffset } from "../supabase/functions/_shared/rotation.ts";
@@ -33,8 +33,8 @@ test("parseGroups keeps id, name and publish date", () => {
 
 test("parseProducts keeps single cards with English names, numbers and images", () => {
   assert.deepEqual(parseProducts(m7Products), [
-    { productId: 735176, name: "Accelgor", number: "011", rarity: "Uncommon", imageBase: "https://tcgplayer-cdn.tcgplayer.com/product/735176" },
-    { productId: 735178, name: "Ninetales", number: "013", rarity: "Uncommon", imageBase: "https://tcgplayer-cdn.tcgplayer.com/product/735178" },
+    { productId: 735176, name: "Accelgor", number: "011", total: "078", rarity: "Uncommon", imageBase: "https://tcgplayer-cdn.tcgplayer.com/product/735176" },
+    { productId: 735178, name: "Ninetales", number: "013", total: "078", rarity: "Uncommon", imageBase: "https://tcgplayer-cdn.tcgplayer.com/product/735178" },
   ]);
 });
 
@@ -325,4 +325,16 @@ test("parseGroupIds reads a comma list and rejects anything else", () => {
   assert.deepEqual(parseGroupIds("24837, 1938"), [24837, 1938]);
   assert.deepEqual(parseGroupIds("1938,x"), []);
   assert.deepEqual(parseGroupIds(null), []);
+});
+
+test("markReprints finds cards from other sets by their printed total", () => {
+  const card = (productId: number, number: string, total?: string) => ({ productId, name: "Card", number, ...(total ? { total } : {}) });
+  const ids = (cards: Parameters<typeof markReprints>[0]) => [...markReprints(cards)];
+  // A set, with a secret rare, a gallery subset and an unnumbered energy.
+  assert.deepEqual(ids([card(1, "001", "172"), card(2, "174", "172"), card(3, "TG01", "TG30"), card(4, "")]), []);
+  // Stamped cards from many sets.
+  assert.deepEqual(ids([card(1, "119", "145"), card(2, "28", "111"), card(3, "23", "156"), card(4, "XY202")]), [1, 2, 3, 4]);
+  // Promos have no total; one stamped set card sits among them.
+  assert.deepEqual(ids([card(1, "XY01"), card(2, "XY02"), card(3, "86", "146")]), [3]);
+  assert.deepEqual(ids([]), []);
 });
