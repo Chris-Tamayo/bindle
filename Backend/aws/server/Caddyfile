@@ -1,0 +1,16 @@
+# HTTPS in front of PostgREST. Caddy gets and renews the certificate itself.
+# The app keeps the /rest/v1 paths it uses with Supabase.
+{$API_DOMAIN} {
+	encode gzip
+	header -Server
+
+	handle_path /rest/v1/* {
+		reverse_proxy 127.0.0.1:3000
+	}
+	handle /healthz {
+		respond "ok"
+	}
+	handle {
+		respond 404
+	}
+}
