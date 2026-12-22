@@ -38,6 +38,8 @@ export interface ProductCard {
    * cards printed without one (vintage Japanese sets, some promos).
    */
   number: string;
+  /** The set total printed after the number: "102" of "4/102", "TG30" of "TG01/TG30". */
+  total?: string;
   /** TCGplayer's card type ("Grass", "Trainer", "Energy"...), used to order numberless sets. */
   cardType?: string;
   rarity?: string;
@@ -149,6 +151,7 @@ export function parseProducts(json: unknown, options: ParseOptions = {}): Produc
     if (!printed && !isCard && !options.acceptBare) return [];
     const number = printed ? printed.split("/")[0].trim() : "";
     if (printed && !number) return [];
+    const total = printed?.split("/")[1]?.trim();
     const rarity = extended(p, "Rarity");
     const cardType = extended(p, "CardType");
     const { name, variant } = splitCardName(rawName, printed);
@@ -159,6 +162,7 @@ export function parseProducts(json: unknown, options: ParseOptions = {}): Produc
       name,
       ...(variant ? { variant } : {}),
       number,
+      ...(total ? { total } : {}),
       ...(rarity && rarity.toLowerCase() !== "none" ? { rarity } : {}),
       ...(cardType ? { cardType } : {}),
       ...(hasImage ? { imageBase: `${TCGPLAYER_IMAGE_BASE}${productId}` } : {}),
@@ -184,6 +188,23 @@ export function uniqueLetterNumbers(cards: ProductCard[]): ProductCard[] {
     const index = [...ids].sort((a, b) => a - b).indexOf(card.productId) + 1;
     return { ...card, number: `${card.number} ${index}` };
   });
+}
+
+/**
+ * Product ids that are reprints of cards from other sets, with the original
+ * name and number (league stamps, prize packs, championship decks). A set's
+ * cards share one printed total; a list of reprints mixes many sets' totals.
+ *  - Under half of the numbered cards share a total: every card is a reprint.
+ *  - Otherwise only the cards with another set's total ("86/146" among promos
+ *    printed without one). Subsets with their own letters ("TG01/TG30") belong.
+ */
+export function markReprints(cards: ProductCard[]): Set<number> {
+  const numbered = cards.filter((c) => c.number !== "" && !/[A-Z]/i.test(c.total ?? ""));
+  const counts = new Map<string, number>();
+  for (const { total = "" } of numbered) counts.set(total, (counts.get(total) ?? 0) + 1);
+  const [main, count] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
+  const mixed = count * 2 < numbered.length;
+  return new Set((mixed ? cards : numbered.filter((c) => c.total && c.total !== main)).map((c) => c.productId));
 }
 
 /** Pokémon first, then Trainers, then Energy, as printed sets run. */
