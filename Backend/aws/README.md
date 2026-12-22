@@ -92,6 +92,13 @@ aws lambda invoke --function-name mybinder-ingest-tcgdex --cli-binary-format raw
 aws lambda invoke --function-name mybinder-health /dev/stdout
 ```
 
+Check that the catalog is complete, by comparing every set and card with
+Supabase (read only; `--help` lists what it checks):
+
+```sh
+Backend/scripts/verify-catalog.py --pictures 500 --csv ~/Desktop/differences.csv
+```
+
 ## Shell on the server
 
 ```sh
