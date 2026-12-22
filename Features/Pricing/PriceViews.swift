@@ -62,6 +62,8 @@ struct BuyButtons: View {
     let card: CardRef
     @Environment(PriceStore.self) private var store
     @Environment(\.openURL) private var openURL
+    /// Outlined on a card's page, plain in the Buy sheet.
+    var otherKind: PillButtonStyle.Kind = .secondary
     @State private var links: [BuyLink] = []
 
     var body: some View {
@@ -88,7 +90,7 @@ struct BuyButtons: View {
     private var buyButtons: some View {
         ForEach(links) { link in
             Button(link.label) { open(link) }
-                .buttonStyle(PillButtonStyle(kind: link.provider == "tcgplayer" ? .primary : .secondary))
+                .buttonStyle(PillButtonStyle(kind: link.provider == "tcgplayer" ? .primary : otherKind))
                 .accessibilityIdentifier("buy.\(link.provider)")
         }
     }
@@ -121,7 +123,7 @@ struct BuySheet: View {
                             .foregroundStyle(BindleColor.ink)
                     }
                 }
-                BuyButtons(card: card)
+                BuyButtons(card: card, otherKind: .plain)
                 Spacer()
             }
             .padding(BindleSpacing.pageMargin)

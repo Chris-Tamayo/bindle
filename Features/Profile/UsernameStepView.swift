@@ -53,7 +53,7 @@ struct UsernameStepView: View {
             .accessibilityIdentifier("signIn.username.save")
             if canSkip {
                 Button("Skip for now") { auth.skipUsername() }
-                    .buttonStyle(InlineLinkButtonStyle())
+                    .buttonStyle(PlainTextButtonStyle())
                     .disabled(isSaving)
                     .accessibilityIdentifier("signIn.username.skip")
             }

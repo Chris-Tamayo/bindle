@@ -68,7 +68,7 @@ struct PaywallView: View {
                             }
                         }
                     }
-                    .buttonStyle(PillButtonStyle(kind: .secondary))
+                    .buttonStyle(PillButtonStyle(kind: .plain))
                     .disabled(pro.isWorking)
 
                     if let error = pro.errorText {

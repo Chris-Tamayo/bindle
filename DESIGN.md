@@ -33,6 +33,11 @@ Tokens live in `Core/DesignSystem/` (`ColorTokens.swift`, `Typography.swift`,
    are bare ink text, never outlined or filled: `HeaderTextButton` in a toolbar,
    `PlainTextButtonStyle()` under a primary button. The confirming action of a
    sheet (Save, Create) is the same in SemiBold.
+10. No bordered buttons in a sheet, prompt or full-screen cover (owner, 2026-12-22).
+   The one primary action is solid; every other action is
+   `PillButtonStyle(kind: .plain)`; sign-in buttons sit on a `well` fill. Text
+   fields and option boxes (a choice you select) keep their outline. Every pushed
+   screen uses `.plainBackButton()`.
 
 ## Color
 
@@ -116,7 +121,7 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   Bottom bars: surface + top hairline + one primary button.
 - **Prompts**: every pop-up slides up from the bottom edge, as tall as its content;
   never `.alert` or `.confirmationDialog` (owner, 2026-12-22). Title, one line,
-  the solid button, other choices outlined, then Cancel as plain text.
+  the solid button, other choices and Cancel as plain text.
   `.confirmSheet` asks a question; `style: .list` shows a longer set of options
   as text rows; `.notice` is a message with OK; `.nameSheet` has one text field.
 - **Errors**: inline `meta` in `error` with an SF Symbol; post a VoiceOver

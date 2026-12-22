@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The sign-in block, then the username step for an account without one: an optional title, a line on why, full-width outlined
+/// The sign-in block, then the username step for an account without one: an optional title, a line on why, full-width
 /// buttons with the icon on the left (Google, Apple, Email), then the terms line.
 /// Left-aligned like every other block in the app (owner, 2026-12-11: centered
 /// text next to left-aligned screens "looks like two different apps").
@@ -87,8 +87,8 @@ struct TermsLine: View {
     }
 }
 
-/// A full-width, square-cornered, 1pt outlined sign-in button: icon pinned
-/// left, title centered.
+/// A full-width, square-cornered sign-in button on a quiet fill, no outline:
+/// icon pinned left, title centered.
 struct SignInRowLabel<Icon: View>: View {
     let title: String
     @ViewBuilder var icon: Icon
@@ -111,8 +111,7 @@ struct SignInRowLabel<Icon: View>: View {
         .foregroundStyle(BindleColor.ink)
         .padding(.vertical, BindleSpacing.xs)
         .frame(maxWidth: .infinity, minHeight: 56)
-        .background(BindleColor.surface)
-        .overlay(Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth))
+        .background(BindleColor.well)
         .contentShape(Rectangle())
     }
 }

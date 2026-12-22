@@ -223,6 +223,7 @@ struct PagesWithCardList: View {
         .background(BindleColor.background)
         .navigationTitle(card.name)
         .navigationBarTitleDisplayMode(.inline)
+        .plainBackButton()
         .onAppear {
             if model == nil { model = Self.makeModel(for: card, discovery: discovery) }
         }

@@ -175,7 +175,7 @@ private struct SharedItemContent: View {
                 NavigationLink { BinderDetailView(binder: savedBinder) } label: {
                     Text("Open \(savedBinder.title)").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PillButtonStyle(kind: .secondary))
+                .buttonStyle(PillButtonStyle(kind: .plain))
             } else if let savedPage {
                 Text("Saved to \(savedPage.binder?.title ?? "your binder")")
                     .font(BindleFont.body(.semibold))
@@ -184,7 +184,7 @@ private struct SharedItemContent: View {
                 NavigationLink { PageBuilderView(page: savedPage) } label: {
                     Text(isOwn ? "Open the copy" : "Mark cards you own").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PillButtonStyle(kind: .secondary))
+                .buttonStyle(PillButtonStyle(kind: .plain))
             } else if !item.pages.isEmpty {
                 Button(action: save) {
                     Text(item.kind == .binder ? "Save a copy of this binder" : "Save a copy").frame(maxWidth: .infinity)

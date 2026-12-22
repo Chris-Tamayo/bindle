@@ -6,7 +6,9 @@ import SwiftUI
 struct PillButtonStyle: ButtonStyle {
     /// `selected` is solid ink: a chip or toggle that is on, and utility
     /// actions like Retry and Refresh (owner, 2026-12-12). No kind is blue.
-    enum Kind { case primary, secondary, selected }
+    /// `plain` is bare text at the same size: every action that isn't the
+    /// primary one in a sheet or pop-up (owner, 2026-12-22: no borders there).
+    enum Kind { case primary, secondary, selected, plain }
     var kind: Kind = .primary
     /// Filter chips and small row buttons: 44pt instead of 48pt.
     var compact = false
@@ -33,9 +35,10 @@ private struct PillBody: View {
             .foregroundStyle(foreground)
             .background(Rectangle().fill(fill))
             .overlay(
-                Rectangle().strokeBorder(kind == .primary ? BindleColor.actionBorder : BindleColor.ink,
+                Rectangle().strokeBorder(border,
                                          lineWidth: BindleMetrics.hairlineWidth)
             )
+            .contentShape(Rectangle())
             // Disabled reads as disabled (e.g. "Email me a code" before the address is valid).
             .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.7 : 1)
     }
@@ -43,8 +46,16 @@ private struct PillBody: View {
     private var foreground: Color {
         switch kind {
         case .primary: BindleColor.onAccent
-        case .secondary: BindleColor.ink
+        case .secondary, .plain: BindleColor.ink
         case .selected: BindleColor.background
+        }
+    }
+
+    private var border: Color {
+        switch kind {
+        case .primary: BindleColor.actionBorder
+        case .secondary, .selected: BindleColor.ink
+        case .plain: .clear
         }
     }
 
@@ -53,6 +64,7 @@ private struct PillBody: View {
         case .primary: BindleColor.accentFill
         case .secondary: BindleColor.surface
         case .selected: BindleColor.ink
+        case .plain: .clear
         }
     }
 }
