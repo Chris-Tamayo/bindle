@@ -90,11 +90,12 @@ struct HeaderTextButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            // A toolbar offers only the 44pt minimum, which would break "Cancel" in two.
-            Text(title).lineLimit(1).fixedSize()
-        }
-        .buttonStyle(PlainTextButtonStyle(weight: weight))
+        Button(title, action: action)
+            .buttonStyle(PlainTextButtonStyle(weight: weight))
+            .lineLimit(1)
+            // A toolbar offers only the 44pt minimum, which would break "Cancel"
+            // in two. Sizing the whole button to its text keeps it all tappable.
+            .fixedSize()
     }
 }
 
