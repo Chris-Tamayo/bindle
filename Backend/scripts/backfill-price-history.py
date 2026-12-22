@@ -13,7 +13,9 @@ On the free plan we keep monthly history (prune_price_history keeps the last
 row of each month), so the default samples the 1st of every month. On Pro,
 pass --every 7 (weekly) or --every 1.
 
-Usage (needs `7z`/`7zz` on PATH, e.g. `brew install sevenzip`, or `pip install py7zr`):
+Usage (macOS needs nothing else; elsewhere `7z`/`7zz` on PATH or `pip install py7zr`).
+SUPABASE_URL is the API's address, AWS or Supabase; on AWS the key is the
+service token in SSM (/mybinder/api/service-token):
   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_KEY=... \\
     Backend/scripts/backfill-price-history.py [--every 7] [--start 2024-02-08] [--end 2026-12-09]
 """
@@ -44,6 +46,9 @@ def extract(archive: pathlib.Path, into: pathlib.Path) -> None:
         if shutil.which(tool):
             subprocess.run([tool, "x", "-y", f"-o{into}", str(archive)], check=True, stdout=subprocess.DEVNULL)
             return
+    if sys.platform == "darwin":  # the tar that comes with macOS (libarchive) reads 7z
+        subprocess.run(["/usr/bin/tar", "-xf", str(archive), "-C", str(into)], check=True)
+        return
     import py7zr  # type: ignore
 
     with py7zr.SevenZipFile(archive) as z:

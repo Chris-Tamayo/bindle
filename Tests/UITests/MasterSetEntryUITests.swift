@@ -87,20 +87,17 @@ final class MasterSetEntryUITests: XCTestCase {
     @MainActor
     func testFreeLimitStillOpensThePaywall() throws {
         let app = launch()
-        app.tabBars.buttons["Binders"].tap()
-        for title in ["One", "Two", "Three"] {
-            app.tapNewBlankBinder()
-            app.fillNewBinder(title)
-            XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-        }
         app.tabBars.buttons["Search"].tap()
         app.buttons["search.setFilter"].tap()
         XCTAssertTrue(app.buttons["setPicker.set.Neo Revelation"].appears(timeout: 5))
         app.buttons["setPicker.set.Neo Revelation"].tap()
         app.buttons["masterSet.start"].tap()
-        XCTAssertTrue(app.buttons["paywall.subscribe"].appears(timeout: 5), "a 4th binder needs Pro, from anywhere")
+        XCTAssertTrue(app.staticTexts["masterSet.count"].appears(timeout: 10))
+        app.buttons["masterSet.create"].tap()
+        XCTAssertTrue(app.staticTexts["masterSet.progress"].appears(timeout: 10))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["masterSet.start"].tap()
+        XCTAssertTrue(app.buttons["paywall.subscribe"].appears(timeout: 5), "a 2nd master set needs Pro, from anywhere")
     }
 
     // MARK: Helpers

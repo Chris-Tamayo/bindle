@@ -385,3 +385,12 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Every language is the default, with neither chip selected, as on Owned. "Pages with this card" no longer starts on the card's own language.
 - A mixed page says "EN + JP" under its preview; pages in one language carry no extra line. Filters on single cards (Owned, Wishlist, card search) still go by the card.
 - Migration `20261231000000_mixed_language_pages.sql` redefines `pages_with_card` with only the language condition changed. No tables or data.
+
+## 2026-12-22: Free plan is 20 pages plus one master set
+
+- Chris: 20 pages in total, in as many binders as you like, replacing 3 binders of 40 pages each. Drafts and pages copied into a binder count; likes and Discover saves don't.
+- Plus one master set binder of any size. Its pages don't count toward the 20, because the app decides them and one big set can fill 20 to 30. Deleting it frees the slot for another set. Pro has unlimited pages and master sets; custom master sets stay Pro.
+- A page the user adds or duplicates beside a master set is their own and counts. A master set page moved to another binder becomes their own too.
+- Master set pages can't be made public: everyone's would look the same in Discover. The app hides the option and `publish_page` refuses.
+- When Pro lapses, nothing is lost and nothing becomes read-only. Everything stays editable, but new pages past 20 and another master set need Pro. The old rule (first 3 binders editable, the rest read-only) had no equivalent without a binder limit.
+- `pages.is_set_page` (migration `20261231000100`) carries the marker between devices.

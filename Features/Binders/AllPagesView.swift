@@ -52,6 +52,11 @@ struct AllPagesView: View {
                 ) { newDraft() }
             } else {
                 ScrollView {
+                    if !pro.isPro, searchText.isEmpty {
+                        PageUsageView(count: access.ownPageCount)
+                            .padding(.horizontal, BindleSpacing.pageMargin)
+                            .padding(.top, BindleSpacing.sm)
+                    }
                     filterBar(items)
                     if shown.isEmpty {
                         Text("No pages match.")
@@ -80,9 +85,11 @@ struct AllPagesView: View {
         .sheet(isPresented: $isCreatingPage) { NewPageSheet { open($0) } }
     }
 
+    private var access: BinderAccess { BinderAccess(pages: pages, isPro: pro.isPro) }
+
     /// A standalone page asks for its size up front; it can change later.
     func newDraft() {
-        isCreatingPage = true
+        if allowed(access.canAddPages()) { isCreatingPage = true }
     }
 
     private func filterBar(_ items: [PageGallery.Item]) -> some View {
@@ -169,7 +176,7 @@ struct AllPagesView: View {
     private func menu(_ page: Page) -> some View {
         let store = BinderStore(context: context)
         Button("Duplicate", systemImage: "plus.square.on.square") {
-            if let binder = page.binder, !fits(binder) { return }
+            guard allowed(access.canAddPages()) else { return }
             store.duplicate(page)
         }
         let others = binders.filter { $0.id != page.binder?.id }
@@ -177,7 +184,7 @@ struct AllPagesView: View {
             Menu(page.binder == nil ? "Add to binder" : "Move to binder", systemImage: "folder") {
                 ForEach(others) { binder in
                     Button(binder.title) {
-                        if fits(binder) { store.move(page, to: binder) }
+                        if allowed(access.canMove(page)) { store.move(page, to: binder) }
                     }
                 }
             }
@@ -185,9 +192,8 @@ struct AllPagesView: View {
         Button("Delete", systemImage: "trash", role: .destructive) { deleting = page }
     }
 
-    /// Free binders hold 40 pages; a full one opens the paywall instead.
-    private func fits(_ binder: Binder) -> Bool {
-        let fits = BinderAccess(binders: binders, isPro: pro.isPro).canAddPages(to: binder)
+    /// The free plan holds 20 pages; past that, show the paywall instead.
+    private func allowed(_ fits: Bool) -> Bool {
         if !fits { showPaywall = true }
         return fits
     }

@@ -23,7 +23,7 @@ image prefetching, and the TestFlight / App Store kit in
 Phases 1-6 (binders, page builder, card catalog, accounts and sync,
 publishing, search by card, shuffle feed, likes, saves with credit,
 notifications, leaderboard, prices, wishlist, master sets, Buy Now), plus
-the free tier (3 binders) with a $4.99/month Pro subscription through
+the free tier (20 pages and one master set) with a $4.99/month Pro subscription through
 StoreKit 2, read-only binders when Pro lapses, report and block on pages and
 profiles, an admin moderation queue, auto-hold after 3 reports, and
 community rules. Without a backend, five labeled sample pages stand in and

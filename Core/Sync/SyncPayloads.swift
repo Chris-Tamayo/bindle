@@ -29,6 +29,8 @@ struct PagePayload: Codable, Equatable, Sendable {
     var sourcePageId: UUID?
     var sourceCreatorUsername: String?
     var grid: PageGrid
+    /// Part of a master set. Nil from a server that doesn't keep it yet.
+    var isSetPage: Bool?
 }
 
 struct ChangeSet: Decodable, Equatable, Sendable {
@@ -77,7 +79,7 @@ extension Page {
         guard let binder else { return nil }
         return PagePayload(
             id: id, binderId: binder.id, title: title, description: pageDescription, tags: tags,
-            sortOrder: sortOrder, updatedAt: updatedAt, grid: grid
+            sortOrder: sortOrder, updatedAt: updatedAt, grid: grid, isSetPage: isSetPage
         )
     }
 
@@ -90,6 +92,7 @@ extension Page {
         self.binder = binder
         if let source = remote.sourcePageId { sourcePageID = source }
         if let creator = remote.sourceCreatorUsername { sourceCreatorUsername = creator }
+        if let remote = remote.isSetPage { isSetPage = remote }
         updatedAt = remote.updatedAt
         needsSync = false
     }
