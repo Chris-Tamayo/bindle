@@ -7,6 +7,13 @@
 	handle_path /rest/v1/* {
 		reverse_proxy 127.0.0.1:3000
 	}
+	# Set pictures, copied from the official sites by the sync-set-images job.
+	handle_path /storage/v1/object/public/* {
+		reverse_proxy https://{$PUBLIC_FILES_HOST} {
+			header_up Host {upstream_hostport}
+			header_down -x-amz-*
+		}
+	}
 	handle /healthz {
 		respond "ok"
 	}

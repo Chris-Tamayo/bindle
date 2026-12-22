@@ -3,13 +3,17 @@
 over a migrated database, with tokens shaped like Cognito's.
 
 Usage: PGRST_DB_URI=postgres://authenticator:...@host/db api_test.py <postgrest binary>
-It signs in made-up users and deletes them at the end.
+It signs in made-up users and deletes them at the end. Local or CI databases only.
 """
 import base64, hashlib, hmac, json, os, secrets, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid
 
-CONF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../aws/server/postgrest.conf")
+SERVER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../aws/server")
+CONF = os.path.join(SERVER, "postgrest.conf")
+sys.path.insert(0, SERVER)
+import service_token  # noqa: E402
 PORT = 3999
 KEY = secrets.token_bytes(32)
+SERVICE_KEY = service_token.new_key()
 
 
 def b64(data: bytes) -> str:
@@ -42,7 +46,7 @@ def check(what: str, ok: bool, detail=None) -> None:
 
 def main() -> None:
     with tempfile.NamedTemporaryFile("w", suffix=".json") as jwks:
-        json.dump({"keys": [{"kty": "oct", "kid": "test", "alg": "HS256", "k": b64(KEY)}]}, jwks)
+        json.dump({"keys": [{"kty": "oct", "kid": "test", "alg": "HS256", "k": b64(KEY)}, SERVICE_KEY]}, jwks)
         jwks.flush()
         server = subprocess.Popen([sys.argv[1], CONF], env={**os.environ, "PGRST_JWT_SECRET": f"@{jwks.name}",
                                                             "PGRST_SERVER_PORT": str(PORT)})
@@ -83,6 +87,12 @@ def run() -> None:
     check("an expired token is refused", rpc("my_profile", bearer=token(ash, ttl=-3600, role="authenticated"))[0] == 401)
     status, sets = rpc("list_card_sets")
     check("anyone can read the catalog", status == 200 and isinstance(sets, list), sets)
+
+    # The catalog jobs write with the server's own token; the app can't.
+    run = {"payload": {"source": "test", "language": "en", "set": name, "status": "retried", "error": "test"}}
+    status, reply = rpc("record_ingest_run", run, service_token.token(SERVICE_KEY))
+    check("the service token can write", status == 200, reply)
+    check("a signed-in user can't", rpc("record_ingest_run", run, a)[0] in (401, 403))
 
     for user in (a, b):
         check("delete_my_account", rpc("delete_my_account", bearer=user)[0] in (200, 204))

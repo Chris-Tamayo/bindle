@@ -6,6 +6,7 @@ The API backend that replaces Supabase, as a CDK app in TypeScript. Account
 | Stack | What's in it | Deployed by |
 | --- | --- | --- |
 | `MyBinder` | VPC (2 AZs, public + isolated subnets, no NAT), RDS Postgres 17 (`db.t4g.micro`, 20 GB gp3, 7-day backups, deletion protection, `pg_cron` preloaded, database `mybinder`), API server (`t4g.nano`, AL2023 arm64, Elastic IP, SSM only, ports 80/443), alarms with EC2 auto-recover, $30 monthly budget | GitHub Actions on merge to main |
+| `MyBinderJobs` | The catalog jobs: 4 Lambdas and their EventBridge schedules | GitHub Actions on merge to main |
 | `MyBinderDeployRole` | GitHub OIDC provider and the `mybinder-github-deploy` role, which may only assume the CDK bootstrap roles, and only from `main` | Chris, once, by hand |
 
 The server's AMI is resolved from SSM at launch, so a new Amazon Linux release
@@ -72,6 +73,24 @@ An app build uses it with `SUPABASE_URL = https:/$()/api.mybinder.tamago.studio`
 
 `Backend/tests/api_test.py` checks the same setup against a local database
 (the `api` job in backend.yml).
+
+## Catalog jobs (`MyBinderJobs`)
+
+The functions in `Backend/supabase/functions` run on Lambda from the same
+files: `lambda/ingest/index.ts` stands in for the few Deno calls they make.
+EventBridge Scheduler runs them at the times pg_cron used on Supabase
+(`lib/jobs-stack.ts`). They write through the API with a token that
+`server/setup.sh` signs and keeps in SSM (`/mybinder/api/service-token`). Set
+pictures go to the `PublicFiles` bucket, which Caddy serves at
+`/storage/v1/object/public/set-images/...`.
+
+Run one by hand, or see what the catalog is missing:
+
+```sh
+aws lambda invoke --function-name mybinder-ingest-tcgdex --cli-binary-format raw-in-base64-out \
+  --cli-read-timeout 660 --payload '{"query":"lang=en&offset=0&limit=3"}' /dev/stdout
+aws lambda invoke --function-name mybinder-health /dev/stdout
+```
 
 ## Shell on the server
 

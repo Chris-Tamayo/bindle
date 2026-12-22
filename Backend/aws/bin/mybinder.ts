@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import * as cdk from 'aws-cdk-lib';
 import { AuthStack, AuthStackProps } from '../lib/auth-stack';
-import { MyBinderStack } from '../lib/mybinder-stack';
+import { JobsStack } from '../lib/jobs-stack';
+import { MyBinderStack, SERVICE_TOKEN_PARAMETER } from '../lib/mybinder-stack';
 import { DeployRoleStack } from '../lib/deploy-role-stack';
 
 // One account, one region. Nothing here does a context lookup, so `cdk synth`
@@ -30,13 +31,24 @@ const auth = new AuthStack(app, 'MyBinderAuthDev', {
   description: 'MyBinder accounts (dev): Cognito user pool, email codes, Apple and Google',
 });
 
-new MyBinderStack(app, 'MyBinder', {
+const apiDomain = 'api.mybinder.tamago.studio';
+const api = new MyBinderStack(app, 'MyBinder', {
   env,
-  apiDomain: 'api.mybinder.tamago.studio',
+  apiDomain,
   userPoolId: auth.userPool.userPoolId,
   alertEmail: alertEmail || undefined,
   description: 'MyBinder API: VPC, Postgres, API server, alarms and budget',
 });
+
+const jobs = new JobsStack(app, 'MyBinderJobs', {
+  env,
+  apiDomain,
+  serviceTokenParameter: SERVICE_TOKEN_PARAMETER,
+  publicFiles: api.publicFiles,
+  alerts: api.alerts,
+  description: 'MyBinder catalog jobs: card, price and picture ingest on a schedule',
+});
+jobs.addStackDependency(api); // the server makes the token the jobs use
 
 // Deployed once by hand (see Backend/aws/README.md); CI only deploys MyBinder.
 new DeployRoleStack(app, 'MyBinderDeployRole', {

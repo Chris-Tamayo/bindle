@@ -5,9 +5,10 @@
 # deploy fails if it does. Runs as root from the unpacked asset, whose root is
 # Backend/. Its log is /var/log/mybinder-setup.log.
 #
-# Environment: AWS_REGION, API_DOMAIN, USER_POOL_ID, DB_SECRET_ARN
+# Environment: AWS_REGION, API_DOMAIN, USER_POOL_ID, DB_SECRET_ARN,
+# SERVICE_TOKEN_PARAMETER, PUBLIC_FILES_HOST
 set -euo pipefail
-: "${AWS_REGION:?}" "${API_DOMAIN:?}" "${USER_POOL_ID:?}" "${DB_SECRET_ARN:?}"
+: "${AWS_REGION:?}" "${API_DOMAIN:?}" "${USER_POOL_ID:?}" "${DB_SECRET_ARN:?}" "${SERVICE_TOKEN_PARAMETER:?}" "${PUBLIC_FILES_HOST:?}"
 here=$(cd "$(dirname "$0")" && pwd)
 backend=$(cd "$here/../.." && pwd)
 
@@ -51,12 +52,19 @@ done
 
 # Settings. Secrets stay on this server, readable by root only.
 install -d -m 755 /etc/mybinder
-printf 'AWS_REGION=%s\nUSER_POOL_ID=%s\nAPI_DOMAIN=%s\n' "$AWS_REGION" "$USER_POOL_ID" "$API_DOMAIN" >/etc/mybinder/server.env
+printf '%s\n' "AWS_REGION=$AWS_REGION" "USER_POOL_ID=$USER_POOL_ID" "API_DOMAIN=$API_DOMAIN" "PUBLIC_FILES_HOST=$PUBLIC_FILES_HOST" >/etc/mybinder/server.env
 install -m 644 "$here/postgrest.conf" "$here/Caddyfile" /etc/mybinder/
 install -m 755 "$here/refresh-jwks.sh" /opt/mybinder/
 curl -fsS --retry 5 --max-time 60 -o /etc/mybinder/rds-ca.pem.new https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
 mv /etc/mybinder/rds-ca.pem.new /etc/mybinder/rds-ca.pem
 chmod 644 /etc/mybinder/rds-ca.pem
+
+# The catalog jobs' token: signed with a key only this server has, for the
+# service_role database role. Kept across setups; a new server makes a new one.
+[ -s /etc/mybinder/service.jwk ] || (umask 077 && python3 -I "$here/service_token.py" key >/etc/mybinder/service.jwk)
+python3 -I "$here/service_token.py" token /etc/mybinder/service.jwk |
+  aws ssm put-parameter --region "$AWS_REGION" --name "$SERVICE_TOKEN_PARAMETER" --type SecureString --overwrite \
+    --value file:///dev/stdin >/dev/null
 /opt/mybinder/refresh-jwks.sh
 
 # Database: schema first, then a new password for PostgREST's login role.
