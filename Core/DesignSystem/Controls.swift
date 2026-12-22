@@ -311,6 +311,24 @@ struct ListSectionLabel: View {
     }
 }
 
+// MARK: - Bottom bars
+
+extension View {
+    /// A sheet's one primary button, docked under its content: surface with a
+    /// hairline on top (DESIGN.md, Sheets).
+    func sheetActionBar(@ViewBuilder content: () -> some View) -> some View {
+        let bar = VStack(alignment: .leading, spacing: BindleSpacing.xs, content: content)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, BindleSpacing.pageMargin)
+            .padding(.vertical, BindleSpacing.row)
+            .background(BindleColor.surface)
+            .overlay(alignment: .top) {
+                Rectangle().fill(BindleColor.hairline).frame(height: BindleMetrics.hairlineWidth)
+            }
+        return safeAreaInset(edge: .bottom, spacing: 0) { bar }
+    }
+}
+
 // MARK: - Plain toolbars (DESIGN.md rule 8)
 
 extension ToolbarContent {

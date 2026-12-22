@@ -129,19 +129,6 @@ struct CompleteSetSheet: View {
                             .accessibilityIdentifier("masterSet.overLimit")
                     }
                 }
-                Section {
-                    Button {
-                        if fits(cards) { create(set, cards: cards) } else { showPaywall = true }
-                    } label: {
-                        Text("Create \(tier.title.lowercased()) set").frame(maxWidth: .infinity)
-                    }
-                        .buttonStyle(PillButtonStyle())
-                        // On the page, not in the form's rounded row.
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
-                        .disabled(cards.isEmpty)
-                        .accessibilityIdentifier("masterSet.create")
-                }
             } else if let errorText {
                 Section { Text(errorText) }
             } else {
@@ -149,6 +136,18 @@ struct CompleteSetSheet: View {
             }
         }
         .scrollContentBackground(.hidden)
+        // In a bar, not a form row: a form clips its rows to rounded corners.
+        .sheetActionBar {
+            let loaded = cards ?? []
+            Button {
+                if fits(loaded) { create(set, cards: loaded) } else { showPaywall = true }
+            } label: {
+                Text("Create \(tier.title.lowercased()) set").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PillButtonStyle())
+            .disabled(loaded.isEmpty)
+            .accessibilityIdentifier("masterSet.create")
+        }
     }
 
     private func pagesNeeded(_ cards: [CardRef]) -> Int {
