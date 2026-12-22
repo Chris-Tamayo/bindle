@@ -145,6 +145,9 @@ final class Page {
     /// the binder's bank; theirs is moved there (`BinderStore.moveBanksToBinders`).
     /// On this device only: not synced or published. Nil until first used.
     var bankData: Data?
+    /// Made by a master set, not by hand: it doesn't use up a free page and
+    /// can't be published. Cleared when the page moves to another binder.
+    var isSetPage: Bool = false
     var binder: Binder?
 
     init(title: String, layout: PageLayout = .default, sortOrder: Int = 0, now: Date = .now) {

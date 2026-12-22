@@ -9,14 +9,14 @@ struct BinderDetailView: View {
     @Environment(ProStore.self) private var pro
     @Environment(PriceStore.self) private var prices
     @Environment(\.analytics) private var analytics
-    @Query private var allBinders: [Binder]
+    @Query private var allPages: [Page]
     @Bindable var binder: Binder
 
     @State private var deleting: Page?
     @State private var renaming: Page?
     @State private var buying: CardRef?
     @State private var isStartingSet = false
-    @State private var showPaywall = false
+    @State private var paywall: PaywallView.Reason?
     @State private var isStyling = false
     @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
     /// The eye: every page in full color with no owned or missing marks.
@@ -35,7 +35,6 @@ struct BinderDetailView: View {
 
     var body: some View {
         let pages = binder.orderedPages
-        let readOnly = BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder)
         let dashboard = BinderDashboard(
             pages: pages.compactMap(\.wishlistPage), prices: prices.prices,
             completeSet: binder.setScope
@@ -43,11 +42,10 @@ struct BinderDetailView: View {
         withDialogs(ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: BindleSpacing.lg) {
-                    if readOnly { ReadOnlyBanner() }
                     if isDesignView {
                         // Design view: just the binder's name and its pages.
                         titleText
-                        pagesSection(pages, readOnly: readOnly)
+                        pagesSection(pages)
                     } else {
                         header(
                             dashboard.headline, note: dashboard.wholeBinderNote,
@@ -55,8 +53,8 @@ struct BinderDetailView: View {
                         ) {
                             withAnimation { proxy.scrollTo("missing", anchor: .top) }
                         }
-                        pagesSection(pages, readOnly: readOnly)
-                        completeSetSection(dashboard.completeSetInfo, readOnly: readOnly)
+                        pagesSection(pages)
+                        completeSetSection(dashboard.completeSetInfo)
                         missingSection(dashboard.missing, pages: pages)
                             .id("missing")
                     }
@@ -77,13 +75,11 @@ struct BinderDetailView: View {
             }
             .plainToolbarItem()
             ShareToolbarItem(title: "Share binder", identifier: "binder.share", target: .binder(binder))
-            if !readOnly {
-                ToolbarItem(placement: .primaryAction) {
-                    HeaderIconButton("Add page", systemImage: "plus") { addPage() }
-                        .accessibilityIdentifier("binder.addPage")
-                }
-                .plainToolbarItem()
+            ToolbarItem(placement: .primaryAction) {
+                HeaderIconButton("Add page", systemImage: "plus") { addPage() }
+                    .accessibilityIdentifier("binder.addPage")
             }
+            .plainToolbarItem()
         }
         .task(id: pages.flatMap(\.grid.cards).map(\.id)) {
             await prices.load(pages.flatMap(\.grid.cards))
@@ -98,7 +94,7 @@ struct BinderDetailView: View {
         content
             .sheet(item: $buying) { BuySheet(card: $0) }
             .sheet(isPresented: $isStartingSet) { CompleteSetSheet(into: binder) { _ in } }
-            .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
+            .sheet(item: $paywall) { PaywallView(reason: $0) }
             .sheet(isPresented: $isStyling) { BinderStyleSheet(binder: binder) }
             .nameSheet(item: $renaming) { page in
                 NamePrompt(title: "Rename page", placeholder: "Title", current: page.title) { store.rename(page, to: $0) }
@@ -163,26 +159,26 @@ struct BinderDetailView: View {
     /// Pages open like a real binder: two-page spreads, the inside cover
     /// beside page 1, then 2|3, 4|5. At accessibility text sizes one page a
     /// row, where half the width cuts names and "7/9" to a few letters.
-    private func pagesSection(_ pages: [Page], readOnly: Bool) -> some View {
+    private func pagesSection(_ pages: [Page]) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.sm) {
-            SectionTitle(title: "Pages", detail: pro.isPro ? "\(pages.count)" : BinderLimits.pageUsageLabel(pages.count))
+            SectionTitle(title: "Pages", detail: "\(pages.count)")
             let layout = pages.first?.grid.layout ?? .default
             LazyVStack(alignment: .leading, spacing: BindleSpacing.md) {
                 if typeSize.isAccessibilitySize {
                     ForEach(Array(pages.enumerated()), id: \.element.id) { index, _ in
-                        side(.page(index), pages: pages, layout: layout, readOnly: readOnly)
+                        side(.page(index), pages: pages, layout: layout)
                     }
-                    if !readOnly { side(.addPage, pages: pages, layout: layout, readOnly: readOnly) }
+                    side(.addPage, pages: pages, layout: layout)
                 } else {
-                    ForEach(BinderSpreads.spreads(pageCount: pages.count, canAdd: !readOnly)) { spread in
+                    ForEach(BinderSpreads.spreads(pageCount: pages.count, canAdd: true)) { spread in
                         HStack(alignment: .top, spacing: BindleSpacing.xs) {
-                            side(spread.left, pages: pages, layout: layout, readOnly: readOnly)
+                            side(spread.left, pages: pages, layout: layout)
                             // The spine between the two pages.
                             Rectangle()
                                 .fill(BindleColor.hairline)
                                 .frame(width: BindleMetrics.hairlineWidth)
                                 .accessibilityHidden(true)
-                            side(spread.right, pages: pages, layout: layout, readOnly: readOnly)
+                            side(spread.right, pages: pages, layout: layout)
                         }
                         .fixedSize(horizontal: false, vertical: true)
                     }
@@ -192,7 +188,7 @@ struct BinderDetailView: View {
     }
 
     @ViewBuilder
-    private func side(_ side: BinderSpreads.Side, pages: [Page], layout: PageLayout, readOnly: Bool) -> some View {
+    private func side(_ side: BinderSpreads.Side, pages: [Page], layout: PageLayout) -> some View {
         Group {
             switch side {
             case .insideCover:
@@ -202,7 +198,7 @@ struct BinderDetailView: View {
                 NavigationLink(value: page) { BinderPageTile(page: page).environment(\.isDesignView, isDesignView) }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("page.\(page.title)")
-                    .contextMenu { pageMenu(page, index: index, pages: pages, readOnly: readOnly) }
+                    .contextMenu { pageMenu(page, index: index, pages: pages) }
             case .addPage:
                 Button(action: addPage) { AddPageTile(layout: layout) }
                     .buttonStyle(.plain)
@@ -215,30 +211,29 @@ struct BinderDetailView: View {
     }
 
     @ViewBuilder
-    private func pageMenu(_ page: Page, index: Int, pages: [Page], readOnly: Bool) -> some View {
-        if !readOnly {
-            Button("Rename", systemImage: "pencil") {
-                renaming = page
-            }
-            Button("Duplicate", systemImage: "plus.square.on.square") {
-                guard canAddPage() else { return }
-                store.duplicate(page)
-            }
-            if index > 0 {
-                Button("Move earlier", systemImage: "arrow.left") { store.reorder(pages, from: [index], to: index - 1) }
-            }
-            if index < pages.count - 1 {
-                Button("Move later", systemImage: "arrow.right") { store.reorder(pages, from: [index], to: index + 2) }
-            }
+    private func pageMenu(_ page: Page, index: Int, pages: [Page]) -> some View {
+        Button("Rename", systemImage: "pencil") {
+            renaming = page
         }
-        // Deleting is always allowed, so a lapsed user can get back under the limit.
+        Button("Duplicate", systemImage: "plus.square.on.square") {
+            guard canAddPage() else { return }
+            store.duplicate(page)
+        }
+        if index > 0 {
+            Button("Move earlier", systemImage: "arrow.left") { store.reorder(pages, from: [index], to: index - 1) }
+        }
+        if index < pages.count - 1 {
+            Button("Move later", systemImage: "arrow.right") { store.reorder(pages, from: [index], to: index + 2) }
+        }
         Button("Delete", systemImage: "trash", role: .destructive) { deleting = page }
     }
 
-    /// Free binders hold 40 pages; past that, show the paywall instead.
+    private var access: BinderAccess { BinderAccess(pages: allPages, isPro: pro.isPro) }
+
+    /// The free plan holds 20 pages; past that, show the paywall instead.
     private func canAddPage() -> Bool {
-        let fits = BinderAccess(binders: allBinders, isPro: pro.isPro).canAddPages(to: binder)
-        if !fits { showPaywall = true }
+        let fits = access.canAddPages()
+        if !fits { paywall = .pages }
         return fits
     }
 
@@ -254,17 +249,19 @@ extension BinderDetailView {
     // MARK: Master set
 
     @ViewBuilder
-    private func completeSetSection(_ set: BinderDashboard.CompleteSet?, readOnly: Bool) -> some View {
+    private func completeSetSection(_ set: BinderDashboard.CompleteSet?) -> some View {
         if let set {
             VStack(alignment: .leading, spacing: BindleSpacing.sm) {
                 SectionTitle(title: "Master set", detail: nil)
                 CompleteSetRow(set: set)
             }
-        } else if !readOnly {
+        } else {
             // A quiet text link, like the app's other inline actions (e.g. Wishlist's "Clear").
-            Button("Start a master set from this binder") { isStartingSet = true }
-                .buttonStyle(InlineLinkButtonStyle())
-                .accessibilityIdentifier("binder.startMasterSet")
+            Button("Start a master set from this binder") {
+                if access.canStartMasterSet { isStartingSet = true } else { paywall = .masterSets }
+            }
+            .buttonStyle(InlineLinkButtonStyle())
+            .accessibilityIdentifier("binder.startMasterSet")
         }
     }
 
@@ -344,10 +341,8 @@ extension BinderDetailView {
                     .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
                     .accessibilityIdentifier("binder.title")
                 Spacer(minLength: 0)
-                if !BinderAccess(binders: allBinders, isPro: pro.isPro).isReadOnly(binder) {
-                    HeaderIconButton("Binder style", systemImage: "paintpalette") { isStyling = true }
-                        .accessibilityIdentifier("binder.style")
-                }
+                HeaderIconButton("Binder style", systemImage: "paintpalette") { isStyling = true }
+                    .accessibilityIdentifier("binder.style")
             }
         }
     }

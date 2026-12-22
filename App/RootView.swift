@@ -89,6 +89,7 @@ struct RootView: View {
         .task {
             // Card banks moved from each page to its binder (2026-12-15).
             BinderStore(context: context).moveBanksToBinders()
+            BinderStore(context: context).markSetPages()
             if let url = Self.uiTestURL { open(url) }
         }
         .environment(\.openTab, OpenTabAction { selection = $0 })

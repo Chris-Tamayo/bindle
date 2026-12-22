@@ -11,7 +11,6 @@ struct CardBankView: View {
     let bank: CardBank
     let ownedIDs: Set<String>
     let drag: CardDrag
-    let canEdit: Bool
     let hasOpenPocket: Bool
     let putInPocket: (CardRef) -> Void
 
@@ -112,23 +111,21 @@ struct CardBankView: View {
             .buttonStyle(.plain)
             .accessibilityAddTraits(ownedOnly ? .isSelected : [])
             .accessibilityIdentifier("bank.ownedOnly")
-            if canEdit {
-                Button { isAdding = true } label: {
-                    Label("Add", systemImage: "plus")
-                        .font(BindleFont.meta(.semibold))
-                        .foregroundStyle(BindleColor.ink)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .frame(minHeight: 30)
-                        .overlay(Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth))
-                        .frame(minHeight: BindleMetrics.minTapTarget)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(bank.isFull)
-                .accessibilityLabel("Add cards to bank")
-                .accessibilityIdentifier("bank.add")
+            Button { isAdding = true } label: {
+                Label("Add", systemImage: "plus")
+                    .font(BindleFont.meta(.semibold))
+                    .foregroundStyle(BindleColor.ink)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .frame(minHeight: 30)
+                    .overlay(Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth))
+                    .frame(minHeight: BindleMetrics.minTapTarget)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .disabled(bank.isFull)
+            .accessibilityLabel("Add cards to bank")
+            .accessibilityIdentifier("bank.add")
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
@@ -159,7 +156,7 @@ struct CardBankView: View {
             .accessibilityIdentifier("bank.card.\(card.id)")
             .accessibilityAction { putIn(card) }
             .overlay(alignment: .topTrailing) {
-                if canEdit && !isLifted { removeButton(card) }
+                if !isLifted { removeButton(card) }
             }
     }
 
@@ -185,7 +182,7 @@ struct CardBankView: View {
     }
 
     private func putIn(_ card: CardRef) {
-        guard canEdit, hasOpenPocket else { return }
+        guard hasOpenPocket else { return }
         putInPocket(card)
     }
 

@@ -4,7 +4,6 @@ import SwiftUI
 /// place in the binder under it. Tap it to rename the page.
 struct PageTitleButton: View {
     let heading: BuilderTitle
-    let canRename: Bool
     let rename: () -> Void
 
     var body: some View {
@@ -15,12 +14,10 @@ struct PageTitleButton: View {
                         .font(.inter(.headline))
                         .foregroundStyle(BindleColor.ink)
                         .lineLimit(1)
-                    if canRename {
-                        Image(systemName: "chevron.down")
-                            .font(.inter(.caption2, .semibold))
-                            .foregroundStyle(BindleColor.secondaryInk)
-                            .accessibilityHidden(true)
-                    }
+                    Image(systemName: "chevron.down")
+                        .font(.inter(.caption2, .semibold))
+                        .foregroundStyle(BindleColor.secondaryInk)
+                        .accessibilityHidden(true)
                 }
                 if let subtitle = heading.subtitle {
                     Text(subtitle)
@@ -33,10 +30,9 @@ struct PageTitleButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(!canRename)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
-        .accessibilityHint(canRename ? "Renames the page" : "")
+        .accessibilityHint("Renames the page")
         .accessibilityIdentifier("builder.title")
     }
 }
@@ -46,7 +42,6 @@ struct PageTitleButton: View {
 /// binder, its own size). Each opens its own sheet.
 struct PageOptionsMenu: View {
     let page: Page
-    let isReadOnly: Bool
     /// A size picked for a standalone page; the builder confirms and applies it.
     @Binding var requestedLayout: PageLayout?
 
@@ -62,7 +57,8 @@ struct PageOptionsMenu: View {
         Menu {
             Button("Share link", systemImage: "link") { sheet = .share }
                 .accessibilityIdentifier("builder.share")
-            if !isReadOnly {
+            // Master set pages stay out of Discover: everyone's would look the same.
+            if !page.isSetPage || page.isPublic {
                 Button(page.isPublic ? "Make private" : "Make public",
                        systemImage: page.isPublic ? "lock" : "globe") { sheet = .publish }
                     .accessibilityIdentifier("builder.publish")
@@ -70,11 +66,11 @@ struct PageOptionsMenu: View {
             Button("Export image", systemImage: "photo") { export() }
                 .disabled(isExporting)
                 .accessibilityIdentifier("builder.export")
-            if !isReadOnly, page.binder != nil {
+            if page.binder != nil {
                 Button("Binder style", systemImage: "paintpalette") { sheet = .style }
                     .accessibilityIdentifier("builder.style")
             }
-            if !isReadOnly, page.binder == nil {
+            if page.binder == nil {
                 // A standalone page keeps its own size; a binder's pages follow the binder.
                 Picker(selection: Binding(get: { page.grid.layout }, set: { requestedLayout = $0 })) {
                     ForEach(PageLayout.allCases) { Text($0.title).tag($0) }

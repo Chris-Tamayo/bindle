@@ -27,38 +27,25 @@ protocol PurchaseBackend: Sendable {
     func transactionUpdates() -> AsyncStream<Void>
 }
 
-/// Free tier: 3 binders of up to 40 pages each, forever. Pro: unlimited
-/// (PRD: Free tier). 40 pages is about what a real 9-pocket binder holds.
+/// Free tier: 20 pages in total, across as many binders as you like, plus one
+/// master set binder of any size, forever. Pro: unlimited (PRD: Free tier).
 enum BinderLimits {
-    static let freeBinders = 3
-    static let freePagesPerBinder = 40
+    static let freePages = 20
+    static let freeMasterSets = 1
 
-    /// Whether `adding` more pages fit in a binder that has `existing` pages.
-    /// A binder already over the limit (Pro lapsed) keeps its pages but can't grow.
+    /// Whether `adding` more pages fit when the user already has `existing`.
+    /// Someone over the limit (Pro lapsed) keeps every page but can't add more.
     static func canAddPages(_ adding: Int = 1, existing: Int, isPro: Bool) -> Bool {
-        isPro || existing + adding <= freePagesPerBinder
+        isPro || existing + adding <= freePages
     }
 
-    /// "12 of 40 pages"
-    static func pageUsageLabel(_ count: Int) -> String {
-        "\(min(count, freePagesPerBinder)) of \(freePagesPerBinder) pages"
+    static func canStartMasterSet(existing: Int, isPro: Bool) -> Bool {
+        isPro || existing < freeMasterSets
     }
 
-    static func canCreateBinder(existing: Int, isPro: Bool) -> Bool {
-        isPro || existing < freeBinders
-    }
-
-    /// When Pro lapses, the 3 oldest binders stay editable and the rest
-    /// become read-only. Nothing is deleted (PRD: Paywall rules).
-    static func readOnlyBinderIDs(_ binders: [(id: UUID, createdAt: Date)], isPro: Bool) -> Set<UUID> {
-        guard !isPro else { return [] }
-        let ordered = binders.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
-        return Set(ordered.dropFirst(freeBinders).map(\.id))
-    }
-
-    /// "2 of 3 free binders used"
+    /// "12 of 20 free pages used"
     static func usageLabel(_ count: Int) -> String {
-        "\(min(count, freeBinders)) of \(freeBinders) free binders used"
+        "\(min(count, freePages)) of \(freePages) free pages used"
     }
 }
 

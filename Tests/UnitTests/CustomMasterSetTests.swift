@@ -102,6 +102,8 @@ final class CustomMasterSetTests: XCTestCase {
         XCTAssertEqual(binder.orderedPages[0].grid.slots[1].card?.name, "Vaporeon", "in the order given")
         XCTAssertEqual(binder.customSetSpecies?.count, 9)
 
+        XCTAssertTrue(binder.pages.allSatisfy(\.isSetPage))
+
         // A card added beside the set doesn't count toward it.
         let extra = store.addPage(to: binder)
         var grid = extra.grid
@@ -125,6 +127,6 @@ final class CustomMasterSetTests: XCTestCase {
         let dashboard = BinderDashboard(pages: [page], prices: [:], completeSet: .init(name: "Jungle", language: .en, tier: .standard))
         XCTAssertEqual(dashboard.completeSetInfo?.isCustom, false)
         XCTAssertEqual(PaywallView.headline(.customMasterSet), "Custom master sets are \(AppBrand.pro)")
-        XCTAssertNil(PaywallView.lead(.binders))
+        XCTAssertNil(PaywallView.lead(.pages))
     }
 }

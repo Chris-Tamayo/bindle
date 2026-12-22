@@ -22,7 +22,6 @@ enum ProfileSegment: String, CaseIterable, Identifiable {
 /// There are no follows.
 struct ProfileView: View {
     @Environment(AuthService.self) private var auth
-    @Environment(ProStore.self) private var pro
     @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder)
     private var binders: [Binder]
     @Query private var pages: [Page]
@@ -32,8 +31,6 @@ struct ProfileView: View {
     @State private var showUsername = false
     @State private var showSignIn = false
     @Environment(\.dynamicTypeSize) private var typeSize
-
-    private var access: BinderAccess { BinderAccess(binders: binders, isPro: pro.isPro) }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -215,7 +212,7 @@ struct ProfileView: View {
         List {
             ForEach(publicBinders) { binder in
                 NavigationLink(value: binder) {
-                    BinderRow(binder: binder, isReadOnly: access.isReadOnly(binder))
+                    BinderRow(binder: binder)
                 }
                 .bindleRow()
                 .accessibilityIdentifier("profile.binder.\(binder.title)")
