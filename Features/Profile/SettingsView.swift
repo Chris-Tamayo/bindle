@@ -19,7 +19,7 @@ struct SettingsView: View {
 
     var body: some View {
         List {
-            if let session = auth.session {
+            if !auth.isSigningIn, let session = auth.session {
                 signedIn(session)
             } else {
                 signedOut

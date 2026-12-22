@@ -52,9 +52,6 @@ struct PageSocialActions: View {
         .task(id: auth.session?.userID) {
             if auth.session != nil { await model?.load() }
         }
-        .onChange(of: auth.session?.userID) { _, user in
-            if user != nil, pending != nil { signInPrompt = nil }
-        }
         .sheet(item: $signInPrompt, onDismiss: resume) { action in
             // The action comes in with the sheet: reading `pending` here would
             // see a stale value, because body never reads it.
@@ -226,6 +223,7 @@ struct PageSocialActions: View {
 }
 
 /// Sign in (Google, Apple or email), asked only when an action needs an account.
+/// Closes itself when done; the action then carries on from `onDismiss`.
 struct SignInPromptSheet: View {
     /// What happens to guest data (PRD v1.4 L), said at every sign-in prompt.
     static let localDataNote = " Your binders on this iPhone are kept, and you choose whether to upload them. Nothing is overwritten."
@@ -241,12 +239,15 @@ struct SignInPromptSheet: View {
                     .padding(BindleSpacing.pageMargin)
             }
             .background(BindleColor.background)
-            .navigationTitle("Sign in")
+            .navigationTitle(auth.isChoosingUsername ? "" : "Sign in")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Not now") { dismiss() } }
+                if !auth.isChoosingUsername {
+                    ToolbarItem(placement: .cancellationAction) { Button("Not now") { dismiss() } }
+                }
             }
         }
+        .closesAfterSignIn()
         .presentationDetents([.medium])
         // Solid, so a blue action button behind a half-height sheet never shows through.
         .presentationBackground(BindleColor.background)
