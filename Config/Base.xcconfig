@@ -14,7 +14,7 @@ SUPABASE_ANON_KEY =
 // public app client and sign-in domain (Backend/aws BindleAuthDev outputs).
 BINDLE_AUTH = supabase
 COGNITO_REGION = us-east-1
-COGNITO_CLIENT_ID =
+COGNITO_CLIENT_ID = 7cq0fqr9elaecu89q8c1khng1l
 COGNITO_DOMAIN = mybinder-dev.auth.us-east-1.amazoncognito.com
 
 // Legal and support links shown in Profile and the paywall. Empty hides the link.

@@ -13,7 +13,7 @@
       "aws"
     ],
     "mybinderAuthDev": {
-      "sesVerified": false,
+      "sesVerified": true,
       "providers": []
     }
   },
