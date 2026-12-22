@@ -156,11 +156,17 @@ struct AllPagesView: View {
                     .font(.inter(.caption2))
                     .foregroundStyle(BindleColor.secondaryInk)
                     .lineLimit(1)
+                if let languages = item.mixedLanguageLabel {
+                    Text(languages)
+                        .font(.inter(.caption2))
+                        .foregroundStyle(BindleColor.secondaryInk)
+                }
             }
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(item.title), \(progress.owned) of \(progress.capacity) owned, \(item.placeLabel)")
+        .accessibilityLabel("\(item.title), \(progress.owned) of \(progress.capacity) owned, \(item.placeLabel)"
+            + (item.mixedLanguageLabel.map { ", \($0)" } ?? ""))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("pages.item.\(item.title)")
         .contextMenu { menu(page) }

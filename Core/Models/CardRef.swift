@@ -11,6 +11,11 @@ enum CardLanguage: String, Codable, CaseIterable, Sendable, Identifiable {
         case .ja: "JP"
         }
     }
+
+    /// "EN", "JP", or "EN + JP" for a page that mixes them; empty for none.
+    static func label(for languages: some Collection<CardLanguage>) -> String {
+        allCases.filter(languages.contains).map(\.shortLabel).joined(separator: " + ")
+    }
 }
 
 /// A snapshot of the card a slot points at. Stored with the slot so a page

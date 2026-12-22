@@ -167,7 +167,7 @@ struct FixtureDiscoveryService: DiscoveryService {
                 hit = !needle.isEmpty && cards.contains { " \(SearchNormalizer.normalize($0.name)) ".contains(" \(needle) ") }
             }
             return hit
-                && (request.language == nil || page.languages == [request.language!.rawValue])
+                && (request.language == nil || page.languages.contains(request.language!.rawValue))
                 && (request.layout == nil || page.capacity == request.layout!.capacity)
                 && (!request.completeOnly || page.progress.isComplete)
         }

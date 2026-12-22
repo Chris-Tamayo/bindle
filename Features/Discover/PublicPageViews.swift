@@ -16,6 +16,11 @@ struct PublicPageCell: View {
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
+            if page.isMixedLanguage {
+                Text(page.languageLabel)
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+            }
             PageMoneyLabel(grid: page.grid)
                 .font(BindleFont.meta.monospacedDigit())
                 .foregroundStyle(BindleColor.secondaryInk)

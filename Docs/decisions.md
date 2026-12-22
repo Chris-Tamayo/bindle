@@ -379,6 +379,13 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - There's no skip at first. "Skip for now" appears once a save fails for a reason another name can't fix (offline, server error). A taken or blocked name just asks for a different one.
 - It asks once per sign-in, not on relaunch. The Profile row and the publish check stay for anyone who skipped or signed in earlier.
 
+## 2026-12-22: EN / JP on pages means "has cards in this language"
+
+- Chris mixes English and Japanese cards on one page. EN or JP now shows any page with at least one card in that language, so a mixed page appears under both. Discover's card search used to show only pages entirely in that language.
+- Every language is the default, with neither chip selected, as on Owned. "Pages with this card" no longer starts on the card's own language.
+- A mixed page says "EN + JP" under its preview; pages in one language carry no extra line. Filters on single cards (Owned, Wishlist, card search) still go by the card.
+- Migration `20261231000000_mixed_language_pages.sql` redefines `pages_with_card` with only the language condition changed. No tables or data.
+
 ## 2026-12-22: Sync is on by default
 
 - Chris asked whether "Upload and turn on sync" should just be on. It is now: signing in starts sync, and Settings › Sync has a switch to turn it off. Someone already signed in who never chose gets it on too.
