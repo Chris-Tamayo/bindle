@@ -14,7 +14,7 @@
     ],
     "mybinderAuthDev": {
       "sesVerified": true,
-      "providers": []
+      "providers": ["google"]
     }
   },
   "notices": false
