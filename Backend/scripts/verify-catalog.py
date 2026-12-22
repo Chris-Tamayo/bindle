@@ -8,7 +8,8 @@ Reads both through their public APIs (read only, nothing is changed) and checks:
   - cards:  every card exists on both sides, with the same name, number, set,
             rarity, printings, picture and TCGplayer link
   - prices: how many cards have a price on each side (they are taken at
-            different times, so the amounts are not compared)
+            different times, so the amounts are not compared), and how much
+            price history from earlier months a sample of cards has
   - pictures, with --pictures: the files really load on AWS
 
 Usage, from the repository (Python 3.9+, nothing to install, a few minutes):
@@ -25,6 +26,7 @@ import argparse
 import collections
 import concurrent.futures
 import csv
+import datetime
 import json
 import os
 import pathlib
@@ -40,6 +42,7 @@ OLD_KEY = "sb_publishable_P1JbgBFbm65QnLDOVrcZyA_ElODXzWt"  # public, read only
 NEW_URL = "https://api.mybinder.tamago.studio"
 PAGE = 1000  # both APIs return at most 1,000 rows a request
 WORKERS = 6
+HISTORY_SAMPLE = 300
 USER_AGENT = "MyBinderCatalogCheck/1.0"
 
 SET_FIELDS = {
@@ -121,6 +124,18 @@ class Api:
             if any(len(rows) < PAGE for rows in pages):
                 return found
             offset += PAGE * WORKERS
+
+
+def history_points(api, cards, keys):
+    """How many price history rows from before this month these cards have."""
+    ids = [cards[key]["id"] for key in keys]
+    month = datetime.date.today().replace(day=1).isoformat()
+
+    def count(some):  # ten cards at a time stay under the 1,000 rows of one request
+        return len(api.get("price_history", [("select", "card_id"), ("card_id", f"in.({','.join(some)})"),
+                                             ("day", f"lt.{month}"), ("limit", PAGE)]))
+    with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+        return sum(pool.map(count, [ids[i:i + 10] for i in range(0, len(ids), 10)]))
 
 
 def without_host(url):
@@ -211,8 +226,10 @@ def main():
     args = parser.parse_args()
 
     print("Reading both databases...")
-    old_sets, old_cards = load(Api("Supabase", os.environ.get("OLD_URL", OLD_URL), os.environ.get("OLD_KEY", OLD_KEY)))
-    new_sets, new_cards = load(Api("AWS", os.environ.get("NEW_URL", NEW_URL), os.environ.get("NEW_KEY", "mybinder")))
+    old_api = Api("Supabase", os.environ.get("OLD_URL", OLD_URL), os.environ.get("OLD_KEY", OLD_KEY))
+    new_api = Api("AWS", os.environ.get("NEW_URL", NEW_URL), os.environ.get("NEW_KEY", "mybinder"))
+    old_sets, old_cards = load(old_api)
+    new_sets, new_cards = load(new_api)
     report = Report(args.show)
 
     print("\nSets")
@@ -239,6 +256,13 @@ def main():
         total(f"{language} cards", lambda s, c: sum(k[0] == language for k in c))
         total(f"{language} without picture", lambda s, c: sum(k[0] == language and not v["image_base"] for k, v in c.items()))
         total(f"{language} with a price", lambda s, c: sum(k[0] == language and v["priced"] for k, v in c.items()))
+
+    priced = sorted(key for key in old_cards.keys() & new_cards.keys()
+                    if old_cards[key]["priced"] and new_cards[key]["priced"])
+    sample = random.sample(priced, min(HISTORY_SAMPLE, len(priced)))
+    print(f"\nPrice history from earlier months, for {len(sample)} random cards: "
+          f"{history_points(old_api, old_cards, sample):,} prices on Supabase, "
+          f"{history_points(new_api, new_cards, sample):,} on AWS")
 
     # Not a difference between the two: sets that hold fewer cards than the set says it has.
     short = [(key, s["name"], new_counts[key], s["total_cards"]) for key, s in sorted(new_sets.items())
