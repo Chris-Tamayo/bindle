@@ -65,7 +65,7 @@ struct EmailSignInView: View {
                     email = ""
                     errorText = nil
                 }
-                .font(BindleFont.meta)
+                .buttonStyle(PlainTextButtonStyle())
                 .accessibilityIdentifier("signIn.email.cancel")
             }
         }
