@@ -75,7 +75,11 @@ struct PublishSheet: View {
         Anyone can see this page's cards, title, tags, your username, and its likes and saves. \
         How many cards you own shows as a completion count. Copies other people save stay theirs \
         if you make it private later.
-        """
+        """ + (syncIsOff ? " Making it public turns sync back on." : "")
+    }
+
+    private var syncIsOff: Bool {
+        auth.session.map { !sync.isOn(for: $0.userID) } ?? false
     }
 
     @ViewBuilder
@@ -111,17 +115,13 @@ struct PublishSheet: View {
         errorText = nil
         Task {
             defer { isWorking = false }
-            let token: @Sendable () async throws -> String = { [auth] in try await auth.validAccessToken() }
             do {
                 // The server needs this page before it can publish it, so
                 // publishing turns sync on for this account.
-                if sync.uploadConsent(for: session.userID) != true {
-                    sync.setUploadConsent(true, for: session.userID)
-                }
-                await sync.sync(user: session.userID, remote: SupabaseSyncRemote(http: http, accessToken: token), context: context)
-                if case .failed(let message) = sync.status { throw SupabaseError.message(message) }
+                let remote = SupabaseSyncRemote(http: http, auth: auth, user: session.userID)
+                try await sync.syncToShare(user: session.userID, remote: remote, context: context)
 
-                let service = PublishingService(http: http, accessToken: token)
+                let service = PublishingService(http: http, accessToken: remote.accessToken)
                 if publish {
                     try await service.publish(page.id)
                 } else {

@@ -99,7 +99,8 @@ struct ShareLinkSheet: View {
                 )
             }
             .task(id: auth.session?.userID) {
-                if auth.session != nil, url == nil, !isWorking { await makeLink() }
+                // With sync off, opening the sheet doesn't turn it on; the button does.
+                if auth.session != nil, !syncIsOff, url == nil, !isWorking { await makeLink() }
             }
         }
     }
@@ -109,7 +110,11 @@ struct ShareLinkSheet: View {
         return """
         Anyone with the link can see \(what), its cards, which ones you own, and your username. \
         It won't show up in Discover or search. Stop sharing to turn the link off.
-        """
+        """ + (syncIsOff ? " Sharing turns sync back on." : "")
+    }
+
+    private var syncIsOff: Bool {
+        auth.session.map { !sync.isOn(for: $0.userID) } ?? false
     }
 
     @ViewBuilder
@@ -154,7 +159,7 @@ struct ShareLinkSheet: View {
                     .foregroundStyle(BindleColor.secondaryInk)
             }
         } else {
-            Button("Try again") { Task { await makeLink() } }
+            Button(syncIsOff ? "Turn on sync and share" : "Try again") { Task { await makeLink() } }
                 .buttonStyle(PillButtonStyle(kind: .selected))
         }
     }
@@ -172,12 +177,11 @@ struct ShareLinkSheet: View {
             // The server needs the binder or page before it can link to it,
             // so sharing turns sync on for this account, like publishing.
             if let http = configuration.supabaseHTTP {
-                if sync.uploadConsent(for: session.userID) != true {
-                    sync.setUploadConsent(true, for: session.userID)
-                }
-                let remote = SupabaseSyncRemote(http: http) { [auth] in try await auth.validAccessToken() }
-                await sync.sync(user: session.userID, remote: remote, context: context)
-                if case .failed(let message) = sync.status { throw SupabaseError.message(message) }
+                try await sync.syncToShare(
+                    user: session.userID,
+                    remote: SupabaseSyncRemote(http: http, auth: auth, user: session.userID),
+                    context: context
+                )
             }
             url = try await sharing.link(for: target.kind, id: target.id)
         } catch SupabaseError.message(let message) {
