@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The sign-in block: an optional title, a line on why, full-width outlined
+/// The sign-in block, then the username step for an account without one: an optional title, a line on why, full-width outlined
 /// buttons with the icon on the left (Google, Apple, Email), then the terms line.
 /// Left-aligned like every other block in the app (owner, 2026-12-11: centered
 /// text next to left-aligned screens "looks like two different apps").
@@ -10,6 +10,16 @@ struct SignInOptionsView: View {
     @Environment(AuthService.self) private var auth
 
     var body: some View {
+        Group {
+            if auth.isChoosingUsername { UsernameStepView() } else { options }
+        }
+        .frame(maxWidth: 480, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // In a List row the stack otherwise gets a row height that clips its text (audit).
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var options: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.md) {
             if title != nil || subtitle != nil {
                 VStack(alignment: .leading, spacing: BindleSpacing.xs) {
@@ -42,10 +52,6 @@ struct SignInOptionsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: 480, alignment: .leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // In a List row the stack otherwise gets a row height that clips its text (audit).
-        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
