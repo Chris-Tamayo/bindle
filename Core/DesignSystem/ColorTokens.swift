@@ -18,6 +18,9 @@ enum BindleColor {
     static let accent = Color(BindleHex.accent)
     /// Quiet band behind hero art (card detail) and between sections.
     static let well = Color(BindleHex.well)
+    /// The fill of a button that is neither solid nor outlined (sign-in).
+    /// Stronger than `well`, so its shape reads in both modes.
+    static let quietFill = Color(BindleHex.quietFill)
     /// The outline of anything you tap or type in: search and text fields,
     /// chips, option boxes. Meets 3:1 against background and surface (WCAG
     /// 1.4.11). `hairline` is only for dividers between rows.
@@ -56,6 +59,7 @@ enum BindleHex {
     /// white; card art is the color (owner, 2026-12-11).
     static let accent = HexPair(light: 0x111111, dark: 0xF5F5F2)
     static let well = HexPair(light: 0xF0EFEB, dark: 0x1A1A1A)
+    static let quietFill = HexPair(light: 0xE2E1DC, dark: 0x303032)
     static let fieldBorder = HexPair(light: 0x858585, dark: 0x747474)
     /// Solid ink action buttons with background-colored text (owner,
     /// 2026-12-12: no blue anywhere).

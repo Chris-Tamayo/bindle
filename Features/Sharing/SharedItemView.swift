@@ -160,7 +160,9 @@ private struct SharedItemContent: View {
                 let binder = BinderStore(context: context).createBinder(title: title, layout: page.grid.layout)
                 savedPage = SharedCopier(context: context).copy(page, from: item, isOwn: isOwn, into: binder)
             }
-            .presentationDetents([.medium, .large])
+            // Full height: at half height, with the keyboard up, the first tap
+            // on Create was lost.
+            .presentationDetents([.large])
         }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
     }
@@ -176,7 +178,7 @@ private struct SharedItemContent: View {
                 NavigationLink { BinderDetailView(binder: savedBinder) } label: {
                     Text("Open \(savedBinder.title)").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PillButtonStyle(kind: .secondary))
+                .buttonStyle(PillButtonStyle(kind: .plain))
             } else if let savedPage {
                 Text("Saved to \(savedPage.binder?.title ?? "your binder")")
                     .font(BindleFont.body(.semibold))
@@ -185,7 +187,7 @@ private struct SharedItemContent: View {
                 NavigationLink { PageBuilderView(page: savedPage) } label: {
                     Text(isOwn ? "Open the copy" : "Mark cards you own").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PillButtonStyle(kind: .secondary))
+                .buttonStyle(PillButtonStyle(kind: .plain))
             } else if !item.pages.isEmpty {
                 Button(action: save) {
                     Text(item.kind == .binder ? "Save a copy of this binder" : "Save a copy").frame(maxWidth: .infinity)
@@ -238,6 +240,7 @@ private struct SharedPageBinderPicker: View {
                         TextField("New binder", text: $title)
                             .accessibilityIdentifier("shared.newBinder")
                         Button("Create") { newBinder(title) }
+                            .buttonStyle(PlainTextButtonStyle(weight: .semibold))
                             .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
                             .accessibilityIdentifier("shared.createBinder")
                     }

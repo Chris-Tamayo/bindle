@@ -12,7 +12,7 @@ struct ConfirmAction {
 }
 
 /// What a confirm sheet asks. The first action is the solid button; any others
-/// are outlined; Cancel is always last, as plain text.
+/// are plain text; Cancel is always last, as plain text.
 struct ConfirmPrompt: Identifiable {
     enum Style {
         /// A question with one or two answers.
@@ -118,7 +118,7 @@ private struct ConfirmSheet: View {
             Button { pick(action) } label: {
                 Text(action.title).frame(maxWidth: .infinity)
             }
-            .buttonStyle(PillButtonStyle(kind: index == 0 ? .primary : .secondary))
+            .buttonStyle(PillButtonStyle(kind: index == 0 ? .primary : .plain))
             .accessibilityIdentifier(index == 0 ? "confirmSheet.confirm" : "confirmSheet.option\(index)")
         }
     }

@@ -181,7 +181,7 @@ struct PageScanView: View {
 
     @ViewBuilder
     private func choosePhotoButton(_ model: PageScanModel) -> some View {
-        let style = PillButtonStyle(kind: cameraUnavailable ? .primary : .secondary)
+        let style = PillButtonStyle(kind: cameraUnavailable ? .primary : .plain)
         if Self.usesFixturePhoto {
             Button { Task { await model.scan(ScanFixture.page()) } } label: {
                 Text("Choose photo").frame(maxWidth: .infinity)

@@ -195,7 +195,7 @@ struct ScanReviewView: View {
             .buttonStyle(PillButtonStyle())
             .accessibilityIdentifier("scanReview.markOwned")
             HStack(spacing: BindleSpacing.xs) {
-                addToPageButton(kind: .secondary)
+                addToPageButton(kind: .plain)
                 wishlistButton
             }
         } else {
@@ -220,7 +220,7 @@ struct ScanReviewView: View {
         } label: {
             Text("Add to wishlist").frame(maxWidth: .infinity)
         }
-        .buttonStyle(PillButtonStyle(kind: .secondary, compact: true))
+        .buttonStyle(PillButtonStyle(kind: .plain, compact: true))
         .accessibilityIdentifier("scanReview.wishlist")
     }
 

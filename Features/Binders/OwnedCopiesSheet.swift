@@ -39,12 +39,7 @@ struct OwnedCopiesSheet: View {
                         }
                     }
                     .accessibilityElement(children: .combine)
-                    Stepper(value: $quantity, in: max(pockets, 1)...99) {
-                        Text(quantity == 1 ? "1 copy" : "\(quantity) copies")
-                            .font(BindleFont.body(.semibold))
-                            .foregroundStyle(BindleColor.ink)
-                    }
-                    .accessibilityIdentifier("copies.quantity")
+                    quantityRow(minimum: max(pockets, 1))
                     Text(pockets > 1 ? "In \(pockets) pockets, so at least \(pockets)." : "Count copies you keep outside a binder too.")
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
@@ -85,6 +80,28 @@ struct OwnedCopiesSheet: View {
                 condition = record?.condition
             }
         }
+    }
+
+    /// Plain minus and plus; the system stepper sits in a grey capsule.
+    private func quantityRow(minimum: Int) -> some View {
+        HStack(spacing: BindleSpacing.xs) {
+            Text(quantity == 1 ? "1 copy" : "\(quantity) copies")
+                .font(BindleFont.body(.semibold).monospacedDigit())
+                .foregroundStyle(BindleColor.ink)
+                .accessibilityIdentifier("copies.quantity")
+            Spacer(minLength: 0)
+            stepButton("One fewer copy", systemImage: "minus", to: quantity - 1, isOn: quantity > minimum)
+                .accessibilityIdentifier("copies.fewer")
+            stepButton("One more copy", systemImage: "plus", to: quantity + 1, isOn: quantity < 99)
+                .accessibilityIdentifier("copies.more")
+        }
+    }
+
+    private func stepButton(_ title: String, systemImage: String, to value: Int, isOn: Bool) -> some View {
+        HeaderIconButton(title, systemImage: systemImage) { quantity = value }
+            .disabled(!isOn)
+            .opacity(isOn ? 1 : 0.4)
+            .accessibilityValue(quantity == 1 ? "1 copy" : "\(quantity) copies")
     }
 
     /// "Not set" and the five grades, one per line so full names fit.

@@ -26,8 +26,9 @@ struct SafetyMenu: View {
                 Button("Block \(handle)", systemImage: "hand.raised", role: .destructive) { confirmBlock = true }
                     .accessibilityIdentifier("safety.block")
             } label: {
-                Label("More", systemImage: "ellipsis.circle")
+                HeaderIcon(systemImage: "ellipsis")
             }
+            .accessibilityLabel("More")
             .accessibilityIdentifier("safety.menu")
             .sheet(item: $reporting) { ReportSheet(target: $0, subject: subject(for: $0)) }
             .confirmSheet(isPresented: $confirmBlock) {

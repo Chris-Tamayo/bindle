@@ -19,11 +19,11 @@ final class OwnedCopiesUITests: XCTestCase {
         let edit = app.buttons["Copies and condition"]
         XCTAssertTrue(edit.appears(timeout: 5))
         edit.tap()
-        let stepper = app.steppers["copies.quantity"]
-        XCTAssertTrue(stepper.appears(timeout: 5))
-        stepper.buttons.element(boundBy: 1).tap()
-        stepper.buttons.element(boundBy: 1).tap()
-        XCTAssertTrue(stepper.label.contains("3 copies"), "\(stepper.label) / \(stepper.value ?? "")")
+        let more = app.buttons["copies.more"]
+        XCTAssertTrue(more.appears(timeout: 5))
+        more.tap()
+        more.tap()
+        XCTAssertEqual(app.staticTexts["copies.quantity"].label, "3 copies")
         app.buttons["copies.condition.NM"].tap()
         snapshot(app, "copies-sheet")
         app.buttons["copies.save"].tap()
@@ -55,9 +55,10 @@ final class OwnedCopiesUITests: XCTestCase {
         let bar = app.buttons["cardDetail.add"]
         for _ in 0..<3 where copies.frame.maxY > bar.frame.minY { app.swipeUp() }
         copies.tap()
-        XCTAssertTrue(stepper.appears(timeout: 5))
-        XCTAssertTrue(stepper.label.contains("3 copies"), "the sheet opens on the saved record: \(stepper.label)")
-        stepper.buttons.element(boundBy: 0).tap()
+        let count = app.staticTexts["copies.quantity"]
+        XCTAssertTrue(count.appears(timeout: 5))
+        XCTAssertEqual(count.label, "3 copies", "the sheet opens on the saved record")
+        app.buttons["copies.fewer"].tap()
         app.buttons["copies.condition.none"].tap()
         app.buttons["copies.save"].tap()
         XCTAssertTrue(copies.appears(timeout: 5))
