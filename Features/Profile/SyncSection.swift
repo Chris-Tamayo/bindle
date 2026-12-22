@@ -21,7 +21,7 @@ struct SyncSection: View {
                     sync.setOn(isOn, for: user)
                     if isOn { syncNow() }
                 }))
-                .tint(BindleColor.ink)
+                .tint(BindleColor.switchOn)
                 .accessibilityIdentifier("profile.sync")
                 if sync.isOn(for: user) {
                     LabeledContent("Status", value: statusText)

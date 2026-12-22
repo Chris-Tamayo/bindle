@@ -159,7 +159,9 @@ struct ShareLinkSheet: View {
                     .foregroundStyle(BindleColor.secondaryInk)
             }
         } else {
-            Button(syncIsOff ? "Turn on sync and share" : "Try again") { Task { await makeLink() } }
+            Button { Task { await makeLink() } } label: {
+                Text(syncIsOff ? "Turn on sync and share" : "Try again").frame(maxWidth: .infinity)
+            }
                 .buttonStyle(PillButtonStyle(kind: .selected))
         }
     }
