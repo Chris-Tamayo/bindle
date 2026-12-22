@@ -23,7 +23,7 @@ struct ShareExports: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PillButtonStyle(kind: .secondary))
+                .buttonStyle(PillButtonStyle(kind: .plain))
                 .disabled(isRendering)
                 .accessibilityIdentifier("share.image")
                 note("A picture of the page with its title and cards, for a chat or a post.")
@@ -32,7 +32,7 @@ struct ShareExports: View {
                 ShareLink(item: checklist, preview: SharePreview(checklist.fileName)) {
                     Text("Export checklist").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PillButtonStyle(kind: .secondary))
+                .buttonStyle(PillButtonStyle(kind: .plain))
                 .accessibilityIdentifier("share.checklist")
                 note("Every card as a spreadsheet: page, pocket, set, number, name, owned or wanted, copies and condition.")
             }

@@ -105,6 +105,7 @@ struct TopPagesView: View {
         .background(BindleColor.background)
         .navigationTitle("Top pages")
         .navigationBarTitleDisplayMode(.inline)
+        .plainBackButton()
         .onAppear { if model == nil { model = TopPagesModel(service: service) } }
         .task(id: model?.period) { await model?.load() }
     }

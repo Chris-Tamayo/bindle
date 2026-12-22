@@ -164,7 +164,7 @@ struct ScanView: View {
     @ViewBuilder
     private func choosePhotoButton(_ model: ScanModel) -> some View {
         // With no camera, choosing a photo is the screen's one action.
-        let style = PillButtonStyle(kind: cameraUnavailable ? .primary : .secondary)
+        let style = PillButtonStyle(kind: cameraUnavailable ? .primary : .plain)
         if Self.usesFixturePhoto {
             Button { Task { await model.scan(ScanFixture.photo()) } } label: {
                 Text("Choose photo").frame(maxWidth: .infinity)
@@ -233,7 +233,7 @@ struct ScanView: View {
                     .buttonStyle(PillButtonStyle())
                     .accessibilityIdentifier("scan.tryAgain")
                 Button("Search for it") { searching = true }
-                    .buttonStyle(PillButtonStyle(kind: .secondary))
+                    .buttonStyle(PlainTextButtonStyle(weight: .semibold))
                     .accessibilityIdentifier("scan.search")
             }
             .padding(BindleSpacing.pageMargin)

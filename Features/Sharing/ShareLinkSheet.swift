@@ -144,7 +144,7 @@ struct ShareLinkSheet: View {
                 } label: {
                     Text(copied ? "Copied" : "Copy link").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PillButtonStyle(kind: .secondary))
+                .buttonStyle(PillButtonStyle(kind: .plain))
                 .accessibilityIdentifier("share.copy")
                 Button("Stop sharing") { confirmStop = true }
                     .buttonStyle(InlineLinkButtonStyle())
