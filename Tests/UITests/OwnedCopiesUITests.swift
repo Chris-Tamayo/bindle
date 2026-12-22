@@ -55,9 +55,10 @@ final class OwnedCopiesUITests: XCTestCase {
         let bar = app.buttons["cardDetail.add"]
         for _ in 0..<3 where copies.frame.maxY > bar.frame.minY { app.swipeUp() }
         copies.tap()
-        XCTAssertTrue(stepper.appears(timeout: 5))
-        XCTAssertTrue(stepper.label.contains("3 copies"), "the sheet opens on the saved record: \(stepper.label)")
-        stepper.buttons.element(boundBy: 0).tap()
+        let count = app.staticTexts["copies.quantity"]
+        XCTAssertTrue(count.appears(timeout: 5))
+        XCTAssertEqual(count.label, "3 copies", "the sheet opens on the saved record")
+        app.buttons["copies.fewer"].tap()
         app.buttons["copies.condition.none"].tap()
         app.buttons["copies.save"].tap()
         XCTAssertTrue(copies.appears(timeout: 5))
