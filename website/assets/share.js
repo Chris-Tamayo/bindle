@@ -1,10 +1,8 @@
 // Shared binder / page viewer for https://mybinder.tamago.studio/s/?t=<token>.
-// Reads the link through the public shared_item function with the app's
-// publishable key (the same one the app ships), so anyone with the link can
-// look. Everything from the server goes in with textContent, never as HTML.
+// Reads the link through the API's public shared_item function, so anyone with
+// the link can look. Everything from the server goes in with textContent, never as HTML.
 (() => {
-  const SUPABASE_URL = "https://hzaoaxicbgthpyuxmmsh.supabase.co";
-  const PUBLISHABLE_KEY = "sb_publishable_P1JbgBFbm65QnLDOVrcZyA_ElODXzWt";
+  const API_URL = "https://api.mybinder.tamago.studio";
   const TCGPLAYER = "https://tcgplayer-cdn.tcgplayer.com/product/";
   const TCGDEX = "https://assets.tcgdex.net/";
   const LAYOUTS = { pocket4: [2, 2], pocket9: [3, 3], pocket12: [3, 4], pocket16: [4, 4] };
@@ -99,9 +97,9 @@
     fail("This link isn't complete", "Check that you copied the whole link.");
     return;
   }
-  fetch(`${SUPABASE_URL}/rest/v1/rpc/shared_item`, {
+  fetch(`${API_URL}/rest/v1/rpc/shared_item`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", apikey: PUBLISHABLE_KEY },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ token }),
   })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
