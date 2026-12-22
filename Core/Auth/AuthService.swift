@@ -49,6 +49,10 @@ final class AuthService {
 
     private(set) var state: State
     private(set) var profile: UserProfile?
+    /// Signed in, still finding out whether the account has a username.
+    private(set) var isFinishingSignIn = false
+    /// Just signed in to an account with no username: the sign-in screen asks for one.
+    private(set) var isChoosingUsername = false
 
     private let http: SupabaseHTTP?
     private let backend: (any AuthBackend)?
@@ -81,7 +85,12 @@ final class AuthService {
         return nil
     }
 
+    /// Known to have no username. A profile that couldn't load isn't one.
     var needsUsername: Bool { session != nil && profile != nil && profile?.username == nil }
+
+    /// Signed out, or signed in with the username step still to do. Screens
+    /// keep showing `SignInOptionsView` until this is false.
+    var isSigningIn: Bool { session == nil || isFinishingSignIn || isChoosingUsername }
 
     // MARK: Sign in / out
 
@@ -167,8 +176,13 @@ final class AuthService {
     func claimUsername(_ username: String) async throws {
         let http = try requireHTTP()
         _ = try await http.rpc("claim_username", ["desired": username], bearer: try await validAccessToken())
+        // Claimed: the step is done even if the reload below fails.
+        isChoosingUsername = false
         try await loadProfile()
     }
+
+    /// Leaves the username step without one. Publishing asks again.
+    func skipUsername() { isChoosingUsername = false }
 
     /// Deletes the account and everything in it on the server, then signs out.
     /// Local binders stay on this device.
@@ -182,8 +196,14 @@ final class AuthService {
     // MARK: Private
 
     private func signIn(_ step: (any AuthBackend, Date) async throws -> AuthSession) async throws {
-        setSession(try await step(try requireBackend(), now()))
-        try? await loadProfile()
+        let session = try await step(try requireBackend(), now())
+        isFinishingSignIn = true
+        defer { isFinishingSignIn = false }
+        setSession(session)
+        // Only a profile that loaded can say there's no username. If it
+        // didn't load, let them in rather than ask someone who has one.
+        guard (try? await loadProfile()) != nil else { return }
+        isChoosingUsername = needsUsername
     }
 
     private func requireHTTP() throws -> SupabaseHTTP {
@@ -207,5 +227,6 @@ final class AuthService {
         store.save(nil)
         state = .signedOut
         profile = nil
+        isChoosingUsername = false
     }
 }
