@@ -80,7 +80,7 @@ struct PublishSheet: View {
 
     @ViewBuilder
     private var action: some View {
-        if auth.session == nil {
+        if auth.isSigningIn {
             SignInOptionsView(
                 title: "Sign in to make it public",
                 subtitle: "Your page goes public under your username." + SignInPromptSheet.localDataNote

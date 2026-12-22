@@ -4,3 +4,4 @@ cdk.out/
 !lambda/**/*.js
 !jest.config.js
 *.d.ts
+!lambda/**/*.d.ts

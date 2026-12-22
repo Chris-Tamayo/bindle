@@ -19,7 +19,7 @@ struct SettingsView: View {
 
     var body: some View {
         List {
-            if let session = auth.session {
+            if !auth.isSigningIn, let session = auth.session {
                 signedIn(session)
             } else {
                 signedOut
@@ -113,7 +113,7 @@ struct SettingsView: View {
                     .background(Rectangle().fill(BindleColor.ink))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(auth.profile?.username.map { "@\($0)" } ?? "Choose a username")
+                    Text(auth.profile?.username.map { "@\($0)" } ?? (auth.needsUsername ? "Choose a username" : "Your account"))
                         .font(.inter(.title3, .semibold))
                         .foregroundStyle(BindleColor.ink)
                     Text("Signed in")
@@ -129,6 +129,7 @@ struct SettingsView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(auth.profile == nil)
         .accessibilityHint("Change your username")
         .accessibilityIdentifier("profile.account")
     }

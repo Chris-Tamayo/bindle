@@ -370,3 +370,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Each change is still checked by hand on the simulator (Chris: "still do your own device ui testing to verify changes actually show up as expected").
 - Nothing was deleted, and the UI test target still builds. The Backend SQL and ingestion tests are unchanged: they run only on Backend changes and take about a minute on Linux.
 - When the UI tests come back, expect fixes: BinderDashboard, BinderCardBank, PriceSparkline and Export were already failing on main.
+
+## 2026-12-22: Username is the last step of signing in
+
+- Chris: ask for a username at login, rather than leaving a "Choose a username" row on Profile that people may never open.
+- Signing in to an account with no username shows the username step in place of the sign-in buttons, everywhere sign-in appears (Profile, Settings, publish, share, like and save). Accounts that have one go straight in.
+- Only a profile that loaded counts as having no username. If it can't be loaded, nobody is asked.
+- There's no skip at first. "Skip for now" appears once a save fails for a reason another name can't fix (offline, server error). A taken or blocked name just asks for a different one.
+- It asks once per sign-in, not on relaunch. The Profile row and the publish check stay for anyone who skipped or signed in earlier.

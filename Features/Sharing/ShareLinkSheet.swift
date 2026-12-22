@@ -114,7 +114,7 @@ struct ShareLinkSheet: View {
 
     @ViewBuilder
     private var action: some View {
-        if auth.session == nil {
+        if auth.isSigningIn {
             SignInOptionsView(
                 title: "Sign in to share",
                 subtitle: "Links come from your account, so you can turn them off later." + SignInPromptSheet.localDataNote

@@ -1,3 +1,5 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import * as cdk from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { MyBinderStack } from '../lib/mybinder-stack';
@@ -7,7 +9,12 @@ const env = { account: '148592180258', region: 'us-east-1' };
 
 describe('MyBinder stack', () => {
   const app = new cdk.App();
-  const template = Template.fromStack(new MyBinderStack(app, 'MyBinder', { env, alertEmail: 'ops@example.com' }));
+  const template = Template.fromStack(new MyBinderStack(app, 'MyBinder', {
+      env,
+      alertEmail: 'ops@example.com',
+      apiDomain: 'api.example.com',
+      userPoolId: 'us-east-1_TEST',
+    }));
 
   test('VPC has public and isolated subnets over two AZs and no NAT', () => {
     template.resourceCountIs('AWS::EC2::Subnet', 4);
@@ -83,6 +90,29 @@ describe('MyBinder stack', () => {
     expect(rules).toHaveLength(1);
     expect(rules[0].Properties.SourceSecurityGroupId).toEqual({ 'Fn::GetAtt': [serverSgId, 'GroupId'] });
     template.hasResourceProperties('AWS::RDS::DBInstance', { Port: '5432' });
+  });
+
+  test('the server is set up through SSM, and the deploy waits for it', () => {
+    const [setup] = Object.values(template.findResources('AWS::SSM::Association'));
+    expect(setup.Properties.WaitForSuccessTimeoutSeconds).toBeGreaterThan(0);
+    const commands = JSON.stringify(setup.Properties.Parameters.commands);
+    expect(commands).toContain('API_DOMAIN=api.example.com');
+    expect(commands).toContain('USER_POOL_ID=us-east-1_TEST');
+    // It needs the role's permissions (the files and the password) and the database.
+    const kinds = setup.DependsOn.map((id: string) => template.toJSON().Resources[id].Type);
+    expect(kinds).toEqual(expect.arrayContaining(['AWS::IAM::Policy', 'AWS::RDS::DBInstance']));
+  });
+
+  test('the setup files hold the scripts and migrations, nothing else', () => {
+    const out = app.synth().directory;
+    const dir = fs
+      .readdirSync(out)
+      .map((name) => path.join(out, name))
+      .find((entry) => fs.existsSync(path.join(entry, 'postgres')))!;
+    expect(fs.readdirSync(dir).sort()).toEqual(['aws', 'postgres', 'supabase']);
+    expect(fs.readdirSync(path.join(dir, 'aws'))).toEqual(['server']);
+    expect(fs.readdirSync(path.join(dir, 'supabase'))).toEqual(['migrations']);
+    expect(fs.existsSync(path.join(dir, 'aws/server/systemd/postgrest.service'))).toBe(true);
   });
 
   test('host failure recovers the instance', () => {
