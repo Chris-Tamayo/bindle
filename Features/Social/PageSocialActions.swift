@@ -248,7 +248,9 @@ struct SignInPromptSheet: View {
             }
         }
         .closesAfterSignIn()
-        .presentationDetents([.medium])
+        // Full height for the username step: at half height, with the keyboard
+        // up, the first tap on Continue was lost.
+        .presentationDetents(auth.isChoosingUsername ? [.large] : [.medium])
         // Solid, so a blue action button behind a half-height sheet never shows through.
         .presentationBackground(BindleColor.background)
     }

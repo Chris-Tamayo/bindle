@@ -140,6 +140,13 @@ struct ProfileView: View {
                 .foregroundStyle(BindleColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("profile.name")
+        } else if !auth.needsUsername {
+            // The profile hasn't loaded, so there may well be a username.
+            Text("Signed in")
+                .font(.inter(.title3, .semibold))
+                .foregroundStyle(BindleColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("profile.name")
         } else {
             Button { showUsername = true } label: {
                 HStack(spacing: BindleSpacing.xxs) {
