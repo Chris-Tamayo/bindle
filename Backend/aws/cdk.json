@@ -14,7 +14,14 @@
     ],
     "mybinderAuthDev": {
       "sesVerified": true,
-      "providers": ["google", "apple"]
+      "providers": [
+        "google",
+        "apple"
+      ],
+      "customDomain": {
+        "name": "auth.mybinder.tamago.studio",
+        "certificateArn": "arn:aws:acm:us-east-1:148592180258:certificate/7b5fde89-9e90-4182-8f8b-fc72c9a21291"
+      }
     }
   },
   "notices": false

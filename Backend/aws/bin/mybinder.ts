@@ -25,7 +25,7 @@ new MyBinderStack(app, 'MyBinder', {
 const authContext = app.node.tryGetContext('mybinderAuthDev') ?? {};
 const authDev = (typeof authContext === 'string' ? JSON.parse(authContext) : authContext) as Pick<
   AuthStackProps,
-  'sesVerified' | 'providers'
+  'sesVerified' | 'providers' | 'customDomain'
 >;
 new AuthStack(app, 'MyBinderAuthDev', {
   env,
