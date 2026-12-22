@@ -111,7 +111,7 @@ struct SignInRowLabel<Icon: View>: View {
         .foregroundStyle(BindleColor.ink)
         .padding(.vertical, BindleSpacing.xs)
         .frame(maxWidth: .infinity, minHeight: 56)
-        .background(BindleColor.well)
+        .background(BindleColor.quietFill)
         .contentShape(Rectangle())
     }
 }

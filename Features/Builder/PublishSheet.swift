@@ -90,7 +90,7 @@ struct PublishSheet: View {
                 .buttonStyle(PillButtonStyle())
         } else if page.isPublic {
             Button("Make private") { run(publish: false) }
-                .buttonStyle(PillButtonStyle(kind: .plain))
+                .buttonStyle(PlainTextButtonStyle(weight: .semibold))
                 .disabled(isWorking)
         } else {
             Button(isWorking ? "Publishing…" : "Make public") { run(publish: true) }

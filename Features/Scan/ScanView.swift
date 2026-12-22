@@ -233,7 +233,7 @@ struct ScanView: View {
                     .buttonStyle(PillButtonStyle())
                     .accessibilityIdentifier("scan.tryAgain")
                 Button("Search for it") { searching = true }
-                    .buttonStyle(PillButtonStyle(kind: .plain))
+                    .buttonStyle(PlainTextButtonStyle(weight: .semibold))
                     .accessibilityIdentifier("scan.search")
             }
             .padding(BindleSpacing.pageMargin)

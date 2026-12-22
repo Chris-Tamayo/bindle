@@ -35,7 +35,7 @@ Tokens live in `Core/DesignSystem/` (`ColorTokens.swift`, `Typography.swift`,
    sheet (Save, Create) is the same in SemiBold.
 10. No bordered buttons in a sheet, prompt or full-screen cover (owner, 2026-12-22).
    The one primary action is solid; every other action is
-   `PillButtonStyle(kind: .plain)`; sign-in buttons sit on a `well` fill. Text
+   `PillButtonStyle(kind: .plain)`; sign-in buttons sit on a `quietFill`. Text
    fields and option boxes (a choice you select) keep their outline. Every pushed
    screen uses `.plainBackButton()`.
 
@@ -46,6 +46,7 @@ Tokens live in `Core/DesignSystem/` (`ColorTokens.swift`, `Typography.swift`,
 | `background` | #FAFAF8 | #121212 | Every screen |
 | `surface` | #FFFFFF | #1C1C1E | Fields, sheets, bars, secondary buttons |
 | `well` | #F0EFEB | #1A1A1A | Quiet band behind hero art |
+| `quietFill` | #E2E1DC | #303032 | Sign-in buttons: a fill instead of an outline |
 | `ink` | #111111 | #F5F5F2 | Text, icons, primary button |
 | `secondaryInk` | #575E6B | #9CA3AF | Meta text, unselected tabs |
 | `hairline` | #E5E5E0 | #262626 | Row dividers only |

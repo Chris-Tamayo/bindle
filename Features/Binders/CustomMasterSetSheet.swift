@@ -70,7 +70,13 @@ struct CustomMasterSetSheet: View {
             }
             setsSection
             Section {
-                Button(isSearching ? "Finding cards…" : "Find cards") { search() }
+                Button { search() } label: {
+                    Text(isSearching ? "Finding cards…" : "Find cards").frame(maxWidth: .infinity)
+                }
+                    .buttonStyle(PillButtonStyle())
+                    // On the page, not in the form's rounded row.
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
                     .disabled(custom.species.isEmpty || isSearching)
                     .accessibilityIdentifier("customSet.find")
                 if let errorText {

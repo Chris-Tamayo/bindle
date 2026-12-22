@@ -159,7 +159,9 @@ private struct SharedItemContent: View {
                 let binder = BinderStore(context: context).createBinder(title: title, layout: page.grid.layout)
                 savedPage = SharedCopier(context: context).copy(page, from: item, isOwn: isOwn, into: binder)
             }
-            .presentationDetents([.medium, .large])
+            // Full height: at half height, with the keyboard up, the first tap
+            // on Create was lost.
+            .presentationDetents([.large])
         }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: paywallReason) }
     }
@@ -242,6 +244,7 @@ private struct SharedPageBinderPicker: View {
                         TextField("New binder", text: $title)
                             .accessibilityIdentifier("shared.newBinder")
                         Button("Create") { newBinder(title) }
+                            .buttonStyle(PlainTextButtonStyle(weight: .semibold))
                             .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
                             .accessibilityIdentifier("shared.createBinder")
                     }

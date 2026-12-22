@@ -35,8 +35,7 @@ private struct PillBody: View {
             .foregroundStyle(foreground)
             .background(Rectangle().fill(fill))
             .overlay(
-                Rectangle().strokeBorder(border,
-                                         lineWidth: BindleMetrics.hairlineWidth)
+                Rectangle().strokeBorder(border, lineWidth: BindleMetrics.hairlineWidth)
             )
             .contentShape(Rectangle())
             // Disabled reads as disabled (e.g. "Email me a code" before the address is valid).
@@ -52,11 +51,8 @@ private struct PillBody: View {
     }
 
     private var border: Color {
-        switch kind {
-        case .primary: BindleColor.actionBorder
-        case .secondary, .selected: BindleColor.ink
-        case .plain: .clear
-        }
+        // Solid buttons have none: over a faded (disabled) fill it showed as a darker edge.
+        kind == .secondary ? BindleColor.ink : .clear
     }
 
     private var fill: Color {

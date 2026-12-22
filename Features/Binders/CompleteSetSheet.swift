@@ -117,21 +117,28 @@ struct CompleteSetSheet: View {
                 tierSection(cards)
                 Section {
                     let slots = tier.slots(for: cards).count
-                    let pageCount = (slots + layout.capacity - 1) / layout.capacity
+                    let pageCount = pagesNeeded(cards)
                     Text("\(slots) cards on \(pageCount) page\(pageCount == 1 ? "" : "s"), in set order. "
                          + "Every card starts as wanted.")
                         .accessibilityIdentifier("masterSet.count")
-                    let fits = BinderLimits.canAddPages(pageCount, existing: into?.pages.count ?? 0, isPro: pro.isPro)
-                    if !fits {
+                    if !fits(cards) {
                         Text("Free binders hold \(BinderLimits.freePagesPerBinder) pages. "
                              + "Try a bigger page size, or get \(AppBrand.pro) for unlimited pages.")
                             .font(BindleFont.meta)
                             .foregroundStyle(BindleColor.secondaryInk)
                             .accessibilityIdentifier("masterSet.overLimit")
                     }
-                    Button("Create \(tier.title.lowercased()) set") {
-                        if fits { create(set, cards: cards) } else { showPaywall = true }
+                }
+                Section {
+                    Button {
+                        if fits(cards) { create(set, cards: cards) } else { showPaywall = true }
+                    } label: {
+                        Text("Create \(tier.title.lowercased()) set").frame(maxWidth: .infinity)
                     }
+                        .buttonStyle(PillButtonStyle())
+                        // On the page, not in the form's rounded row.
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
                         .disabled(cards.isEmpty)
                         .accessibilityIdentifier("masterSet.create")
                 }
@@ -142,6 +149,14 @@ struct CompleteSetSheet: View {
             }
         }
         .scrollContentBackground(.hidden)
+    }
+
+    private func pagesNeeded(_ cards: [CardRef]) -> Int {
+        (tier.slots(for: cards).count + layout.capacity - 1) / layout.capacity
+    }
+
+    private func fits(_ cards: [CardRef]) -> Bool {
+        BinderLimits.canAddPages(pagesNeeded(cards), existing: into?.pages.count ?? 0, isPro: pro.isPro)
     }
 
     /// Standard, Master or Grand Master, with what each includes. Without

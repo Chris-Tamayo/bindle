@@ -19,11 +19,11 @@ final class OwnedCopiesUITests: XCTestCase {
         let edit = app.buttons["Copies and condition"]
         XCTAssertTrue(edit.appears(timeout: 5))
         edit.tap()
-        let stepper = app.steppers["copies.quantity"]
-        XCTAssertTrue(stepper.appears(timeout: 5))
-        stepper.buttons.element(boundBy: 1).tap()
-        stepper.buttons.element(boundBy: 1).tap()
-        XCTAssertTrue(stepper.label.contains("3 copies"), "\(stepper.label) / \(stepper.value ?? "")")
+        let more = app.buttons["copies.more"]
+        XCTAssertTrue(more.appears(timeout: 5))
+        more.tap()
+        more.tap()
+        XCTAssertEqual(app.staticTexts["copies.quantity"].label, "3 copies")
         app.buttons["copies.condition.NM"].tap()
         snapshot(app, "copies-sheet")
         app.buttons["copies.save"].tap()
