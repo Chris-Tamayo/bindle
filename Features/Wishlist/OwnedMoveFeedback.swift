@@ -32,22 +32,19 @@ private struct OwnedMoveFeedbackModifier: ViewModifier {
             .undoToast(toast) {
                 if let feedback { OwnedMoves(context: context).undo(feedback.move) }
             }
-            .confirmationDialog(
-                "Also take \(feedback?.name ?? feedback?.card.name ?? "this card") off your wishlist?",
-                isPresented: askingLoose,
-                titleVisibility: .visible
-            ) {
-                Button("Remove from wishlist") {
-                    guard var current = feedback else { return }
-                    current.move.removed += OwnedMoves(context: context).removeItems(current.move.looseItemIDs)
-                    current.move.looseItemIDs = []
-                    feedback = current
-                }
-                Button("Keep it", role: .cancel) {
-                    feedback?.move.looseItemIDs = []
-                }
-            } message: {
-                Text("Your wishlist has it in another printing.")
+            .confirmSheet(item: askingLoose) { asked in
+                ConfirmPrompt(
+                    title: "Also take \(asked.name ?? asked.card.name) off your wishlist?",
+                    message: "Your wishlist has it in another printing.",
+                    actions: [ConfirmAction("Remove from wishlist") {
+                        // The sheet is gone, so `feedback` no longer lists the loose items.
+                        var current = asked
+                        current.move.removed += OwnedMoves(context: context).removeItems(asked.move.looseItemIDs)
+                        current.move.looseItemIDs = []
+                        feedback = current
+                    }],
+                    cancelTitle: "Keep it"
+                )
             }
     }
 
@@ -61,11 +58,14 @@ private struct OwnedMoveFeedbackModifier: ViewModifier {
         }
     }
 
-    private var askingLoose: Binding<Bool> {
+    /// Closing the sheet any way but "Remove" keeps the wishlist as it is.
+    private var askingLoose: Binding<OwnedMoveFeedback?> {
         Binding {
-            !(feedback?.move.looseItemIDs.isEmpty ?? true)
+            guard let feedback, !feedback.move.looseItemIDs.isEmpty else { return nil }
+            return feedback
         } set: { shown in
-            if !shown, feedback?.message == nil { feedback = nil }
+            guard shown == nil else { return }
+            if feedback?.message == nil { feedback = nil } else { feedback?.move.looseItemIDs = [] }
         }
     }
 }

@@ -271,7 +271,10 @@ struct AddCardToPageSheet: View {
             .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    HeaderTextButton(title: "Cancel") { dismiss() }
+                }
+                .plainToolbarItem()
             }
         }
         .presentationDetents([.medium, .large])

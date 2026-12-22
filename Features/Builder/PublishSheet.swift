@@ -49,7 +49,10 @@ struct PublishSheet: View {
             .navigationTitle(page.isPublic ? "Public page" : "Make public")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    HeaderTextButton(title: "Close") { dismiss() }
+                }
+                .plainToolbarItem()
             }
             .sheet(isPresented: $showUsername) { UsernameView() }
             .task(id: auth.session?.userID) {

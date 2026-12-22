@@ -26,12 +26,14 @@ struct UsernameView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Later") { dismiss() }
+                    HeaderTextButton(title: "Later") { dismiss() }
                 }
+                .plainToolbarItem()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
+                    HeaderTextButton(title: "Save", weight: .semibold) { save() }
                         .disabled(isSaving || username.trimmingCharacters(in: .whitespaces).count < 3)
                 }
+                .plainToolbarItem()
             }
             .onAppear { username = auth.profile?.username ?? "" }
         }

@@ -26,7 +26,10 @@ struct SharedItemView: View {
                 .navigationTitle(navigationTitle)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                    ToolbarItem(placement: .cancellationAction) {
+                        HeaderTextButton(title: "Close") { dismiss() }
+                    }
+                    .plainToolbarItem()
                 }
         }
         .task(id: token) { await fetch() }
@@ -249,7 +252,10 @@ private struct SharedPageBinderPicker: View {
             .navigationTitle("Save page")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    HeaderTextButton(title: "Cancel") { dismiss() }
+                }
+                .plainToolbarItem()
             }
         }
     }

@@ -36,7 +36,7 @@ struct CompleteSetSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(chosen == nil ? "Cancel" : "Back") {
+                    HeaderTextButton(title: chosen == nil ? "Cancel" : "Back") {
                         if chosen == nil {
                             dismiss()
                         } else {
@@ -45,6 +45,7 @@ struct CompleteSetSheet: View {
                         }
                     }
                 }
+                .plainToolbarItem()
             }
             .task(id: language) { await loadSets() }
             .onAppear {

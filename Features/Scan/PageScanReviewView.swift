@@ -199,8 +199,10 @@ struct PocketCheckSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }.accessibilityIdentifier("pocketCheck.done")
+                    HeaderTextButton(title: "Done", weight: .semibold) { dismiss() }
+                        .accessibilityIdentifier("pocketCheck.done")
                 }
+                .plainToolbarItem()
             }
             .sheet(isPresented: $searching) {
                 CardPickerSheet(title: "Find the card", initialQuery: current.reading.name ?? current.reading.number ?? "",

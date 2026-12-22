@@ -54,16 +54,12 @@ struct ScanReviewView: View {
                 }
             }
         }
-        .confirmationDialog(
-            "Mark it owned on \(confirmingPrinting?.pageTitle ?? "the page")?",
-            isPresented: Binding(get: { confirmingPrinting != nil }, set: { if !$0 { confirmingPrinting = nil } }),
-            titleVisibility: .visible,
-            presenting: confirmingPrinting
-        ) { slot in
-            Button("Mark owned") { markOwned(slot) }
-            Button("Cancel", role: .cancel) {}
-        } message: { slot in
-            Text("The page has \(slot.card.subtitle). The scan can't tell printings apart.")
+        .confirmSheet(item: $confirmingPrinting) { slot in
+            ConfirmPrompt(
+                title: "Mark it owned on \(slot.pageTitle)?",
+                message: "The page has \(slot.card.subtitle). The scan can't tell printings apart.",
+                actions: [ConfirmAction("Mark owned") { markOwned(slot) }]
+            )
         }
     }
 

@@ -48,15 +48,17 @@ struct NewBinderSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    HeaderTextButton(title: "Cancel") { dismiss() }
                 }
+                .plainToolbarItem()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Create") {
+                    HeaderTextButton(title: "Create", weight: .semibold) {
                         create(title, layout)
                         dismiss()
                     }
                     .accessibilityIdentifier("newBinder.create")
                 }
+                .plainToolbarItem()
             }
         }
         .presentationDetents([.large])

@@ -36,7 +36,6 @@ struct BindersView: View {
 
     @State private var isCreating = false
     @State private var isCreatingPage = false
-    @State private var draftTitle = ""
     @State private var renaming: Binder?
     @State private var deleting: Binder?
     @State private var path = NavigationPath()
@@ -52,7 +51,6 @@ struct BindersView: View {
     /// Naming a new folder; the binder to put in it, when made from a binder's menu.
     @State private var isNamingFolder = false
     @State private var folderFor: Binder?
-    @State private var folderDraft = ""
     @State private var renamingFolder: BinderFolder?
     @State private var deletingFolder: BinderFolder?
 
@@ -107,28 +105,22 @@ struct BindersView: View {
             .sheet(isPresented: $isCreating) {
                 NewBinderSheet { title, layout in create(title: title, layout: layout) }
             }
-            .alert("Rename binder", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-                TextField("Title", text: $draftTitle)
-                Button("Save") {
-                    if let renaming { store.rename(renaming, to: draftTitle) }
-                }
-                Button("Cancel", role: .cancel) {}
+            .nameSheet(item: $renaming) { binder in
+                NamePrompt(title: "Rename binder", placeholder: "Title", current: binder.title) { store.rename(binder, to: $0) }
             }
-            .confirmationDialog(
-                "Delete \u{201C}\(deleting?.title ?? "")\u{201D}?",
-                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                titleVisibility: .visible,
-                presenting: deleting
-            ) { binder in
-                Button("Delete binder and \(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s")", role: .destructive) {
-                    store.delete(binder)
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: { _ in
-                Text("All pages in this binder will be deleted. This can't be undone.")
+            .confirmSheet(item: $deleting) { binder in
+                ConfirmPrompt(
+                    title: "Delete \u{201C}\(binder.title)\u{201D}?",
+                    message: "All pages in this binder will be deleted. This can't be undone.",
+                    actions: [
+                        ConfirmAction("Delete binder and \(binder.pages.count) page\(binder.pages.count == 1 ? "" : "s")") {
+                            store.delete(binder)
+                        }
+                    ]
+                )
             }
             .modifier(FolderDialogs(
-                isNaming: $isNamingFolder, draft: $folderDraft, renaming: $renamingFolder, deleting: $deletingFolder,
+                isNaming: $isNamingFolder, renaming: $renamingFolder, deleting: $deletingFolder,
                 create: createFolder
             ))
         }
@@ -202,7 +194,6 @@ struct BindersView: View {
             paywall = .binders
             return
         }
-        draftTitle = ""
         isCreating = true
     }
 
@@ -266,7 +257,6 @@ extension BindersView {
         FolderHeaderRow(folder: folder, count: rows.count, isOpen: isOpen, canCollapse: !isSearching) {
             withAnimation { store.setCollapsed(folder, isOpen) }
         } rename: {
-            folderDraft = folder.name
             renamingFolder = folder
         } delete: {
             deletingFolder = folder
@@ -301,7 +291,6 @@ extension BindersView {
         .accessibilityIdentifier("binders.row.\(binder.title)")
         .contextMenu {
             Button("Rename", systemImage: "pencil") {
-                draftTitle = binder.title
                 renaming = binder
             }
             if !folders.isEmpty || access.isPro {
@@ -319,12 +308,11 @@ extension BindersView {
 
     private func startFolder(for binder: Binder?) {
         folderFor = binder
-        folderDraft = ""
         isNamingFolder = true
     }
 
-    private func createFolder() {
-        let folder = store.createFolder(named: folderDraft)
+    private func createFolder(named name: String) {
+        let folder = store.createFolder(named: name)
         if let folderFor { store.move(folderFor, to: folder) }
         folderFor = nil
     }

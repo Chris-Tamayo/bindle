@@ -360,8 +360,9 @@ private struct SignInSheet: View {
             .toolbar {
                 if !auth.isChoosingUsername {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        HeaderTextButton(title: "Cancel") { dismiss() }
                     }
+                    .plainToolbarItem()
                 }
             }
         }

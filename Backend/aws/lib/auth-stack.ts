@@ -1,5 +1,6 @@
 import * as path from 'node:path';
 import * as cdk from 'aws-cdk-lib';
+import * as acm from 'aws-cdk-lib/aws-certificatemanager';
 import * as cognito from 'aws-cdk-lib/aws-cognito';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
@@ -27,6 +28,12 @@ export interface AuthStackProps extends cdk.StackProps {
    * mybinder/auth/apple {servicesId, teamId, keyId, privateKey}.
    */
   readonly providers?: SocialProvider[];
+  /**
+   * Our own sign-in domain (auth.mybinder.tamago.studio), shown on Google's
+   * and Apple's pages instead of amazoncognito.com. The ACM certificate
+   * (us-east-1) must be issued first. The prefix domain keeps working.
+   */
+  readonly customDomain?: { readonly name: string; readonly certificateArn: string };
 }
 
 /** Where the app gets the OAuth redirect back (App: AuthService.oauthRedirect). */
@@ -117,6 +124,21 @@ export class AuthStack extends cdk.Stack {
       managedLoginVersion: cognito.ManagedLoginVersion.CLASSIC_HOSTED_UI,
     });
 
+    if (props.customDomain) {
+      const custom = this.userPool.addDomain('CustomDomain', {
+        customDomain: {
+          domainName: props.customDomain.name,
+          certificate: acm.Certificate.fromCertificateArn(this, 'SignInCert', props.customDomain.certificateArn),
+        },
+        managedLoginVersion: cognito.ManagedLoginVersion.CLASSIC_HOSTED_UI,
+      });
+      const cfn = custom.node.defaultChild as cognito.CfnUserPoolDomain;
+      new cdk.CfnOutput(this, 'CustomDomainTarget', {
+        value: `CNAME ${props.customDomain.name} -> ${cfn.attrCloudFrontDistribution}`,
+        description: 'Add to DNS for the custom sign-in domain',
+      });
+    }
+
     // The app: a public client (no secret) using PKCE for Apple and Google,
     // and choice-based sign-in (USER_AUTH) for email codes.
     this.client = this.userPool.addClient('App', {
@@ -182,7 +204,8 @@ export class AuthStack extends cdk.Stack {
         clientId: secret('google', 'clientId').unsafeUnwrap(),
         clientSecretValue: secret('google', 'clientSecret'),
         scopes: ['openid', 'email', 'profile'],
-        attributeMapping,
+        // Changing this resource also re-reads its secret from Secrets Manager.
+        attributeMapping: { ...attributeMapping, fullname: cognito.ProviderAttribute.GOOGLE_NAME },
       });
     }
     return new cognito.UserPoolIdentityProviderApple(this, 'Apple', {

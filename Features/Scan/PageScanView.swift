@@ -48,7 +48,7 @@ struct PageScanView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(saved == nil ? "Cancel" : "Done") { dismiss() }
+                    HeaderTextButton(title: saved == nil ? "Cancel" : "Done") { dismiss() }
                         .accessibilityIdentifier("pageScan.close")
                 }
                 .plainToolbarItem()
@@ -255,7 +255,7 @@ struct PageScanDoneView: View {
                 .buttonStyle(PillButtonStyle())
                 .accessibilityIdentifier("pageScan.another")
             Button("Done", action: onDone)
-                .buttonStyle(PillButtonStyle(kind: .secondary))
+                .buttonStyle(PlainTextButtonStyle())
                 .accessibilityIdentifier("pageScan.done")
             Spacer(minLength: 0)
         }

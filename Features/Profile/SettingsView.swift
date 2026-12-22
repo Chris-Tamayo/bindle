@@ -67,17 +67,20 @@ struct SettingsView: View {
             guard auth.session != nil else { return }
             try? await auth.loadProfile()
         }
-        .confirmationDialog("Delete your account?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete account", role: .destructive) { deleteAccount() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Your account, username and everything synced to it are deleted from our servers. Binders on this iPhone stay here.")
+        .confirmSheet(isPresented: $confirmDelete) {
+            ConfirmPrompt(
+                title: "Delete your account?",
+                message: "Your account, username and everything synced to it are deleted from our servers. "
+                    + "Binders on this iPhone stay here.",
+                actions: [ConfirmAction("Delete account") { deleteAccount() }]
+            )
         }
-        .confirmationDialog("Sign out?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button("Sign out") { Task { await auth.signOut() } }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Your binders stay on this iPhone.")
+        .confirmSheet(isPresented: $confirmSignOut) {
+            ConfirmPrompt(
+                title: "Sign out?",
+                message: "Your binders stay on this iPhone.",
+                actions: [ConfirmAction("Sign out") { Task { await auth.signOut() } }]
+            )
         }
     }
 
@@ -164,6 +167,7 @@ struct SettingsView: View {
 
         Section {
             Button("Sign out") { confirmSignOut = true }
+                .accessibilityIdentifier("profile.signOut")
             Button("Delete account", role: .destructive) { confirmDelete = true }
             if let errorText {
                 Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.error)

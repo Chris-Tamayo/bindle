@@ -86,13 +86,17 @@ struct ShareLinkSheet: View {
             .navigationTitle(target.kind == .binder ? "Share binder" : "Share page")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    HeaderTextButton(title: "Close") { dismiss() }
+                }
+                .plainToolbarItem()
             }
-            .confirmationDialog("Stop sharing?", isPresented: $confirmStop, titleVisibility: .visible) {
-                Button("Stop sharing", role: .destructive) { stop() }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("The link stops working for everyone. Sharing again makes a new link.")
+            .confirmSheet(isPresented: $confirmStop) {
+                ConfirmPrompt(
+                    title: "Stop sharing?",
+                    message: "The link stops working for everyone. Sharing again makes a new link.",
+                    actions: [ConfirmAction("Stop sharing") { stop() }]
+                )
             }
             .task(id: auth.session?.userID) {
                 if auth.session != nil, url == nil, !isWorking { await makeLink() }

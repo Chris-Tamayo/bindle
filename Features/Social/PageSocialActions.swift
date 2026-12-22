@@ -243,7 +243,10 @@ struct SignInPromptSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if !auth.isChoosingUsername {
-                    ToolbarItem(placement: .cancellationAction) { Button("Not now") { dismiss() } }
+                    ToolbarItem(placement: .cancellationAction) {
+                        HeaderTextButton(title: "Not now") { dismiss() }
+                    }
+                    .plainToolbarItem()
                 }
             }
         }
