@@ -143,7 +143,7 @@ struct UnavailableModerationService: ModerationService {
 }
 
 /// Support and legal links, from Info.plist (filled from Config/*.xcconfig).
-/// Empty until the owner provides them; the app hides a missing link.
+/// The app hides a missing link.
 struct LegalLinks: Equatable, Sendable {
     let terms: URL?
     let privacy: URL?

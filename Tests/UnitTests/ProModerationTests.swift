@@ -215,6 +215,13 @@ final class ModerationTests: XCTestCase {
         XCTAssertFalse(minimal.isPro)
     }
 
+    /// Apple requires both links on the paywall, so a blank setting fails here.
+    func testThisBuildHasLegalLinks() {
+        XCTAssertEqual(LegalLinks.current.terms?.absoluteString, "https://mybinder.tamago.studio/terms/")
+        XCTAssertEqual(LegalLinks.current.privacy?.absoluteString, "https://mybinder.tamago.studio/privacy/")
+        XCTAssertEqual(LegalLinks.current.supportURL?.absoluteString, "mailto:support@tamago.studio")
+    }
+
     func testLegalLinksHideEmptyValues() {
         let links = LegalLinks(infoDictionary: [
             "BindleTermsURL": "https://bindle.app/terms", "BindlePrivacyURL": " ", "BindleSupportEmail": "help@bindle.app"
