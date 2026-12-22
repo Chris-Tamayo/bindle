@@ -185,6 +185,19 @@ insert into public.page_likes (user_id, page_id) values
 insert into checks values ('top: full pages only',
   (select array_agg(title) from public.top_pages('week')) = array['Fire types']);
 
+-- EN / JP: one card in a language is enough, so a mixed page matches both.
+select pg_temp.make_page('22222222-2222-2222-2222-222222222222', 'bbbbbbbb-0000-0000-0000-000000000009', 'Mixed', array['Snorlax', 'Munchlax'], array[true, true]);
+update public.slots set card_snapshot = card_snapshot || '{"language": "ja"}'
+where page_id = 'bbbbbbbb-0000-0000-0000-000000000009' and position = 0;
+update public.pages set visibility = 'public', published_at = now() where id = 'bbbbbbbb-0000-0000-0000-000000000009';
+insert into checks values ('mixed page shows under EN and JP',
+  exists (select 1 from public.pages_with_card(species => 'snorlax', lang => 'en'))
+  and exists (select 1 from public.pages_with_card(species => 'snorlax', lang => 'ja'))
+  and (select languages from public.pages_with_card(species => 'snorlax')) = array['en', 'ja']);
+insert into checks values ('one-language page stays out of the other filter',
+  not exists (select 1 from public.pages_with_card(species => 'entei', lang => 'ja'))
+  and exists (select 1 from public.pages_with_card(species => 'entei', lang => 'en')));
+
 -- Ranking: saves outweigh likes, all else equal (PRD: Ranking rule).
 insert into checks values ('saves outrank likes',
   public.page_score(10, 0, now(), 9, 9, true, 0) > public.page_score(0, 50, now(), 9, 9, true, 0));

@@ -44,6 +44,21 @@ final class PageGalleryTests: XCTestCase {
         XCTAssertEqual(PageGallery.setNames(items), ["Jungle", "Prismatic"])
     }
 
+    func testMixedPageShowsUnderBothLanguages() {
+        let items = [
+            item("Mixed", binder: "A", owned: [card("Eevee")], wanted: [card("Eevee", language: .ja)]),
+            item("EN", binder: "A", owned: [card("Eevee")], age: 1),
+            item("JP", binder: "A", owned: [card("Eevee", language: .ja)], age: 2),
+        ]
+        func titles(_ language: CardLanguage?) -> [String] {
+            PageGallery.apply(items, filter: .init(language: language), sort: .recent).map(\.title)
+        }
+        XCTAssertEqual(titles(.en), ["Mixed", "EN"])
+        XCTAssertEqual(titles(.ja), ["Mixed", "JP"])
+        XCTAssertEqual(titles(nil), ["Mixed", "EN", "JP"])
+        XCTAssertEqual(items.map(\.mixedLanguageLabel), ["EN + JP", nil, nil])
+    }
+
     func testSorts() {
         let items = [
             item("B2", binder: "B", binderOrder: 1, pageOrder: 1, owned: [card("a")], age: 30),

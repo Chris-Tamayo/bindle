@@ -169,6 +169,38 @@ final class PageSearchModelTests: XCTestCase {
         XCTAssertFalse(model.hasFilters)
     }
 
+    func testMixedPageShowsUnderBothLanguages() async throws {
+        let cards = FixtureCardCatalog.shared.cards
+        var grid = PageGrid(layout: .pocket9)
+        grid.setCard(try XCTUnwrap(cards.first { $0.name == "Entei" }), at: 0, state: .owned)
+        grid.setCard(try XCTUnwrap(cards.first { $0.language == .ja }), at: 1, state: .owned)
+        func page(_ languages: [String]) -> PublicPage {
+            PublicPage(
+                id: UUID(), creatorId: UUID(), creatorUsername: "ash", title: languages.joined(), tags: [],
+                layout: "pocket9", publishedAt: nil, saveCount: 0, likeCount: 0, isSeed: false,
+                sourceCreatorUsername: nil, filled: 2, owned: 2, languages: languages, capacity: 9, grid: grid
+            )
+        }
+        let mixed = page(["ja", "en"])
+        XCTAssertEqual(mixed.languageLabel, "EN + JP")
+        XCTAssertTrue(mixed.isMixedLanguage)
+        XCTAssertFalse(page(["en"]).isMixedLanguage)
+
+        let discovery = FixtureDiscoveryService(pages: [mixed, page(["en"])])
+        func titles(_ language: CardLanguage?) async throws -> [String] {
+            try await discovery.pages(PageSearchRequest(match: .species("Entei"), language: language)).map(\.title)
+        }
+        let english = try await titles(.en)
+        let japanese = try await titles(.ja)
+        XCTAssertEqual(english, ["jaen", "en"])
+        XCTAssertEqual(japanese, ["jaen"])
+    }
+
+    func testPagesWithCardStartsOnAllLanguages() throws {
+        let card = try XCTUnwrap(FixtureCardCatalog.shared.cards.first { $0.language == .ja })
+        XCTAssertNil(PagesWithCardList.makeModel(for: card, discovery: FixtureDiscoveryService()).language)
+    }
+
     func testExactPrintingOverridesSpecies() {
         let model = PageSearchModel(discovery: FixtureDiscoveryService())
         model.species = "Entei"

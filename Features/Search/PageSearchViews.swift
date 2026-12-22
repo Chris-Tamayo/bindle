@@ -202,7 +202,6 @@ struct PagesWithCardList: View {
     static func makeModel(for card: CardRef, discovery: any DiscoveryService) -> PageSearchModel {
         let model = PageSearchModel(discovery: discovery)
         model.species = SpeciesName.from(cardName: card.name)
-        model.language = card.language
         return model
     }
 

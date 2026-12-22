@@ -17,6 +17,11 @@ enum PageGallery {
         var isDraft: Bool { binderTitle == nil }
         /// "Draft", or the binder's name.
         var placeLabel: String { binderTitle ?? "Draft" }
+        /// "EN + JP" on a page that mixes both, nil otherwise.
+        var mixedLanguageLabel: String? {
+            let languages = Set(grid.cards.map(\.language))
+            return languages.count > 1 ? CardLanguage.label(for: languages) : nil
+        }
     }
 
     enum Sort: String, CaseIterable, Identifiable, Sendable {
@@ -34,6 +39,7 @@ enum PageGallery {
 
     struct Filter: Equatable, Sendable {
         var text = ""
+        /// Pages with at least one card in this language; nil shows all.
         var language: CardLanguage?
         var setName: String?
 

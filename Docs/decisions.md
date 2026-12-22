@@ -378,3 +378,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Only a profile that loaded counts as having no username. If it can't be loaded, nobody is asked.
 - There's no skip at first. "Skip for now" appears once a save fails for a reason another name can't fix (offline, server error). A taken or blocked name just asks for a different one.
 - It asks once per sign-in, not on relaunch. The Profile row and the publish check stay for anyone who skipped or signed in earlier.
+
+## 2026-12-22: EN / JP on pages means "has cards in this language"
+
+- Chris mixes English and Japanese cards on one page. EN or JP now shows any page with at least one card in that language, so a mixed page appears under both. Discover's card search used to show only pages entirely in that language.
+- Every language is the default, with neither chip selected, as on Owned. "Pages with this card" no longer starts on the card's own language.
+- A mixed page says "EN + JP" under its preview; pages in one language carry no extra line. Filters on single cards (Owned, Wishlist, card search) still go by the card.
+- Migration `20261231000000_mixed_language_pages.sql` redefines `pages_with_card` with only the language condition changed. No tables or data.

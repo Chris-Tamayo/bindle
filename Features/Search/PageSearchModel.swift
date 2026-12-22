@@ -14,6 +14,7 @@ final class PageSearchModel {
 
     var species = ""
     var sort: PageSort = .saves
+    /// Pages with at least one card in this language; nil shows all.
     var language: CardLanguage?
     var layout: PageLayout?
     var completeOnly = false
@@ -43,7 +44,7 @@ final class PageSearchModel {
 
     var filterDescription: String {
         var parts: [String] = []
-        if let language { parts.append("\(language.shortLabel) only") }
+        if let language { parts.append("\(language.shortLabel) cards") }
         if let layout { parts.append(layout.title) }
         if completeOnly { parts.append("complete pages") }
         return parts.joined(separator: ", ")

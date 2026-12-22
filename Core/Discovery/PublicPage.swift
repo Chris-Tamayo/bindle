@@ -56,9 +56,11 @@ struct PublicPage: Decodable, Identifiable, Hashable, Sendable {
 
     /// "EN", "JP" or "EN + JP".
     var languageLabel: String {
-        let labels = languages.sorted().compactMap { CardLanguage(rawValue: $0)?.shortLabel }
-        return labels.isEmpty ? "" : labels.joined(separator: " + ")
+        CardLanguage.label(for: languages.compactMap(CardLanguage.init(rawValue:)))
     }
+
+    /// Mixes English and Japanese cards, so it shows under both filters.
+    var isMixedLanguage: Bool { Set(languages).count > 1 }
 
     var sizeLabel: String { "\(capacity)-pocket" }
 
