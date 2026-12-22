@@ -45,7 +45,6 @@ private struct PageEditor: View {
     @State private var requestedLayout: PageLayout?
     @State private var isRenaming = false
     @State private var showPaywall = false
-    @State private var draftTitle = ""
     @State private var buyCard: CardRef?
     @State private var ownedFeedback: OwnedMoveFeedback?
     @State private var copiesCard: CardRef?
@@ -141,12 +140,10 @@ private struct PageEditor: View {
         .sheet(item: $copiesCard) { OwnedCopiesSheet(card: $0) }
         .ownedMoveFeedback($ownedFeedback)
         .task(id: grid.cards.map(\.id)) { await prices.load(grid.cards) }
-        .alert("Rename page", isPresented: $isRenaming) {
-            TextField("Title", text: $draftTitle)
-                .accessibilityIdentifier("builder.renameField")
-            Button("Save") { BinderStore(context: context).rename(page, to: draftTitle) }
-                .disabled(draftTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            Button("Cancel", role: .cancel) {}
+        .nameSheet(isPresented: $isRenaming) {
+            NamePrompt(title: "Rename page", placeholder: "Title", current: page.title) {
+                BinderStore(context: context).rename(page, to: $0)
+            }
         }
     }
 }
@@ -159,7 +156,6 @@ extension PageEditor {
         ToolbarItem(placement: .principal) {
             PageTitleButton(heading: BuilderTitle(pageTitle: page.title, index: pageIndex, count: pages.count),
                             canRename: !isReadOnly) {
-                draftTitle = page.title
                 isRenaming = true
             }
         }
@@ -196,34 +192,33 @@ extension PageEditor {
         }
     }
 
-    @ViewBuilder
-    private func slotActions(_ index: Int, slot: Slot) -> some View {
+    private func slotActions(_ index: Int, slot: Slot) -> [ConfirmAction] {
+        var actions: [ConfirmAction] = []
         switch slot.state {
         case .wanted:
-            Button("Mark owned") {
+            actions.append(ConfirmAction("Mark owned") {
                 update { $0.markOwned(at: index) }
                 analytics.track(.slotMarkedOwned, ["from": page.sourcePageID == nil ? "builder" : "saved_copy"])
                 if let card = slot.card {
                     ownedFeedback = OwnedMoveFeedback(card: card, move: OwnedMoves(context: context).cardsBecameOwned([card]))
                 }
-            }
+            })
             if let card = slot.card {
-                Button("Buy this card") { buyCard = card }
+                actions.append(ConfirmAction("Buy this card") { buyCard = card })
             }
         case .owned:
-            Button("Mark wanted") { update { $0.markWanted(at: index) } }
-            Button("Copies and condition") { copiesCard = slot.card }
+            actions.append(ConfirmAction("Mark wanted") { update { $0.markWanted(at: index) } })
+            actions.append(ConfirmAction("Copies and condition") { copiesCard = slot.card })
         case .empty:
-            EmptyView()
+            break
         }
-        Button("Replace card") { pickerTarget = .replace(index) }
+        actions.append(ConfirmAction("Replace card") { pickerTarget = .replace(index) })
         if slot.card != nil {
-            Button("Move to card bank") { stash(index) }
+            actions.append(ConfirmAction("Move to card bank") { stash(index) })
         }
-        Button("Clear pocket", role: .destructive) { update { $0.clear(at: index) } }
-        Button("Cancel", role: .cancel) {}
+        actions.append(ConfirmAction("Clear pocket") { update { $0.clear(at: index) } })
+        return actions
     }
-
 }
 
 extension PageEditor {

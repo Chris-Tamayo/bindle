@@ -23,10 +23,10 @@ final class BinderFolderUITests: XCTestCase {
             let newFolder = app.buttons["binders.new.folder"]
             XCTAssertTrue(newFolder.appears(timeout: 5))
             newFolder.tapInPlace()
-            let name = app.alerts.textFields.firstMatch
+            let name = app.textFields["nameSheet.field"]
             XCTAssertTrue(name.appears(timeout: 5))
             name.typeText("Vintage")
-            app.alerts.buttons["Create"].tap()
+            app.buttons["nameSheet.save"].tap()
             let folder = app.buttons["folder.Vintage"]
             XCTAssertTrue(folder.appears(timeout: 5))
             XCTAssertTrue(app.staticTexts["folder.empty.Vintage"].exists)

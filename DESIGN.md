@@ -114,6 +114,11 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
 - **Empty pocket**: 8pt corner, 1pt dashed (4, 3) `fieldBorder`, 17pt plus.
 - **Sheets**: inline title, Cancel leading, confirm trailing (Body SemiBold).
   Bottom bars: surface + top hairline + one primary button.
+- **Prompts**: every pop-up slides up from the bottom edge, as tall as its content;
+  never `.alert` or `.confirmationDialog` (owner, 2026-12-22). Title, one line,
+  the solid button, other choices outlined, then Cancel as plain text.
+  `.confirmSheet` asks a question; `style: .list` shows a longer set of options
+  as text rows; `.notice` is a message with OK; `.nameSheet` has one text field.
 - **Errors**: inline `meta` in `error` with an SF Symbol; post a VoiceOver
   announcement.
 - **Empty states**: `EmptyStateView` (title, one line, one primary action).

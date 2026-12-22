@@ -70,16 +70,12 @@ struct AllPagesView: View {
             }
         }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
-        .confirmationDialog(
-            "Delete \u{201C}\(deleting?.title ?? "")\u{201D}?",
-            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-            titleVisibility: .visible,
-            presenting: deleting
-        ) { page in
-            Button("Delete page", role: .destructive) { BinderStore(context: context).delete(page) }
-            Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("This can't be undone.")
+        .confirmSheet(item: $deleting) { page in
+            ConfirmPrompt(
+                title: "Delete \u{201C}\(page.title)\u{201D}?",
+                message: "This can't be undone.",
+                actions: [ConfirmAction("Delete page") { BinderStore(context: context).delete(page) }]
+            )
         }
         .sheet(isPresented: $isCreatingPage) { NewPageSheet { open($0) } }
     }

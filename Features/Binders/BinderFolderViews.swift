@@ -84,39 +84,29 @@ struct MoveToFolderMenu: View {
 /// New, rename and delete for folders. Deleting a folder keeps its binders.
 struct FolderDialogs: ViewModifier {
     @Binding var isNaming: Bool
-    @Binding var draft: String
     @Binding var renaming: BinderFolder?
     @Binding var deleting: BinderFolder?
-    let create: () -> Void
+    let create: (String) -> Void
 
     @Environment(\.modelContext) private var context
 
     func body(content: Content) -> some View {
         content
-            .alert("New folder", isPresented: $isNaming) {
-                TextField("Folder name", text: $draft)
-                    .accessibilityIdentifier("folder.nameField")
-                Button("Create", action: create)
-                Button("Cancel", role: .cancel) {}
+            .nameSheet(isPresented: $isNaming) {
+                NamePrompt(title: "New folder", placeholder: "Folder name", saveTitle: "Create", save: create)
             }
-            .alert("Rename folder", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-                TextField("Folder name", text: $draft)
-                Button("Save") {
-                    if let renaming { BinderStore(context: context).rename(renaming, to: draft) }
+            .nameSheet(item: $renaming) { folder in
+                NamePrompt(title: "Rename folder", placeholder: "Folder name", current: folder.name) {
+                    BinderStore(context: context).rename(folder, to: $0)
                 }
-                Button("Cancel", role: .cancel) {}
             }
-            .confirmationDialog(
-                "Delete \u{201C}\(deleting?.name ?? "")\u{201D}?",
-                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                titleVisibility: .visible,
-                presenting: deleting
-            ) { folder in
-                Button("Delete folder", role: .destructive) { BinderStore(context: context).delete(folder) }
-                Button("Cancel", role: .cancel) {}
-            } message: { folder in
-                Text(folder.binders.isEmpty ? "The folder is empty."
-                     : "Its \(BinderFolderLayout.countLabel(folder.binders.count)) stay, outside any folder.")
+            .confirmSheet(item: $deleting) { folder in
+                ConfirmPrompt(
+                    title: "Delete \u{201C}\(folder.name)\u{201D}?",
+                    message: folder.binders.isEmpty ? "The folder is empty."
+                        : "Its \(BinderFolderLayout.countLabel(folder.binders.count)) stay, outside any folder.",
+                    actions: [ConfirmAction("Delete folder") { BinderStore(context: context).delete(folder) }]
+                )
             }
     }
 }

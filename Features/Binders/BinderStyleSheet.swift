@@ -48,21 +48,19 @@ struct BinderStyleSheet: View {
             }
         }
         .presentationDetents([.large])
-        .confirmationDialog(
-            confirmingSize.map(sizeWarning) ?? "",
-            isPresented: Binding(get: { confirmingSize != nil }, set: { if !$0 { confirmingSize = nil } }),
-            titleVisibility: .visible,
-            presenting: confirmingSize
-        ) { layout in
-            Button("Switch to \(layout.title)") { applySize(layout) }
-            Button("Cancel", role: .cancel) {}
+        .confirmSheet(item: $confirmingSize) { layout in
+            ConfirmPrompt(
+                title: "Switch to \(layout.title) pages?",
+                message: sizeWarning(layout),
+                actions: [ConfirmAction("Switch to \(layout.title)") { applySize(layout) }]
+            )
         }
-        .alert("Some pages kept their size",
-               isPresented: Binding(get: { !stuckPages.isEmpty }, set: { if !$0 { stuckPages = [] } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("\(ListFormatter.localizedString(byJoining: stuckPages)): the binder's card bank is too full "
-                 + "for the cards that wouldn't fit. Remove some bank cards, then try again.")
+        .confirmSheet(isPresented: Binding(get: { !stuckPages.isEmpty }, set: { if !$0 { stuckPages = [] } })) {
+            .notice(
+                "Some pages kept their size",
+                message: "\(ListFormatter.localizedString(byJoining: stuckPages)): the binder's card bank is too full "
+                    + "for the cards that wouldn't fit. Remove some bank cards, then try again."
+            )
         }
     }
 

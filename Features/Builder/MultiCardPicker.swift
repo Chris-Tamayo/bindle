@@ -83,12 +83,13 @@ struct MultiCardPicker: View {
                     if !selection.contains(card) { selection.toggle(card, state: .owned) }
                 })
             }
-            .confirmationDialog(
-                CardSelection.overflowMessage(selected: selection.count, openPockets: openPockets ?? 0) ?? "",
-                isPresented: $isConfirmingOverflow,
-                titleVisibility: .visible
-            ) {
-                overflowActions
+            .confirmSheet(isPresented: $isConfirmingOverflow) {
+                ConfirmPrompt(
+                    title: "Not enough empty pockets",
+                    message: CardSelection.overflowMessage(selected: selection.count, openPockets: openPockets ?? 0),
+                    actions: overflowActions,
+                    cancelTitle: "Keep choosing"
+                )
             }
         }
         .presentationDetents([.large])
@@ -293,16 +294,20 @@ extension MultiCardPicker {
         .background(.regularMaterial)
     }
 
-    @ViewBuilder
-    private var overflowActions: some View {
+    private var overflowActions: [ConfirmAction] {
         let open = openPockets ?? 0
+        var choices: [ConfirmAction] = []
         if open > 0 {
-            Button(open == 1 ? "Add the first card" : "Add the first \(open)") { commit(newPageForRest: false) }
+            choices.append(ConfirmAction(open == 1 ? "Add the first card" : "Add the first \(open)") {
+                commit(newPageForRest: false)
+            })
         }
         if canAddPageForRest {
-            Button(open > 0 ? "Add \(open), put the rest on a new page" : "Put them on a new page") { commit(newPageForRest: true) }
+            choices.append(ConfirmAction(open > 0 ? "Add \(open), put the rest on a new page" : "Put them on a new page") {
+                commit(newPageForRest: true)
+            })
         }
-        Button("Keep choosing", role: .cancel) {}
+        return choices
     }
 
     private func badge(for card: CardRef) -> String? {

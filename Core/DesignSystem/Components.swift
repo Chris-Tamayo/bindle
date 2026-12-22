@@ -27,6 +27,8 @@ private struct PillBody: View {
         configuration.label
             .font(compact ? BindleFont.body(.medium) : BindleFont.body(.semibold))
             .padding(.horizontal, compact ? 14 : BindleSpacing.md)
+            // Room above and below when large text outgrows the minimum height.
+            .padding(.vertical, BindleSpacing.xs)
             .frame(minHeight: compact ? BindleMetrics.minTapTarget : BindleMetrics.fieldHeight)
             .foregroundStyle(foreground)
             .background(Rectangle().fill(fill))
