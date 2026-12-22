@@ -127,8 +127,16 @@ Turned on in steps, in `cdk.json` > `context` > `mybinderAuthDev`:
      client, type Web application).
    - `mybinder/auth/apple`: `servicesId`, `teamId`, `keyId`, `privateKey` (the
      .p8 text).
-   - Both providers' redirect URL is
+   - Both providers list two redirect URLs:
+     `https://auth.mybinder.tamago.studio/oauth2/idpresponse` (the app's) and
      `https://mybinder-dev.auth.us-east-1.amazoncognito.com/oauth2/idpresponse`.
+4. **`customDomain`:** `auth.mybinder.tamago.studio`, so Google's and Apple's
+   pages show our domain. It uses an ACM certificate (us-east-1) requested by
+   hand, and its DNS is a CNAME to the `CustomDomainTarget` output. For
+   issuance and renewal, `mybinder.tamago.studio` has its own A records
+   (GitHub Pages) and CAA records allowing `amazon.com` and
+   `letsencrypt.org`. Don't point it back at GitHub with a CNAME, because
+   GitHub's CAA blocks Amazon.
 
 The app picks Cognito with `BINDLE_AUTH = cognito` and the `AppClientId`
 output as `COGNITO_CLIENT_ID` (Config/*.xcconfig). With Cognito, Apple opens
