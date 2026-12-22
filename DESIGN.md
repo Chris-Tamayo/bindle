@@ -114,6 +114,8 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
 - **Empty pocket**: 8pt corner, 1pt dashed (4, 3) `fieldBorder`, 17pt plus.
 - **Sheets**: inline title, Cancel leading, confirm trailing (Body SemiBold).
   Bottom bars: surface + top hairline + one primary button.
+- **Confirm sheet**: `.confirmSheet`, a short sheet from the bottom edge: title,
+  one line, the primary button, then Cancel as plain text. Sign out uses it.
 - **Errors**: inline `meta` in `error` with an SF Symbol; post a VoiceOver
   announcement.
 - **Empty states**: `EmptyStateView` (title, one line, one primary action).

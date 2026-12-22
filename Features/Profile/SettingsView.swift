@@ -73,11 +73,13 @@ struct SettingsView: View {
         } message: {
             Text("Your account, username and everything synced to it are deleted from our servers. Binders on this iPhone stay here.")
         }
-        .confirmationDialog("Sign out?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button("Sign out") { Task { await auth.signOut() } }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Your binders stay on this iPhone.")
+        .confirmSheet(
+            "Sign out?",
+            isPresented: $confirmSignOut,
+            message: "Your binders stay on this iPhone.",
+            confirmTitle: "Sign out"
+        ) {
+            Task { await auth.signOut() }
         }
     }
 
@@ -163,6 +165,7 @@ struct SettingsView: View {
 
         Section {
             Button("Sign out") { confirmSignOut = true }
+                .accessibilityIdentifier("profile.signOut")
             Button("Delete account", role: .destructive) { confirmDelete = true }
             if let errorText {
                 Text(errorText).font(BindleFont.meta).foregroundStyle(BindleColor.error)
