@@ -41,7 +41,10 @@ struct SaveToBinderSheet: View {
             .navigationTitle(isOwnPage ? "Duplicate page" : "Add to my binder")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(outcome == nil ? "Cancel" : "Done") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    HeaderTextButton(title: outcome == nil ? "Cancel" : "Done") { dismiss() }
+                }
+                .plainToolbarItem()
             }
             .sheet(isPresented: $showUsername) { UsernameView() }
             .sheet(isPresented: $showPaywall) { PaywallView(reason: paywallReason) }

@@ -41,9 +41,10 @@ struct BinderStyleSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    HeaderTextButton(title: "Done", weight: .semibold) { dismiss() }
                         .accessibilityIdentifier("style.done")
                 }
+                .plainToolbarItem()
             }
         }
         .presentationDetents([.large])

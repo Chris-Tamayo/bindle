@@ -129,7 +129,10 @@ struct BuySheet: View {
             .navigationTitle("Buy this card")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    HeaderTextButton(title: "Close") { dismiss() }
+                }
+                .plainToolbarItem()
             }
         }
         .presentationDetents([.medium])

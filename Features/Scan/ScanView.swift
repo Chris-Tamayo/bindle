@@ -40,14 +40,14 @@ struct ScanView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button((model?.addedCount ?? 0) > 0 ? "Done" : "Cancel") { dismiss() }
+                    HeaderTextButton(title: (model?.addedCount ?? 0) > 0 ? "Done" : "Cancel") { dismiss() }
                         .accessibilityIdentifier("scan.close")
                 }
                 .plainToolbarItem()
                 if case .collect = mode, model?.phase == .camera {
                     // A whole binder page at once, free like single cards (PRD v1.4 E).
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Whole page") { scanningPage = true }
+                        HeaderTextButton(title: "Whole page") { scanningPage = true }
                             .accessibilityIdentifier("scan.wholePage")
                     }
                     .plainToolbarItem()

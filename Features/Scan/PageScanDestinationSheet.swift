@@ -41,7 +41,10 @@ struct PageScanDestinationSheet: View {
             .navigationTitle("Add to a page")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    HeaderTextButton(title: "Cancel") { dismiss() }
+                }
+                .plainToolbarItem()
             }
             .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         }

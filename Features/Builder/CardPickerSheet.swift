@@ -35,8 +35,9 @@ struct CardPickerSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    HeaderTextButton(title: "Cancel") { dismiss() }
                 }
+                .plainToolbarItem()
                 if allowsScan {
                     ToolbarItem(placement: .primaryAction) {
                         HeaderIconButton("Scan a card", systemImage: "camera.viewfinder") { scanning = true }

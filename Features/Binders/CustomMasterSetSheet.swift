@@ -30,10 +30,11 @@ struct CustomMasterSetSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(found == nil ? "Cancel" : "Back") {
+                    HeaderTextButton(title: found == nil ? "Cancel" : "Back") {
                         if found == nil { dismiss() } else { found = nil }
                     }
                 }
+                .plainToolbarItem()
             }
             .task(id: custom.language) { await loadSets() }
         }
