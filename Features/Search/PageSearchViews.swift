@@ -161,7 +161,7 @@ struct PagesWithCardSection: View {
                     ForEach(pages.prefix(12)) { page in
                         NavigationLink(value: page) {
                             VStack(alignment: .leading, spacing: 6) {
-                                PagePreview(grid: page.grid)
+                                PublicPagePreview(grid: page.grid)
                                 Text(page.title)
                                     .font(.inter(.caption2))
                                     .foregroundStyle(BindleColor.secondaryInk)

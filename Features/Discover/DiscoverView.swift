@@ -22,7 +22,7 @@ struct DiscoverView: View {
             ZStack {
                 BindleColor.background.ignoresSafeArea()
                 VStack(spacing: 0) {
-                    ScreenHeader("Discover")
+                    ScreenHeader("Discover") { HighlightOwnedMenu() }
                     // Page search sits with the community (moved from the Search tab).
                     DiscoverSearchBar()
                         .padding(.horizontal, BindleSpacing.pageMargin)
@@ -41,6 +41,7 @@ struct DiscoverView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
+            .navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
             .navigationDestination(for: DiscoverSearchRoute.self) { _ in DiscoverSearchView() }
             .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
             .navigationDestination(for: PublicBinderRoute.self) { PublicBinderView(id: $0.id) }
@@ -169,20 +170,23 @@ struct FeedItemView: View {
     let page: PublicPage
     /// This week's rank line, above the page's meta.
     var caption: String?
+    @Environment(\.publicPageLook) private var look
 
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.sm) {
             Spacer(minLength: 0)
             header
             NavigationLink(value: page) {
-                PagePreview(grid: page.grid)
+                PublicPagePreview(grid: page.grid)
                     .padding(12)
                     .background(Rectangle().fill(BindleColor.surface))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(page.title), \(page.progress.label). Opens the page.")
+            // 2x2 and 3x3 pages are narrower than the screen when height is short.
+            .frame(maxWidth: .infinity)
+            .accessibilityLabel("\(page.title). Opens the page.")
             PageSocialActions(page: page, style: .feed)
-            PageMoneyLabel(grid: page.grid, showsProgress: false)
+            PublicPageMoneyLabel(grid: page.grid, showsOwned: false)
                 .font(BindleFont.meta.monospacedDigit())
                 .foregroundStyle(BindleColor.secondaryInk)
             Spacer(minLength: 0)
@@ -248,9 +252,12 @@ struct FeedItemView: View {
         }
     }
 
+    /// Only while the viewer's cards are highlighted.
+    @ViewBuilder
     private var ownedText: some View {
-        Text("· \(page.progress.owned) of \(page.capacity) owned")
-            .foregroundStyle(BindleColor.secondaryInk)
+        if let owned = look.ownedLabel(page.grid) {
+            Text("· \(owned)").foregroundStyle(BindleColor.secondaryInk)
+        }
     }
 
     private var initial: String {
