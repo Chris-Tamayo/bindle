@@ -82,6 +82,7 @@ struct UsageDataSection: View {
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .padding(.horizontal, BindleSpacing.pageMargin)
+                    .padding(.bottom, BindleSpacing.xs) // the divider clipped the last line
                     .listRowInsets(EdgeInsets())
             }
             .bindleRow()
@@ -128,6 +129,7 @@ struct ViewingHistorySection: View {
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
                 .padding(.horizontal, BindleSpacing.pageMargin)
+                .padding(.bottom, BindleSpacing.xs) // the divider clipped the last line
                 .listRowInsets(EdgeInsets())
         }
         .bindleRow()
