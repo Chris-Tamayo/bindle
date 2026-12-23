@@ -1,0 +1,16 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000050",
+  "title": "Red rock canyon",
+  "description": "",
+  "tags": [
+    "desert",
+    "red"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv03.5-168", "name": "Charmander" },
+    { "language": "en", "tcgdexId": "sv01-217", "name": "Klawf" },
+    { "language": "en", "tcgdexId": "sv10.5b-130", "name": "Crustle" },
+    { "language": "en", "tcgdexId": "sv03.5-169", "name": "Charmeleon" }
+  ]
+}

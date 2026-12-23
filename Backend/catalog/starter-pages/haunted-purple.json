@@ -1,0 +1,16 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000043",
+  "title": "Haunted purple",
+  "description": "",
+  "tags": [
+    "ghosts",
+    "purple"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv06.5-070", "name": "Dusknoir" },
+    { "language": "en", "tcgdexId": "me02.5-233", "name": "Misdreavus" },
+    { "language": "en", "tcgdexId": "me02.5-237", "name": "Hop's Trevenant" },
+    { "language": "en", "tcgdexId": "30th-154", "name": "Gengar ex" }
+  ]
+}

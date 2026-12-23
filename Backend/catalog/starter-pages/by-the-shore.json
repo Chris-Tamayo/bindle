@@ -1,0 +1,16 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000049",
+  "title": "By the shore",
+  "description": "",
+  "tags": [
+    "beach",
+    "water"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv10.5b-129", "name": "Dwebble" },
+    { "language": "en", "tcgdexId": "me02.5-226", "name": "Psyduck" },
+    { "language": "en", "tcgdexId": "me05-088", "name": "Primarina" },
+    { "language": "en", "tcgdexId": "sv03.5-170", "name": "Squirtle" }
+  ]
+}
