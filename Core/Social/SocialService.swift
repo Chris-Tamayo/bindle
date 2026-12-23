@@ -134,6 +134,12 @@ extension SocialService {
     func publicPages(_ ids: [UUID]) async throws -> [PublicPage] { [] }
 }
 
+/// A row of `page_likes`.
+private struct PageLikeRow: Decodable {
+    let pageID: UUID
+    enum CodingKeys: String, CodingKey { case pageID = "page_id" }
+}
+
 struct SupabaseSocialService: SocialService {
     let http: SupabaseHTTP
     let accessToken: @Sendable () async throws -> String
@@ -186,10 +192,6 @@ struct SupabaseSocialService: SocialService {
     /// Reads `page_likes` directly: its row level security returns only the
     /// caller's rows, so likes stay private without a server function.
     func likedPageIDs() async throws -> [UUID] {
-        struct Row: Decodable {
-            let pageID: UUID
-            enum CodingKeys: String, CodingKey { case pageID = "page_id" }
-        }
         let batch = 1000
         var ids: [UUID] = []
         while true {
@@ -199,7 +201,7 @@ struct SupabaseSocialService: SocialService {
                 URLQueryItem(name: "limit", value: "\(batch)"),
                 URLQueryItem(name: "offset", value: "\(ids.count)"),
             ], bearer: try await accessToken())
-            let rows: [Row] = try decode(data)
+            let rows: [PageLikeRow] = try decode(data)
             ids += rows.map(\.pageID)
             if rows.count < batch { return ids }
         }
