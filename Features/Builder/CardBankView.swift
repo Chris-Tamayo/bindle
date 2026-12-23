@@ -17,6 +17,8 @@ struct CardBankView: View {
     @Environment(\.modelContext) private var context
     @AppStorage("bank.ownedOnly") private var ownedOnly = false
     @State private var isAdding = false
+    @State private var leftOut = 0
+    @State private var bankNotice: ConfirmPrompt?
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 5)
 
@@ -34,7 +36,7 @@ struct CardBankView: View {
                     .accessibilityIdentifier("bank.empty")
             } else {
                 LazyVGrid(columns: columns, spacing: 6) {
-                    ForEach(shown) { card in
+                    ForEach(shown, id: \.printingKey) { card in
                         item(card)
                     }
                 }
@@ -59,7 +61,8 @@ struct CardBankView: View {
             drag.bankItemFrames = [:]
             drag.bankCards = [:]
         }
-        .sheet(isPresented: $isAdding) {
+        .confirmSheet(item: $bankNotice) { $0 }
+        .sheet(isPresented: $isAdding, onDismiss: showLeftOut) {
             let grid = page.grid
             MultiCardPicker(
                 title: "Add to bank",
@@ -68,10 +71,16 @@ struct CardBankView: View {
                 initialSource: .search
             ) { picks, _ in
                 change { bank in
-                    for pick in picks { bank.add(pick.card) }
+                    leftOut = bank.addAll(picks.map(\.card))
                 }
             }
         }
+    }
+
+    private func showLeftOut() {
+        guard leftOut > 0 else { return }
+        bankNotice = .bankFull("\(leftOut) card\(leftOut == 1 ? " wasn't" : "s weren't") added.")
+        leftOut = 0
     }
 
     private func change(_ edit: (inout CardBank) -> Void) {
@@ -131,8 +140,8 @@ struct CardBankView: View {
     }
 
     private func item(_ card: CardRef) -> some View {
-        let isLifted = drag.origin == .bank(card.id)
-        let owned = ownedIDs.contains(card.id)
+        let isLifted = drag.origin == .bank(card.printingKey)
+        let owned = bank.isOwned(card) || ownedIDs.contains(card.id)
         return CardThumbnail(card: card, cornerRadius: 4)
             .aspectRatio(CardThumbnail.aspectRatio, contentMode: .fit)
             .overlay(alignment: .bottomTrailing) {
@@ -146,7 +155,7 @@ struct CardBankView: View {
                 }
             }
             .opacity(isLifted ? 0.25 : 1)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { drag.bankItemFrames[card.id] = $0 }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { drag.bankItemFrames[card.printingKey] = $0 }
             .contentShape(Rectangle())
             .onTapGesture { putIn(card) }
             .accessibilityElement(children: .ignore)
@@ -164,7 +173,7 @@ struct CardBankView: View {
     /// reaches past the corner so the rest of the card stays tappable.
     private func removeButton(_ card: CardRef) -> some View {
         Button {
-            change { $0.remove(card.id) }
+            change { $0.remove(card.printingKey) }
         } label: {
             Image(systemName: "xmark")
                 .font(.system(size: 8, weight: .bold))
@@ -187,8 +196,14 @@ struct CardBankView: View {
     }
 
     private func report() {
-        let ids = Set(shown.map(\.id))
-        drag.bankCards = Dictionary(uniqueKeysWithValues: shown.map { ($0.id, $0) })
+        let ids = Set(shown.map(\.printingKey))
+        drag.bankCards = Dictionary(uniqueKeysWithValues: shown.map { ($0.printingKey, $0) })
         drag.bankItemFrames = drag.bankItemFrames.filter { ids.contains($0.key) }
+    }
+}
+
+extension ConfirmPrompt {
+    static func bankFull(_ outcome: String) -> ConfirmPrompt {
+        .notice("Card bank is full", message: "\(outcome) A bank holds up to \(CardBank.limit) cards. Remove some to make room.")
     }
 }

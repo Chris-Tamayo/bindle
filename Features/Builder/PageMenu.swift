@@ -38,12 +38,13 @@ struct PageTitleButton: View {
 }
 
 /// The page's ••• menu: share a link, make the page public or private,
-/// export a picture, and edit the binder (or, for a page outside a
-/// binder, its own size). Each opens its own sheet.
+/// export a picture, edit the binder (or, for a page outside a binder, its
+/// own size), and clear the page. Each opens its own sheet.
 struct PageOptionsMenu: View {
     let page: Page
     /// A size picked for a standalone page; the builder confirms and applies it.
     @Binding var requestedLayout: PageLayout?
+    let clear: () -> Void
 
     @State private var sheet: Sheet?
     @State private var isExporting = false
@@ -79,6 +80,12 @@ struct PageOptionsMenu: View {
                 }
                 .pickerStyle(.menu)
                 .accessibilityIdentifier("builder.pageSize")
+            }
+            // A master set's pages are the set, in order.
+            if !page.isSetPage {
+                Button("Clear page", systemImage: "eraser", role: .destructive, action: clear)
+                    .disabled(page.grid.cards.isEmpty)
+                    .accessibilityIdentifier("builder.clear")
             }
         } label: {
             HeaderIcon(systemImage: isExporting ? "hourglass" : "ellipsis")

@@ -161,7 +161,7 @@ struct SharedCopier {
     let context: ModelContext
 
     private var ownedPrintings: Set<String> {
-        AlreadyOwned.printings(in: ((try? context.fetch(FetchDescriptor<Page>())) ?? []).map(\.grid))
+        Set(((try? context.fetch(FetchDescriptor<Page>())) ?? []).ownedCards.map(\.printingKey))
     }
 
     /// A new binder holding a copy of every shared page.

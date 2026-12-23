@@ -53,7 +53,7 @@ private struct PublicPageLookModifier: ViewModifier {
         content.environment(\.publicPageLook, PublicPageLook(
             highlightsOwned: highlightsOwned,
             // Reads every page, so only while it's needed.
-            ownedIDs: highlightsOwned ? PublicPageLook.ownedIDs(in: pages.map(\.grid)) : []
+            ownedIDs: highlightsOwned ? Set(pages.ownedCards.map(\.id)) : []
         ))
     }
 }

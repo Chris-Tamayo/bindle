@@ -139,6 +139,6 @@ struct PageSaver {
 
     /// Every printing owned on any page, to mark on a copied one.
     func ownedPrintings() -> Set<String> {
-        AlreadyOwned.printings(in: ((try? context.fetch(FetchDescriptor<Page>())) ?? []).map(\.grid))
+        Set(((try? context.fetch(FetchDescriptor<Page>())) ?? []).ownedCards.map(\.printingKey))
     }
 }

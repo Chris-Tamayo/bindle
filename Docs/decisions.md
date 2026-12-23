@@ -541,3 +541,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Chris: when you add someone else's page (Add to my binder, a share link, Copy a page), cards you already own go in as owned, in that exact printing. The rest start as wanted. The screen says how many before you copy. Before, every card started as wanted, so cards you own landed on the Wishlist and in the cost to complete.
 - The same printing owned in several pockets is one copy in Owned, its value and the checklist, unless you set a higher number in "Copies and condition". Counts already set are kept. Page and binder values still add up the pockets they show.
 - On the device only: the server still makes the copy all wanted, and the marks sync up as an edit.
+
+## 2026-12-23: Clear page, and the card bank remembers owned cards
+
+- Chris: a page can be cleared from its ••• menu, after a confirmation, with an Undo. It then offers the same start as a new page, including Copy a page. Master set pages don't have it.
+- Owned cards go to the card bank and still count as owned (Owned, the picker, highlights, scans). Wanted cards are removed.
+- The bank now marks which of its cards you own. "Move to card bank" and shrinking a page keep the mark too; before, they dropped the card from the collection.
+- A full bank (120 cards) now says so when it leaves a card out or a card stays in its pocket. Clearing a page never refuses an owned card.
+- The bank is on this device only, so the marks are too. Syncing it needs a database change.

@@ -89,7 +89,7 @@ struct CopyPagePreview: View {
     private var notes: [String] {
         var notes: [String] = []
         if case .shared(let source) = design { notes.append(source.creatorLabel) }
-        if !isOwn { notes.append(AlreadyOwned.note(for: [design.grid], owning: AlreadyOwned.printings(in: pages.map(\.grid)))) }
+        if !isOwn { notes.append(AlreadyOwned.note(for: [design.grid], owning: Set(pages.ownedCards.map(\.printingKey)))) }
         // A page outside a binder takes the design's size instead.
         if page.binder != nil {
             let size = page.grid.layout

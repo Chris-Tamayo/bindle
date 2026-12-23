@@ -44,6 +44,8 @@ private struct PageEditor: View {
     @State private var requestedLayout: PageLayout?
     @State private var isRenaming = false
     @State private var isCopyingPage = false
+    @State private var isClearing = false
+    @State private var bankNotice: ConfirmPrompt?
     @State private var showPaywall = false
     @State private var buyCard: CardRef?
     @State private var ownedFeedback: OwnedMoveFeedback?
@@ -103,6 +105,7 @@ private struct PageEditor: View {
             refreshOwned()
         }
         .onChange(of: page.gridData) { refreshOwned() }
+        .onChange(of: page.bank) { refreshOwned() }
         .onDisappear {
             drag.cancel()
             drag.scroller.detach()
@@ -124,6 +127,8 @@ private struct PageEditor: View {
         }
         .sheet(isPresented: $isCopyingPage) { CopyPageSheet(page: page) }
         .pageSizeRequests(page, request: $requestedLayout)
+        .clearPagePrompt(page, isAsking: $isClearing)
+        .confirmSheet(item: $bankNotice) { $0 }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         .sheet(item: $buyCard) { BuySheet(card: $0) }
         .sheet(item: $copiesCard) { OwnedCopiesSheet(card: $0) }
@@ -152,7 +157,7 @@ extension PageEditor {
         }
         .plainToolbarItem()
         ToolbarItem(placement: .primaryAction) {
-            PageOptionsMenu(page: page, requestedLayout: $requestedLayout)
+            PageOptionsMenu(page: page, requestedLayout: $requestedLayout) { isClearing = true }
         }
         .plainToolbarItem()
     }
@@ -175,7 +180,7 @@ extension PageEditor {
     private func bankView(_ bank: CardBank, grid: PageGrid) -> some View {
         CardBankView(page: page, bank: bank, ownedIDs: ownedIDs, drag: drag,
                      hasOpenPocket: grid.openPocketCount > 0) { card in
-            if let pocket = page.grid.slots.firstIndex(where: \.isEmpty) { place(card.id, into: pocket) }
+            if let pocket = page.grid.slots.firstIndex(where: \.isEmpty) { place(card.printingKey, into: pocket) }
         }
     }
 
@@ -227,10 +232,10 @@ extension PageEditor {
             }
     }
 
-    /// Cards marked owned on any page, for the bank's "Owned only" and for
+    /// Cards marked owned on any page or in a bank, for the bank's "Owned only" and for
     /// placing bank cards as owned. Cached: it decodes every page.
     private func refreshOwned() {
-        ownedIDs = Set(allPages.flatMap { $0.grid.slots.compactMap { $0.state == .owned ? $0.card?.id : nil } })
+        ownedIDs = Set(allPages.ownedCards.map(\.id))
     }
 
     private func configureDrag() {
@@ -241,8 +246,9 @@ extension PageEditor {
     }
 
     /// A bank card into a pocket; the pocket's card, if any, goes to the bank.
-    private func place(_ id: String, into pocket: Int) {
-        page.placeFromBank(id, into: pocket, state: ownedIDs.contains(id) ? .owned : .wanted)
+    private func place(_ key: String, into pocket: Int) {
+        let isOwned = page.bank.cards.contains { $0.printingKey == key && ownedIDs.contains($0.id) }
+        page.placeFromBank(key, into: pocket, state: isOwned ? .owned : .wanted)
         BinderStore(context: context).persist()
     }
 
@@ -251,14 +257,14 @@ extension PageEditor {
     /// full, nothing moves.
     private func placeSuggestion(_ card: CardRef, into pocket: Int) {
         guard page.grid.slots.indices.contains(pocket) else { return }
-        if !page.grid.slots[pocket].isEmpty { page.stashInBank(pocket) }
+        if !page.grid.slots[pocket].isEmpty { stash(pocket) }
         guard page.grid.slots[pocket].isEmpty else { return }
         update { $0.setCard(card, at: pocket, state: ownedIDs.contains(card.id) ? .owned : .wanted) }
     }
 
     /// A pocket's card out to the bank.
     private func stash(_ pocket: Int) {
-        page.stashInBank(pocket)
+        if !page.stashInBank(pocket) { bankNotice = .bankFull("The card stays in its pocket.") }
         BinderStore(context: context).persist()
     }
 

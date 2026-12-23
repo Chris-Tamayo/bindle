@@ -11,6 +11,8 @@ enum OwnedCollection {
         let binderTitle: String?
         let grid: PageGrid
         let updatedAt: Date
+        /// Owned cards in a card bank, which has no pockets.
+        var bankCards: [CardRef] = []
     }
 
     /// One owned copy: which page and pocket it sits in.
@@ -77,7 +79,8 @@ enum OwnedCollection {
         var places: [String: [Place]] = [:]
         var changed: [String: Date] = [:]
         for page in pages.sorted(by: { $0.updatedAt > $1.updatedAt }) {
-            for (index, slot) in page.grid.slots.enumerated() {
+            let slots = page.grid.slots + page.bankCards.map { Slot(card: $0, state: .owned) }
+            for (index, slot) in slots.enumerated() {
                 guard slot.state == .owned, let card = slot.card else { continue }
                 let key = card.printingKey
                 if cards[key] == nil {

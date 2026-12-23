@@ -77,7 +77,7 @@ struct OwnedCopiesSheet: View {
                 guard !loaded else { return }
                 loaded = true
                 let record = OwnedCopiesStore(context: context).record(for: card)
-                quantity = CopiesRecord.copies(recorded: record?.quantity, pockets: pockets)
+                quantity = CopiesRecord.copies(recorded: record?.quantity, pockets: max(pockets, 1))
                 condition = record?.condition
             }
         }

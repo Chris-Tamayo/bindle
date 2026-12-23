@@ -195,7 +195,7 @@ private struct SharedItemContent: View {
                 .buttonStyle(PillButtonStyle())
                 .accessibilityIdentifier("shared.save")
                 Text(isOwn ? "This is yours, so the copy keeps what you own."
-                         : AlreadyOwned.note(for: item.pages.map(\.grid), owning: AlreadyOwned.printings(in: pages.map(\.grid))))
+                         : AlreadyOwned.note(for: item.pages.map(\.grid), owning: Set(pages.ownedCards.map(\.printingKey))))
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
             }

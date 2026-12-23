@@ -54,7 +54,7 @@ struct SaveToBinderSheet: View {
     }
 
     private var chooser: some View {
-        let printings = AlreadyOwned.printings(in: pages.map(\.grid))
+        let printings = Set(pages.ownedCards.map(\.printingKey))
         return List {
             Section {
                 PagePreview(grid: isOwnPage ? model.page.grid : model.page.grid.savedCopy(owning: printings))
