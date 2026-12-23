@@ -106,7 +106,7 @@ struct CreatorMatchRow: View {
                     Text("@\(creator.username)")
                         .font(BindleFont.body(.semibold))
                         .foregroundStyle(BindleColor.ink)
-                    Text("\(creator.pageCount) page\(creator.pageCount == 1 ? "" : "s") · \(creator.savesReceived) saves")
+                    Text("\(creator.pageCount) page\(creator.pageCount == 1 ? "" : "s") · \(creator.savesReceived) save\(creator.savesReceived == 1 ? "" : "s")")
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
                 }

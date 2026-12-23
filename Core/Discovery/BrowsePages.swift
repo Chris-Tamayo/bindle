@@ -42,8 +42,9 @@ enum BrowseSort: String, CaseIterable, Identifiable, Sendable {
     /// pages that fill it in don't pass for the most saved.
     func quietNote(for pages: [PublicPage]) -> String? {
         guard isMostSaved, let first = pages.first, first.periodSaves == nil else { return nil }
-        let period = self == .all ? "yet" : title.lowercased()
-        return "No saves \(period), so these are in Popular order."
+        let period = self == .all ? "" : " " + title.lowercased()
+        // Starter pages can have saves of their own, but are never ranked by them.
+        return "Nobody has saved a collector's page\(period) yet. These are in Popular order."
     }
 }
 
