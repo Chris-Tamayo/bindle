@@ -76,8 +76,9 @@ struct UsageDataSection: View {
             } header: {
                 ListSectionLabel("Privacy")
             } footer: {
-                Text("Anonymous app events and crash reports help us fix bugs and decide what to build. "
-                     + "Never sold, never used for ads.")
+                Text("What you do in the app, such as your card searches and the cards and pages you open, plus crash reports. "
+                     + "It helps us fix bugs and decide what to build. It's linked to your account when you're "
+                     + "signed in, or to a random ID when you aren't. Never sold, never used for ads.")
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .padding(.horizontal, BindleSpacing.pageMargin)
@@ -93,5 +94,43 @@ struct UsageDataSection: View {
                 }
                 .listRowBackground(Color.clear)
         }
+    }
+}
+
+/// Clears the cards this device remembers opening, which "For you" uses.
+/// Separate from usage data: nothing already sent to the server changes.
+struct ViewingHistorySection: View {
+    var log = InterestLog.standard
+    @State private var isEmpty = true
+    @State private var confirmClear = false
+
+    var body: some View {
+        Section {
+            // The sheet sits on the button: on a section, a List gives it to every row.
+            Button(isEmpty ? "No viewing history" : "Clear viewing history") { confirmClear = true }
+                .disabled(isEmpty)
+                .accessibilityIdentifier("profile.clearViewingHistory")
+                .confirmSheet(isPresented: $confirmClear) {
+                    ConfirmPrompt(
+                        title: "Clear viewing history?",
+                        message: "This iPhone forgets which cards you opened. Usage data already sent stays on our servers.",
+                        actions: [ConfirmAction("Clear history") {
+                            log.clearViewed()
+                            isEmpty = true
+                        }]
+                    )
+                }
+        } header: {
+            ListSectionLabel("Viewing history")
+        } footer: {
+            Text("The last \(InterestLog.cap) cards you opened, kept on this iPhone and used for the \"For you\" label "
+                 + "on Discover. Your binders, wishlist, likes and saves still count toward it.")
+                .font(BindleFont.meta)
+                .foregroundStyle(BindleColor.secondaryInk)
+                .padding(.horizontal, BindleSpacing.pageMargin)
+                .listRowInsets(EdgeInsets())
+        }
+        .bindleRow()
+        .onAppear { isEmpty = log.viewed.isEmpty }
     }
 }
