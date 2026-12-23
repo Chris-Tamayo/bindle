@@ -6,7 +6,9 @@ import SwiftData
 /// collection unnoticed; wanted cards are removed.
 struct ClearedPage {
     fileprivate let gridData: Data
-    fileprivate let bank: CardBank
+    /// Printings clearing put in the bank, and ones there it marked owned.
+    fileprivate let banked: Set<String>
+    fileprivate let marked: Set<String>
     fileprivate let sourcePageID: UUID?
     fileprivate let sourceCreatorUsername: String?
 }
@@ -18,8 +20,8 @@ extension Page {
         var parts: [String] = []
         if owned > 0 {
             parts.append(owned == 1
-                ? "Your owned card goes to the card bank on this iPhone and still counts as owned."
-                : "Your \(owned) owned cards go to the card bank on this iPhone and still count as owned.")
+                ? "Your owned card goes to the card bank and still counts as owned."
+                : "Your \(owned) owned cards go to the card bank and still count as owned.")
         }
         if wanted > 0 {
             parts.append(wanted == 1 ? "The wanted card is removed." : "The \(wanted) wanted cards are removed.")
@@ -32,12 +34,16 @@ extension Page {
 extension BinderStore {
     @discardableResult
     func clear(_ page: Page) -> ClearedPage {
-        var bank = page.bank
+        let before = page.bank
+        var bank = before
         for slot in page.grid.slots where slot.state == .owned {
             if let card = slot.card { bank.keepOwned(card) }
         }
         let cleared = ClearedPage(
-            gridData: page.gridData, bank: page.bank, sourcePageID: page.sourcePageID,
+            gridData: page.gridData,
+            banked: Set(bank.cards.map(\.printingKey)).subtracting(before.cards.map(\.printingKey)),
+            marked: Set(bank.ownedCards.map(\.printingKey)).subtracting(before.ownedCards.map(\.printingKey)),
+            sourcePageID: page.sourcePageID,
             sourceCreatorUsername: page.sourceCreatorUsername
         )
         page.bank = bank
@@ -51,7 +57,10 @@ extension BinderStore {
 
     func undo(_ cleared: ClearedPage, on page: Page) {
         page.gridData = cleared.gridData
-        page.bank = cleared.bank
+        var bank = page.bank
+        for key in cleared.banked { bank.remove(key) }
+        for key in cleared.marked { bank.unmarkOwned(key) }
+        page.bank = bank
         page.sourcePageID = cleared.sourcePageID
         page.sourceCreatorUsername = cleared.sourceCreatorUsername
         page.touch()

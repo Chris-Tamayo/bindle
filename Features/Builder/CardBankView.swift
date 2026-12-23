@@ -9,7 +9,7 @@ import SwiftUI
 struct CardBankView: View {
     let page: Page
     let bank: CardBank
-    let ownedIDs: Set<String>
+    let ownedPrintings: Set<String>
     let drag: CardDrag
     let hasOpenPocket: Bool
     let putInPocket: (CardRef) -> Void
@@ -22,7 +22,7 @@ struct CardBankView: View {
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 5)
 
-    private var shown: [CardRef] { bank.shown(ownedOnly: ownedOnly, ownedIDs: ownedIDs) }
+    private var shown: [CardRef] { bank.shown(ownedOnly: ownedOnly, ownedPrintings: ownedPrintings) }
     private var isTarget: Bool { drag.target == .bank }
 
     var body: some View {
@@ -141,7 +141,7 @@ struct CardBankView: View {
 
     private func item(_ card: CardRef) -> some View {
         let isLifted = drag.origin == .bank(card.printingKey)
-        let owned = bank.isOwned(card) || ownedIDs.contains(card.id)
+        let owned = bank.isOwned(card) || ownedPrintings.contains(card.printingKey)
         return CardThumbnail(card: card, cornerRadius: 4)
             .aspectRatio(CardThumbnail.aspectRatio, contentMode: .fit)
             .overlay(alignment: .bottomTrailing) {

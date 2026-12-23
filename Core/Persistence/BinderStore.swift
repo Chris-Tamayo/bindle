@@ -128,8 +128,7 @@ struct BinderStore {
         let order = (binder.pages.map(\.sortOrder).max() ?? -1) + 1
         // A draft's own bank cards join the binder's bank, which every page
         // there uses. A page from another binder leaves that binder's bank.
-        let draftBank = page.ownBank
-        page.bankData = nil
+        let draftBank = page.emptyOwnBank()
         page.isSetPage = false
         page.binder = binder
         var bank = binder.bank
@@ -148,11 +147,10 @@ struct BinderStore {
         let pages = (try? context.fetch(FetchDescriptor<Page>(predicate: #Predicate { $0.bankData != nil }))) ?? []
         var moved = false
         for page in pages {
-            guard let binder = page.binder else { continue }
+            guard let binder = page.binder, !page.ownBank.isEmpty else { continue }
             var bank = binder.bank
-            bank.absorb(page.ownBank)
+            bank.absorb(page.emptyOwnBank())
             binder.bank = bank
-            page.bankData = nil
             moved = true
         }
         if moved { persist() }

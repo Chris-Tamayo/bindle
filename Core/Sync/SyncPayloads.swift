@@ -56,6 +56,9 @@ protocol SyncRemote: Sendable {
     func push(_ page: PagePayload) async throws -> SyncWriteResult
     func delete(kind: SyncTombstone.Kind, id: UUID, at date: Date) async throws
     func changes(since: Date?) async throws -> ChangeSet
+    func push(_ bank: BankUpload) async throws -> BankWriteResult
+    /// Nil from a server that doesn't keep card banks yet.
+    func bankChanges(since: Date?) async throws -> BankChanges?
 }
 
 extension Binder {
