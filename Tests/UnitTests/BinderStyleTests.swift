@@ -5,25 +5,26 @@ import XCTest
 /// PRD v1.4 M: binder page backgrounds.
 @MainActor
 final class BinderStyleTests: XCTestCase {
-    func testNewBinderHasTheDefaultBackground() {
+    func testNewBinderStartsBlack() {
         let binder = Binder(title: "Pulls")
-        XCTAssertEqual(binder.pageBackground, .standard)
-        XCTAssertNil(binder.pageBackgroundRaw, "the default isn't stored")
+        XCTAssertEqual(binder.pageBackground, .black)
     }
 
     func testStyleRoundTripsAndUnknownValuesFallBack() {
         let binder = Binder(title: "Pulls")
-        binder.pageBackground = .black
-        XCTAssertEqual(binder.pageBackground, .black)
+        binder.pageBackground = .white
+        XCTAssertEqual(binder.pageBackground, .white)
         binder.pageBackground = .standard
         XCTAssertNil(binder.pageBackgroundRaw)
         binder.pageBackgroundRaw = "leather"
         XCTAssertEqual(binder.pageBackground, .standard)
+        binder.pageBackgroundRaw = "nearBlack"
+        XCTAssertEqual(binder.pageBackground, .black, "near black was removed")
     }
 
-    /// PRD: four neutral page backgrounds.
+    /// PRD: neutral page backgrounds.
     func testPaletteStaysSmall() {
-        XCTAssertEqual(PageBackground.allCases.count, 4)
+        XCTAssertEqual(PageBackground.allCases, [.black, .white, .standard])
     }
 
     /// On a fixed background, pockets use that background's appearance, so

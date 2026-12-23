@@ -2,24 +2,33 @@ import SwiftUI
 
 /// "Edit binder": everything about a binder in one place (owner, 2026-12-23):
 /// its name, page size and page background (PRD v1.4 M).
-/// Choices apply as you tap; the name is kept when you finish typing or close
-/// the sheet. Free.
+/// Nothing changes until Done; Cancel leaves the binder as it was. With
+/// changes made, swiping down does nothing, so they aren't lost by accident.
 struct EditBinderSheet: View {
+    /// What the sheet shows, kept apart from the binder until Done.
+    private struct Draft: Equatable {
+        var name: String
+        var layout: PageLayout
+        var background: PageBackground
+    }
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
-    @Bindable var binder: Binder
+    let binder: Binder
+    private let original: Draft
+    @State private var draft: Draft
     @State private var confirmingSize: PageLayout?
     @State private var stuckPages: [String] = []
-    @State private var name: String
-    /// The name as last saved, so closing the sheet only renames after an edit.
-    @State private var savedName: String
     @FocusState private var nameFocused: Bool
 
     init(binder: Binder) {
         self.binder = binder
-        _name = State(initialValue: binder.title)
-        _savedName = State(initialValue: binder.title)
+        let draft = Draft(name: binder.title, layout: binder.pageLayout, background: binder.pageBackground)
+        original = draft
+        _draft = State(initialValue: draft)
     }
+
+    private var isNameBlank: Bool { draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
         NavigationStack {
@@ -29,7 +38,7 @@ struct EditBinderSheet: View {
                     preview
                     section("Pockets per page", note: pageSizeNote) {
                         OptionBoxes(options: PageLayout.allCases,
-                                    selection: Binding(get: { binder.pageLayout }, set: { requestSize($0) }),
+                                    selection: $draft.layout,
                                     title: { "\($0.capacity)" }, identifier: "style.size")
                     }
                     section("Page background", note: "For every page in this binder. Wanted cards stay greyed out on each.") {
@@ -45,21 +54,26 @@ struct EditBinderSheet: View {
             .navigationTitle("Edit binder")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    HeaderTextButton(title: "Cancel") { dismiss() }
+                        .accessibilityIdentifier("editBinder.cancel")
+                }
+                .plainToolbarItem()
                 ToolbarItem(placement: .confirmationAction) {
-                    HeaderTextButton(title: "Done", weight: .semibold) { dismiss() }
+                    HeaderTextButton(title: "Done", weight: .semibold) { done() }
+                        .disabled(isNameBlank)
                         .accessibilityIdentifier("editBinder.done")
                 }
                 .plainToolbarItem()
             }
         }
         .presentationDetents([.large])
-        .onChange(of: nameFocused) { _, isFocused in if !isFocused { saveName() } }
-        .onDisappear(perform: saveName)
+        .interactiveDismissDisabled(draft != original)
         .confirmSheet(item: $confirmingSize) { layout in
             ConfirmPrompt(
                 title: "Switch to \(layout.title) pages?",
                 message: sizeWarning(layout),
-                actions: [ConfirmAction("Switch to \(layout.title)") { applySize(layout) }]
+                actions: [ConfirmAction("Switch to \(layout.title)") { save() }]
             )
         }
         .confirmSheet(isPresented: Binding(get: { !stuckPages.isEmpty }, set: { if !$0 { stuckPages = [] } })) {
@@ -69,6 +83,7 @@ struct EditBinderSheet: View {
                     + "for the cards that wouldn't fit. Remove some bank cards, then try again."
             )
         }
+        .onChange(of: stuckPages) { _, stuck in if stuck.isEmpty { dismiss() } }
     }
 
     private var nameField: some View {
@@ -77,7 +92,7 @@ struct EditBinderSheet: View {
                 .font(BindleFont.body(.semibold))
                 .foregroundStyle(BindleColor.ink)
                 .accessibilityAddTraits(.isHeader)
-            TextField("Binder name", text: $name)
+            TextField("Binder name", text: $draft.name)
                 .font(BindleFont.body)
                 .padding(.horizontal, BindleSpacing.row)
                 .frame(minHeight: BindleMetrics.fieldHeight)
@@ -90,31 +105,31 @@ struct EditBinderSheet: View {
         }
     }
 
-    /// An empty name goes back to the one before.
-    private func saveName() {
-        guard binder.stillExists, name != savedName else { return }
-        BinderStore(context: context).rename(binder, to: name)
-        name = binder.title
-        savedName = binder.title
-    }
-
     private var pageSizeNote: String {
-        let layout = binder.pageLayout
+        let layout = draft.layout
         return "\(layout.columns) across, \(layout.rows) down, on every page in this binder."
     }
 
-    private func requestSize(_ layout: PageLayout) {
-        guard layout != binder.pageLayout else { return }
-        if BinderStore(context: context).cardsToBank(binder, resizingTo: layout) > 0 {
-            confirmingSize = layout
+    /// Asks first when a smaller page size would move cards to the card bank.
+    private func done() {
+        nameFocused = false
+        if draft.layout != original.layout,
+           BinderStore(context: context).cardsToBank(binder, resizingTo: draft.layout) > 0 {
+            confirmingSize = draft.layout
         } else {
-            applySize(layout)
+            save()
         }
     }
 
-    /// A page whose card bank is too full keeps its old size, and we say which.
-    private func applySize(_ layout: PageLayout) {
-        stuckPages = BinderStore(context: context).setPageLayout(layout, for: binder).map(\.title)
+    /// Saves only what changed, then closes. A page whose card bank is too
+    /// full keeps its old size, and we say which before closing.
+    private func save() {
+        guard binder.stillExists else { return dismiss() }
+        let store = BinderStore(context: context)
+        if draft.name != original.name { store.rename(binder, to: draft.name) }
+        if draft.background != original.background { store.setPageBackground(draft.background, for: binder) }
+        let stuck = draft.layout == original.layout ? [] : store.setPageLayout(draft.layout, for: binder)
+        if stuck.isEmpty { dismiss() } else { stuckPages = stuck.map(\.title) }
     }
 
     private func sizeWarning(_ layout: PageLayout) -> String {
@@ -124,14 +139,15 @@ struct EditBinderSheet: View {
     }
 
     private var preview: some View {
-        PagePreview(grid: binder.orderedPages.first?.grid ?? PageGrid(layout: binder.defaultLayout),
-                    background: binder.pageBackground)
+        var grid = binder.orderedPages.first?.grid ?? PageGrid(layout: draft.layout)
+        grid.changeLayout(to: draft.layout)
+        return PagePreview(grid: grid, background: draft.background)
             .frame(width: 120)
             .padding(3)
             .frame(height: 170, alignment: .top)
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Preview: \(binder.pageBackground.title.lowercased()) pages")
+            .accessibilityLabel("Preview: \(draft.background.title.lowercased()) pages")
             .accessibilityIdentifier("style.preview")
     }
 
@@ -151,17 +167,16 @@ struct EditBinderSheet: View {
     }
 
     private func backgroundChoice(_ background: PageBackground) -> some View {
-        let isSelected = binder.pageBackground == background
+        let isSelected = draft.background == background
         return Button {
-            binder.pageBackground = background
-            binder.touch()
+            draft.background = background
         } label: {
             HStack(spacing: BindleSpacing.sm) {
                 Rectangle()
                     .fill(background.fill)
                     .frame(width: 28, height: 28)
                     .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: 1))
-                Text(background == .standard ? "Default (follows light and dark mode)" : background.title)
+                Text(background.title)
                     .font(BindleFont.body)
                     .foregroundStyle(BindleColor.ink)
                     .multilineTextAlignment(.leading)

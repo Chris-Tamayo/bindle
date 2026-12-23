@@ -30,7 +30,7 @@ final class Binder {
     /// No longer used: cover colours were removed on 2026-12-23. Kept so
     /// stores made before then open unchanged.
     var coverColorRaw: String?
-    /// The background of every page in this binder (`PageBackground`); nil is the default.
+    /// The background of every page in this binder (`PageBackground`); nil is `standard`.
     var pageBackgroundRaw: String?
     /// The binder's card bank (`CardBank`), shared by every page in it. On
     /// this device only: not synced or published. Nil until first used.
@@ -44,7 +44,7 @@ final class Binder {
     }
 
     var pageBackground: PageBackground {
-        get { pageBackgroundRaw.flatMap(PageBackground.init(rawValue:)) ?? .standard }
+        get { PageBackground(saved: pageBackgroundRaw) }
         set { pageBackgroundRaw = newValue == .standard ? nil : newValue.rawValue }
     }
 
@@ -89,6 +89,7 @@ final class Binder {
         self.sortOrder = sortOrder
         createdAt = now
         updatedAt = now
+        pageBackgroundRaw = PageBackground.black.rawValue
     }
 
     var defaultLayout: PageLayout {
