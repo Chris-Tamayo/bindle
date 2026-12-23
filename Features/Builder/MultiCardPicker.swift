@@ -105,6 +105,10 @@ struct MultiCardPicker: View {
         .onChange(of: text) { _, newValue in
             if current == .search { searchModel?.query = newValue }
         }
+        // "Clear search" empties the search itself: the field follows.
+        .onChange(of: searchModel?.query) { _, newValue in
+            if current == .search, let newValue, newValue != text { text = newValue }
+        }
         .onChange(of: current) { _, newValue in
             if newValue == .search { searchModel?.query = text }
         }
