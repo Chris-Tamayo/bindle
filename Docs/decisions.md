@@ -478,3 +478,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 
 - Settings called usage data "anonymous", but it is linked to the account when signed in and includes card searches and the cards and pages people open. The text now says so (Chris).
 - Settings › Clear viewing history forgets the last 40 opened cards kept on the device for "For you". Likes, binders and the wishlist still count, and usage data already on the server isn't touched.
+
+## 2026-12-23: GitHub's Mac jobs paused until launch
+
+- Chris: when GitHub has no Mac free, merge on the Mac's test results; keep adding tests as we go but run the slow ones only around launch.
+- `ios.yml` now runs only SwiftLint on Linux. The unit test job joins the UI test job as kept-but-skipped, behind the repository variable `RUN_MAC_CI` (or "Run workflow" with "unit"). The Mac's `scripts/test.sh` is the unit test gate before every merge.
+- The checks that need no Mac stay on: the database and ingestion tests (`backend.yml`), the AWS synth and tests, and the website check. A merged migration updates the live database, so its tests still gate the merge.
+- One Mac run of lint and unit tests per change, plus a look at the changed screens. If main moves afterwards, run again only when the merge had conflicts or touched the same code.
+- Turning everything back on is step 6 of `Docs/launch/app-store.md`.

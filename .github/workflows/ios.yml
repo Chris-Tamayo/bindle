@@ -6,9 +6,13 @@ on:
   push:
     branches: [main]
     paths-ignore: ["Backend/**", "Docs/**", "**/*.md", ".github/workflows/backend.yml", ".github/workflows/aws.yml"]
-  # Run by hand from the Actions tab; tick "ui" to include the paused UI tests.
+  # Run by hand from the Actions tab; tick "unit" or "ui" for the paused jobs.
   workflow_dispatch:
     inputs:
+      unit:
+        description: Also run the unit tests on a GitHub Mac (paused until launch)
+        type: boolean
+        default: false
       ui:
         description: Also run the UI tests (paused until launch)
         type: boolean
@@ -18,11 +22,14 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 
-# UI TESTS ARE PAUSED UNTIL LAUNCH (Chris, Dec 2026): CI runs SwiftLint and the
-# unit tests only. The UI test job below is kept whole and skipped. To bring it
-# back on every push and PR, set the repository variable RUN_UI_TESTS to true
-# (Settings > Secrets and variables > Actions > Variables), or delete the job's
-# `if:` line. To run it once, use "Run workflow" on the Actions tab with "ui".
+# MAC JOBS ARE PAUSED UNTIL LAUNCH (Chris, Dec 2026): CI runs only SwiftLint,
+# which needs no Mac. The unit tests run on Chris's Mac (scripts/test.sh) before
+# every merge instead, because GitHub's Mac runners were often unavailable and
+# timed out. Both Mac jobs below are kept whole and skipped. To bring them back
+# on every push and PR, set the repository variables RUN_MAC_CI (unit tests)
+# and RUN_UI_TESTS (UI tests) to true (Settings > Secrets and variables >
+# Actions > Variables), or delete the job's `if:` line. To run one once, use
+# "Run workflow" on the Actions tab and tick "unit" or "ui".
 #
 # The UI tests are split across four runners that each build the app (about
 # five minutes) and test their own share. Shard 4 runs every UI test class not
@@ -45,6 +52,8 @@ jobs:
 
   unit:
     name: Unit tests
+    # Paused until launch; see the note at the top.
+    if: vars.RUN_MAC_CI == 'true' || inputs.unit
     runs-on: macos-15
     timeout-minutes: 35
     steps:

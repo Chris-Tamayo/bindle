@@ -93,7 +93,17 @@ Capture from the simulator with sample data after signing in to a seeded account
 >
 > Account deletion: Profile › Delete account.
 
-## 6. Each TestFlight build
+## 6. Turn the paused tests back on
+
+The UI tests and GitHub's Mac jobs were paused in Dec 2026 to save time before
+launch (CLAUDE.md, "Bringing the paused tests back"). Before the first external
+TestFlight build:
+
+- [ ] Set the repository variables `RUN_MAC_CI` and `RUN_UI_TESTS` to `true` (Settings > Secrets and variables > Actions > Variables).
+- [ ] Change the `RUN_UI_TESTS` default in `scripts/test.sh` to 1, and put the UI test lines back in CLAUDE.md's change flow.
+- [ ] Run the full `scripts/test.sh` and fix the UI tests that fail (BinderDashboard, BinderCardBank, PriceSparkline and Export were already failing when they were paused).
+
+## 7. Each TestFlight build
 
 `scripts/testflight.sh`, on the Mac, from a clean checkout of `origin/main`. It
 archives with the Release configuration, checks the archive really points at
@@ -105,7 +115,7 @@ itself; change `CFBundleShortVersionString` in `project.yml` for a new version.
 - [ ] Run `scripts/testflight.sh --check` (archive only, though it may create signing files with Apple), then `scripts/testflight.sh`
 - [ ] What to Test: the discover → save → mark owned → publish loop (PRD Phase 8 acceptance)
 
-## 7. Beta checklist (PRD Phase 8 acceptance)
+## 8. Beta checklist (PRD Phase 8 acceptance)
 
 A tester with no help from us can:
 
