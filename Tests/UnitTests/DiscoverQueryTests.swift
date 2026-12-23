@@ -6,12 +6,15 @@ final class DiscoverQueryTests: XCTestCase {
         let query = DiscoverQuery("  Entei ")
         XCTAssertEqual(query.species, "Entei")
         XCTAssertEqual(query.creatorUsername, "entei")
+        XCTAssertFalse(query.isCreatorOnly)
     }
 
     func testAtPrefixSearchesOnlyCreator() {
         let query = DiscoverQuery("@Ash_Ketchum")
         XCTAssertEqual(query.species, "")
         XCTAssertEqual(query.creatorUsername, "ash_ketchum")
+        XCTAssertTrue(query.isCreatorOnly)
+        XCTAssertTrue(DiscoverQuery("@a").isCreatorOnly, "too short to look up, still not a page search")
     }
 
     func testUsernamesWithPeriodsAreLookedUp() {

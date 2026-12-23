@@ -3,6 +3,8 @@ import SwiftUI
 /// Search result / profile cell: grid preview, then "@ash · 214 saves" and its price.
 struct PublicPageCell: View {
     let page: PublicPage
+    /// "12 saves this week", where the list ranks by it; else the page's total.
+    var savesLabel: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
@@ -13,7 +15,7 @@ struct PublicPageCell: View {
                 .font(BindleFont.body(.semibold))
                 .foregroundStyle(BindleColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("\(page.creatorLabel) · \(page.saveCount) save\(page.saveCount == 1 ? "" : "s")")
+            Text("\(page.creatorLabel) · \(savesLabel ?? totalSaves)")
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
@@ -30,6 +32,8 @@ struct PublicPageCell: View {
         }
         .accessibilityElement(children: .combine)
     }
+
+    private var totalSaves: String { "\(page.saveCount) save\(page.saveCount == 1 ? "" : "s")" }
 }
 
 /// Small metadata line: language mix and size. Tags stay saved but aren't shown (Chris, 2026-12-23).

@@ -164,28 +164,3 @@ final class BorderedSearchTextField: UISearchTextField {
         )
     }
 }
-
-/// A tappable stand-in that looks like `BindleSearchField` (Discover opens a
-/// search screen rather than searching in place).
-struct SearchFieldLook: View {
-    let prompt: String
-
-    var body: some View {
-        HStack(spacing: BindleSpacing.xs) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(BindleColor.secondaryInk)
-            // Wraps rather than truncates at the largest text sizes.
-            Text(prompt)
-                .foregroundStyle(BindleColor.secondaryInk)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .font(.inter(.callout))
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .frame(minHeight: BindleMetrics.fieldHeight)
-        .background(Rectangle().fill(BindleColor.surface))
-        .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
-        .contentShape(Rectangle())
-    }
-}

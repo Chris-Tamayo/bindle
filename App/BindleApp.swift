@@ -81,7 +81,6 @@ struct BindleApp: App {
                 .environment(\.appConfiguration, configuration)
                 .environment(\.cardCatalog, cardCatalog)
                 .environment(\.discovery, makeDiscovery())
-                .environment(\.topPages, makeTopPages())
                 .environment(\.social, makeSocial())
                 .environment(\.moderation, makeModeration())
                 .environment(\.sharing, makeSharing())
@@ -120,21 +119,6 @@ extension BindleApp {
             return emptyFeed ? FixtureDiscoveryService(pages: []) : FixtureDiscoveryService()
         }
         return SupabaseDiscoveryService(http: http) { [auth] in
-            let signedIn = await auth.session != nil
-            return signedIn ? try? await auth.validAccessToken() : nil
-        }
-    }
-}
-
-extension BindleApp {
-    /// Top pages from the backend when configured, ranked samples otherwise.
-    /// `-no-top`: a backend without Top yet, to check Discover leaves it out.
-    private func makeTopPages() -> any TopPagesService {
-        guard !isUITesting, let http = configuration.supabaseHTTP else {
-            if ProcessInfo.processInfo.arguments.contains("-no-top") { return UnavailableTopPagesService() }
-            return FixtureTopPagesService()
-        }
-        return SupabaseTopPagesService(http: http) { [auth] in
             let signedIn = await auth.session != nil
             return signedIn ? try? await auth.validAccessToken() : nil
         }

@@ -19,6 +19,9 @@ final class SavedUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Nothing saved yet"].appears(timeout: 5))
 
         app.tabBars.buttons["Discover"].tap()
+        let page = app.buttons["pageResult.Legendary beasts"]
+        XCTAssertTrue(page.appears(timeout: 5))
+        page.tap()
         let save = app.buttons["page.bookmark"].firstMatch
         XCTAssertTrue(save.appears(timeout: 5))
         XCTAssertTrue(save.label.hasPrefix("Save,"), "unsaved: \(save.label)")

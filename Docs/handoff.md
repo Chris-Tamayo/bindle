@@ -72,8 +72,8 @@ so Chris always ends up on main with every merged change. Never skip or weaken a
 ## Product calls already made
 
 - Scans are always free.
-- No weekly themes. Discover has automatic Top pages (week, month, all time)
-  instead, backed by `top_pages`.
+- No weekly themes. Discover sorts by most saved this week, this month and of
+  all time instead, backed by `browse_pages`.
 - No auto-arrange and no page sort: drag and drop is the ordering.
 - Binder style follows PRD M: covers and page backgrounds only, no tints or
   textures.
