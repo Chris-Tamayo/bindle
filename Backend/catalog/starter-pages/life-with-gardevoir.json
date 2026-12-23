@@ -1,0 +1,16 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000056",
+  "title": "Life with Gardevoir",
+  "description": "",
+  "tags": [
+    "gardevoir",
+    "family"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv01-211", "name": "Ralts" },
+    { "language": "en", "tcgdexId": "sv01-212", "name": "Kirlia" },
+    { "language": "en", "tcgdexId": "sv01-245", "name": "Gardevoir ex" },
+    { "language": "en", "tcgdexId": "sv04.5-233", "name": "Gardevoir ex" }
+  ]
+}
