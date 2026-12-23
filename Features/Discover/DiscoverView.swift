@@ -22,7 +22,7 @@ struct DiscoverView: View {
             ZStack {
                 BindleColor.background.ignoresSafeArea()
                 VStack(spacing: 0) {
-                    ScreenHeader("Discover") { HighlightOwnedMenu() }
+                    ScreenHeader("Discover") { HighlightOwnedButton() }
                     // Page search sits with the community (moved from the Search tab).
                     DiscoverSearchBar()
                         .padding(.horizontal, BindleSpacing.pageMargin)

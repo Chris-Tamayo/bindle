@@ -87,7 +87,7 @@ struct PublicPageView: View {
         .navigationBarTitleDisplayMode(.inline)
         .plainBackButton()
         .toolbar {
-            ToolbarItem(placement: .primaryAction) { HighlightOwnedMenu() }
+            ToolbarItem(placement: .primaryAction) { HighlightOwnedButton() }
                 .plainToolbarItem()
             if !page.isSeed {
                 ToolbarItem(placement: .primaryAction) {

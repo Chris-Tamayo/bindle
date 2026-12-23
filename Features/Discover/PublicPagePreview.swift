@@ -76,19 +76,28 @@ struct PublicPageMoneyLabel: View {
     }
 }
 
-/// The header menu that switches the highlight on and off, for every public page.
-struct HighlightOwnedMenu: View {
+/// The header button for the highlight: a sheet from the bottom edge, like
+/// every other pop-up, turns it on or off for every public page.
+struct HighlightOwnedButton: View {
     @AppStorage(PublicPageLook.storageKey) private var highlightsOwned = false
+    @State private var isAsking = false
 
     var body: some View {
-        Menu {
-            Toggle("Highlight cards I own", isOn: $highlightsOwned)
-                .accessibilityIdentifier("discover.highlightOwned.toggle")
-        } label: {
-            HeaderIcon(systemImage: highlightsOwned ? "checkmark.circle.fill" : "checkmark.circle")
-        }
-        .accessibilityLabel("Highlight cards I own")
-        .accessibilityValue(highlightsOwned ? "On" : "Off")
-        .accessibilityIdentifier("discover.highlightOwned")
+        HeaderIconButton(
+            "Highlight cards I own", systemImage: highlightsOwned ? "checkmark.circle.fill" : "checkmark.circle"
+        ) { isAsking = true }
+            .accessibilityValue(highlightsOwned ? "On" : "Off")
+            .accessibilityIdentifier("discover.highlightOwned")
+            .confirmSheet(isPresented: $isAsking) {
+                ConfirmPrompt(
+                    title: "Highlight cards I own",
+                    message: highlightsOwned
+                        ? "On. Cards you don't own are greyed out on every public page."
+                        : "Greys out the cards you don't own on every public page, so yours stand out.",
+                    actions: [ConfirmAction(highlightsOwned ? "Show all in full color" : "Highlight my cards") {
+                        highlightsOwned.toggle()
+                    }]
+                )
+            }
     }
 }
