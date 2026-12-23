@@ -419,3 +419,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Tighter than Instagram: the 3 character minimum, the blocked words (periods and underscores are ignored when checking them) and one change every 30 days all stay.
 - Every username that was allowed before still is. Share links carry a token, not a username, so periods don't affect them.
 - The rules live in `username_problem` (migration `20261231000800`) and `Core/Auth/UsernameRules.swift`, which the username screens and Discover's creator search use. Change both together.
+
+## 2026-12-23: Starter pages come from an official MyBinder account
+
+- Chris: start Discover with 30 to 50 good pages, built from screenshots, on an official account. No made-up people, likes or saves.
+- The account is `@mybinder`. It has no sign-in, so nobody can log in as it, and the app's 20 page limit and the 20 publishes a day don't apply to it. Names containing "mybinder" are reserved.
+- Its pages use the existing `is_seed` mark: shown as "MyBinder picks", and left out of the leaderboard, Top pages and New.
+- Each page is a file in `Backend/catalog/starter-pages/`, checked against the live catalog and published by a migration (`publish_starter_page`). Every pocket is "wanted", since MyBinder owns no cards.
+- Chris sees each page before it goes live, and someone else's design needs their permission first.
