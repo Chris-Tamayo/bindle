@@ -38,7 +38,7 @@ final class CardImageLoader {
             guard let result = try? await session.data(for: request) else { return nil }
             let (data, response) = result
             if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) { return nil }
-            return await Self.decode(data)
+            return await Self.decode(data, standsUpright: CardRef.isTCGplayerPhoto(url))
         }
         inFlight[url] = task
         let image = await task.value
@@ -59,10 +59,25 @@ final class CardImageLoader {
     }
 
     /// Decodes off the main thread, so scrolling doesn't stutter on first draw.
-    private nonisolated static func decode(_ data: Data) async -> UIImage? {
+    private nonisolated static func decode(_ data: Data, standsUpright: Bool) async -> UIImage? {
         await Task.detached(priority: .userInitiated) {
-            await UIImage(data: data)?.byPreparingForDisplay()
+            guard let image = UIImage(data: data) else { return nil }
+            if standsUpright, image.size.width > image.size.height { return turnedUpright(image) }
+            return await image.byPreparingForDisplay()
         }.value
+    }
+
+    /// A sideways card turned a quarter left, the way it sits in a binder
+    /// pocket and the way TCGdex shows it, so all of it fits the pocket.
+    private nonisolated static func turnedUpright(_ image: UIImage) -> UIImage {
+        let size = CGSize(width: image.size.height, height: image.size.width)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            context.cgContext.translateBy(x: 0, y: size.height)
+            context.cgContext.rotate(by: -.pi / 2)
+            image.draw(in: CGRect(origin: .zero, size: image.size))
+        }
     }
 
     private static func cost(of image: UIImage) -> Int {
