@@ -108,7 +108,7 @@ struct CompleteSetSheet: View {
                     let slots = tier.slots(for: cards).count
                     let pageCount = pagesNeeded(cards)
                     Text("\(slots) cards on \(pageCount) page\(pageCount == 1 ? "" : "s"), in set order. "
-                         + "Every card starts as wanted.")
+                         + "Cards you own are marked owned. The rest start as wanted.")
                         .accessibilityIdentifier("masterSet.count")
                 }
             } else if let errorText {
