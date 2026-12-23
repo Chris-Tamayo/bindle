@@ -33,17 +33,17 @@ final class OwnedCollectionTests: XCTestCase {
         ])
         XCTAssertEqual(entries.map(\.card.name), ["Pikachu", "Eevee", "Pikachu"], "wanted Mew isn't owned")
         let first = entries[0]
-        XCTAssertEqual(first.copies, 2)
+        XCTAssertEqual(first.copies, 1, "one card shown on two pages")
         XCTAssertEqual(first.places.map(\.label), ["Pulls · Page 1", "Drafts · Page 3"])
-        XCTAssertEqual(first.placeSummary, "2 copies · Pulls · Page 1, Drafts · Page 3")
+        XCTAssertEqual(first.placeSummary, "Pulls · Page 1, Drafts · Page 3")
         XCTAssertEqual(entries[2].card.variant, "holofoil", "another printing is its own row")
         XCTAssertEqual(entries[1].placeSummary, "Pulls · Page 1")
     }
 
-    func testTwoCopiesOnOnePageNameThePageOnce() {
+    func testTwoPocketsOnOnePageNameThePageOnce() {
         let eevee = card("Eevee")
         let entry = OwnedCollection.entries([page("Page 1", owned: [eevee, eevee])])[0]
-        XCTAssertEqual(entry.placeSummary, "2 copies · Pulls · Page 1")
+        XCTAssertEqual(entry.placeSummary, "Pulls · Page 1")
         XCTAssertEqual(entry.places.map(\.index), [0, 1])
     }
 

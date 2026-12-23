@@ -35,7 +35,7 @@ enum OwnedCollection {
         var record: CopiesRecord?
 
         var id: String { card.printingKey }
-        /// Recorded copies, never fewer than the pockets it's owned in.
+        /// Recorded copies, else one, however many pockets show it.
         var copies: Int { CopiesRecord.copies(recorded: record?.quantity, pockets: places.count) }
         var condition: CardCondition? { record?.condition }
 

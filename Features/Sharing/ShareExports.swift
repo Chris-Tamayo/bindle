@@ -85,8 +85,8 @@ extension BinderChecklist {
         var library: [String: Library] = [:]
         for (key, record) in records {
             let held = pockets[key] ?? 0
-            let extra = CopiesRecord.copies(recorded: record.quantity, pockets: held) - max(held, 1)
-            library[key] = Library(extraCopies: max(extra, 0), condition: record.condition)
+            let copies = CopiesRecord.copies(recorded: record.quantity, pockets: held)
+            library[key] = Library(copies: copies, extraCopies: max(copies - max(held, 1), 0), condition: record.condition)
         }
         return library
     }

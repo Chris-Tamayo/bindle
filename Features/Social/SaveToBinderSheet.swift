@@ -1,8 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// Choose a binder (or make one), save the copy, then offer "Mark cards you
-/// own" as the next step (PRD: Copy flow, steps 3-7).
+/// Choose a binder (or make one), save the copy, then offer to open
+/// it (PRD: Copy flow, steps 3-7).
 struct SaveToBinderSheet: View {
     let model: PageSocialModel
     let isOwnPage: Bool
@@ -54,15 +54,16 @@ struct SaveToBinderSheet: View {
     }
 
     private var chooser: some View {
-        List {
+        let printings = AlreadyOwned.printings(in: pages.map(\.grid))
+        return List {
             Section {
-                PagePreview(grid: isOwnPage ? model.page.grid : model.page.grid.savedCopy())
+                PagePreview(grid: isOwnPage ? model.page.grid : model.page.grid.savedCopy(owning: printings))
                     .frame(maxWidth: 220)
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
                 Text(isOwnPage
                      ? "This is your page, so this makes a duplicate. Duplicates don't count as saves."
-                     : "Every card starts as wanted. Mark the ones you own after saving.")
+                     : AlreadyOwned.note(for: [model.page.grid], owning: printings))
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
             }
@@ -163,7 +164,7 @@ private struct SavedCopyView: View {
                 NavigationLink {
                     PageBuilderView(page: outcome.page)
                 } label: {
-                    Text(isOwnPage ? "Open the duplicate" : "Mark cards you own")
+                    Text(isOwnPage ? "Open the duplicate" : "Open the page")
                 }
                 .buttonStyle(PillButtonStyle())
                 .accessibilityIdentifier("save.markOwned")

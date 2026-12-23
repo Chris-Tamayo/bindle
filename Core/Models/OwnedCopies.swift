@@ -25,11 +25,11 @@ enum CardCondition: String, CaseIterable, Identifiable, Codable, Sendable {
 ///
 /// On this phone only (SwiftData, no sync yet). A new model, so stores from
 /// before it open as they are, with no records: every owned card then counts
-/// one copy per owned pocket and has no condition, as before.
+/// one copy and has no condition.
 @Model
 final class OwnedCopies {
     @Attribute(.unique) var printingKey: String
-    /// Copies you have in all; never fewer than the pockets it's owned in.
+    /// Copies you have in all, however many pockets show it.
     var quantity: Int
     var conditionRaw: String?
     var updatedAt: Date
@@ -58,9 +58,10 @@ struct CopiesRecord: Hashable, Sendable {
     }
 
     /// Copies shown for a printing owned in `pockets` pockets: the recorded
-    /// count, but never fewer than the pockets holding it.
+    /// count, else one. The same card on two pages is one card unless you say
+    /// you have more (Chris, 2026-12-23).
     static func copies(recorded: Int?, pockets: Int) -> Int {
-        max(recorded ?? 0, pockets, pockets > 0 ? 1 : 0)
+        max(recorded ?? 0, pockets > 0 ? 1 : 0)
     }
 }
 
@@ -77,13 +78,13 @@ struct OwnedCopiesStore {
 
     /// Saves the count and condition. Back to one copy with no condition
     /// removes the record, so the library stays as it was.
-    func save(_ record: CopiesRecord, for card: CardRef, pockets: Int) {
+    func save(_ record: CopiesRecord, for card: CardRef) {
         let key = card.printingKey
-        let quantity = CopiesRecord.copies(recorded: record.quantity, pockets: pockets)
+        let quantity = max(record.quantity, 1)
         var descriptor = FetchDescriptor<OwnedCopies>(predicate: #Predicate { $0.printingKey == key })
         descriptor.fetchLimit = 1
         let existing = try? context.fetch(descriptor).first
-        if quantity <= max(pockets, 1), record.condition == nil {
+        if quantity == 1, record.condition == nil {
             if let existing { context.delete(existing) }
         } else if let existing {
             existing.quantity = quantity

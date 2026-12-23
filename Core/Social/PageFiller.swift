@@ -38,6 +38,7 @@ extension PageSaver {
         context.insert(SyncTombstone(kind: .page, targetID: page.id))
         page.id = copyID
         page.apply(result.page, binder: target)
+        page.markAlreadyOwned(ownedPrintings())
         page.sortOrder = order
         if let ownTitle { page.title = ownTitle }
         if keepsSize { page.resize(to: size) }

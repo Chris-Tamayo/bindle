@@ -185,7 +185,7 @@ private struct SharedItemContent: View {
                     .foregroundStyle(BindleColor.success)
                     .accessibilityIdentifier("shared.saved")
                 NavigationLink { PageBuilderView(page: savedPage) } label: {
-                    Text(isOwn ? "Open the copy" : "Mark cards you own").frame(maxWidth: .infinity)
+                    Text(isOwn ? "Open the copy" : "Open the page").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(PillButtonStyle(kind: .plain))
             } else if !item.pages.isEmpty {
@@ -195,7 +195,7 @@ private struct SharedItemContent: View {
                 .buttonStyle(PillButtonStyle())
                 .accessibilityIdentifier("shared.save")
                 Text(isOwn ? "This is yours, so the copy keeps what you own."
-                         : "Every card starts as wanted. Mark the ones you own after saving.")
+                         : AlreadyOwned.note(for: item.pages.map(\.grid), owning: AlreadyOwned.printings(in: pages.map(\.grid))))
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
             }

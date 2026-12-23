@@ -488,7 +488,7 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Chris: "Search cards" and "Pick from owned" lead to the same place as + on a pocket, so they're gone. The picker + opens still has its Owned tab.
 - "Copy a page" opens a sheet with My pages, Saved and Discover (with its search, sort and filters). Tapping a page previews it, and "Use this page" fills the blank page instead of adding another.
 - In a binder the page keeps the binder's size, and cards that don't fit go to the card bank. A page outside a binder takes the design's size.
-- Copying your own page keeps its owned and wanted marks, like Duplicate. Someone else's starts all wanted, credits them and counts as a save, so it needs an account. The server only copies into a binder, so a page outside one asks which binder first.
+- Copying your own page keeps its owned and wanted marks, like Duplicate. Someone else's credits them and counts as a save, so it needs an account. The server only copies into a binder, so a page outside one asks which binder first.
 
 ## 2026-12-23: Saved moves to Binders, Profile shows liked pages
 
@@ -535,3 +535,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 
 - Chris: give MyBinder picks a picture with the feel of an "Editor's pick". It is a star on a solid ink circle (`PicksBadge`), drawn in the app, so the account in the database has no picture.
 - It shows before "MyBinder picks" on tiles, opened pages and page screens, and replaces the person icon in the @mybinder search row. On tiles the saves go on their own line below. Not a check mark, which would read as "verified".
+
+## 2026-12-23: Copied pages mark the cards you own, and one card counts once
+
+- Chris: when you add someone else's page (Add to my binder, a share link, Copy a page), cards you already own go in as owned, in that exact printing. The rest start as wanted. The screen says how many before you copy. Before, every card started as wanted, so cards you own landed on the Wishlist and in the cost to complete.
+- The same printing owned in several pockets is one copy in Owned, its value and the checklist, unless you set a higher number in "Copies and condition". Counts already set are kept. Page and binder values still add up the pockets they show.
+- On the device only: the server still makes the copy all wanted, and the marks sync up as an edit.
