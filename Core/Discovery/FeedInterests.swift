@@ -92,6 +92,11 @@ struct InterestLog: Sendable {
         record([card.name], key: Self.viewedKey)
     }
 
+    /// Settings › Clear viewing history: forgets the cards opened, keeps the likes.
+    func clearViewed() {
+        defaults.removeObject(forKey: Self.viewedKey)
+    }
+
     /// Forgets both lists (Profile's reset of onboarding answers does too).
     func reset() {
         defaults.removeObject(forKey: Self.likedKey)

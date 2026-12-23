@@ -460,3 +460,8 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Pages nobody saved in the period follow the ranked ones in Popular order, so a quiet week isn't empty. When nothing is ranked, a line above the grid says so. Starter pages are never ranked by saves and stay labeled "MyBinder picks".
 - "My cards" (highlight cards I own) replaces the "Complete" filter, which went by what the page's creator owns.
 - Migration `20261231001800_browse_pages.sql` adds one function. `shuffle_feed`, `top_pages`, `new_pages` and `discover_picks` stay for older app versions. Without `browse_pages` the app falls back to `shuffle_feed` and `pages_with_card`.
+
+## 2026-12-23: Honest usage data wording, and clearing viewing history
+
+- Settings called usage data "anonymous", but it is linked to the account when signed in and includes card searches and the cards and pages people open. The text now says so (Chris).
+- Settings › Clear viewing history forgets the last 40 opened cards kept on the device for "For you". Likes, binders and the wishlist still count, and usage data already on the server isn't touched.
