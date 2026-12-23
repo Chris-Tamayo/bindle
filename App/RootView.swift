@@ -27,24 +27,6 @@ enum AppTab: String, CaseIterable, Identifiable {
     }
 }
 
-/// Switches the main tab from deep inside a screen, e.g. the blank page's
-/// "Copy a page" opening Discover. Only ever called on the main actor.
-struct OpenTabAction: @unchecked Sendable {
-    var run: @MainActor (AppTab) -> Void = { _ in }
-    @MainActor func callAsFunction(_ tab: AppTab) { run(tab) }
-}
-
-private struct OpenTabKey: EnvironmentKey {
-    static let defaultValue = OpenTabAction()
-}
-
-extension EnvironmentValues {
-    var openTab: OpenTabAction {
-        get { self[OpenTabKey.self] }
-        set { self[OpenTabKey.self] = newValue }
-    }
-}
-
 /// A share link's token, as a sheet item.
 struct SharedLinkToken: Identifiable, Equatable {
     let token: String
@@ -92,7 +74,6 @@ struct RootView: View {
             BinderStore(context: context).markSetPages()
             if let url = Self.uiTestURL { open(url) }
         }
-        .environment(\.openTab, OpenTabAction { selection = $0 })
         .providesPublicPageLook()
     }
 

@@ -172,7 +172,7 @@ applied in code plus anything decided during implementation.
 | Too many picked | Asks: add the ones that fit, or put the rest on new pages in the same binder. Nothing is dropped silently | Addendum I. |
 | After adding | The picker stays open with the selection cleared; Done closes it | Addendum I. |
 | Replace card | Stays a single-card picker | Replacing is one card by definition. |
-| Blank page | Search cards, Pick from my Owned, Copy a page (opens Discover). Master set stays in Binders, since it makes a whole binder | Addendum I; master set is optional there. |
+| Blank page | (Changed 2026-12-23, see below.) Search cards, Pick from my Owned, Copy a page (opens Discover). Master set stays in Binders, since it makes a whole binder | Addendum I; master set is optional there. |
 | Recommended in the picker | A strip above the Add bar: up to 6 cards, same Pokémon first (printing suffixes like ex and V ignored), then same set, each with its reason. Based on the last two picks, or the page. Hidden with nothing to go on | Addendum I and J. Evolution lines and "often saved together" need data we don't have yet. |
 
 ## Page search moves to Discover (2026-12-09)
@@ -460,3 +460,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Pages nobody saved in the period follow the ranked ones in Popular order, so a quiet week isn't empty. When nothing is ranked, a line above the grid says so. Starter pages are never ranked by saves and stay labeled "MyBinder picks".
 - "My cards" (highlight cards I own) replaces the "Complete" filter, which went by what the page's creator owns.
 - Migration `20261231001800_browse_pages.sql` adds one function. `shuffle_feed`, `top_pages`, `new_pages` and `discover_picks` stay for older app versions. Without `browse_pages` the app falls back to `shuffle_feed` and `pages_with_card`.
+
+## 2026-12-23: A new page starts from + or Copy a page
+
+- Chris: "Search cards" and "Pick from owned" lead to the same place as + on a pocket, so they're gone. The picker + opens still has its Owned tab.
+- "Copy a page" opens a sheet with My pages, Saved and Discover (with its search, sort and filters). Tapping a page previews it, and "Use this page" fills the blank page instead of adding another.
+- In a binder the page keeps the binder's size, and cards that don't fit go to the card bank. A page outside a binder takes the design's size.
+- Copying your own page keeps its owned and wanted marks, like Duplicate. Someone else's starts all wanted, credits them and counts as a save, so it needs an account. The server only copies into a binder, so a page outside one asks which binder first.

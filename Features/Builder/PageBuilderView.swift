@@ -43,6 +43,7 @@ private struct PageEditor: View {
     @State private var ownedIDs: Set<String> = []
     @State private var requestedLayout: PageLayout?
     @State private var isRenaming = false
+    @State private var isCopyingPage = false
     @State private var showPaywall = false
     @State private var buyCard: CardRef?
     @State private var ownedFeedback: OwnedMoveFeedback?
@@ -50,12 +51,12 @@ private struct PageEditor: View {
 
     /// Multi-select add into empty pockets, or replacing one card.
     enum PickerTarget: Identifiable {
-        case add(start: Int, source: PickerSource)
+        case add(start: Int)
         case replace(Int)
 
         var id: String {
             switch self {
-            case .add(let start, let source): "add-\(start)-\(source.rawValue)"
+            case .add(let start): "add-\(start)"
             case .replace(let index): "replace-\(index)"
             }
         }
@@ -73,12 +74,9 @@ private struct PageEditor: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("builder.credit")
                 }
-                // On a blank page the ways to start come first, so they're never
-                // under the docked bar.
+                // On a blank page this comes first, so it's never under the docked bar.
                 if grid.cards.isEmpty {
-                    BlankPageStart { source in
-                        pickerTarget = .add(start: 0, source: source)
-                    }
+                    BlankPageStart { isCopyingPage = true }
                 }
                 gridView(grid)
                     .zIndex(1)
@@ -117,13 +115,14 @@ private struct PageEditor: View {
         .safeAreaInset(edge: .bottom) {
             // One row at every text size, like the tab bar.
             BuilderBar(canAdd: grid.openPocketCount > 0) {
-                if let index = grid.slots.firstIndex(where: \.isEmpty) { pickerTarget = .add(start: index, source: .search) }
+                if let index = grid.slots.firstIndex(where: \.isEmpty) { pickerTarget = .add(start: index) }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .sheet(item: $pickerTarget) { target in
             picker(for: target, grid: grid)
         }
+        .sheet(isPresented: $isCopyingPage) { CopyPageSheet(page: page) }
         .pageSizeRequests(page, request: $requestedLayout)
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         .sheet(item: $buyCard) { BuySheet(card: $0) }
@@ -265,7 +264,7 @@ extension PageEditor {
 
     private func tapped(_ index: Int, slot: Slot) {
         if slot.isEmpty {
-            pickerTarget = .add(start: index, source: .search)
+            pickerTarget = .add(start: index)
         } else {
             actionSlot = index
         }
@@ -278,12 +277,11 @@ extension PageEditor {
             CardPickerSheet(cardsOnPage: Set(grid.cards.map(\.id)), title: "Replace card") { card in
                 update { $0.setCard(card, at: index) }
             }
-        case .add(let start, let source):
+        case .add(let start):
             MultiCardPicker(
                 openPockets: grid.openPocketCount,
                 cardsOnPage: Set(grid.cards.map(\.id)),
                 pageCards: grid.cards,
-                initialSource: source,
                 canAddPageForRest: page.binder != nil
             ) { picks, newPageForRest in
                 add(picks, startingAt: start, newPageForRest: newPageForRest)

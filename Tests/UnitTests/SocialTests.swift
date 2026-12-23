@@ -184,6 +184,81 @@ final class PageSaverTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Page>()), 0)
     }
 
+    // MARK: "Copy a page" fills the blank page
+
+    func testFillingABlankPageKeepsItsPlaceAndCreditsTheCreator() async throws {
+        let store = BinderStore(context: context)
+        let binder = store.createBinder(title: "Mine")
+        let blank = store.addPage(to: binder)
+        store.addPage(to: binder)
+        let oldID = blank.id
+
+        try await PageSaver(context: context, social: FakeSocial()).fill(blank, with: source, isOwnPage: false)
+
+        XCTAssertEqual(binder.pages.count, 2, "no extra page")
+        XCTAssertEqual(binder.orderedPages.first?.id, blank.id, "stays first")
+        XCTAssertNotEqual(blank.id, oldID, "takes the server copy's id")
+        XCTAssertEqual(try context.fetch(FetchDescriptor<SyncTombstone>()).map(\.targetID), [oldID])
+        XCTAssertEqual(blank.title, source.title, "an unnamed page takes the design's name")
+        XCTAssertEqual(blank.sourceCreatorUsername, "ash")
+        XCTAssertEqual(blank.grid.progress.owned, 0)
+        XCTAssertEqual(blank.grid.progress.wanted, source.grid.progress.filled)
+        XCTAssertTrue(blank.needsSync)
+    }
+
+    func testFillingALoosePageMovesItIntoTheChosenBinder() async throws {
+        let store = BinderStore(context: context)
+        let page = store.createDraftPage(title: "Beasts", layout: .pocket4)
+        let binder = store.createBinder(title: "Mine")
+        let social = FakeSocial()
+
+        do {
+            try await PageSaver(context: context, social: social).fill(page, with: source, isOwnPage: false)
+            XCTFail("needs a binder")
+        } catch {}
+        XCTAssertTrue(page.grid.cards.isEmpty)
+        XCTAssertTrue(social.savedInto.isEmpty)
+
+        try await PageSaver(context: context, social: social).fill(page, with: source, isOwnPage: false, movingInto: binder)
+        XCTAssertEqual(page.binder?.id, binder.id)
+        XCTAssertEqual(page.title, "Beasts", "a name you gave stays")
+        XCTAssertEqual(page.grid.layout, source.grid.layout, "an empty binder takes the design's size")
+    }
+
+    func testFailedFillLeavesTheBlankPageAlone() async throws {
+        let store = BinderStore(context: context)
+        let blank = store.addPage(to: store.createBinder(title: "Mine"))
+        let oldID = blank.id
+        let social = FakeSocial()
+        social.error = SupabaseError.offline
+        do {
+            try await PageSaver(context: context, social: social).fill(blank, with: source, isOwnPage: false)
+            XCTFail("expected an error")
+        } catch {}
+        XCTAssertEqual(blank.id, oldID)
+        XCTAssertTrue(blank.grid.cards.isEmpty)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<SyncTombstone>()), 0)
+    }
+
+    func testFillingFromMyPagesKeepsStatesAndTheBinderSize() throws {
+        let store = BinderStore(context: context)
+        let cards = FixtureCardCatalog.shared.cards
+        let original = store.createDraftPage(title: "Mine", layout: .pocket9)
+        var grid = PageGrid(layout: .pocket9)
+        for index in 0..<5 { grid.setCard(cards[index], at: index, state: index == 0 ? .owned : .wanted) }
+        original.grid = grid
+        let binder = store.createBinder(title: "Small", layout: .pocket4)
+        let blank = store.addPage(to: binder)
+
+        PageSaver(context: context, social: FakeSocial()).fill(blank, withCopyOf: original)
+
+        XCTAssertEqual(blank.grid.layout, .pocket4)
+        XCTAssertEqual(blank.grid.progress.owned, 1)
+        XCTAssertEqual(blank.grid.cards.count, 4)
+        XCTAssertEqual(binder.bank.cards.map(\.id), [cards[4].id], "the card that doesn't fit goes to the bank")
+        XCTAssertEqual(original.grid, grid, "the original is untouched")
+    }
+
     func testSyncPullKeepsAttribution() throws {
         let binder = BinderStore(context: context).createBinder(title: "Mine")
         var payload = PagePayload(

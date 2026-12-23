@@ -43,62 +43,48 @@ struct BuilderProgress: View {
     }
 }
 
-/// Starting actions on a blank page, so it never opens as an empty grid with
-/// no guidance (PRD v1.4 I): search the catalog, pick from what you own, or
-/// copy someone's page from Discover.
+/// Shown on a blank page (PRD v1.4 I): cards come from + on a pocket, so the
+/// one action here is copying a page (Chris, 2026-12-23).
 struct BlankPageStart: View {
-    let pick: (PickerSource) -> Void
-    @Environment(\.openTab) private var openTab
+    let copy: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            Text("Start this page")
-                .font(BindleFont.meta(.semibold))
+            Text("Tap + on a pocket to add cards, or start from a page you like.")
+                .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
-                .accessibilityAddTraits(.isHeader)
-            action("Search cards", detail: "Add from every card, as wanted", image: "magnifyingglass", id: "blank.search") {
-                pick(.search)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: copy) {
+                HStack(spacing: BindleSpacing.sm) {
+                    Image(systemName: "rectangle.stack")
+                        .font(BindleIcon.row)
+                        .foregroundStyle(BindleColor.accent)
+                        .frame(width: 28)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Copy a page")
+                            .font(.inter(.subheadline, .semibold))
+                            .foregroundStyle(BindleColor.ink)
+                        Text("From your pages, Saved or Discover")
+                            .font(BindleFont.meta)
+                            .foregroundStyle(BindleColor.secondaryInk)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(BindleIcon.chevron)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                        .accessibilityHidden(true)
+                }
+                .padding(BindleSpacing.sm)
+                .frame(minHeight: BindleMetrics.minTapTarget)
+                .background(Rectangle().fill(BindleColor.surface))
+                .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
+                .contentShape(Rectangle())
             }
-            action("Pick from my Owned", detail: "Cards you already have, as owned", image: "checkmark.circle", id: "blank.owned") {
-                pick(.owned)
-            }
-            action("Copy a page", detail: "Find a page in Discover and save a copy", image: "rectangle.stack", id: "blank.copy") {
-                openTab(.discover)
-            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("blank.copy")
         }
         .frame(maxWidth: 520)
-    }
-
-    private func action(_ title: String, detail: String, image: String, id: String, run: @escaping () -> Void) -> some View {
-        Button(action: run) {
-            HStack(spacing: BindleSpacing.sm) {
-                Image(systemName: image)
-                    .font(BindleIcon.row)
-                    .foregroundStyle(BindleColor.accent)
-                    .frame(width: 28)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.inter(.subheadline, .semibold))
-                        .foregroundStyle(BindleColor.ink)
-                    Text(detail)
-                        .font(BindleFont.meta)
-                        .foregroundStyle(BindleColor.secondaryInk)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(BindleIcon.chevron)
-                    .foregroundStyle(BindleColor.secondaryInk)
-                    .accessibilityHidden(true)
-            }
-            .padding(BindleSpacing.sm)
-            .frame(minHeight: BindleMetrics.minTapTarget)
-            .background(Rectangle().fill(BindleColor.surface))
-            .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(id)
     }
 }
 
