@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000011",
+  "title": "Harvest season",
+  "description": "",
+  "tags": [
+    "farm",
+    "autumn"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv03-209", "name": "Lechonk" },
+    { "language": "en", "tcgdexId": "sv06-185", "name": "Applin" },
+    { "language": "en", "tcgdexId": "sv01-221", "name": "Starly" },
+    { "language": "en", "tcgdexId": "sv08-211", "name": "Appletun" },
+    { "language": "en", "tcgdexId": "swsh12.5gg-GG24", "name": "Miltank" },
+    { "language": "en", "tcgdexId": "sv01-200", "name": "Dolliv" },
+    { "language": "en", "tcgdexId": "sv09-170", "name": "Hop's Wooloo" },
+    { "language": "en", "tcgdexId": "sv05-164", "name": "Grotle" },
+    { "language": "en", "tcgdexId": "sv10.5w-092", "name": "Sawsbuck" }
+  ]
+}

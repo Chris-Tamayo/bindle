@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000023",
+  "title": "Rivers and falls",
+  "description": "",
+  "tags": [
+    "water",
+    "nature"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "swsh5-146", "name": "Empoleon V" },
+    { "language": "ja", "tcgdexId": "tcgplayer-570643", "name": "Hoothoot" },
+    { "language": "en", "tcgdexId": "swsh5-153", "name": "Rapid Strike Urshifu V" },
+    { "language": "en", "tcgdexId": "sv06.5-077", "name": "Fraxure" },
+    { "language": "ja", "tcgdexId": "tcgplayer-587698", "name": "Milotic ex" },
+    { "language": "ja", "tcgdexId": "tcgplayer-571441", "name": "Vaporeon" },
+    { "language": "en", "tcgdexId": "sv05-173", "name": "Relicanth" },
+    { "language": "ja", "tcgdexId": "tcgplayer-587689", "name": "Feebas" },
+    { "language": "ja", "tcgdexId": "tcgplayer-579450", "name": "Bruxish" }
+  ]
+}
