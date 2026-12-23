@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000009",
+  "title": "Deep sea",
+  "description": "",
+  "tags": [
+    "water",
+    "ocean"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "swshp-SWSH181", "name": "Vaporeon V" },
+    { "language": "en", "tcgdexId": "swsh9-156", "name": "Lumineon V" },
+    { "language": "en", "tcgdexId": "sv04-192", "name": "Veluza" },
+    { "language": "ja", "tcgdexId": "tcgplayer-579450", "name": "Bruxish" },
+    { "language": "en", "tcgdexId": "sv03.5-200", "name": "Blastoise ex" },
+    { "language": "ja", "tcgdexId": "tcgplayer-603760", "name": "Kingdra" },
+    { "language": "ja", "tcgdexId": "tcgplayer-606039", "name": "Manaphy" },
+    { "language": "en", "tcgdexId": "sv04.5-225", "name": "Palafin" },
+    { "language": "en", "tcgdexId": "swsh12.5gg-GG39", "name": "Lumineon V" }
+  ]
+}

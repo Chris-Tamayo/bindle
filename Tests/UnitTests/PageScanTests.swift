@@ -40,6 +40,13 @@ final class PageSplitTests: XCTestCase {
         XCTAssertEqual(assigned.count, 2, "rects off the page are dropped; empty pockets get none")
     }
 
+    func testTwoCardsSideBySideAreNotOneCard() {
+        let both = CGRect(x: 310, y: 310, width: 580, height: 400)
+        let one = CGRect(x: 310, y: 310, width: 280, height: 390)
+        XCTAssertEqual(PageSplit.assign([both, one], in: CGSize(width: 900, height: 1257), layout: .pocket9).count, 1)
+        XCTAssertTrue(PageSplit.assign([both], in: CGSize(width: 900, height: 1257), layout: .pocket9).isEmpty)
+    }
+
     func testPageAspectFollowsTheCardShape() {
         XCTAssertEqual(PageSplit.pageAspect(.pocket9), 63.0 / 88.0, accuracy: 0.0001)
         XCTAssertEqual(PageSplit.pageAspect(.pocket12), (4 * 63.0) / (3 * 88.0), accuracy: 0.0001)

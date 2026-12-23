@@ -58,7 +58,7 @@ final class CameraController {
     }
 
     private func denied() {
-        status = .unavailable("\(AppBrand.name) can't use the camera. Allow it in Settings, or choose a photo of the card.")
+        status = .unavailable("MyBinder can't use the camera. Allow it in Settings, or choose a photo of the card.")
     }
 
     private func configure() {

@@ -111,6 +111,7 @@ extension CardRef {
         var copy = self
         copy.variant = variant
         copy.variants = nil
+        copy.nameJa = nil
         return copy
     }
 

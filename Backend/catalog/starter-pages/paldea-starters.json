@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000033",
+  "title": "Paldea starters",
+  "description": "",
+  "tags": [
+    "starters",
+    "paldea"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv02-196", "name": "Sprigatito" },
+    { "language": "en", "tcgdexId": "sv02-197", "name": "Floragato" },
+    { "language": "en", "tcgdexId": "sv02-256", "name": "Meowscarada ex" },
+    { "language": "en", "tcgdexId": "sv02-201", "name": "Fuecoco" },
+    { "language": "en", "tcgdexId": "sv02-202", "name": "Crocalor" },
+    { "language": "en", "tcgdexId": "sv02-258", "name": "Skeledirge ex" },
+    { "language": "en", "tcgdexId": "sv02-206", "name": "Quaxly" },
+    { "language": "en", "tcgdexId": "sv02-207", "name": "Quaxwell" },
+    { "language": "en", "tcgdexId": "sv02-260", "name": "Quaquaval ex" }
+  ]
+}

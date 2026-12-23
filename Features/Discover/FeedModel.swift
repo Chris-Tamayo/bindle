@@ -27,7 +27,7 @@ extension DiscoverFeedSource {
     }
 }
 
-/// The shuffle feed's session state: pages shown so far, paging, and the
+/// Popular's session state (`shuffle_feed`): pages shown so far, paging, and the
 /// loading / offline states (PRD: Shuffle feed, Q28, Q29). Discover's Popular tab.
 @MainActor
 @Observable

@@ -1,0 +1,16 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000053",
+  "title": "Fuecoco goes shopping",
+  "description": "",
+  "tags": [
+    "fuecoco",
+    "paldea"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "ja", "tcgdexId": "tcgplayer-568201", "name": "Fuecoco" },
+    { "language": "ja", "tcgdexId": "tcgplayer-568202", "name": "Crocalor" },
+    { "language": "ja", "tcgdexId": "tcgplayer-568220", "name": "Skeledirge ex" },
+    { "language": "ja", "tcgdexId": "tcgplayer-587758", "name": "Pikachu" }
+  ]
+}

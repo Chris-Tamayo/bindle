@@ -420,6 +420,38 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Every username that was allowed before still is. Share links carry a token, not a username, so periods don't affect them.
 - The rules live in `username_problem` (migration `20261231000800`) and `Core/Auth/UsernameRules.swift`, which the username screens and Discover's creator search use. Change both together.
 
+## 2026-12-23: Japanese card names, and "Which version is it?" in scans
+
+- Owner: "can we put in the japanese text in database in addition to english so we can match on it?" Japanese cards carry their printed name (`cards.name_ja`) beside the English one, from `Backend/catalog/japanese-names.csv`. Search and scans match either. Scans also use the set code printed on Japanese cards ("SV2a").
+- Owner, on a card reprinted in another set or stamped as a promo: "it has correct card but has user choose b/w duplicates. should we add something like that?" (yes). When the card is clear but its version isn't, a "Which version is it?" bottom sheet lists each with picture, set, number and year, likeliest first. A clear match skips it; "Change version" opens it any time.
+- A page scan doesn't interrupt: it picks the likeliest version, marks the pocket "Which version?" and offers the versions when the pocket is tapped.
+
+## 2026-12-23: Popular by likes and saves, MyBinder picks, better suggestions
+
+- Chris approved: Popular ranks by likes, saves and copies, older ones slowly counting less. A person who saved or copied a page is worth 3 points and a like 1, halving every 30 days. Zero-point pages follow, newest first. This replaces the 40/40/20 trending, personal and new mix (PRD Q17) and its spreading of creators; "For you" still labels pages with your cards but no longer moves them up. Reports still push a page down.
+- This week still counts only the last 7 days. With fewer than 10 ranked pages the app adds MyBinder picks after them, up to 10 in all, captioned "Picked by MyBinder, not ranked". Picks are starter pages (`is_seed`) in an order that changes weekly. They stay out of Top pages, New and the leaderboard; in Popular they rank by their real likes and saves only.
+- Your own likes and saves never count, every pocket must be filled, and master set pages stay out.
+- Migration `20261231001000_popular_and_picks.sql`: functions only, redefines `shuffle_feed`, adds `discover_picks` and `page_popularity`. An older backend just has no picks.
+- Suggestions when adding a card: same Pokémon, then same set, with every third card from the set. "Same set" (also in Complete this page) now looks the set up instead of searching its name (searching "Base Set" mostly found other sets) and puts cards of the same rarity first.
+- No "Same artist" yet: the catalog has no artist. Learned "often paired with" suggestions wait until after launch.
+
+## 2026-12-23: Starter pages come from an official MyBinder account
+
+- Chris: start Discover with 30 to 50 good pages, built from screenshots, on an official account. No made-up people, likes or saves.
+- The account is `@mybinder`. It has no sign-in, so nobody can log in as it, and the app's 20 page limit and the 20 publishes a day don't apply to it. Names containing "mybinder" are reserved.
+- Its pages use the existing `is_seed` mark: shown as "MyBinder picks", and left out of the leaderboard, Top pages and New.
+- Each page is a file in `Backend/catalog/starter-pages/`, checked against the live catalog and published by a migration (`publish_starter_page`). Every pocket is "wanted", since MyBinder owns no cards.
+- Chris sees each page before it goes live, and someone else's design needs their permission first.
+
+## 2026-12-23: Discover pages are full color, with a switch for cards you own
+
+- Chris: people should be able to explore either way, by the design alone or by what they own.
+- Public pages show in full color by default. "Highlight cards I own" in the header of Discover and of an opened page greys out the cards the viewer doesn't own. One remembered choice (`discover.highlightOwned`) covers Discover, page search, profiles and saved pages.
+- Before this, the greying and "0 of 9 owned" came from the creator's marks, so starter pages were always grey. Both now use the viewer's own pages, matched by card in any printing, on the device (`PublicPageLook`).
+- While highlighting is off, a page shows its total price instead of a cost to complete.
+- Tapping a card on an opened page opens the card. 2x2 and 3x3 pages are centered in the feed.
+- Hashtags are hidden on pages (Chris): they couldn't be tapped, searched or added in the app. They stay saved with the page, so they can come back.
+
 ## 2026-12-23: TestFlight uses the same AWS backend
 
 - The Release build now points at `api.mybinder.tamago.studio` and the existing Cognito pool, the same as Debug. Before this it pointed at nothing, so search, scanning and sign-in would have been empty on TestFlight.

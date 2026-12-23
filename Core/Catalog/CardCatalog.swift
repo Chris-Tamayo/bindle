@@ -14,6 +14,8 @@ struct CardSetSummary: Identifiable, Hashable, Sendable, Decodable {
     let language: CardLanguage
     var releaseDate: String?
     var totalCards: Int?
+    /// The size printed on the cards ("4/102"), without secret rares.
+    var officialCards: Int?
     /// The set's picture from the official site, copied to our storage: the
     /// pokemon.com logo (English) or the pokemon-card.com booster pack (Japanese).
     var officialImage: String?
