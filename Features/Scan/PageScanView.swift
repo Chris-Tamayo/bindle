@@ -5,8 +5,13 @@ import SwiftUI
 /// Whole-page scan (PRD v1.4 E): photograph a 4, 9 or 12-pocket binder page;
 /// each pocket is read on the phone and matched; a review grid confirms or
 /// fixes every pocket before the cards are saved as owned into a page you
-/// pick. Free and unlimited.
+/// pick, or fill the blank page it was opened from. Free and unlimited.
 struct PageScanView: View {
+    /// The blank page to fill, from "Scan a page" there (Chris, 2026-12-23).
+    var filling: Page?
+    /// Told once the page is filled, with what that took off the wishlist.
+    var onFilled: (OwnedMoveFeedback?) -> Void = { _ in }
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.cardCatalog) private var catalog
     @Environment(\.analytics) private var analytics
@@ -63,9 +68,8 @@ struct PageScanView: View {
         .onAppear {
             if model == nil {
                 let ownedCards = ownedCards
-                model = PageScanModel(catalog: catalog, analytics: analytics) {
-                    OwnedSet(ownedCards).printings
-                }
+                model = PageScanModel(catalog: catalog, analytics: analytics, layout: filling?.grid.layout ?? .pocket9,
+                                      fillsPage: filling != nil, owned: { OwnedSet(ownedCards) })
             }
         }
         .onChange(of: photoItem) { _, item in
@@ -90,7 +94,9 @@ struct PageScanView: View {
         case .matching(let done, let total):
             reading(done: total + done, total: total * 2, message: "Matching pocket \(min(done + 1, total)) of \(total)…")
         case .review:
-            PageScanReviewView(model: model, onRetake: { model.retake() }, onSave: { choosingPage = true })
+            PageScanReviewView(model: model, onRetake: { model.retake() }, onSave: {
+                if let filling { fill(filling, with: model) } else { choosingPage = true }
+            })
         }
     }
 
@@ -146,12 +152,15 @@ struct PageScanView: View {
     private func bottomBar(_ model: PageScanModel) -> some View {
         @Bindable var model = model
         return VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            HStack(spacing: BindleSpacing.xs) {
-                Text("Pockets")
-                    .font(BindleFont.meta)
-                    .foregroundStyle(BindleColor.secondaryInk)
-                OptionBoxes(options: PageLayout.allCases, selection: $model.layout,
-                            title: { "\($0.capacity)" }, identifier: "pageScan.layout")
+            // A page in a binder keeps the binder's size.
+            if filling?.binder == nil {
+                HStack(spacing: BindleSpacing.xs) {
+                    Text("Pockets")
+                        .font(BindleFont.meta)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                    OptionBoxes(options: PageLayout.allCases, selection: $model.layout,
+                                title: { "\($0.capacity)" }, identifier: "pageScan.layout")
+                }
             }
             Text("Fit the whole page in the frame, flat and away from glare.")
                 .font(BindleFont.meta)
@@ -217,6 +226,17 @@ struct PageScanView: View {
     }
 
     // MARK: Save
+
+    /// The blank page takes the cards in the pockets they were scanned in.
+    private func fill(_ page: Page, with model: PageScanModel) {
+        let picks = model.selected.compactMap { pocket in pocket.chosen.map { (pocket: pocket.index, card: $0) } }
+        page.grid = PageScanPlacement.fill(picks, layout: model.layout, marksOwned: model.marksOwned, owned: OwnedSet(ownedCards))
+        BinderStore(context: context).persist()
+        model.saved(count: picks.count, to: "blank_page")
+        let owned = page.grid.slots.filter { $0.state == .owned }.compactMap(\.card)
+        onFilled(OwnedMoves(context: context).feedback(forOwned: owned))
+        dismiss()
+    }
 
     private func save(_ model: PageScanModel, to page: Page) {
         let picks = model.selected.compactMap { pocket in pocket.chosen.map { (pocket: pocket.index, card: $0) } }

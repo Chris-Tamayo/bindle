@@ -4,7 +4,7 @@ import SwiftUI
 /// pockets as a grid, each showing the match or what it needs. Tap a pocket
 /// to check it, pick another card, search, or leave it out.
 struct PageScanReviewView: View {
-    let model: PageScanModel
+    @Bindable var model: PageScanModel
     let onRetake: () -> Void
     let onSave: () -> Void
 
@@ -34,9 +34,10 @@ struct PageScanReviewView: View {
     private var summary: some View {
         let found = model.pockets.filter { $0.status != .empty }.count
         let review = model.reviewCount
+        let ready = model.fillsPage ? "Check the matches, then fill the page." : "Check the matches, then add them."
         return VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
             EyebrowLabel("\(found) card\(found == 1 ? "" : "s") found")
-            Text(review == 0 ? "Check the matches, then add them." : "\(review) need\(review == 1 ? "s" : "") a look. Tap to check.")
+            Text(review == 0 ? ready : "\(review) need\(review == 1 ? "s" : "") a look. Tap to check.")
                 .font(BindleFont.body)
                 .foregroundStyle(BindleColor.ink)
                 .accessibilityIdentifier("pageScan.summary")
@@ -120,9 +121,32 @@ struct PageScanReviewView: View {
 
     private var actionBar: some View {
         let count = model.selected.count
-        return VStack(spacing: BindleSpacing.xs) {
+        let cards = "\(count) card\(count == 1 ? "" : "s")"
+        return VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+            if model.fillsPage {
+                Toggle(isOn: $model.marksOwned) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("I own these cards").font(BindleFont.body).foregroundStyle(BindleColor.ink)
+                        if !model.marksOwned {
+                            Text("Cards you don't own yet go in as wanted.")
+                                .font(BindleFont.meta)
+                                .foregroundStyle(BindleColor.secondaryInk)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .tint(BindleColor.switchOn)
+                .accessibilityIdentifier("pageScan.own")
+                if model.leftEmpty > 0 {
+                    Text("\(model.leftEmpty) pocket\(model.leftEmpty == 1 ? "" : "s") without a match will be left empty.")
+                        .font(BindleFont.meta)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("pageScan.leftEmpty")
+                }
+            }
             Button(action: onSave) {
-                Text(count == 0 ? "Nothing to add yet" : "Add \(count) card\(count == 1 ? "" : "s") to a page")
+                Text(count == 0 ? "Nothing to add yet" : model.fillsPage ? "Fill page with \(cards)" : "Add \(cards) to a page")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(PillButtonStyle())
@@ -178,7 +202,7 @@ struct PocketCheckSheet: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Add this card").font(BindleFont.body).foregroundStyle(BindleColor.ink)
                                 if current.alreadyOwned {
-                                    Text("You already own it. Turn on to add another copy.")
+                                    Text("You own it already." + (model.fillsPage ? "" : " Turn on to add it to this page too."))
                                         .font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
                                 }
                             }

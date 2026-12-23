@@ -576,3 +576,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Values: a binder's owned value and cost to complete count a card once, however many pockets show it. Progress still counts pockets. The Wishlist total does the same.
 - Existing data: owned on any page or in a card bank joins the list, so owned on one page and wanted on another becomes owned on both. Nothing owned becomes wanted. Counts typed before stay on the phone, unused; conditions carry over. The checklist export loses its Quantity column.
 - Migration `20261231002300_owned_cards.sql` adds one private table and two functions, `sync_owned_cards` and `my_owned_cards`. The later change wins between devices, and a tie keeps the card owned.
+
+## 2026-12-23: Scan a page from a blank page
+
+- A blank page offers "Scan a page" next to "Copy a page". It uses the page scan Search already has, and fills that page: each card goes in the pocket it was in, and pockets without a match stay empty.
+- "I own these cards" is on by default, so scanned cards are marked owned; a card you own already changes nothing. Off, cards you don't own go in as wanted.
+- In a binder it scans at the binder's page size. A page outside a binder takes the size picked for the scan.
+- Nothing is saved until "Fill page", after checking the matches.

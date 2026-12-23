@@ -87,6 +87,15 @@ final class PageScanPlacementTests: XCTestCase {
         XCTAssertEqual(result.skipped.map(\.id), ["c"])
         XCTAssertEqual(result.grid.slots[0].card?.id, "x", "your cards stay put")
     }
+
+    func testFillingABlankPageKeepsPocketsRepeatsAndWhatYouOwn() {
+        let picks = [(pocket: 0, card: card("a")), (pocket: 2, card: card("a")), (pocket: 3, card: card("b"))]
+        let mine = PageScanPlacement.fill(picks, layout: .pocket4, marksOwned: true, owned: OwnedSet())
+        XCTAssertEqual(mine.slots.map { $0.card?.id }, ["a", nil, "a", "b"])
+        XCTAssertEqual(mine.slots.map(\.state), [.owned, .empty, .owned, .owned])
+        let notMine = PageScanPlacement.fill(picks, layout: .pocket4, marksOwned: false, owned: OwnedSet(["b"]))
+        XCTAssertEqual(notMine.slots.map(\.state), [.wanted, .empty, .wanted, .owned], "a card you own stays owned")
+    }
 }
 
 @MainActor
@@ -123,7 +132,7 @@ final class PageScanModelTests: XCTestCase {
     }
 
     func testCardsYouOwnAndRepeatsWaitForAnOptIn() async {
-        let model = PageScanModel(catalog: FixtureCardCatalog.shared, ownedKeys: { ["base1-4"] }, loadImage: { _ in nil })
+        let model = PageScanModel(catalog: FixtureCardCatalog.shared, owned: { OwnedSet(["base1-4"]) }, loadImage: { _ in nil })
         await model.match([
             reading(0, "Charizard", "4", "102"),
             reading(1, "Pikachu", "58", "102"),
@@ -135,5 +144,22 @@ final class PageScanModelTests: XCTestCase {
         XCTAssertFalse(model.pockets[2].include, "the same card twice: the second waits")
         model.setIncluded(true, pocket: 0)
         XCTAssertEqual(model.selected.map(\.index), [0, 1])
+    }
+
+    func testFillingAPageTakesEveryMatchAndCountsTheRest() async {
+        let model = PageScanModel(catalog: FixtureCardCatalog.shared, layout: .pocket4, fillsPage: true,
+                                  owned: { OwnedSet(["base1-4"]) }, loadImage: { _ in nil })
+        XCTAssertTrue(model.marksOwned)
+        await model.match([
+            reading(0, "Charizard", "4", "102"),
+            reading(1, "Pikachu", "58", "102"),
+            reading(2, "Pikachu", "58", "102"),
+            reading(3, "Zzzzzz"),
+        ])
+        XCTAssertEqual(model.selected.map(\.index), [0, 1, 2], "cards you own and repeats are on the real page too")
+        XCTAssertTrue(model.pockets[0].alreadyOwned)
+        XCTAssertEqual(model.leftEmpty, 1)
+        model.setIncluded(false, pocket: 0)
+        XCTAssertEqual(model.leftEmpty, 2)
     }
 }

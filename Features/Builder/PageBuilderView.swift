@@ -45,6 +45,9 @@ private struct PageEditor: View {
     @State private var requestedLayout: PageLayout?
     @State private var isRenaming = false
     @State private var isCopyingPage = false
+    @State private var isScanningPage = false
+    /// Shown once the scan's screen is gone.
+    @State private var scanFeedback: OwnedMoveFeedback?
     @State private var isClearing = false
     @State private var bankNotice: ConfirmPrompt?
     @State private var showPaywall = false
@@ -79,7 +82,7 @@ private struct PageEditor: View {
                 }
                 // On a blank page this comes first, so it's never under the docked bar.
                 if grid.cards.isEmpty {
-                    BlankPageStart { isCopyingPage = true }
+                    BlankPageStart(copy: { isCopyingPage = true }, scan: { isScanningPage = true })
                 }
                 gridView(grid)
                     .zIndex(1)
@@ -127,6 +130,12 @@ private struct PageEditor: View {
             picker(for: target, grid: grid)
         }
         .sheet(isPresented: $isCopyingPage) { CopyPageSheet(page: page) }
+        .fullScreenCover(isPresented: $isScanningPage, onDismiss: {
+            ownedFeedback = scanFeedback
+            scanFeedback = nil
+        }, content: {
+            PageScanView(filling: page) { scanFeedback = $0 }
+        })
         .pageSizeRequests(page, request: $requestedLayout)
         .clearPagePrompt(page, isAsking: $isClearing)
         .confirmSheet(item: $bankNotice) { $0 }

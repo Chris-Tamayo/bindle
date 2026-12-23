@@ -44,47 +44,55 @@ struct BuilderProgress: View {
 }
 
 /// Shown on a blank page (PRD v1.4 I): cards come from + on a pocket, so the
-/// one action here is copying a page (Chris, 2026-12-23).
+/// actions here fill the whole page: copying one, or scanning a real one
+/// (Chris, 2026-12-23).
 struct BlankPageStart: View {
     let copy: () -> Void
+    let scan: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            Text("Tap + on a pocket to add cards, or start from a page you like.")
+            Text("Tap + on a pocket to add cards, or fill the whole page.")
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(action: copy) {
-                HStack(spacing: BindleSpacing.sm) {
-                    Image(systemName: "rectangle.stack")
-                        .font(BindleIcon.row)
-                        .foregroundStyle(BindleColor.accent)
-                        .frame(width: 28)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Copy a page")
-                            .font(.inter(.subheadline, .semibold))
-                            .foregroundStyle(BindleColor.ink)
-                        Text("From your pages, Saved or Discover")
-                            .font(BindleFont.meta)
-                            .foregroundStyle(BindleColor.secondaryInk)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
-                        .font(BindleIcon.chevron)
-                        .foregroundStyle(BindleColor.secondaryInk)
-                        .accessibilityHidden(true)
-                }
-                .padding(BindleSpacing.sm)
-                .frame(minHeight: BindleMetrics.minTapTarget)
-                .background(Rectangle().fill(BindleColor.surface))
-                .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("blank.copy")
+            row("Copy a page", detail: "From your pages, Saved or Discover", icon: "rectangle.stack", action: copy)
+                .accessibilityIdentifier("blank.copy")
+            row("Scan a page", detail: "Take a photo of a binder page you have", icon: "camera.viewfinder", action: scan)
+                .accessibilityIdentifier("blank.scan")
         }
         .frame(maxWidth: 520)
+    }
+
+    private func row(_ title: String, detail: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: BindleSpacing.sm) {
+                Image(systemName: icon)
+                    .font(BindleIcon.row)
+                    .foregroundStyle(BindleColor.accent)
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.inter(.subheadline, .semibold))
+                        .foregroundStyle(BindleColor.ink)
+                    Text(detail)
+                        .font(BindleFont.meta)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(BindleIcon.chevron)
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .accessibilityHidden(true)
+            }
+            .padding(BindleSpacing.sm)
+            .frame(minHeight: BindleMetrics.minTapTarget)
+            .background(Rectangle().fill(BindleColor.surface))
+            .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

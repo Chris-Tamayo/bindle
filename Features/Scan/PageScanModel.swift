@@ -31,7 +31,7 @@ struct PocketScan: Identifiable, Equatable {
     var chosen: CardRef?
     /// Added on save. Off for empty pockets, unpicked ones and cards you own.
     var include = false
-    /// Already owned on one of your pages: not added again unless turned on.
+    /// You own it already: not added to another page unless turned on.
     var alreadyOwned = false
     /// The card is known but which version of it isn't: the likeliest is
     /// chosen and marked, for the user to check.
@@ -60,23 +60,33 @@ final class PageScanModel {
     }
 
     private(set) var phase: Phase = .camera
-    var layout: PageLayout = .pocket9
+    var layout: PageLayout
     private(set) var pockets: [PocketScan] = []
 
     private let lookup: ScanLookup
     private let analytics: Analytics?
-    /// Printing keys you already own, to flag duplicates.
-    private let ownedKeys: () -> Set<String>
+    /// What you own, to flag cards you have already.
+    private let owned: () -> OwnedSet
+    /// Filling a blank page as scanned: every card goes in, also ones you own
+    /// and repeats.
+    let fillsPage: Bool
+    /// "I own these cards", when filling a page.
+    var marksOwned = true
 
-    init(catalog: any CardCatalog, analytics: Analytics? = nil, ownedKeys: @escaping () -> Set<String> = { [] },
+    init(catalog: any CardCatalog, analytics: Analytics? = nil, layout: PageLayout = .pocket9, fillsPage: Bool = false,
+         owned: @escaping () -> OwnedSet = { OwnedSet() },
          loadImage: @escaping @Sendable (URL) async -> UIImage? = { await CardImageLoader.shared.image(for: $0) }) {
         self.lookup = ScanLookup(catalog: catalog, loadImage: loadImage)
         self.analytics = analytics
-        self.ownedKeys = ownedKeys
+        self.layout = layout
+        self.fillsPage = fillsPage
+        self.owned = owned
     }
 
     /// Cards that will be added, in pocket order.
     var selected: [PocketScan] { pockets.filter { $0.include && $0.chosen != nil } }
+    /// Pockets with a card in the photo that will stay empty.
+    var leftEmpty: Int { pockets.filter { $0.status != .empty && !($0.include && $0.chosen != nil) }.count }
     var reviewCount: Int { pockets.filter(\.needsReview).count }
 
     func scan(_ photo: UIImage) async {
@@ -126,7 +136,7 @@ final class PageScanModel {
     /// Lookups for each pocket's reading. Separate from `scan` so tests can
     /// feed readings without Vision.
     func match(_ readings: [PocketReading]) async {
-        let owned = ownedKeys()
+        let owned = self.owned()
         var results: [PocketScan] = []
         for (done, item) in readings.enumerated() {
             phase = .matching(done: done, total: readings.count)
@@ -147,7 +157,7 @@ final class PageScanModel {
         }
         // The same printing in two pockets: the second waits for an opt-in.
         var seen = Set<String>()
-        for index in results.indices {
+        for index in results.indices where !fillsPage {
             guard let key = results[index].chosen?.printingKey else { continue }
             if !seen.insert(key).inserted { results[index].include = false }
         }
@@ -162,7 +172,7 @@ final class PageScanModel {
     /// The user's pick for a pocket (an alternative, or a searched card).
     func pick(_ card: CardRef, forPocket index: Int) {
         guard let position = pockets.firstIndex(where: { $0.index == index }) else { return }
-        choose(card, for: &pockets[position], owned: ownedKeys())
+        choose(card, for: &pockets[position], owned: self.owned())
         pockets[position].versionUnsure = false
         if pockets[position].status != .matched { pockets[position].status = .matched }
     }
@@ -182,9 +192,9 @@ final class PageScanModel {
         analytics?.track(.scanAdded, ["kind": "page", "cards": "\(count)", "to": destination])
     }
 
-    private func choose(_ card: CardRef, for pocket: inout PocketScan, owned: Set<String>) {
+    private func choose(_ card: CardRef, for pocket: inout PocketScan, owned: OwnedSet) {
         pocket.chosen = card
-        pocket.alreadyOwned = owned.contains(card.printingKey)
-        pocket.include = !pocket.alreadyOwned
+        pocket.alreadyOwned = owned.covers(card)
+        pocket.include = fillsPage || !pocket.alreadyOwned
     }
 }
