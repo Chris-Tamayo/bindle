@@ -13,7 +13,7 @@ struct PublicBinderRow: View {
         HStack(spacing: BindleSpacing.sm) {
             Group {
                 if let cover = binder.cover {
-                    PagePreview(grid: cover)
+                    PublicPagePreview(grid: cover)
                 } else {
                     GridMark(size: 44)
                 }
