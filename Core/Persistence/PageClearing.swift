@@ -68,38 +68,26 @@ extension BinderStore {
     }
 }
 
-/// A card bank's owned cards, and the binder or page it belongs to.
-private struct OwnedBank {
-    let id: UUID
-    let binderTitle: String?
-    let updatedAt: Date
-    let cards: [CardRef]
-}
-
-/// Everything marked owned, in pockets and in card banks.
 extension Collection where Element == Page {
+    /// Every card marked owned, in pockets and in card banks. What you own is
+    /// `OwnedLibrary`'s to say; these are the marks it keeps in step.
     var ownedCards: [CardRef] {
-        flatMap { $0.grid.slots.compactMap { $0.state == .owned ? $0.card : nil } } + bankOwnedCards
+        flatMap { $0.grid.slots.compactMap { $0.state == .owned ? $0.card : nil } } + banks.flatMap(\.bank.ownedCards)
     }
 
-    /// Owned cards waiting in card banks, each bank once.
-    var bankOwnedCards: [CardRef] { ownedBanks.flatMap(\.cards) }
-
-    /// Pages, plus each card bank with owned cards as a place of its own ("Pulls · Card bank").
-    var ownedInputs: [OwnedCollection.PageInput] {
-        map(\.ownedInput) + ownedBanks.map { bank in
-            OwnedCollection.PageInput(id: bank.id, title: "Card bank", binderTitle: bank.binderTitle,
-                                      grid: PageGrid(), updatedAt: bank.updatedAt, bankCards: bank.cards)
+    /// Pages, plus each card bank as a place of its own ("Pulls · Card bank") for the cards there you own.
+    func ownedInputs(_ owned: OwnedSet) -> [OwnedCollection.PageInput] {
+        map(\.ownedInput) + banks.map { page in
+            OwnedCollection.PageInput(id: page.binder?.id ?? page.id, title: "Card bank", binderTitle: page.binder?.title,
+                                      grid: PageGrid(), updatedAt: page.updatedAt, bankCards: page.bank.cards.filter(owned.covers))
         }
     }
 
-    private var ownedBanks: [OwnedBank] {
+    /// One page for each card bank in use.
+    private var banks: [Page] {
         var seen = Set<UUID>()
-        return compactMap { page in
-            let id = page.binder?.id ?? page.id
-            guard page.binder?.bankData != nil || page.bankData != nil, seen.insert(id).inserted else { return nil }
-            let cards = page.bank.ownedCards
-            return cards.isEmpty ? nil : OwnedBank(id: id, binderTitle: page.binder?.title, updatedAt: page.updatedAt, cards: cards)
+        return filter { page in
+            (page.binder?.bankData != nil || page.bankData != nil) && seen.insert(page.binder?.id ?? page.id).inserted
         }
     }
 }

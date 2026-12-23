@@ -240,8 +240,10 @@ struct BinderStore {
     }
 
     /// Writes changes now instead of waiting for autosave, so an edit (and its
-    /// sync flag) survives the app being killed right after.
+    /// sync flag) survives the app being killed right after. Cards an edit
+    /// marked owned become owned everywhere first.
     func persist() {
+        OwnedLibrary(context: context).settleEdits()
         try? context.save()
     }
 

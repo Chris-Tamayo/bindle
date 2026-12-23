@@ -109,8 +109,8 @@ struct CardBank: Codable, Equatable, Sendable {
     }
 
     /// The cards to show: all of them, or only ones you own.
-    func shown(ownedOnly: Bool, ownedPrintings: Set<String>) -> [CardRef] {
-        ownedOnly ? cards.filter { ownedPrintings.contains($0.printingKey) } : cards
+    func shown(ownedOnly: Bool, owned: OwnedSet) -> [CardRef] {
+        ownedOnly ? cards.filter(owned.covers) : cards
     }
 
     // MARK: Moving between the bank and the pockets

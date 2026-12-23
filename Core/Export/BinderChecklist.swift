@@ -10,35 +10,21 @@ struct BinderChecklist: Equatable, Sendable {
         let grid: PageGrid
     }
 
-    /// From the Owned library, per printing: how many you have, how many of
-    /// those are beyond the pockets that hold them (in any binder), and the condition.
-    struct Library: Equatable, Sendable {
-        var copies = 1
-        var extraCopies = 0
-        var condition: CardCondition?
-    }
-
     let binderTitle: String
     let pages: [Page]
-    var library: [String: Library] = [:]
+    /// Conditions from the Owned library, per printing.
+    var conditions: [String: CardCondition] = [:]
 
-    static let header = ["Page", "Pocket", "Set", "Number", "Name", "Language", "Status", "Quantity", "Condition"]
+    static let header = ["Page", "Pocket", "Set", "Number", "Name", "Language", "Status", "Condition"]
 
     /// Every filled pocket, in page and pocket order; empty pockets are left out.
-    /// A printing's extra copies go on its first pocket here, and pockets past
-    /// the number you have are blank, so Quantity never adds up to more.
     var rows: [[String]] {
-        var counted: [String: Int] = [:]
-        return pages.flatMap { page in
+        pages.flatMap { page in
             page.grid.slots.enumerated().compactMap { index, slot -> [String]? in
                 guard let card = slot.card else { return nil }
                 let place = [page.title, "\(index + 1)", card.setName, card.number, card.name, card.language.rawValue.uppercased()]
-                guard slot.state == .owned else { return place + ["Wanted", "", ""] }
-                let entry = library[card.printingKey]
-                let pocket = counted[card.printingKey, default: 0] + 1
-                counted[card.printingKey] = pocket
-                let quantity = pocket == 1 ? "\(1 + (entry?.extraCopies ?? 0))" : pocket <= entry?.copies ?? 1 ? "1" : ""
-                return place + ["Owned", quantity, entry?.condition?.short ?? ""]
+                guard slot.state == .owned else { return place + ["Wanted", ""] }
+                return place + ["Owned", conditions[card.printingKey]?.short ?? ""]
             }
         }
     }

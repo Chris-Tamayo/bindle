@@ -136,7 +136,7 @@ final class PageSaverTests: XCTestCase {
 
     override func setUp() async throws {
         container = try ModelContainer(
-            for: Binder.self, Page.self, SyncTombstone.self,
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, SyncTombstone.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
     }
@@ -169,7 +169,7 @@ final class PageSaverTests: XCTestCase {
         XCTAssertTrue(social.savedInto.isEmpty, "no public save for your own page")
         XCTAssertNil(outcome.result)
         XCTAssertNil(outcome.page.sourceCreatorUsername)
-        XCTAssertEqual(outcome.page.grid, source.grid, "a duplicate keeps owned states")
+        XCTAssertEqual(outcome.page.grid, source.grid.savedCopy(), "what you own decides the marks, not the page")
     }
 
     func testFailedSaveLeavesNoCopy() async throws {
@@ -184,7 +184,7 @@ final class PageSaverTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Page>()), 0)
     }
 
-    func testCardsYouOwnAreOwnedInTheCopyByExactPrinting() async throws {
+    func testCardsYouOwnAreOwnedInTheCopy() async throws {
         let store = BinderStore(context: context)
         let cards = source.grid.cards
         let mine = store.createDraftPage()
@@ -195,7 +195,7 @@ final class PageSaverTests: XCTestCase {
         mine.grid = grid
         let saver = PageSaver(context: context, social: FakeSocial())
         let binder = store.createBinder(title: "Mine")
-        let expected = cards.filter { $0.printingKey == cards[0].printingKey }.count
+        let expected = cards.filter { [cards[0].id, cards[1].id].contains($0.id) }.count
 
         let saved = try await saver.save(source, into: binder, isOwnPage: false).page
         XCTAssertEqual(saved.grid.progress.owned, expected)
@@ -212,13 +212,13 @@ final class PageSaverTests: XCTestCase {
         var grid = PageGrid(layout: .pocket4)
         for (index, card) in cards.enumerated() { grid.setCard(card, at: index) }
         let keys = cards.map(\.printingKey)
-        XCTAssertEqual(AlreadyOwned.note(for: [grid], owning: []),
+        XCTAssertEqual(AlreadyOwned.note(for: [grid], owning: OwnedSet()),
                        "You don't own any of these cards yet, so they all start as wanted.")
-        XCTAssertEqual(AlreadyOwned.note(for: [grid], owning: [keys[0]]),
+        XCTAssertEqual(AlreadyOwned.note(for: [grid], owning: OwnedSet([keys[0]])),
                        "You own 1 of these 3 cards, so it'll be marked owned. The rest start as wanted.")
-        XCTAssertEqual(AlreadyOwned.note(for: [grid], owning: Set(keys.prefix(2))),
+        XCTAssertEqual(AlreadyOwned.note(for: [grid], owning: OwnedSet(keys.prefix(2))),
                        "You own 2 of these 3 cards, so they'll be marked owned. The rest start as wanted.")
-        XCTAssertEqual(AlreadyOwned.note(for: [grid], owning: Set(keys)),
+        XCTAssertEqual(AlreadyOwned.note(for: [grid], owning: OwnedSet(keys)),
                        "You own all 3 cards, so they'll all be marked owned.")
     }
 

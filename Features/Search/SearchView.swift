@@ -13,7 +13,7 @@ struct SearchView: View {
     @AppStorage(CardSearchLayout.storageKey) private var cardLayout: CardSearchLayout = .three
     @Environment(PriceStore.self) private var prices
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Query private var pages: [Page]
+    @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
 
     var body: some View {
         NavigationStack {
@@ -83,10 +83,8 @@ extension SearchView {
         .task(id: model.loadedCards.map(\.id)) { await prices.load(model.loadedCards) }
     }
 
-    /// Cards marked owned on any page, for the check badge.
-    private var ownedCardIDs: Set<String> {
-        Set(pages.ownedCards.map(\.id))
-    }
+    /// Cards you own, for the check badge.
+    private var ownedCardIDs: Set<String> { OwnedSet(ownedCards).ids }
 }
 
 #Preview {

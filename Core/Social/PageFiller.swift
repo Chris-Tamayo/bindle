@@ -20,7 +20,7 @@ extension PageSaver {
         _ page: Page, with source: PublicPage, isOwnPage: Bool, movingInto binder: Binder? = nil
     ) async throws -> SaveResult? {
         if isOwnPage {
-            fill(page, title: source.title, tags: source.tags, grid: source.grid.duplicated())
+            fill(page, title: source.title, tags: source.tags, grid: source.grid.marked(OwnedLibrary(context: context).owned))
             return nil
         }
         guard let target = page.binder ?? binder else {
@@ -38,11 +38,11 @@ extension PageSaver {
         context.insert(SyncTombstone(kind: .page, targetID: page.id))
         page.id = copyID
         page.apply(result.page, binder: target)
-        page.markAlreadyOwned(ownedPrintings())
         page.sortOrder = order
         if let ownTitle { page.title = ownTitle }
         if keepsSize { page.resize(to: size) }
         page.touch()
+        // Saving marks the cards you own; the server's copy starts all wanted.
         store.persist()
         return result
     }

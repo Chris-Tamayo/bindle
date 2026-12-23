@@ -1,8 +1,17 @@
 import Foundation
 
-/// Binders tab › Owned: every card you own across your pages, one row per
-/// printing, mirroring the Wishlist's all-cards view. Pure rules for tests.
+/// Binders tab › Owned: every card you own, one row per printing, mirroring
+/// the Wishlist's all-cards view. Each counts once, however many pages show it.
+/// Pure rules for tests.
 enum OwnedCollection {
+    /// A card from the owned list (`OwnedCard`).
+    struct Owned: Sendable {
+        let card: CardRef
+        var condition: CardCondition?
+        /// Nil for one owned before the list kept dates.
+        var changedAt: Date?
+    }
+
     /// A page as the Owned view needs it.
     struct PageInput: Sendable {
         let id: UUID
@@ -11,11 +20,11 @@ enum OwnedCollection {
         let binderTitle: String?
         let grid: PageGrid
         let updatedAt: Date
-        /// Owned cards in a card bank, which has no pockets.
+        /// Cards you own in a card bank, which has no pockets.
         var bankCards: [CardRef] = []
     }
 
-    /// One owned copy: which page and pocket it sits in.
+    /// A page and pocket that shows the card.
     struct Place: Hashable, Sendable {
         let pageID: UUID
         let pageTitle: String
@@ -26,27 +35,21 @@ enum OwnedCollection {
         var label: String { "\(binderTitle ?? "Drafts") · \(pageTitle)" }
     }
 
-    /// One printing you own, with every place it lives.
+    /// One printing you own, with every place that shows it.
     struct Entry: Identifiable, Hashable, Sendable {
         let card: CardRef
         let places: [Place]
-        /// When its newest page last changed. Pockets have no dates of their
-        /// own, so this stands in for "recently added".
+        /// When you marked it owned, or for older cards when its newest page changed.
         let lastChanged: Date
-        /// Copies and condition from the Owned library (K3), if recorded.
-        var record: CopiesRecord?
+        var condition: CardCondition?
 
         var id: String { card.printingKey }
-        /// Recorded copies, else one, however many pockets show it.
-        var copies: Int { CopiesRecord.copies(recorded: record?.quantity, pockets: places.count) }
-        var condition: CardCondition? { record?.condition }
 
-        /// "Pulls · Page 1", or "2 copies · Pulls · Page 1, Drafts · Page 3".
+        /// "Pulls · Page 1, Drafts · Page 3", or "Not on a page".
         var placeSummary: String {
             let labels = Array(NSOrderedSet(array: places.map(\.label))) as? [String] ?? []
-            let list = labels.prefix(2).joined(separator: ", ") + (labels.count > 2 ? " and \(labels.count - 2) more" : "")
-            let extra = copies > places.count ? " (\(places.count) in pockets)" : ""
-            return copies == 1 ? list : "\(copies) copies\(extra) · \(list)"
+            guard !labels.isEmpty else { return "Not on a page" }
+            return labels.prefix(2).joined(separator: ", ") + (labels.count > 2 ? " and \(labels.count - 2) more" : "")
         }
     }
 
@@ -72,31 +75,30 @@ enum OwnedCollection {
         var isActive: Bool { !text.trimmingCharacters(in: .whitespaces).isEmpty || language != nil || setName != nil }
     }
 
-    /// Owned pockets grouped by printing, in page order (newest page first).
-    static func entries(_ pages: [PageInput], records: [String: CopiesRecord] = [:]) -> [Entry] {
-        var order: [String] = []
-        var cards: [String: CardRef] = [:]
+    /// Every owned card with its places, newest page first. A card you own both
+    /// in a named printing and with none named is one card, the named one.
+    static func entries(_ owned: [Owned], pages: [PageInput]) -> [Entry] {
+        var named: [String: String] = [:]
+        for card in owned.map(\.card) where card.variant != nil {
+            named[card.id] = min(named[card.id] ?? card.printingKey, card.printingKey)
+        }
         var places: [String: [Place]] = [:]
         var changed: [String: Date] = [:]
         for page in pages.sorted(by: { $0.updatedAt > $1.updatedAt }) {
             let slots = page.grid.slots + page.bankCards.map { Slot(card: $0, state: .owned) }
             for (index, slot) in slots.enumerated() {
                 guard slot.state == .owned, let card = slot.card else { continue }
-                let key = card.printingKey
-                if cards[key] == nil {
-                    order.append(key)
-                    cards[key] = card
-                }
+                let key = card.variant == nil ? named[card.id] ?? card.printingKey : card.printingKey
                 places[key, default: []].append(
                     Place(pageID: page.id, pageTitle: page.title, binderTitle: page.binderTitle, index: index)
                 )
                 changed[key] = max(changed[key] ?? .distantPast, page.updatedAt)
             }
         }
-        return order.compactMap { key in
-            cards[key].map {
-                Entry(card: $0, places: places[key] ?? [], lastChanged: changed[key] ?? .distantPast, record: records[key])
-            }
+        return owned.filter { $0.card.variant != nil || named[$0.card.id] == nil }.map { item in
+            let key = item.card.printingKey
+            return Entry(card: item.card, places: places[key] ?? [],
+                         lastChanged: item.changedAt ?? changed[key] ?? .distantPast, condition: item.condition)
         }
     }
 
@@ -149,16 +151,23 @@ enum OwnedCollection {
         lhs.card.name.localizedStandardCompare(rhs.card.name) == .orderedAscending
     }
 
-    /// Market value of every owned copy, and how many copies had a price.
+    /// Market value of what you own, each card once, and how many had a price.
     static func value(_ entries: [Entry], prices: [String: CardPrice]) -> (amount: Decimal, priced: Int) {
-        entries.reduce((Decimal(0), 0)) { total, entry in
-            guard let price = prices[entry.card.printingKey]?.marketPrice else { return total }
-            return (total.0 + price * Decimal(entry.copies), total.1 + entry.copies)
-        }
+        let priced = entries.compactMap { prices[$0.card.printingKey]?.marketPrice }
+        return (priced.reduce(0, +), priced.count)
     }
 
     /// Set names among owned cards, for the set filter.
     static func setNames(_ entries: [Entry]) -> [String] {
         Array(Set(entries.map(\.card.setName))).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+}
+
+extension OwnedCollection.Owned {
+    /// Nil for a card marked wanted since.
+    init?(_ record: OwnedCard) {
+        guard record.isOwned, let card = record.card else { return nil }
+        self.init(card: card, condition: record.condition,
+                  changedAt: record.editedAt == OwnedCard.unknownDate ? nil : record.editedAt)
     }
 }

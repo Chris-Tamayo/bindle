@@ -80,7 +80,12 @@ final class CardSelectionTests: XCTestCase {
             WishlistPage(id: UUID(), title: "Old", binderTitle: "B", grid: older, updatedAt: .distantPast),
             WishlistPage(id: UUID(), title: "New", binderTitle: "B", grid: newer, updatedAt: .now),
         ]
-        XCTAssertEqual(PickerLibrary.owned(pages: pages).map(\.id), ["c", "a"])
+        let owned = ["a", "b", "c"].map { OwnedCollection.Owned(card: card($0), changedAt: $0 == "b" ? .distantPast : nil) }
+        let entries = OwnedCollection.entries(owned, pages: pages.map {
+            .init(id: $0.id, title: $0.title, binderTitle: "B", grid: $0.grid, updatedAt: $0.updatedAt)
+        })
+        XCTAssertEqual(Set(PickerLibrary.owned(entries).prefix(2).map(\.id)), ["a", "c"], "on the newest page")
+        XCTAssertEqual(PickerLibrary.owned(entries).last?.id, "b", "owned longest ago, on no page as owned")
         let named = [
             CardRef(id: "1", name: "Charizard", setName: "Base", number: "4", language: .en),
             CardRef(id: "2", name: "Blastoise", setName: "Base", number: "2", language: .en),

@@ -16,7 +16,7 @@ struct CopyPagePreview: View {
     @Environment(\.analytics) private var analytics
     @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder)
     private var binders: [Binder]
-    @Query private var pages: [Page]
+    @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
 
     @State private var isWorking = false
     @State private var errorText: String?
@@ -89,7 +89,7 @@ struct CopyPagePreview: View {
     private var notes: [String] {
         var notes: [String] = []
         if case .shared(let source) = design { notes.append(source.creatorLabel) }
-        if !isOwn { notes.append(AlreadyOwned.note(for: [design.grid], owning: Set(pages.ownedCards.map(\.printingKey)))) }
+        if !isOwn { notes.append(AlreadyOwned.note(for: [design.grid], owning: OwnedSet(ownedCards))) }
         // A page outside a binder takes the design's size instead.
         if page.binder != nil {
             let size = page.grid.layout

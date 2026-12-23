@@ -175,10 +175,10 @@ enum Wishlist {
     ) -> [WishlistGroup] {
         let keyed = Dictionary(grouping: entries, by: key)
         return keyed.map { title, members in
-            let priced = members.compactMap { prices[$0.card.printingKey]?.marketPrice }
+            let total = Self.total(members, prices: prices)
             return WishlistGroup(
                 title: title, entries: sorted(members, by: sort, prices: prices),
-                total: priced.reduce(0, +), priced: priced.count
+                total: total.amount, priced: total.priced
             )
         }
         .sorted { lhs, rhs in
@@ -240,10 +240,12 @@ enum Wishlist {
         }
     }
 
-    /// Total cost to complete everything with a price, and how many were priced.
+    /// Total cost to complete everything with a price, and how many entries
+    /// were priced. A card wanted in several pockets is bought once.
     static func total(_ entries: [WishlistEntry], prices: [String: CardPrice]) -> (amount: Decimal, priced: Int) {
-        let priced = entries.compactMap { prices[$0.card.printingKey]?.marketPrice }
-        return (priced.reduce(0, +), priced.count)
+        let priced = entries.filter { prices[$0.card.printingKey] != nil }
+        let keys = Set(priced.map(\.card.printingKey))
+        return (keys.compactMap { prices[$0]?.marketPrice }.reduce(0, +), priced.count)
     }
 
     /// Plain-text checklist for the share sheet (PRD: MVP may share plain text),
@@ -258,46 +260,30 @@ enum Wishlist {
     }
 }
 
-/// Marking a wishlist card obtained (PRD: ask whether to mark every matching
-/// slot or only the selected one; default to the selected slot).
+/// "Got it" on a wishlist card.
 @MainActor
 struct WishlistActions {
     let context: ModelContext
 
-    /// Wanted slots across all pages holding this exact printing.
+    /// Wanted pockets across all pages that owning this card would fill.
     func matchingSlotCount(for card: CardRef) -> Int {
-        allPages().reduce(0) { count, page in
-            count + page.grid.slots.filter { $0.state == .wanted && $0.card?.printingKey == card.printingKey }.count
+        let owned = OwnedSet([card.printingKey])
+        return allPages().reduce(0) { count, page in
+            count + page.grid.slots.filter { $0.state == .wanted && $0.card.map(owned.covers) == true }.count
         }
     }
 
-    func markObtained(_ entry: WishlistEntry, everywhere: Bool) {
-        let pages = allPages()
-        switch entry.source {
-        case .slot(let pageID, let index):
-            if let page = pages.first(where: { $0.id == pageID }) {
-                var grid = page.grid
-                grid.markOwned(at: index)
-                page.grid = grid
-            }
-        case .standalone(let itemID):
-            let items = (try? context.fetch(FetchDescriptor<WishlistItem>())) ?? []
-            for item in items where item.id == itemID { context.delete(item) }
-        }
-        if everywhere {
-            for page in pages {
-                var grid = page.grid
-                let indexes = grid.slots.indices.filter {
-                    grid.slots[$0].state == .wanted && grid.slots[$0].card?.printingKey == entry.card.printingKey
-                }
-                guard !indexes.isEmpty else { continue }
-                for index in indexes { grid.markOwned(at: index) }
-                page.grid = grid
-            }
-        }
+    /// You own it now, so every pocket with it is owned and it's off the wishlist.
+    func markObtained(_ entry: WishlistEntry) {
+        OwnedMoves(context: context).cardsBecameOwned([entry.card])
+    }
+
+    /// Takes a card added on its own off the wishlist without owning it.
+    func remove(_ entry: WishlistEntry) {
+        guard case .standalone(let itemID) = entry.source else { return }
+        let items = (try? context.fetch(FetchDescriptor<WishlistItem>())) ?? []
+        for item in items where item.id == itemID { context.delete(item) }
         BinderStore(context: context).persist()
-        // A pocket marked owned takes the same printing off the wishlist too.
-        if case .slot = entry.source { OwnedMoves(context: context).cardsBecameOwned([entry.card]) }
     }
 
     func add(_ card: CardRef) {

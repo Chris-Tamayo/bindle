@@ -11,7 +11,7 @@ final class BinderCardBankTests: XCTestCase {
 
     override func setUp() async throws {
         container = try ModelContainer(
-            for: Binder.self, Page.self, SyncTombstone.self, BinderFolder.self,
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, SyncTombstone.self, BinderFolder.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
     }

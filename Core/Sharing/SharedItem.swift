@@ -154,15 +154,11 @@ extension EnvironmentValues {
 }
 
 /// Saves what a link shows into the viewer's own binders, on this device.
-/// Of someone else's cards, the ones you own go in as owned and the rest as
-/// wanted, and the copy says who it came from; your own link copies as-is.
+/// Cards you own go in as owned and the rest as wanted. A copy of someone
+/// else's says who it came from.
 @MainActor
 struct SharedCopier {
     let context: ModelContext
-
-    private var ownedPrintings: Set<String> {
-        Set(((try? context.fetch(FetchDescriptor<Page>())) ?? []).ownedCards.map(\.printingKey))
-    }
 
     /// A new binder holding a copy of every shared page.
     @discardableResult
@@ -182,7 +178,7 @@ struct SharedCopier {
         let binderSize = binder.pages.isEmpty ? nil : binder.pageLayout
         let copy = Page(title: BinderStore.cleanTitle(page.title, fallback: "Page \(binder.pages.count + 1)"),
                         layout: page.grid.layout, sortOrder: order)
-        copy.grid = isOwn ? page.grid.duplicated() : page.grid.savedCopy(owning: ownedPrintings)
+        copy.grid = page.grid.marked(OwnedLibrary(context: context).owned)
         if !isOwn { copy.sourceCreatorUsername = item.ownerUsername }
         // Pages follow their binder's size; cards that don't fit go to the bank.
         if let binderSize { copy.resize(to: binderSize) }

@@ -121,16 +121,7 @@ struct BinderDashboard: Sendable {
 
     static func tally(_ slots: [Slot], prices: [String: CardPrice]) -> Tally {
         let filled = slots.filter { !$0.isEmpty }
-        let value = PageValue(adding: filled.map { PageValue(single: $0, prices: prices) })
+        let value = PageValue(slots: filled, prices: prices)
         return Tally(owned: filled.filter { $0.state == .owned }.count, total: filled.count, value: value)
-    }
-}
-
-extension PageValue {
-    /// The value of one slot, for totals over slots from many pages.
-    init(single slot: Slot, prices: [String: CardPrice]) {
-        var grid = PageGrid(layout: .pocket4)
-        if let card = slot.card { grid.setCard(card, at: 0, state: slot.state) }
-        self.init(grid: grid, prices: prices)
     }
 }

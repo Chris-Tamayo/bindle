@@ -9,7 +9,10 @@ final class BinderKindTests: XCTestCase {
     private var store: BinderStore { BinderStore(context: container.mainContext) }
 
     override func setUpWithError() throws {
-        container = try ModelContainer(for: Binder.self, Page.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        container = try ModelContainer(
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
     }
 
     private func masterSet() -> Binder {

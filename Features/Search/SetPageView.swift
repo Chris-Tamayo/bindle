@@ -17,7 +17,7 @@ struct SetPageView: View {
     @Environment(\.cardCatalog) private var catalog
     @Environment(PriceStore.self) private var prices
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Query private var pages: [Page]
+    @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
     @State private var phase: Phase = .loading
 
     var body: some View {
@@ -85,7 +85,7 @@ struct SetPageView: View {
     @ViewBuilder
     private func grid(_ cards: [CardRef]) -> some View {
         if let columns {
-            let owned = PublicPageLook.ownedIDs(in: pages.map(\.grid))
+            let owned = OwnedSet(ownedCards).ids
             LazyVGrid(
                 columns: Array(
                     repeating: GridItem(.flexible(), spacing: CardSearchLayout.three.spacing, alignment: .top), count: columns

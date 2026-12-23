@@ -61,7 +61,8 @@ final class BinderFolderTests: XCTestCase {
     @MainActor
     func testCreateRenameMoveCollapseAndDeleteKeepsBinders() throws {
         let container = try ModelContainer(
-            for: Binder.self, Page.self, BinderFolder.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self,
+            BinderFolder.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let context = container.mainContext
         let store = BinderStore(context: context)
@@ -97,7 +98,7 @@ final class BinderFolderTests: XCTestCase {
     @MainActor
     func testDeletingABinderLeavesTheFolder() throws {
         let container = try ModelContainer(
-            for: Binder.self, Page.self, BinderFolder.self, SyncTombstone.self,
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, BinderFolder.self, SyncTombstone.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let store = BinderStore(context: container.mainContext)
@@ -120,7 +121,7 @@ final class BinderFolderTests: XCTestCase {
             try old.mainContext.save()
         }
         let current = try ModelContainer(
-            for: Binder.self, Page.self, SyncTombstone.self, WishlistItem.self, OwnedCopies.self, BinderFolder.self,
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, SyncTombstone.self, WishlistItem.self, BinderFolder.self,
             configurations: ModelConfiguration(url: url)
         )
         let binders = try current.mainContext.fetch(FetchDescriptor<Binder>())

@@ -168,6 +168,17 @@ final class Page {
         }
     }
 
+    /// Makes the owned marks match what you own; false when they already did.
+    /// It uploads, but it isn't an edit: "recently edited" keeps its order and
+    /// a newer edit from another device still wins.
+    func setMarks(_ owned: OwnedSet) -> Bool {
+        let grid = self.grid, marked = grid.marked(owned)
+        guard marked != grid else { return false }
+        gridData = Self.encode(marked)
+        needsSync = true
+        return true
+    }
+
     /// Cards being considered for this page: its binder's bank, shared by
     /// every page in the binder, or a standalone page's own. It keeps
     /// its own list of changes to upload, so it doesn't queue the page.

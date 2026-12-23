@@ -90,6 +90,7 @@ private struct SharedItemContent: View {
     private var binders: [Binder]
 
     @Query private var pages: [Page]
+    @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
 
     @State private var savedBinder: Binder?
     @State private var savedPage: Page?
@@ -194,8 +195,8 @@ private struct SharedItemContent: View {
                 }
                 .buttonStyle(PillButtonStyle())
                 .accessibilityIdentifier("shared.save")
-                Text(isOwn ? "This is yours, so the copy keeps what you own."
-                         : AlreadyOwned.note(for: item.pages.map(\.grid), owning: Set(pages.ownedCards.map(\.printingKey))))
+                Text(isOwn ? "This is yours. Cards you own are marked owned on the copy."
+                         : AlreadyOwned.note(for: item.pages.map(\.grid), owning: OwnedSet(ownedCards)))
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
             }

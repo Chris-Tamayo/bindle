@@ -73,6 +73,9 @@ struct RootView: View {
             BinderStore(context: context).moveBanksToBinders()
             BinderStore(context: context).markSetPages()
             BinderStore(context: context).capitalizeSetTitles()
+            // Cards marked owned on a page join the owned list (2026-12-23).
+            OwnedLibrary(context: context).adoptMarks()
+            BinderStore(context: context).persist()
             if let url = Self.uiTestURL { open(url) }
         }
         .providesPublicPageLook()

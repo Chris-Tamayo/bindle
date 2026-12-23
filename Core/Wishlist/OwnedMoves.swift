@@ -62,24 +62,31 @@ struct OwnedMove: Equatable {
     var removed: [Removed] = []
     /// Same card, other printing: ask before removing these.
     var looseItemIDs: [UUID] = []
-    /// Pockets marked owned by this move (scan "Mark owned on <page>").
+    /// The pocket the user marked owned (scan "Mark owned on <page>").
     var ownedSlots: [WantedSlot] = []
+    /// Cards this move made owned, or wanted again, everywhere.
+    var newlyOwned: [CardRef] = []
+    var disowned: [CardRef] = []
+    /// How many pages that changed.
+    var pages = 0
 
-    var isEmpty: Bool { removed.isEmpty && ownedSlots.isEmpty }
+    var isEmpty: Bool { removed.isEmpty && ownedSlots.isEmpty && newlyOwned.isEmpty && disowned.isEmpty }
 }
 
 @MainActor
 struct OwnedMoves {
     let context: ModelContext
 
-    /// Call whenever cards become owned. Removes their exact-printing wishlist
-    /// items and reports same-card items in other printings.
+    /// Call whenever cards become owned. Marks them owned on every page, removes
+    /// their exact-printing wishlist items and reports same-card items in other
+    /// printings.
     @discardableResult
     func cardsBecameOwned(_ cards: [CardRef]) -> OwnedMove {
+        let change = OwnedLibrary(context: context).own(cards)
         let items = (try? context.fetch(FetchDescriptor<WishlistItem>())) ?? []
         let pairs = items.compactMap { item in item.card.map { (id: item.id, card: $0) } }
         let split = OwnedMoveRules.split(items: pairs, owned: cards)
-        var move = OwnedMove(looseItemIDs: split.loose)
+        var move = OwnedMove(looseItemIDs: split.loose, newlyOwned: change.cards, pages: change.pages)
         for item in items where split.exact.contains(item.id) {
             move.removed.append(.init(id: item.id, cardData: item.cardData,
                                       targetPriceCents: item.targetPriceCents, createdAt: item.createdAt))
@@ -107,19 +114,24 @@ struct OwnedMoves {
         OwnedMoveRules.wantedSlots(for: card, in: pages().compactMap(\.wishlistPage))
     }
 
-    /// Marks one wanted pocket owned and takes the card off the wishlist.
+    /// Marks a card wanted again, on every page.
+    func disown(_ card: CardRef) -> OwnedMove {
+        let change = OwnedLibrary(context: context).disown(card)
+        BinderStore(context: context).persist()
+        return OwnedMove(disowned: change.cards, pages: change.pages)
+    }
+
+    /// Marks a wanted pocket's card owned and takes it off the wishlist.
     func markOwned(_ slot: WantedSlot) -> OwnedMove {
         guard let page = pages().first(where: { $0.id == slot.pageID }) else { return OwnedMove() }
-        var grid = page.grid
-        guard grid.slots.indices.contains(slot.index), grid.slots[slot.index].state == .wanted else { return OwnedMove() }
-        grid.markOwned(at: slot.index)
-        page.grid = grid
+        let slots = page.grid.slots
+        guard slots.indices.contains(slot.index), slots[slot.index].state == .wanted else { return OwnedMove() }
         var move = cardsBecameOwned([slot.card])
         move.ownedSlots = [slot]
         return move
     }
 
-    /// Puts back what a move removed and returns its pockets to wanted.
+    /// Puts back what a move removed, and what was owned and wanted.
     func undo(_ move: OwnedMove) {
         for removed in move.removed {
             guard let card = try? JSONDecoder().decode(CardRef.self, from: removed.cardData) else { continue }
@@ -129,15 +141,9 @@ struct OwnedMoves {
             item.targetPriceCents = removed.targetPriceCents
             context.insert(item)
         }
-        let all = pages()
-        for slot in move.ownedSlots {
-            guard let page = all.first(where: { $0.id == slot.pageID }) else { continue }
-            var grid = page.grid
-            if grid.slots.indices.contains(slot.index), grid.slots[slot.index].state == .owned {
-                grid.markWanted(at: slot.index)
-                page.grid = grid
-            }
-        }
+        let library = OwnedLibrary(context: context)
+        library.disown(exactly: move.newlyOwned)
+        library.own(move.disowned)
         BinderStore(context: context).persist()
     }
 

@@ -32,6 +32,7 @@ private struct PageEditor: View {
     @Environment(ProStore.self) private var pro
     @Environment(\.analytics) private var analytics
     @Query private var allPages: [Page]
+    @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
     @Bindable var page: Page
     let pages: [Page]
     @Binding var isDesignView: Bool
@@ -40,7 +41,7 @@ private struct PageEditor: View {
     @State private var pickerTarget: PickerTarget?
     @State private var actionSlot: Int?
     @State private var drag = CardDrag()
-    @State private var ownedPrintings: Set<String> = []
+    @State private var owned = OwnedSet()
     @State private var requestedLayout: PageLayout?
     @State private var isRenaming = false
     @State private var isCopyingPage = false
@@ -49,7 +50,7 @@ private struct PageEditor: View {
     @State private var showPaywall = false
     @State private var buyCard: CardRef?
     @State private var ownedFeedback: OwnedMoveFeedback?
-    @State private var copiesCard: CardRef?
+    @State private var conditionCard: CardRef?
 
     /// Multi-select add into empty pockets, or replacing one card.
     enum PickerTarget: Identifiable {
@@ -82,7 +83,7 @@ private struct PageEditor: View {
                 }
                 gridView(grid)
                     .zIndex(1)
-                if !isDesignView { CompletePageRow(page: page, ownedPrintings: ownedPrintings, drag: drag) }
+                if !isDesignView { CompletePageRow(page: page, owned: owned, drag: drag) }
                 bankView(page.bank, grid: grid)
                 if pages.count > 1 {
                     PageDots(count: pages.count, selected: pageIndex) { select(pages[$0]) }
@@ -105,7 +106,7 @@ private struct PageEditor: View {
             refreshOwned()
         }
         .onChange(of: page.gridData) { refreshOwned() }
-        .onChange(of: page.bank) { refreshOwned() }
+        .onChange(of: ownedCards.count) { refreshOwned() }
         .onDisappear {
             drag.cancel()
             drag.scroller.detach()
@@ -131,7 +132,7 @@ private struct PageEditor: View {
         .confirmSheet(item: $bankNotice) { $0 }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         .sheet(item: $buyCard) { BuySheet(card: $0) }
-        .sheet(item: $copiesCard) { OwnedCopiesSheet(card: $0) }
+        .sheet(item: $conditionCard) { OwnedCardSheet(card: $0) }
         .ownedMoveFeedback($ownedFeedback)
         .task(id: grid.cards.map(\.id)) { await prices.load(grid.cards) }
         .nameSheet(isPresented: $isRenaming) {
@@ -178,7 +179,7 @@ extension PageEditor {
     }
 
     private func bankView(_ bank: CardBank, grid: PageGrid) -> some View {
-        CardBankView(page: page, bank: bank, ownedPrintings: ownedPrintings, drag: drag,
+        CardBankView(page: page, bank: bank, owned: owned, drag: drag,
                      hasOpenPocket: grid.openPocketCount > 0) { card in
             if let pocket = page.grid.slots.firstIndex(where: \.isEmpty) { place(card.printingKey, into: pocket) }
         }
@@ -189,7 +190,6 @@ extension PageEditor {
         switch slot.state {
         case .wanted:
             actions.append(ConfirmAction("Mark owned") {
-                update { $0.markOwned(at: index) }
                 analytics.track(.slotMarkedOwned, ["from": page.sourcePageID == nil ? "builder" : "saved_copy"])
                 if let card = slot.card {
                     ownedFeedback = OwnedMoveFeedback(card: card, move: OwnedMoves(context: context).cardsBecameOwned([card]))
@@ -199,8 +199,12 @@ extension PageEditor {
                 actions.append(ConfirmAction("Buy this card") { buyCard = card })
             }
         case .owned:
-            actions.append(ConfirmAction("Mark wanted") { update { $0.markWanted(at: index) } })
-            actions.append(ConfirmAction("Copies and condition") { copiesCard = slot.card })
+            if let card = slot.card {
+                actions.append(ConfirmAction("Mark wanted") {
+                    ownedFeedback = OwnedMoveFeedback(card: card, move: OwnedMoves(context: context).disown(card))
+                })
+                actions.append(ConfirmAction("Condition") { conditionCard = card })
+            }
         case .empty:
             break
         }
@@ -232,10 +236,10 @@ extension PageEditor {
             }
     }
 
-    /// Printings marked owned on any page or in a bank, for the bank's "Owned only" and for
-    /// placing bank cards as owned. Cached: it decodes every page.
+    /// What you own, for the bank's "Owned only" and for cards going into
+    /// pockets. Cached: it reads the whole list.
     private func refreshOwned() {
-        ownedPrintings = Set(allPages.ownedCards.map(\.printingKey))
+        owned = OwnedSet(ownedCards)
     }
 
     private func configureDrag() {
@@ -247,8 +251,8 @@ extension PageEditor {
 
     /// A bank card into a pocket; the pocket's card, if any, goes to the bank.
     private func place(_ key: String, into pocket: Int) {
-        let isOwned = page.bank.contains(key) && ownedPrintings.contains(key)
-        page.placeFromBank(key, into: pocket, state: isOwned ? .owned : .wanted)
+        guard let card = page.bank.cards.first(where: { $0.printingKey == key }) else { return }
+        page.placeFromBank(key, into: pocket, state: owned.covers(card) ? .owned : .wanted)
         BinderStore(context: context).persist()
     }
 
@@ -259,7 +263,7 @@ extension PageEditor {
         guard page.grid.slots.indices.contains(pocket) else { return }
         if !page.grid.slots[pocket].isEmpty { stash(pocket) }
         guard page.grid.slots[pocket].isEmpty else { return }
-        update { $0.setCard(card, at: pocket, state: ownedPrintings.contains(card.printingKey) ? .owned : .wanted) }
+        update { $0.setCard(card, at: pocket, state: owned.covers(card) ? .owned : .wanted) }
     }
 
     /// A pocket's card out to the bank.

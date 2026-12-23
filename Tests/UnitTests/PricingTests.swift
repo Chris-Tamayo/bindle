@@ -47,6 +47,16 @@ final class PageValueTests: XCTestCase {
         XCTAssertEqual(value.totalLabel, "$86 total")
     }
 
+    func testACardInTwoPocketsCountsOnce() {
+        var grid = PageGrid(layout: .pocket4)
+        for index in 0..<2 { grid.setCard(card("a"), at: index, state: .owned) }
+        for index in 2..<4 { grid.setCard(card("b"), at: index, state: .wanted) }
+        let value = PageValue(grid: grid, prices: ["a": price("a", 10), "b": price("b", 4)])
+        XCTAssertEqual(value.ownedValue, 10)
+        XCTAssertEqual(value.costToComplete, 4)
+        XCTAssertNil(value.coverageNote)
+    }
+
     func testAddingValues() {
         var first = PageGrid(layout: .pocket4)
         first.setCard(card("a"), at: 0, state: .wanted)
@@ -292,7 +302,7 @@ final class WishlistActionsTests: XCTestCase {
 
     override func setUp() async throws {
         container = try ModelContainer(
-            for: Binder.self, Page.self, SyncTombstone.self, WishlistItem.self,
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, SyncTombstone.self, WishlistItem.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
     }
@@ -309,22 +319,13 @@ final class WishlistActionsTests: XCTestCase {
         return (first, second)
     }
 
-    func testMarkObtainedDefaultsToSelectedSlot() {
+    func testMarkObtainedOwnsTheCardOnEveryPage() {
         let (first, second) = makePages()
         let actions = WishlistActions(context: context)
         XCTAssertEqual(actions.matchingSlotCount(for: card("entei")), 2)
         let entry = WishlistEntry(source: .slot(pageID: first.id, index: 0), card: card("entei", "Entei"),
                                   pageTitle: "One", binderTitle: "B", addedAt: .now)
-        actions.markObtained(entry, everywhere: false)
-        XCTAssertEqual(first.grid.progress.owned, 1)
-        XCTAssertEqual(second.grid.progress.owned, 0, "other pages unchanged unless asked")
-    }
-
-    func testMarkObtainedEverywhere() {
-        let (first, second) = makePages()
-        let entry = WishlistEntry(source: .slot(pageID: first.id, index: 0), card: card("entei", "Entei"),
-                                  pageTitle: "One", binderTitle: "B", addedAt: .now)
-        WishlistActions(context: context).markObtained(entry, everywhere: true)
+        actions.markObtained(entry)
         XCTAssertEqual(first.grid.progress.owned, 1)
         XCTAssertEqual(second.grid.progress.owned, 1)
     }
@@ -335,8 +336,19 @@ final class WishlistActionsTests: XCTestCase {
         let item = try XCTUnwrap(context.fetch(FetchDescriptor<WishlistItem>()).first)
         XCTAssertEqual(item.card?.name, "Lugia")
         actions.markObtained(WishlistEntry(source: .standalone(itemID: item.id), card: card("lugia"), pageTitle: nil,
-                                           binderTitle: nil, addedAt: .now), everywhere: false)
+                                           binderTitle: nil, addedAt: .now))
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<WishlistItem>()), 0)
+        XCTAssertTrue(OwnedLibrary(context: context).owned.covers(card("lugia")), "owned, without a page")
+    }
+
+    func testRemovingAStandaloneCardDoesntOwnIt() throws {
+        let actions = WishlistActions(context: context)
+        actions.add(card("lugia", "Lugia"))
+        let item = try XCTUnwrap(context.fetch(FetchDescriptor<WishlistItem>()).first)
+        actions.remove(WishlistEntry(source: .standalone(itemID: item.id), card: card("lugia"), pageTitle: nil,
+                                     binderTitle: nil, addedAt: .now))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<WishlistItem>()), 0)
+        XCTAssertFalse(OwnedLibrary(context: context).owned.covers(card("lugia")))
     }
 
     func testCompleteSetPagesInSetOrderAllWanted() throws {

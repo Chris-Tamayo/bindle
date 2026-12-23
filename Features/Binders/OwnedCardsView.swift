@@ -10,7 +10,7 @@ struct OwnedCardsView: View {
     @Environment(PriceStore.self) private var prices
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var pages: [Page]
-    @Query private var copies: [OwnedCopies]
+    @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
 
     @AppStorage("owned.sort") private var sort: OwnedCollection.Sort = .set
     @State private var filter = OwnedCollection.Filter()
@@ -22,7 +22,8 @@ struct OwnedCardsView: View {
     }
 
     var body: some View {
-        let all = OwnedCollection.entries(pages.ownedInputs, records: CopiesRecord.byPrinting(copies))
+        let all = OwnedCollection.entries(ownedCards.compactMap(OwnedCollection.Owned.init),
+                                          pages: pages.ownedInputs(OwnedSet(ownedCards)))
         let shown = OwnedCollection.apply(all, filter: activeFilter, sort: sort, prices: prices.prices)
         Group {
             if all.isEmpty {
@@ -62,7 +63,7 @@ struct OwnedCardsView: View {
     /// Value of what you own, big and light like the Wishlist's cost to complete.
     private func summary(_ entries: [OwnedCollection.Entry]) -> some View {
         let value = OwnedCollection.value(entries, prices: prices.prices)
-        let copies = entries.reduce(0) { $0 + $1.copies }
+        let count = entries.count
         return VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
             EyebrowLabel("Collection value")
             if value.priced == 0, entries.contains(where: { prices.isLoading($0.card) }) {
@@ -75,8 +76,8 @@ struct OwnedCardsView: View {
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityIdentifier("owned.value")
             }
-            let cards = "\(copies) card\(copies == 1 ? "" : "s")"
-            Text(value.priced > 0 && value.priced < copies ? "\(cards) · based on \(value.priced) with prices" : cards)
+            let cards = "\(count) card\(count == 1 ? "" : "s")"
+            Text(value.priced > 0 && value.priced < count ? "\(cards) · based on \(value.priced) with prices" : cards)
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
                 .accessibilityIdentifier("owned.count")

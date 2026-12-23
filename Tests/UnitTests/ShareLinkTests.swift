@@ -62,7 +62,7 @@ final class SharedCopierTests: XCTestCase {
 
     override func setUp() async throws {
         container = try ModelContainer(
-            for: Binder.self, Page.self, SyncTombstone.self,
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, SyncTombstone.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
     }
@@ -102,13 +102,13 @@ final class SharedCopierTests: XCTestCase {
         }
     }
 
-    func testOwnLinkCopiesAsIs() async throws {
+    func testOwnLinkCopiesWithoutCredit() async throws {
         let item = try await sample(FixtureShareService.pageToken)
         let binder = BinderStore(context: context).createBinder(title: "Mine")
 
         let page = SharedCopier(context: context).copy(item.pages[0], from: item, isOwn: true, into: binder)
 
-        XCTAssertEqual(page.grid, item.pages[0].grid)
+        XCTAssertEqual(page.grid, item.pages[0].grid.savedCopy(), "what you own now decides the marks, not the link")
         XCTAssertNil(page.sourceCreatorUsername)
         XCTAssertEqual(page.binder, binder)
     }

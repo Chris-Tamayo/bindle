@@ -15,7 +15,7 @@ final class CardBankSyncTests: XCTestCase {
 
         init() throws {
             container = try ModelContainer(
-                for: Binder.self, Page.self, SyncTombstone.self,
+                for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, SyncTombstone.self,
                 configurations: ModelConfiguration("\(UUID())", isStoredInMemoryOnly: true)
             )
             sync = SyncEngine(defaults: UserDefaults(suiteName: "CardBankSyncTests.\(UUID())")!)
