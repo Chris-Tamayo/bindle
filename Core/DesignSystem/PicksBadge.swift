@@ -30,9 +30,14 @@ struct PicksBadge: View {
 struct PicksLabel: View {
     let text: String
     let showsBadge: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: BindleSpacing.xxs) {
+        // Above the words at accessibility sizes, so they get the full width.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: BindleSpacing.xxs))
+            : AnyLayout(HStackLayout(spacing: BindleSpacing.xxs))
+        layout {
             if showsBadge { PicksBadge() }
             Text(text)
                 .foregroundStyle(BindleColor.secondaryInk)
