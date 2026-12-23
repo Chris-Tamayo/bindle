@@ -32,12 +32,12 @@ struct PublicPageCell: View {
     }
 }
 
-/// Small metadata line: language mix, size, tags.
+/// Small metadata line: language mix and size. Tags stay saved but aren't shown (Chris, 2026-12-23).
 struct PageMetaLine: View {
     let page: PublicPage
 
     var body: some View {
-        let parts = [page.languageLabel, page.sizeLabel] + page.tags.prefix(3).map { "#\($0)" }
+        let parts = [page.languageLabel, page.sizeLabel]
         Text(parts.filter { !$0.isEmpty }.joined(separator: " · "))
             .font(BindleFont.meta)
             .foregroundStyle(BindleColor.secondaryInk)

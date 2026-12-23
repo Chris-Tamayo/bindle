@@ -72,7 +72,7 @@ struct PublishSheet: View {
 
     private var notice: String {
         """
-        Anyone can see this page's cards, title, tags, your username, and its likes and saves. \
+        Anyone can see this page's cards, title, your username, and its likes and saves. \
         How many cards you own shows as a completion count. Copies other people save stay theirs \
         if you make it private later.
         """ + (syncIsOff ? " Making it public turns sync back on." : "")

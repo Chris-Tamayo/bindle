@@ -435,3 +435,4 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Before this, the greying and "0 of 9 owned" came from the creator's marks, so starter pages were always grey. Both now use the viewer's own pages, matched by card in any printing, on the device (`PublicPageLook`).
 - While highlighting is off, a page shows its total price instead of a cost to complete.
 - Tapping a card on an opened page opens the card. 2x2 and 3x3 pages are centered in the feed.
+- Hashtags are hidden on pages (Chris): they couldn't be tapped, searched or added in the app. They stay saved with the page, so they can come back.
