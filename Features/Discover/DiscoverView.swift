@@ -159,6 +159,9 @@ struct DiscoverView: View {
             .scrollIndicators(.hidden)
             .refreshable { await model.refresh() }
         }
+        // The keyboard on the search screen must not resize the pages here,
+        // or the feed comes back between two of them.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .clipped() // the next page must not show through below the tab bar
         .id(tab) // each tab starts at its own first page
         .accessibilityIdentifier("feed")
