@@ -98,10 +98,14 @@ struct CreatorMatchRow: View {
     var body: some View {
         NavigationLink(value: CreatorRoute(username: creator.username)) {
             HStack(spacing: BindleSpacing.xs) {
-                Image(systemName: "person.crop.circle")
-                    .font(BindleIcon.large)
-                    .foregroundStyle(BindleColor.secondaryInk)
-                    .accessibilityHidden(true)
+                if creator.isOfficial {
+                    PicksBadge(size: .row)
+                } else {
+                    Image(systemName: "person.crop.circle")
+                        .font(BindleIcon.large)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                        .accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("@\(creator.username)")
                         .font(BindleFont.body(.semibold))

@@ -14,10 +14,14 @@ struct PublicPageCell: View {
                 .font(BindleFont.body(.semibold))
                 .foregroundStyle(BindleColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("\(page.creatorLabel) · \(savesLabel ?? totalSaves)")
-                .font(BindleFont.meta)
-                .foregroundStyle(BindleColor.secondaryInk)
-                .fixedSize(horizontal: false, vertical: true)
+            if page.isSeed {
+                // With its star the label fills a narrow column, so saves go below.
+                PicksLabel(text: page.creatorLabel, showsBadge: true)
+                    .font(BindleFont.meta)
+                metaLine(savesLabel ?? totalSaves)
+            } else {
+                metaLine("\(page.creatorLabel) · \(savesLabel ?? totalSaves)")
+            }
             if page.isMixedLanguage {
                 Text(page.languageLabel)
                     .font(BindleFont.meta)
@@ -30,6 +34,13 @@ struct PublicPageCell: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private func metaLine(_ text: String) -> some View {
+        Text(text)
+            .font(BindleFont.meta)
+            .foregroundStyle(BindleColor.secondaryInk)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var totalSaves: String { "\(page.saveCount) save\(page.saveCount == 1 ? "" : "s")" }
@@ -108,9 +119,8 @@ struct PublicPageView: View {
                 Text("@\(username)").font(BindleFont.body)
             }
         } else {
-            Text(page.creatorLabel)
+            PicksLabel(text: page.creatorLabel, showsBadge: page.isSeed)
                 .font(BindleFont.body)
-                .foregroundStyle(BindleColor.secondaryInk)
         }
     }
 
