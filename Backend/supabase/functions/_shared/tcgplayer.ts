@@ -253,23 +253,23 @@ export function parsePrices(json: unknown): PriceRow[] {
 }
 
 /**
- * Era of a Japanese group from its code prefix ("M7: Aura Seeker" -> "Mega Evolution").
- * Used as series_name so Japanese sets group like English ones.
+ * Era of a Japanese group from its set code ("M7: Aura Seeker" -> "Mega Evolution"),
+ * used as series_name so Japanese sets group like English ones. Only a real,
+ * numbered code counts: a group without one gets no series here, and its era is
+ * looked up and added to Backend/catalog/verified-sets.csv instead.
  */
 export function japaneseSeries(group: Group): string | undefined {
+  if (!group.name.includes(":")) return /promo/i.test(group.name) ? "Promos" : undefined;
   const code = (group.name.split(":")[0] ?? "").trim().toUpperCase();
-  if (!group.name.includes(":")) return /promo/i.test(group.name) ? "Promos" : "Other";
-  if (/^M(\d|[A-Z]|$)/.test(code) || code.startsWith("MEGA")) return "Mega Evolution";
-  if (/^SV/.test(code)) return "Scarlet & Violet";
-  if (/^SM/.test(code)) return "Sun & Moon";
-  if (/^S(\d|[A-Z]|$)/.test(code)) return "Sword & Shield";
-  if (/^(XY|CP)/.test(code)) return "XY";
-  if (/^BW/.test(code)) return "Black & White";
-  if (/^(PT|DPT)/.test(code)) return "Platinum";
-  if (/^DP/.test(code)) return "Diamond & Pearl";
-  if (/^(L|LL)\d/.test(code)) return "HeartGold & SoulSilver";
-  if (/^(ADV|PCG)/.test(code)) return "EX";
-  if (/^E\d/.test(code)) return "e-Card";
+  if (/^M\d+[A-Z]*$/.test(code)) return "Mega Evolution";
+  if (/^SV\d+[A-Z]*$/.test(code)) return "Scarlet & Violet";
+  if (/^SM\d+[A-Z]?\+?$/.test(code)) return "Sun & Moon";
+  if (/^S\d+[A-Z]?$/.test(code)) return "Sword & Shield";
+  if (/^(XY|CP)\d+/.test(code)) return "XY";
+  if (/^BW\d+$/.test(code)) return "Black & White";
+  if (/^PT\d+$/.test(code)) return "Platinum";
+  if (/^DP\d+$/.test(code)) return "Diamond & Pearl";
+  if (/^L\d+$/.test(code)) return "HeartGold & SoulSilver";
   return undefined;
 }
 

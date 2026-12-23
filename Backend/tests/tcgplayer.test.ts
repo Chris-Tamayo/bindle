@@ -80,7 +80,11 @@ test("japaneseSeries reads the era from the group code", () => {
   assert.equal(series("SM12a: Tag All Stars"), "Sun & Moon");
   assert.equal(series("Pt1: Galactic's Conquest"), "Platinum");
   assert.equal(series("Japanese Promos"), "Promos");
-  assert.equal(series("Silver Deck Kit"), "Other");
+  // No set code: the era is looked up, not guessed from the first letters.
+  assert.equal(series("Silver Deck Kit"), undefined);
+  assert.equal(series("Magma VS Aqua: Two Ambitions"), undefined);
+  assert.equal(series("Movie Commemoration VS Pack: Sea's Manaphy"), undefined);
+  assert.equal(series("SNP: Raichu BREAK Evolution Pack"), undefined);
 });
 
 test("toJapaneseSetPayload uses TCGplayer ids so they never collide with TCGdex ids", () => {
