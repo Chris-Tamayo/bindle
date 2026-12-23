@@ -216,7 +216,7 @@ struct DiscoverPagesArt: View {
         GeometryReader { space in
             let pages = WelcomeTourSample.publicPages
             let previewHeight = Self.previewHeight(in: space.size)
-            Grid(horizontalSpacing: BindleSpacing.row, verticalSpacing: BindleSpacing.row) {
+            Grid(alignment: .leading, horizontalSpacing: BindleSpacing.row, verticalSpacing: BindleSpacing.row) {
                 ForEach(0..<2, id: \.self) { row in
                     GridRow {
                         ForEach(pages[(row * 2)..<(row * 2 + 2)]) { tile($0, height: previewHeight) }
