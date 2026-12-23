@@ -436,3 +436,12 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Its pages use the existing `is_seed` mark: shown as "MyBinder picks", and left out of the leaderboard, Top pages and New.
 - Each page is a file in `Backend/catalog/starter-pages/`, checked against the live catalog and published by a migration (`publish_starter_page`). Every pocket is "wanted", since MyBinder owns no cards.
 - Chris sees each page before it goes live, and someone else's design needs their permission first.
+
+## 2026-12-23: Discover pages are full color, with a switch for cards you own
+
+- Chris: people should be able to explore either way, by the design alone or by what they own.
+- Public pages show in full color by default. "Highlight cards I own" in the header of Discover and of an opened page greys out the cards the viewer doesn't own. One remembered choice (`discover.highlightOwned`) covers Discover, page search, profiles and saved pages.
+- Before this, the greying and "0 of 9 owned" came from the creator's marks, so starter pages were always grey. Both now use the viewer's own pages, matched by card in any printing, on the device (`PublicPageLook`).
+- While highlighting is off, a page shows its total price instead of a cost to complete.
+- Tapping a card on an opened page opens the card. 2x2 and 3x3 pages are centered in the feed.
+- Hashtags are hidden on pages (Chris): they couldn't be tapped, searched or added in the app. They stay saved with the page, so they can come back.

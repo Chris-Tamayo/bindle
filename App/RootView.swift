@@ -93,6 +93,7 @@ struct RootView: View {
             if let url = Self.uiTestURL { open(url) }
         }
         .environment(\.openTab, OpenTabAction { selection = $0 })
+        .providesPublicPageLook()
     }
 
     /// A share link from a universal link, mybinder://, or `-open-url` in UI tests.
