@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000013",
+  "title": "Neon city",
+  "description": "",
+  "tags": [
+    "neon",
+    "night"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "svp-206", "name": "Marnie's Morpeko" },
+    { "language": "en", "tcgdexId": "swsh12tg-TG21", "name": "Duraludon VMAX" },
+    { "language": "en", "tcgdexId": "sv10-200", "name": "Team Rocket's Murkrow" },
+    { "language": "en", "tcgdexId": "sv04-214", "name": "Porygon-Z" },
+    { "language": "en", "tcgdexId": "sv06.5-094", "name": "Cassiopeia" },
+    { "language": "en", "tcgdexId": "sv01-244", "name": "Miraidon ex" },
+    { "language": "en", "tcgdexId": "me02-103", "name": "Toxtricity" },
+    { "language": "en", "tcgdexId": "sv02-267", "name": "Giacomo" },
+    { "language": "en", "tcgdexId": "svp-203", "name": "Team Rocket's Wobbuffet" }
+  ]
+}

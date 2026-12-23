@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000004",
+  "title": "Cozy at home",
+  "description": "",
+  "tags": [
+    "cozy",
+    "home"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "ja", "tcgdexId": "tcgplayer-589024", "name": "Bulbasaur" },
+    { "language": "ja", "tcgdexId": "tcgplayer-571736", "name": "Dunsparce" },
+    { "language": "en", "tcgdexId": "sv01-222", "name": "Skwovet" },
+    { "language": "en", "tcgdexId": "sv03-209", "name": "Lechonk" },
+    { "language": "en", "tcgdexId": "sv05-167", "name": "Litten" },
+    { "language": "en", "tcgdexId": "sv02-211", "name": "Raichu" },
+    { "language": "ja", "tcgdexId": "tcgplayer-571454", "name": "Rockruff" },
+    { "language": "en", "tcgdexId": "sv04-196", "name": "Joltik" },
+    { "language": "en", "tcgdexId": "swsh8-252", "name": "Sandaconda V" }
+  ]
+}

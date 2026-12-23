@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000003",
+  "title": "Team Rocket after dark",
+  "description": "",
+  "tags": [
+    "team rocket",
+    "night"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv04-216", "name": "Iron Jugulis" },
+    { "language": "ja", "tcgdexId": "tcgplayer-629066", "name": "Team Rocket's Mewtwo ex" },
+    { "language": "en", "tcgdexId": "sv10-229", "name": "Team Rocket's Moltres ex" },
+    { "language": "ja", "tcgdexId": "tcgplayer-629050", "name": "Team Rocket's Meowth" },
+    { "language": "en", "tcgdexId": "sv03.5-204", "name": "Giovanni's Charisma" },
+    { "language": "en", "tcgdexId": "sv06.5-078", "name": "Persian" },
+    { "language": "ja", "tcgdexId": "tcgplayer-636526", "name": "Genesect ex" },
+    { "language": "ja", "tcgdexId": "tcgplayer-636481", "name": "Beheeyem" },
+    { "language": "en", "tcgdexId": "sv02-213", "name": "Gothorita" }
+  ]
+}

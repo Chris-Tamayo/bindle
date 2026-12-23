@@ -13,7 +13,8 @@ create function pg_temp.as_user(uid text) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
 $$;
 
-insert into checks values ('profiles created by trigger', (select count(*) from public.profiles) = 2);
+insert into checks values ('profiles created by trigger', (select count(*) from public.profiles where id in
+  ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222')) = 2);
 
 -- Ash: username rules ------------------------------------------------------
 select pg_temp.as_user('11111111-1111-1111-1111-111111111111');

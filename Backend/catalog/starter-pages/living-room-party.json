@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000008",
+  "title": "Living room party",
+  "description": "",
+  "tags": [
+    "cozy",
+    "friends"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv01-211", "name": "Ralts" },
+    { "language": "en", "tcgdexId": "sv01-245", "name": "Gardevoir ex" },
+    { "language": "en", "tcgdexId": "sv01-212", "name": "Kirlia" },
+    { "language": "en", "tcgdexId": "sv04-193", "name": "Plusle" },
+    { "language": "en", "tcgdexId": "sv06-188", "name": "Eevee" },
+    { "language": "en", "tcgdexId": "sv04-194", "name": "Minun" },
+    { "language": "ja", "tcgdexId": "tcgplayer-571454", "name": "Rockruff" },
+    { "language": "en", "tcgdexId": "sv03-209", "name": "Lechonk" },
+    { "language": "en", "tcgdexId": "sv04-196", "name": "Joltik" }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000005",
+  "title": "In full bloom",
+  "description": "",
+  "tags": [
+    "flowers",
+    "grass"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "swsh10-161", "name": "Beedrill V" },
+    { "language": "en", "tcgdexId": "svp-088", "name": "Pikachu" },
+    { "language": "ja", "tcgdexId": "tcgplayer-615002", "name": "Lillie's Clefairy ex" },
+    { "language": "en", "tcgdexId": "sv02-196", "name": "Sprigatito" },
+    { "language": "en", "tcgdexId": "sv03.5-198", "name": "Venusaur ex" },
+    { "language": "ja", "tcgdexId": "tcgplayer-636442", "name": "Servine" },
+    { "language": "en", "tcgdexId": "sv02-226", "name": "Maushold" },
+    { "language": "en", "tcgdexId": "sv03.5-167", "name": "Ivysaur" },
+    { "language": "ja", "tcgdexId": "tcgplayer-570638", "name": "Roserade" }
+  ]
+}

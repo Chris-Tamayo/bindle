@@ -428,3 +428,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Migration `20261231001000_popular_and_picks.sql`: functions only, redefines `shuffle_feed`, adds `discover_picks` and `page_popularity`. An older backend just has no picks.
 - Suggestions when adding a card: same Pokémon, then same set, with every third card from the set. "Same set" (also in Complete this page) now looks the set up instead of searching its name (searching "Base Set" mostly found other sets) and puts cards of the same rarity first.
 - No "Same artist" yet: the catalog has no artist. Learned "often paired with" suggestions wait until after launch.
+
+## 2026-12-23: Starter pages come from an official MyBinder account
+
+- Chris: start Discover with 30 to 50 good pages, built from screenshots, on an official account. No made-up people, likes or saves.
+- The account is `@mybinder`. It has no sign-in, so nobody can log in as it, and the app's 20 page limit and the 20 publishes a day don't apply to it. Names containing "mybinder" are reserved.
+- Its pages use the existing `is_seed` mark: shown as "MyBinder picks", and left out of the leaderboard, Top pages and New.
+- Each page is a file in `Backend/catalog/starter-pages/`, checked against the live catalog and published by a migration (`publish_starter_page`). Every pocket is "wanted", since MyBinder owns no cards.
+- Chris sees each page before it goes live, and someone else's design needs their permission first.
