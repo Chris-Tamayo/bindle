@@ -109,14 +109,22 @@ struct DesignPageArt: View {
         .accessibilityAddTraits(.isImage)
         .accessibilityLabel("Example: a binder page of nine water cards")
         .task {
-            if reduceMotion {
-                isPlaced = true
-                return
-            }
+            if reduceMotion { return isPlaced = true }
+            // Wait for the art, so a first launch doesn't drop a blank card.
+            await ImagePrefetcher.prefetch(WelcomeTourSample.underTheSea.compactMap(\.thumbnailURL))
             try? await Task.sleep(for: .seconds(0.9))
-            guard !Task.isCancelled else { return }
-            withAnimation(.easeInOut(duration: 0.6)) { isPlaced = true }
+            drop()
         }
+        .task {
+            // On a slow or missing connection, drop it anyway.
+            try? await Task.sleep(for: .seconds(4))
+            drop()
+        }
+    }
+
+    private func drop() {
+        guard !Task.isCancelled, !isPlaced else { return }
+        withAnimation(.easeInOut(duration: 0.6)) { isPlaced = true }
     }
 
     private func page(cardWidth: CGFloat) -> some View {
