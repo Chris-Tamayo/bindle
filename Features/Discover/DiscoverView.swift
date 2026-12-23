@@ -152,7 +152,9 @@ struct DiscoverView: View {
                 }
                 .scrollTargetLayout()
             }
-            .scrollTargetBehavior(.paging)
+            // Stops on a page itself, not on multiples of the scroll view's height,
+            // which could step over one.
+            .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
             .scrollIndicators(.hidden)
             .refreshable { await model.refresh() }
         }
