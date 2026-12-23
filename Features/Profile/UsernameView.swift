@@ -17,7 +17,7 @@ struct UsernameView: View {
                         .autocorrectionDisabled()
                         .accessibilityIdentifier("username.field")
                 } footer: {
-                    Text(errorText ?? "3-20 lowercase letters, numbers or underscores. Shown on pages you publish.")
+                    Text(errorText ?? "\(UsernameRules.hint) Shown on pages you publish.")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -40,6 +40,10 @@ struct UsernameView: View {
     }
 
     private func save() {
+        if let problem = UsernameRules.problem(with: username) {
+            errorText = problem
+            return
+        }
         isSaving = true
         Task {
             defer { isSaving = false }
