@@ -148,7 +148,7 @@ struct EditBinderSheet: View {
             .frame(height: 170, alignment: .top)
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Preview: \(draft.background.title.lowercased()) pages")
+            .accessibilityLabel("Preview, page background: \(draft.background.title)")
             .accessibilityIdentifier("style.preview")
     }
 
@@ -194,7 +194,7 @@ struct EditBinderSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(background.title) pages")
+        .accessibilityLabel(background == .standard ? background.title : "\(background.title) pages")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("style.page.\(background.rawValue)")
     }

@@ -6,8 +6,7 @@ struct PublicPageCell: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            PublicPagePreview(grid: page.grid)
-                .frame(maxWidth: .infinity)
+            PublicPageTilePreview(grid: page.grid)
             // Title and creator wrap in a narrow cell, never clipped.
             Text(page.title)
                 .font(BindleFont.body(.semibold))
@@ -178,7 +177,7 @@ struct CreatorProfileView: View {
                                   identifier: "creator.segment")
                     switch segment {
                     case .pages:
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: BindleSpacing.sm), GridItem(.flexible())],
+                        LazyVGrid(columns: PublicPageTilePreview.columns,
                                   spacing: BindleSpacing.md) {
                             ForEach(pages) { page in
                                 NavigationLink(value: page) { PublicPageCell(page: page) }

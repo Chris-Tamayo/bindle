@@ -329,7 +329,7 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
     }
 }
 
-/// A quiet underlined text action, for inline links such as Wishlist's "Clear".
+/// A quiet underlined text action, for inline links.
 struct InlineLinkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

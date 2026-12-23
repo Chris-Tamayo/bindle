@@ -30,7 +30,7 @@ final class BinderStyleUITests: XCTestCase {
             if !white.isHittable { app.swipeUp() }
             white.tap()
             XCTAssertTrue(white.isSelected)
-            XCTAssertEqual(app.otherElements["style.preview"].label, "Preview: white pages")
+            XCTAssertEqual(app.otherElements["style.preview"].label, "Preview, page background: White")
             try audit(app, screen: "Edit binder (\(mode))")
             snapshot(app, "style-sheet-\(mode)")
             app.buttons["editBinder.done"].tap()

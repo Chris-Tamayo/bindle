@@ -1,2 +1,9 @@
 #include "Base.xcconfig"
 BINDLE_ENVIRONMENT = production
+
+// The AWS API and its Cognito pool, the same ones Debug uses: there is one
+// database and one set of accounts (Docs/decisions.md, 2026-12-23). The API
+// ignores the key, but the app expects one.
+SUPABASE_URL = https:/$()/api.mybinder.tamago.studio
+SUPABASE_ANON_KEY = mybinder
+BINDLE_AUTH = cognito

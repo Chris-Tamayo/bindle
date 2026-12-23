@@ -30,4 +30,18 @@ enum BindleMetrics {
     static let hairlineWidth: CGFloat = 1
     /// Search and text fields, and primary buttons.
     static let fieldHeight: CGFloat = 48
+    /// Page previews side by side in a row: one height for every page size.
+    static let pagePreviewHeight: CGFloat = 148
+}
+
+extension PageLayout {
+    /// The gap between pockets in a `PagePreview`.
+    static let previewGap: CGFloat = 2
+
+    /// How wide a `PagePreview` is at a given height, so pages of different
+    /// sizes can share one height.
+    func previewWidth(forHeight height: CGFloat) -> CGFloat {
+        let pocketHeight = (height - Self.previewGap * CGFloat(rows - 1)) / CGFloat(rows)
+        return pocketHeight * CardThumbnail.aspectRatio * CGFloat(columns) + Self.previewGap * CGFloat(columns - 1)
+    }
 }

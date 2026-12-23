@@ -10,25 +10,29 @@ struct CardThumbnail: View {
     static let aspectRatio: CGFloat = 245.0 / 337.0
 
     var body: some View {
-        ZStack {
-            BindleColor.surface
-            if let url = card?.thumbnailURL {
-                CachedImage(url: url, transaction: Transaction(animation: .easeOut(duration: 0.15))) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image.resizable().scaledToFill()
-                    case .failure:
-                        NoPhotoCardFace(card: card, reason: .failedToLoad)
-                    default:
-                        BindleColor.hairline.modifier(SkeletonShimmer())
-                    }
+        // The art is an overlay, so a photo that isn't exactly card-shaped is
+        // cropped instead of making its pocket, and the page, taller.
+        BindleColor.surface
+            .overlay { art }
+            .aspectRatio(Self.aspectRatio, contentMode: .fit)
+            .clipShape(CardShape(cornerRadius: cornerRadius))
+    }
+
+    @ViewBuilder private var art: some View {
+        if let url = card?.thumbnailURL {
+            CachedImage(url: url, transaction: Transaction(animation: .easeOut(duration: 0.15))) { phase in
+                switch phase {
+                case .success(let image):
+                    image.resizable().scaledToFill()
+                case .failure:
+                    NoPhotoCardFace(card: card, reason: .failedToLoad)
+                default:
+                    BindleColor.hairline.modifier(SkeletonShimmer())
                 }
-            } else if let card {
-                NoPhotoCardFace(card: card, reason: .noPhoto)
             }
+        } else if let card {
+            NoPhotoCardFace(card: card, reason: .noPhoto)
         }
-        .aspectRatio(Self.aspectRatio, contentMode: .fit)
-        .clipShape(CardShape(cornerRadius: cornerRadius))
     }
 }
 

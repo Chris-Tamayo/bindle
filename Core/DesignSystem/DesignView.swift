@@ -41,6 +41,8 @@ struct DesignViewButton: View {
         HeaderIconButton("Highlight cards I own", systemImage: isOn ? "checkmark.circle" : "checkmark.circle.fill") {
             withAnimation(.easeInOut(duration: 0.2)) { isOn.toggle() }
         }
+        // The check symbol reads as selected by itself; On or Off says it instead.
+        .accessibilityRemoveTraits(.isSelected)
         .accessibilityValue(isOn ? "Off" : "On")
         .accessibilityIdentifier(identifier)
     }

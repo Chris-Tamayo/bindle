@@ -18,6 +18,40 @@ struct PublicPagePreview: View {
     }
 }
 
+extension PublicPagePreview {
+    /// The preview at an exact height, as wide as its page size needs.
+    func fitted(height: CGFloat) -> some View {
+        frame(width: grid.layout.previewWidth(forHeight: height), height: height)
+    }
+}
+
+/// A preview in a column of page tiles. Every page size takes the space of a
+/// 9-pocket page, so tiles side by side are the same height.
+struct PublicPageTilePreview: View {
+    let grid: PageGrid
+
+    /// Two tiles a row, lined up at the top when one has a longer caption.
+    static let columns = [
+        GridItem(.flexible(), spacing: BindleSpacing.sm, alignment: .top), GridItem(.flexible(), alignment: .top),
+    ]
+
+    var body: some View {
+        Color.clear
+            .aspectRatio(PageLayout.pocket9.previewWidth(forHeight: 1000) / 1000, contentMode: .fit)
+            .overlay {
+                GeometryReader { space in
+                    let height = min(
+                        space.size.height,
+                        space.size.width * 1000 / grid.layout.previewWidth(forHeight: 1000)
+                    )
+                    PublicPagePreview(grid: grid)
+                        .fitted(height: height)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+    }
+}
+
 /// An opened public page: the same grid, where each card opens its details.
 struct PublicPageCards: View {
     let grid: PageGrid
