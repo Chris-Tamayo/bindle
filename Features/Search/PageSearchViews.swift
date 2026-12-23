@@ -1,54 +1,5 @@
 import SwiftUI
 
-/// Sort and filter pills for page results: Most saved / liked / newest,
-/// EN / JP, pocket size, complete.
-struct PageFilterBar: View {
-    @Bindable var model: PageSearchModel
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: BindleSpacing.xs) {
-                Menu {
-                    Picker("Sort", selection: $model.sort) {
-                        ForEach(PageSort.allCases) { Text($0.title).tag($0) }
-                    }
-                } label: {
-                    // A Label, like Sort: iOS 18 gives a Menu's bare Text label a one-line, tight-height box that can clip.
-                    Label(model.sort.title, systemImage: "arrow.up.arrow.down")
-                }
-                .buttonStyle(PillButtonStyle(kind: .secondary, compact: true))
-                // Full label in the scrolling row, never clipped.
-                .fixedSize()
-
-                toggle("EN", isOn: model.language == .en) { model.language = model.language == .en ? nil : .en }
-                toggle("JP", isOn: model.language == .ja) { model.language = model.language == .ja ? nil : .ja }
-                Menu {
-                    Button("Any size") { model.layout = nil }
-                    ForEach(PageLayout.allCases) { layout in
-                        Button(layout.title) { model.layout = layout }
-                    }
-                } label: {
-                    Label(model.layout?.title ?? "Size", systemImage: "square.grid.3x3")
-                }
-                .buttonStyle(PillButtonStyle(kind: model.layout == nil ? .secondary : .selected, compact: true))
-                // Full label in the scrolling row, never clipped.
-                .fixedSize()
-                toggle("Complete", isOn: model.completeOnly) { model.completeOnly.toggle() }
-            }
-            .padding(.horizontal, BindleSpacing.pageMargin)
-            .padding(.vertical, BindleSpacing.xs)
-        }
-    }
-
-    private func toggle(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
-            .buttonStyle(PillButtonStyle(kind: isOn ? .selected : .secondary, compact: true))
-            // Full label in the scrolling row, never clipped.
-            .fixedSize()
-            .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-}
-
 /// Page results: full pages, not a card list (PRD: Per-screen design).
 struct PageSearchResults: View {
     @Bindable var model: PageSearchModel

@@ -3,10 +3,13 @@ import SwiftUI
 /// One choice on a confirm sheet, such as "Sign out" or "Delete page".
 struct ConfirmAction {
     let title: String
+    /// The option in use now, in a `.list` prompt: a checkmark beside it.
+    let isSelected: Bool
     let perform: () -> Void
 
-    init(_ title: String, perform: @escaping () -> Void) {
+    init(_ title: String, isSelected: Bool = false, perform: @escaping () -> Void) {
         self.title = title
+        self.isSelected = isSelected
         self.perform = perform
     }
 }
@@ -127,12 +130,18 @@ private struct ConfirmSheet: View {
         VStack(spacing: 0) {
             ForEach(Array(prompt.actions.enumerated()), id: \.offset) { index, action in
                 Button { pick(action) } label: {
-                    Text(action.title)
-                        .multilineTextAlignment(.leading)
-                        .padding(.vertical, BindleSpacing.xs)
-                        .frame(maxWidth: .infinity, minHeight: BindleMetrics.fieldHeight, alignment: .leading)
+                    HStack(spacing: BindleSpacing.xs) {
+                        Text(action.title).multilineTextAlignment(.leading)
+                        if action.isSelected {
+                            Spacer(minLength: 0)
+                            Image(systemName: "checkmark").accessibilityHidden(true)
+                        }
+                    }
+                    .padding(.vertical, BindleSpacing.xs)
+                    .frame(maxWidth: .infinity, minHeight: BindleMetrics.fieldHeight, alignment: .leading)
                 }
                 .buttonStyle(PlainTextButtonStyle())
+                .accessibilityAddTraits(action.isSelected ? .isSelected : [])
                 .overlay(alignment: .bottom) {
                     Rectangle().fill(BindleColor.hairline).frame(height: BindleMetrics.hairlineWidth)
                 }

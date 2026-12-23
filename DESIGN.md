@@ -124,8 +124,12 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   touch-and-hold menu open the same sheet. Nothing changes until Done; Cancel keeps
   the binder as it was.
 - **Page background**: black for new binders, white, or matching light or dark mode.
-- **Public pages** (Discover, page search, profiles): full color by default. The
-  check circle in the header holds "Highlight cards I own", which greys out the
+- **Discover**: search field, one row of chips (sort, EN, JP, Size, My cards), then
+  pages in two columns. A chip with more than two choices opens a bottom sheet
+  with a checkmark on the current one. A page opens large, one a screen, and
+  swiping up moves through the same results.
+- **Public pages** (Discover, profiles, saved): full color by default. "My cards" on
+  Discover and the check circle on an opened page open a sheet for "Highlight cards I own", which greys out the
   cards the viewer doesn't own and shows "You own 3 of 9" and the cost to
   complete. The creator's own owned marks are never shown.
 - **Progress**: 4pt square bar, hairline track, ink fill,

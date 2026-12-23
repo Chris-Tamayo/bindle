@@ -13,8 +13,9 @@ final class DiscoverUITests: XCTestCase {
         app.launch()
 
         app.tabBars.buttons["Discover"].tap()
-        XCTAssertTrue(app.staticTexts["Legendary beasts"].appears(timeout: 5), "first feed page is visible")
-        XCTAssertTrue(app.staticTexts["MyBinder picks"].firstMatch.exists, "seed pages are labeled as seed content")
+        let page = app.buttons["pageResult.Legendary beasts"]
+        XCTAssertTrue(page.appears(timeout: 5), "the first page is visible")
+        XCTAssertTrue(page.label.contains("MyBinder picks"), "seed pages are labeled as seed content")
     }
 
     /// PRD Copy flow step 2: saving while signed out asks for sign-in first.
@@ -25,6 +26,9 @@ final class DiscoverUITests: XCTestCase {
         app.launch()
 
         app.tabBars.buttons["Discover"].tap()
+        let page = app.buttons["pageResult.Legendary beasts"]
+        XCTAssertTrue(page.appears(timeout: 5))
+        page.tap()
         let copy = app.buttons["page.save"].firstMatch
         XCTAssertTrue(copy.appears(timeout: 5), "feed pages can be added to your binder")
         XCTAssertEqual(copy.label, "Add to my binder")

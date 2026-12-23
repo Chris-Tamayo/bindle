@@ -161,29 +161,3 @@ struct SkeletonPageGrid: View {
         .skeleton(label: "Loading pages")
     }
 }
-
-/// One feed item while the feed loads: creator row, page, action row.
-struct SkeletonFeedItem: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: BindleSpacing.sm) {
-            Spacer(minLength: 0)
-            HStack(spacing: BindleSpacing.xs) {
-                Circle().fill(BindleColor.skeleton).frame(width: 32, height: 32)
-                SkeletonBlock(width: 120, height: 12)
-            }
-            Grid(horizontalSpacing: 2, verticalSpacing: 2) {
-                ForEach(0..<3, id: \.self) { _ in
-                    GridRow { ForEach(0..<3, id: \.self) { _ in SkeletonCard(cornerRadius: BindleRadius.slot) } }
-                }
-            }
-            .padding(12)
-            .background(Rectangle().fill(BindleColor.surface))
-            HStack(spacing: BindleSpacing.md) {
-                ForEach(0..<3, id: \.self) { _ in SkeletonBlock(width: 44, height: 20) }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, BindleSpacing.md)
-        .skeleton(label: "Loading feed")
-    }
-}

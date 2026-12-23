@@ -84,29 +84,4 @@ final class FeedInterestsTests: XCTestCase {
         XCTAssertEqual(Array(names.prefix(3)), ["Lugia", "Celebi", "Raikou"])
         XCTAssertTrue(names.contains("Charmander"), "onboarding's Starters pick")
     }
-
-    @MainActor
-    func testFeedSendsInterestsAndMarksPersonalPagesFirst() async {
-        let discovery = RecordingDiscovery()
-        let model = FeedModel(discovery: discovery, batch: 5) { ["Umbreon"] }
-        await model.start()
-        XCTAssertEqual(discovery.interests, [["Umbreon"]])
-        XCTAssertEqual(model.pages.first?.title, "Eeveelutions")
-        XCTAssertTrue(model.pages.first?.isPersonalized == true)
-        XCTAssertEqual(model.pages.filter(\.isPersonalized).count, 1)
-    }
-}
-
-/// Discovery double that records the interests sent with each feed request.
-final class RecordingDiscovery: DiscoveryService, @unchecked Sendable {
-    let base = FixtureDiscoveryService()
-    var interests: [[String]] = []
-
-    func feed(seen: [UUID], interests: [String], limit: Int) async throws -> [PublicPage] {
-        self.interests.append(interests)
-        return try await base.feed(seen: seen, interests: interests, limit: limit)
-    }
-    func pages(_ request: PageSearchRequest) async throws -> [PublicPage] { [] }
-    func creator(username: String) async throws -> CreatorProfile? { nil }
-    func pages(byCreator id: UUID) async throws -> [PublicPage] { [] }
 }

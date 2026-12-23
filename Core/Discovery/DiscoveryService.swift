@@ -1,8 +1,9 @@
 import Foundation
 
-/// Public page discovery: feed, search by card, creator profiles.
+/// Public page discovery: Discover's list, search by card, creator profiles.
 protocol DiscoveryService: Sendable {
-    func feed(seen: [UUID], interests: [String], limit: Int) async throws -> [PublicPage]
+    /// Discover's pages. `interests` only label pages "For you"; they never change the order.
+    func browse(_ request: BrowseRequest, interests: [String]) async throws -> [PublicPage]
     func pages(_ request: PageSearchRequest) async throws -> [PublicPage]
     func creator(username: String) async throws -> CreatorProfile?
     func pages(byCreator id: UUID) async throws -> [PublicPage]
@@ -23,10 +24,31 @@ struct SupabaseDiscoveryService: DiscoveryService {
     let http: SupabaseHTTP
     var accessToken: @Sendable () async -> String?
 
-    func feed(seen: [UUID], interests: [String], limit: Int) async throws -> [PublicPage] {
-        try await call("shuffle_feed", [
-            "seen": seen.map(\.uuidString), "interests": interests, "page_size": limit,
-        ])
+    func browse(_ request: BrowseRequest, interests: [String]) async throws -> [PublicPage] {
+        var params: [String: Any] = [
+            "sort": request.sort.rawValue, "interests": interests,
+            "page_size": request.limit, "page_offset": request.offset,
+        ]
+        if !request.species.isEmpty { params["species"] = request.species }
+        if let language = request.language { params["lang"] = language.rawValue }
+        if let layout = request.layout { params["layout_filter"] = layout.rawValue }
+        do {
+            return try await call("browse_pages", params)
+        } catch SupabaseError.server(status: 404) {
+            return try await browseWithoutBrowsePages(request, interests: interests)
+        }
+    }
+
+    /// A backend without `browse_pages` yet: Popular pages, or a card search.
+    private func browseWithoutBrowsePages(_ request: BrowseRequest, interests: [String]) async throws -> [PublicPage] {
+        guard request.species.isEmpty else {
+            return try await pages(PageSearchRequest(
+                match: .species(request.species), sort: request.sort == .newest ? .newest : .saves,
+                language: request.language, layout: request.layout, limit: request.limit, offset: request.offset
+            ))
+        }
+        guard request.offset == 0 else { return [] }
+        return try await call("shuffle_feed", ["interests": interests, "page_size": request.limit])
     }
 
     func pages(_ request: PageSearchRequest) async throws -> [PublicPage] {
@@ -142,29 +164,34 @@ struct FixtureDiscoveryService: DiscoveryService {
         }
     }
 
-    /// Pages with a card the user is interested in come first, marked
-    /// personalized, as the server's personal share would be.
-    func feed(seen: [UUID], interests: [String], limit: Int) async throws -> [PublicPage] {
-        let unseen = pages.filter { !seen.contains($0.id) }
+    /// The samples in their own order (Newest too: they are dated that way).
+    /// All are starter pages, so no sort ranks them by saves, as on the server.
+    func browse(_ request: BrowseRequest, interests: [String]) async throws -> [PublicPage] {
         let wanted = Set(interests.map { $0.lowercased() })
-        let marked = (unseen.isEmpty ? pages : unseen).map { page in
+        let matches = pages.filter { page in
+            (request.species.isEmpty || Self.hasSpecies(request.species, on: page))
+                && (request.language == nil || page.languages.contains(request.language!.rawValue))
+                && (request.layout == nil || page.capacity == request.layout!.capacity)
+        }
+        return matches.dropFirst(request.offset).prefix(request.limit).map { page in
             var page = page
             if page.grid.cards.contains(where: { wanted.contains($0.name.lowercased()) }) { page.bucket = "personalized" }
             return page
         }
-        let ordered = marked.filter { $0.bucket != nil } + marked.filter { $0.bucket == nil }
-        return Array(ordered.prefix(limit))
+    }
+
+    /// Whole words, as the server matches: "Entei" finds Entei V, "Ente" doesn't.
+    private static func hasSpecies(_ name: String, on page: PublicPage) -> Bool {
+        let needle = SearchNormalizer.normalize(name)
+        return !needle.isEmpty && page.grid.cards.contains { " \(SearchNormalizer.normalize($0.name)) ".contains(" \(needle) ") }
     }
 
     func pages(_ request: PageSearchRequest) async throws -> [PublicPage] {
         let matches = pages.filter { page in
-            let cards = page.grid.cards
             let hit: Bool
             switch request.match {
-            case .exact(let id): hit = cards.contains { $0.id == id }
-            case .species(let name):
-                let needle = SearchNormalizer.normalize(name)
-                hit = !needle.isEmpty && cards.contains { " \(SearchNormalizer.normalize($0.name)) ".contains(" \(needle) ") }
+            case .exact(let id): hit = page.grid.cards.contains { $0.id == id }
+            case .species(let name): hit = Self.hasSpecies(name, on: page)
             }
             return hit
                 && (request.language == nil || page.languages.contains(request.language!.rawValue))

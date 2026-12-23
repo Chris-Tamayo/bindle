@@ -474,6 +474,15 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - The eye is now Discover's check circle, with the same words, "Highlight cards I own". It is filled while cards you don't own are greyed out (still the default in your own binders) and an outline for the design alone.
 - Master set binders are named "Neo Revelation Master Set". Names the app gave earlier are capitalized once on each device, only when they match the app's own wording exactly.
 
+## 2026-12-23: Discover opens on search, filters and a grid
+
+- Chris: make the "Search pages" view the default Discover, so people can search by Pokémon or creator and filter by size and language first, with one sort for the rest. This replaces the Popular, This week and New tabs, Top pages and the separate search screen.
+- Sorts: Popular (default, unchanged ranking), most saved this week, this month and of all time, and Newest. Search and filters apply to all of them.
+- Tapping a page opens it large. Swiping up moves through the same results, and its cards open their details.
+- Pages nobody saved in the period follow the ranked ones in Popular order, so a quiet week isn't empty. When nothing is ranked, a line above the grid says so. Starter pages are never ranked by saves and stay labeled "MyBinder picks".
+- "My cards" (highlight cards I own) replaces the "Complete" filter, which went by what the page's creator owns.
+- Migration `20261231001800_browse_pages.sql` adds one function. `shuffle_feed`, `top_pages`, `new_pages` and `discover_picks` stay for older app versions. Without `browse_pages` the app falls back to `shuffle_feed` and `pages_with_card`.
+
 ## 2026-12-23: Saved moves to Binders, Profile shows liked pages
 
 - Chris: Profile should track liked pages, and saved ones go into the collection. The Binders tab has a fourth section, Saved, with saved pages and saved binders, kept apart from your own because they still belong to whoever made them. "Add to my binder" copies a page to change it.
@@ -506,3 +515,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 
 - Settings called usage data "anonymous", but it is linked to the account when signed in and includes card searches and the cards and pages people open. The text now says so (Chris).
 - Settings › Clear viewing history forgets the last 40 opened cards kept on the device for "For you". Likes, binders and the wishlist still count, and usage data already on the server isn't touched.
+
+## 2026-12-23: GitHub's Mac jobs paused until launch
+
+- Chris: when GitHub has no Mac free, merge on the Mac's test results; keep adding tests as we go but run the slow ones only around launch.
+- `ios.yml` now runs only SwiftLint on Linux. The unit test job joins the UI test job as kept-but-skipped, behind the repository variable `RUN_MAC_CI` (or "Run workflow" with "unit"). The Mac's `scripts/test.sh` is the unit test gate before every merge.
+- The checks that need no Mac stay on: the database and ingestion tests (`backend.yml`), the AWS synth and tests, and the website check. A merged migration updates the live database, so its tests still gate the merge.
+- One Mac run of lint and unit tests per change, plus a look at the changed screens. If main moves afterwards, run again only when the merge had conflicts or touched the same code.
+- Turning everything back on is step 6 of `Docs/launch/app-store.md`.
