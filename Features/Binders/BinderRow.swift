@@ -9,10 +9,8 @@ struct BinderRow: View {
         HStack(spacing: BindleSpacing.sm) {
             if let first = binder.orderedPages.first {
                 PagePreview(grid: first.grid, background: binder.pageBackground).frame(width: 56)
-                    .overlay(alignment: .leading) { CoverAccent(cover: binder.cover, axis: .vertical).offset(x: -8) }
             } else {
                 GridMark(size: 44).frame(width: 56)
-                    .overlay(alignment: .leading) { CoverAccent(cover: binder.cover, axis: .vertical).offset(x: -8) }
             }
             VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
                 Text(binder.title)

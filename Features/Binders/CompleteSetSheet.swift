@@ -4,8 +4,6 @@ import SwiftUI
 /// every card wanted (PRD: Master sets, v1.4 B tiers). Callers check the free
 /// plan's one master set first; its pages never use up free pages.
 struct CompleteSetSheet: View {
-    /// Adds the set's pages to this binder instead of making a new one.
-    var into: Binder?
     /// Opens straight to this set (from Search's set filter or card detail).
     var preselected: CardSetSummary?
     var onCreate: (Binder) -> Void
@@ -48,7 +46,6 @@ struct CompleteSetSheet: View {
             }
             .task(id: language) { await loadSets() }
             .onAppear {
-                if let into { layout = into.pageLayout }
                 guard let preselected, !openedPreselected else { return }
                 openedPreselected = true
                 language = preselected.language
@@ -101,14 +98,8 @@ struct CompleteSetSheet: View {
     private func confirm(_ set: CardSetSummary) -> some View {
         Form {
             Section {
-                if let into {
-                    // Pages follow their binder's size (owner, 2026-12-15).
-                    LabeledContent("Page size", value: into.pageLayout.title)
-                        .accessibilityIdentifier("masterSet.binderSize")
-                } else {
-                    Picker("Page size", selection: $layout) {
-                        ForEach(PageLayout.allCases) { Text($0.title).tag($0) }
-                    }
+                Picker("Page size", selection: $layout) {
+                    ForEach(PageLayout.allCases) { Text($0.title).tag($0) }
                 }
             }
             if let cards {
@@ -195,14 +186,7 @@ struct CompleteSetSheet: View {
     }
 
     private func create(_ set: CardSetSummary, cards: [CardRef]) {
-        let store = BinderStore(context: context)
-        let binder: Binder
-        if let into {
-            store.addCompleteSet(set, cards: cards, tier: tier, to: into, layout: layout)
-            binder = into
-        } else {
-            binder = store.createCompleteSet(set, cards: cards, tier: tier, layout: layout)
-        }
+        let binder = BinderStore(context: context).createCompleteSet(set, cards: cards, tier: tier, layout: layout)
         dismiss()
         onCreate(binder)
     }

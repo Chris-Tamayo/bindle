@@ -113,10 +113,17 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
 - **Owned badge**: 18pt ink circle, background-colored check, 2pt background ring.
 - **Missing card on a page**: the art 60% greyscale at 60% opacity, no tag or
   check, so the page still reads as a design.
-- **Design view**: an eye in the header (page and binder) shows every card in
+- **Design view**: the check circle in the header (page and binder), the same symbol
+  and words as Discover's "Highlight cards I own". Filled, the default, greys out cards
+  you don't own; outline shows every card in
   full color with no owned or missing marks, and hides progress, cost,
-  master set and the Missing list, leaving just the title and pages. The binder's eye is remembered
+  master set and the Missing list, leaving just the title and pages. The choice is remembered
   per binder and carries into its pages.
+- **Edit binder**: one text "Edit" beside a binder's title opens a sheet with its name,
+  pockets per page and page background. The page's ••• menu and a binder's
+  touch-and-hold menu open the same sheet. Nothing changes until Done; Cancel keeps
+  the binder as it was.
+- **Page background**: black for new binders, white, or matching light or dark mode.
 - **Discover**: search field, one row of chips (sort, EN, JP, Size, My cards), then
   pages in two columns. A chip with more than two choices opens a bottom sheet
   with a checkmark on the current one. A page opens large, one a screen, and

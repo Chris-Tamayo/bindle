@@ -103,6 +103,34 @@ final class BinderLimitsTests: XCTestCase {
         XCTAssertFalse(binder.pages.contains(where: \.isSetPage), "runs once")
     }
 
+    func testAppMadeSetTitlesAreCapitalizedOnce() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "setTitles.\(UUID())"))
+        let named = makeMasterSet(cards: 9)
+        XCTAssertEqual(named.title, "Neo Revelation Master Set")
+        named.title = "Neo Revelation master set"
+        named.needsSync = false
+        let edited = named.updatedAt
+        // From another device: no set name, only its pages' cards.
+        let synced = makeMasterSet(cards: 9)
+        synced.completeSetName = nil
+        synced.title = "Neo Revelation grand master set"
+        let typed = makeMasterSet(cards: 9)
+        typed.title = "my neo master set"
+        let plain = store.createBinder(title: "Neo Revelation master set")
+
+        store.capitalizeSetTitles(defaults: defaults)
+        XCTAssertEqual(named.title, "Neo Revelation Master Set")
+        XCTAssertTrue(named.needsSync)
+        XCTAssertEqual(named.updatedAt, edited)
+        XCTAssertEqual(synced.title, "Neo Revelation Grand Master Set")
+        XCTAssertEqual(typed.title, "my neo master set", "a typed name stays")
+        XCTAssertEqual(plain.title, "Neo Revelation master set", "not a master set binder")
+
+        store.rename(named, to: "Neo Revelation master set")
+        store.capitalizeSetTitles(defaults: defaults)
+        XCTAssertEqual(named.title, "Neo Revelation master set", "runs once")
+    }
+
     func testUsageLabel() {
         XCTAssertEqual(BinderLimits.usageLabel(12), "12 of 20 free pages used")
         XCTAssertEqual(BinderLimits.usageLabel(55), "20 of 20 free pages used")

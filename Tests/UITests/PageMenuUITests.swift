@@ -2,7 +2,7 @@ import XCTest
 
 /// The page screen's header: a plain back chevron, the page's own title (tap
 /// to rename), and a ••• menu with Share link, Make public, Export image and
-/// Binder style. No Publish button and no Arrange.
+/// Edit binder. No Publish button and no Arrange.
 final class PageMenuUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -40,16 +40,16 @@ final class PageMenuUITests: XCTestCase {
         let menu = app.buttons["builder.options"]
         XCTAssertTrue(menu.appears(timeout: 5))
         menu.tapInPlace()
-        for item in ["builder.share", "builder.publish", "builder.export", "builder.style"] {
+        for item in ["builder.share", "builder.publish", "builder.export", "builder.editBinder"] {
             XCTAssertTrue(app.buttons[item].appears(timeout: 5), "the menu offers \(item)")
         }
         XCTAssertEqual(app.buttons["builder.publish"].label, "Make public")
         snapshot(app, "page-menu")
-        app.buttons["builder.style"].tap()
-        XCTAssertTrue(app.navigationBars["Binder style"].appears(timeout: 5), "Binder style opens from the page")
+        app.buttons["builder.editBinder"].tap()
+        XCTAssertTrue(app.navigationBars["Edit binder"].appears(timeout: 5), "Edit binder opens from the page")
         snapshot(app, "page-menu-style")
-        app.buttons["style.done"].tap()
-        XCTAssertTrue(app.navigationBars["Binder style"].disappears(timeout: 5))
+        app.buttons["editBinder.done"].tap()
+        XCTAssertTrue(app.navigationBars["Edit binder"].disappears(timeout: 5))
 
         // Back to the binder: no Arrange button.
         app.buttons["nav.back"].tap()

@@ -54,6 +54,12 @@ extension BinderStore {
         return stuck
     }
 
+    func setPageBackground(_ background: PageBackground, for binder: Binder) {
+        binder.pageBackground = background
+        binder.touch()
+        persist()
+    }
+
     /// A standalone page's size, from its own menu.
     @discardableResult
     func setPageLayout(_ layout: PageLayout, for page: Page) -> Bool {

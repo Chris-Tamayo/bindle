@@ -58,17 +58,8 @@ struct BinderStore {
     func createCompleteSet(
         _ set: CardSetSummary, cards: [CardRef], tier: SetTier = .standard, layout: PageLayout = .pocket9
     ) -> Binder {
-        let suffix = tier == .standard ? "master set" : "\(tier.title.lowercased()) set"
+        let suffix = tier == .grandMaster ? "Grand Master Set" : "Master Set"
         let binder = createBinder(title: "\(set.name) \(suffix)", layout: layout)
-        addCompleteSet(set, cards: cards, tier: tier, to: binder, layout: layout)
-        return binder
-    }
-
-    /// Adds a master set's pages, in set order with every card wanted, to the
-    /// end of an existing binder ("Start a master set from this binder").
-    func addCompleteSet(
-        _ set: CardSetSummary, cards: [CardRef], tier: SetTier = .standard, to binder: Binder, layout: PageLayout = .pocket9
-    ) {
         // Each card once per printing the tier collects, in set order (PRD v1.4 B).
         let ordered = tier.slots(for: cards)
         binder.languageFocusRaw = set.language.rawValue
@@ -77,13 +68,12 @@ struct BinderStore {
         binder.completeSetName = set.name
         binder.completeSetTier = tier
         binder.touch()
-        let first = (binder.pages.map(\.sortOrder).max() ?? -1) + 1
         for (pageIndex, start) in stride(from: 0, to: ordered.count, by: layout.capacity).enumerated() {
             let chunk = ordered[start..<min(start + layout.capacity, ordered.count)]
             let title = chunk.count == 1
                 ? chunk.first!.shortLabel
                 : "\(chunk.first!.shortLabel)–\(chunk.last!.number.isEmpty ? chunk.last!.name : chunk.last!.number)"
-            let page = Page(title: title, layout: layout, sortOrder: first + pageIndex)
+            let page = Page(title: title, layout: layout, sortOrder: pageIndex)
             var grid = PageGrid(layout: layout)
             for (slot, card) in chunk.enumerated() { grid.setCard(card, at: slot) }
             page.grid = grid
@@ -92,6 +82,7 @@ struct BinderStore {
             page.binder = binder
         }
         persist()
+        return binder
     }
 
     /// A custom master set (PRD v1.4 B, Pro): one binder with the picked
@@ -259,5 +250,31 @@ struct BinderStore {
     static func cleanTitle(_ title: String, fallback: String) -> String {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? fallback : String(trimmed.prefix(80))
+    }
+}
+
+extension BinderStore {
+    /// Capitalizes the names the app gave master set binders before 2026-12-23
+    /// ("Neo Revelation master set"). Runs once per device, and only on a name
+    /// that is exactly the app's own, so names the user typed stay as they are.
+    /// `markSetPages` must have run: binders from another device only know
+    /// their set by its pages' cards.
+    func capitalizeSetTitles(defaults: UserDefaults = .standard) {
+        let key = "migration.setTitlesCapitalized"
+        guard !defaults.bool(forKey: key) else { return }
+        let suffixes = ["master set": "Master Set", "grand master set": "Grand Master Set"]
+        for binder in (try? context.fetch(FetchDescriptor<Binder>())) ?? [] where binder.title.hasSuffix(" master set") {
+            let setNames = binder.completeSetName.map { [$0] }
+                ?? Set(binder.pages.filter(\.isSetPage).flatMap(\.grid.cards).map(\.setName)).sorted()
+            for (old, new) in suffixes {
+                guard let name = setNames.first(where: { binder.title == "\($0) \(old)" }) else { continue }
+                binder.title = "\(name) \(new)"
+                // Not `touch()`: a newer edit from another device still wins.
+                binder.needsSync = true
+                break
+            }
+        }
+        persist()
+        defaults.set(true, forKey: key)
     }
 }

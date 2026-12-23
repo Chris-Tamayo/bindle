@@ -2,47 +2,29 @@ import SwiftData
 import XCTest
 @testable import Bindle
 
-/// PRD v1.4 M: binder cover colours and page backgrounds.
+/// PRD v1.4 M: binder page backgrounds.
 @MainActor
 final class BinderStyleTests: XCTestCase {
-    func testNewBinderHasNoCoverAndTheDefaultBackground() {
+    func testNewBinderStartsBlack() {
         let binder = Binder(title: "Pulls")
-        XCTAssertNil(binder.cover)
-        XCTAssertEqual(binder.pageBackground, .standard)
-        XCTAssertNil(binder.pageBackgroundRaw, "the default isn't stored")
+        XCTAssertEqual(binder.pageBackground, .black)
     }
 
     func testStyleRoundTripsAndUnknownValuesFallBack() {
         let binder = Binder(title: "Pulls")
-        binder.cover = .forest
-        binder.pageBackground = .black
-        XCTAssertEqual(binder.coverColorRaw, "forest")
-        XCTAssertEqual(binder.pageBackground, .black)
+        binder.pageBackground = .white
+        XCTAssertEqual(binder.pageBackground, .white)
         binder.pageBackground = .standard
         XCTAssertNil(binder.pageBackgroundRaw)
-        binder.coverColorRaw = "neon"
         binder.pageBackgroundRaw = "leather"
-        XCTAssertNil(binder.cover, "only the curated palette")
         XCTAssertEqual(binder.pageBackground, .standard)
+        binder.pageBackgroundRaw = "nearBlack"
+        XCTAssertEqual(binder.pageBackground, .black, "near black was removed")
     }
 
-    /// PRD: six muted cover colours at most, four neutral page backgrounds.
+    /// PRD: neutral page backgrounds.
     func testPaletteStaysSmall() {
-        XCTAssertLessThanOrEqual(BinderCover.allCases.count, 6)
-        XCTAssertEqual(PageBackground.allCases.count, 4)
-    }
-
-    /// WCAG 1.4.11: a cover colour reads against the app background (3:1),
-    /// light and dark; cream is light by design and is drawn with an outline.
-    func testCoverColoursMeetNonTextContrast() {
-        let back = BindleHex.background
-        for cover in BinderCover.allCases where !cover.needsOutline {
-            let light = RGB(hex: cover.hex.light).contrast(with: RGB(hex: back.light))
-            let dark = RGB(hex: cover.hex.dark).contrast(with: RGB(hex: back.dark))
-            XCTAssertGreaterThanOrEqual(light, 3, "\(cover) light")
-            XCTAssertGreaterThanOrEqual(dark, 3, "\(cover) dark")
-        }
-        XCTAssertGreaterThanOrEqual(RGB(hex: BindleHex.fieldBorder.light).contrast(with: RGB(hex: BinderCover.cream.hex.light)), 1.5)
+        XCTAssertEqual(PageBackground.allCases, [.black, .white, .standard])
     }
 
     /// On a fixed background, pockets use that background's appearance, so
@@ -75,7 +57,6 @@ final class BinderStyleTests: XCTestCase {
                                          configurations: ModelConfiguration(url: url))
         let binders = try current.mainContext.fetch(FetchDescriptor<Binder>())
         XCTAssertEqual(binders.map(\.title), ["Pulls"])
-        XCTAssertNil(binders.first?.cover)
         XCTAssertEqual(binders.first?.pageBackground, .standard)
     }
 }
