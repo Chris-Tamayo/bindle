@@ -10,6 +10,7 @@ import SwiftData
 /// - Push first, then pull. Each side keeps the newer `updatedAt`.
 /// - A local edit that hasn't been pushed is never overwritten by a pull.
 /// - Deletes travel as tombstones.
+/// - Card banks follow, card by card (`SyncEngine+Banks`).
 /// - Signing in turns sync on, unless this device's binders belong to another
 ///   account (`SyncEngine+Accounts`).
 @MainActor
@@ -55,15 +56,19 @@ final class SyncEngine {
                 try prepareToCatchUp(with: try await remote.changes(since: nil), user: user, context: context)
             }
             try await push(remote: remote, context: context) { [self] in isOn(for: user) }
+            let bankProblem = try await pushBanksOrProblem(user: user, remote: remote, context: context)
             let publicBefore = try publicPageIDs(context)
             let changes = try await remote.changes(since: catchingUp ? nil : lastPull(for: user))
             guard isOn(for: user) else { throw CancellationError() }
-            try apply(changes, context: context)
+            let replaced = try apply(changes, context: context)
             // One published or made private during the download is newer than the answer.
             let changedHere = try publicPageIDs(context).symmetricDifference(publicBefore)
             try applyPublicPages(changes, except: changedHere, context: context)
             try context.save()
             finishedSync(at: changes.serverTime, for: user)
+            try await pullBanks(user: user, remote: remote, context: context)
+            try rescue(replaced, context: context)
+            if let bankProblem { throw bankProblem }
             status = .synced(.now)
         } catch SupabaseError.offline {
             status = .failed("You're offline. Changes are saved on this device and will sync later.")
@@ -103,7 +108,9 @@ final class SyncEngine {
         }
     }
 
-    func apply(_ changes: ChangeSet, context: ModelContext) throws {
+    /// Returns the owned bank cards that newer copies of pages took off them.
+    @discardableResult
+    func apply(_ changes: ChangeSet, context: ModelContext) throws -> [ReplacedCards] {
         var bindersByID = Dictionary(
             uniqueKeysWithValues: try context.fetch(FetchDescriptor<Binder>()).map { ($0.id, $0) }
         )
@@ -113,9 +120,14 @@ final class SyncEngine {
         for remote in changes.binders {
             bindersByID[remote.id] = apply(remote, local: bindersByID[remote.id], context: context)
         }
+        var replaced: [ReplacedCards] = []
         for remote in changes.pages {
-            apply(remote, local: pagesByID[remote.id], binder: remote.binderId.flatMap { bindersByID[$0] }, context: context)
+            let page = pagesByID[remote.id]
+            let cards = remote.deletedAt == nil ? page?.bankCardsReplaced(by: remote.grid) ?? [] : []
+            apply(remote, local: page, binder: remote.binderId.flatMap { bindersByID[$0] }, context: context)
+            if let page, !cards.isEmpty { replaced.append(ReplacedCards(page: page, cards: cards)) }
         }
+        return replaced
     }
 
     private func publicPageIDs(_ context: ModelContext) throws -> Set<UUID> {
@@ -136,6 +148,12 @@ final class SyncEngine {
         if remote.deletedAt != nil {
             guard let local else { return nil }
             if local.needsSync { return local }
+            if local.syncedBank.hasUnsavedOwnedCards {
+                // Deleted elsewhere, but its bank holds an owned card only this
+                // device knows about: it stays, as a new binder.
+                local.becomeCopy()
+                return nil
+            }
             // Explicit, since the cascade rule leaves pages behind on iOS 17.x.
             for page in local.pages { context.delete(page) }
             context.delete(local)
@@ -155,7 +173,8 @@ final class SyncEngine {
 
     private func apply(_ remote: PagePayload, local: Page?, binder: Binder?, context: ModelContext) {
         if remote.deletedAt != nil {
-            if let local, !local.needsSync { context.delete(local) }
+            guard let local, !local.needsSync else { return }
+            if local.binder == nil, local.syncedBank.hasUnsavedOwnedCards { local.becomeCopy() } else { context.delete(local) }
             return
         }
         // Its binder is gone here. A page outside a binder never had one.
@@ -204,6 +223,33 @@ struct SupabaseSyncRemote: SyncRemote {
         let data = try await http.rpc("my_changes", params, bearer: try await accessToken())
         do {
             return try SupabaseDate.decoder.decode(ChangeSet.self, from: data)
+        } catch {
+            throw SupabaseError.invalidResponse
+        }
+    }
+
+    func push(_ bank: BankUpload) async throws -> BankWriteResult {
+        let json = try JSONSerialization.jsonObject(with: SupabaseDate.encoder.encode(bank))
+        do {
+            let data = try await http.rpc("sync_card_bank", ["payload": json], bearer: try await accessToken())
+            return (try? JSONDecoder().decode(String.self, from: data)).flatMap(BankWriteResult.init(rawValue:)) ?? .full
+        } catch SupabaseError.server(status: 404) {
+            // A server without card banks yet: the changes wait here.
+            return .gone
+        }
+    }
+
+    func bankChanges(since: Date?) async throws -> BankChanges? {
+        var params: [String: Any] = [:]
+        if let since { params["since"] = SupabaseDate.format(since) }
+        let data: Data
+        do {
+            data = try await http.rpc("my_card_banks", params, bearer: try await accessToken())
+        } catch SupabaseError.server(status: 404) {
+            return nil
+        }
+        do {
+            return try SupabaseDate.decoder.decode(BankChanges.self, from: data)
         } catch {
             throw SupabaseError.invalidResponse
         }

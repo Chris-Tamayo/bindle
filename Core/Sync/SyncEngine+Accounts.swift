@@ -58,7 +58,7 @@ extension SyncEngine {
             try makeEverythingCopies(context)
             defaults.removeObject(forKey: Self.ownerKey)
         }
-        for key in [Self.onKey(user), Self.lastPullKey(user.uuidString), Self.catchUpKey(user)] {
+        for key in [Self.onKey(user), Self.lastPullKey(user.uuidString), Self.catchUpKey(user), Self.lastBankPullKey(user)] {
             defaults.removeObject(forKey: key)
         }
         settingsVersion += 1
@@ -96,6 +96,7 @@ extension SyncEngine {
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(Self.lastPullKey("")) {
             defaults.removeObject(forKey: key)
         }
+        defaults.removeObject(forKey: Self.lastBankPullKey(user))
         defaults.set(true, forKey: Self.catchUpKey(user))
         settingsVersion += 1
     }
@@ -205,20 +206,22 @@ private extension PagePayload {
     }
 }
 
-private extension Binder {
+extension Binder {
     /// A binder the server hasn't seen, with the same content and pages.
     func becomeCopy() {
         id = UUID()
         needsSync = true
+        markBankUnsynced()
         for page in pages { page.becomeCopy() }
     }
 }
 
-private extension Page {
+extension Page {
     /// Copies start private, whatever the original was.
     func becomeCopy() {
         id = UUID()
         isPublic = false
         needsSync = true
+        markBankUnsynced()
     }
 }

@@ -32,12 +32,12 @@ final class Binder {
     var coverColorRaw: String?
     /// The background of every page in this binder (`PageBackground`); nil is `standard`.
     var pageBackgroundRaw: String?
-    /// The binder's card bank (`CardBank`), shared by every page in it. On
-    /// this device only: not synced or published. Nil until first used.
+    /// The binder's card bank (`CardBank`), shared by every page in it.
+    /// Backed up on its own, never published. Nil until first used.
     var bankData: Data?
 
-    /// Cards being considered for any page in this binder. Local only, so it
-    /// doesn't queue a sync.
+    /// Cards being considered for any page in this binder. It keeps its
+    /// own list of changes to upload, so it doesn't queue the binder.
     var bank: CardBank {
         get { CardBank(data: bankData) }
         set { bankData = newValue.data }
@@ -140,7 +140,7 @@ final class Page {
     var sourceCreatorUsername: String?
     /// A standalone page's own card bank (`CardBank`). Pages in a binder use
     /// the binder's bank; theirs is moved there (`BinderStore.moveBanksToBinders`).
-    /// On this device only: not synced or published. Nil until first used.
+    /// Backed up on its own, never published. Nil until first used.
     var bankData: Data?
     /// Made by a master set, not by hand: it doesn't use up a free page and
     /// can't be published. Cleared when the page moves to another binder.
@@ -169,8 +169,8 @@ final class Page {
     }
 
     /// Cards being considered for this page: its binder's bank, shared by
-    /// every page in the binder, or a standalone page's own. Local only, so it
-    /// doesn't queue a sync.
+    /// every page in the binder, or a standalone page's own. It keeps
+    /// its own list of changes to upload, so it doesn't queue the page.
     var bank: CardBank {
         get { binder?.bank ?? ownBank }
         set {
@@ -182,6 +182,15 @@ final class Page {
     var ownBank: CardBank {
         get { CardBank(data: bankData) }
         set { bankData = newValue.data }
+    }
+
+    /// Takes everything out of the page's own bank, as it joins a binder's.
+    func emptyOwnBank() -> CardBank {
+        let taken = ownBank
+        var bank = taken
+        bank.removeAll()
+        bankData = bank.data
+        return taken
     }
 
     /// Puts a bank card in a pocket; the pocket's card, if any, goes to the bank.

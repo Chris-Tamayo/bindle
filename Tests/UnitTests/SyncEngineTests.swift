@@ -51,6 +51,37 @@ final class FakeSyncRemote: SyncRemote, @unchecked Sendable {
         await onPull?()
         return answer
     }
+
+    // Card banks (`CardBankSyncTests`). The rule for who wins is the
+    // database's, tested there; this keeps what it's told.
+    var bankCards: [UUID: [String: BankUpload.Item]] = [:]
+    var bankUploads: [BankUpload] = []
+    var bankError: SupabaseError?
+    /// False is a server from before card banks.
+    var keepsBanks = true
+    /// Runs while a bank is uploading.
+    var onBankPush: (@MainActor () -> Void)?
+
+    func push(_ bank: BankUpload) async throws -> BankWriteResult {
+        if offline { throw SupabaseError.offline }
+        if let bankError { throw bankError }
+        let binder = binders[bank.bankId], page = pages[bank.bankId]
+        guard keepsBanks, binder.map({ $0.deletedAt == nil }) ?? page.map({ $0.deletedAt == nil }) ?? false else { return .gone }
+        bankUploads.append(bank)
+        for item in bank.cards { bankCards[bank.bankId, default: [:]][item.key] = item }
+        await onBankPush?()
+        return .saved
+    }
+
+    func bankChanges(since: Date?) async throws -> BankChanges? {
+        guard keepsBanks else { return nil }
+        let cards = bankCards.flatMap { id, items in
+            items.values.map {
+                BankCard(bankId: id, key: $0.key, card: $0.card, position: $0.position, owned: $0.owned, removed: $0.removed)
+            }
+        }
+        return BankChanges(cards: cards, serverTime: serverTime)
+    }
 }
 
 @MainActor
