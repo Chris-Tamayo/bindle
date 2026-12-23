@@ -71,6 +71,23 @@ final class PageScanUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Your wishlist is empty"].appears(timeout: 5))
     }
 
+    /// "Scan a page" on a blank page fills that page in place.
+    @MainActor
+    func testScanFillsTheBlankPage() throws {
+        let app = launch()
+        makeBinder(app, title: "Pulls")
+        app.tabBars.buttons["Binders"].tap()
+        let scan = app.buttons["blank.scan"]
+        XCTAssertTrue(scan.appears(timeout: 5))
+        scan.tap()
+        XCTAssertTrue(app.buttons["pageScan.choosePhoto"].appears(timeout: 5))
+        app.buttons["pageScan.choosePhoto"].tap()
+        XCTAssertTrue(app.staticTexts["pageScan.leftEmpty"].appears(timeout: 120))
+        app.buttons["pageScan.save"].tap()
+        XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 10))
+        XCTAssertFalse(scan.exists, "the page isn't blank any more")
+    }
+
     @MainActor
     func testPageScanScreensPassAudit() throws {
         for dark in [false, true] {

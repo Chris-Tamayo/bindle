@@ -38,4 +38,14 @@ enum PageScanPlacement {
         }
         return result
     }
+
+    /// A blank page as the scan saw it: each card in the pocket it was in. All
+    /// owned, or with `marksOwned` off, only the ones you own already.
+    static func fill(_ picks: [(pocket: Int, card: CardRef)], layout: PageLayout, marksOwned: Bool, owned: OwnedSet) -> PageGrid {
+        var grid = PageGrid(layout: layout)
+        for pick in picks {
+            grid.setCard(pick.card, at: pick.pocket, state: marksOwned || owned.covers(pick.card) ? .owned : .wanted)
+        }
+        return grid
+    }
 }
