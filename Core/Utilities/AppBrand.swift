@@ -7,6 +7,4 @@ enum AppBrand {
     static let pro = "\(name) Pro"
     /// The account behind MyBinder picks. The server reserves the name.
     static let officialUsername = "mybinder"
-    /// The one-line value proposition from onboarding (PRD v1.4 L).
-    static let valueProposition = "Plan binder pages. Discover pages by card. Fill in what you own."
 }

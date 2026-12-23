@@ -24,17 +24,14 @@ final class FeedInterestsTests: XCTestCase {
             wishlist: ["Lugia", "Entei"],
             liked: ["entei", "Suicune"],
             viewed: ["Pokémon Center", "pokemon center", " "],
-            binders: ["Raikou", "LUGIA"],
-            onboarding: ["Vintage", "Eeveelutions"]
+            binders: ["Raikou", "LUGIA"]
         )
-        XCTAssertEqual(Array(names.prefix(5)), ["Lugia", "Entei", "Suicune", "Pokémon Center", "Raikou"])
-        XCTAssertEqual(names.count, 5 + FeedInterests.starterSpecies["Eeveelutions"]!.count, "Vintage names no Pokémon")
-        XCTAssertEqual(names.last, "Sylveon")
+        XCTAssertEqual(names, ["Lugia", "Entei", "Suicune", "Pokémon Center", "Raikou"])
     }
 
     func testCappedAtTheLimitKeepingTheMostTelling() {
         let many = (0..<400).map { "Card \($0)" }
-        let names = FeedInterests.names(wishlist: ["Wanted"], liked: [], viewed: [], binders: many, onboarding: [])
+        let names = FeedInterests.names(wishlist: ["Wanted"], liked: [], viewed: [], binders: many)
         XCTAssertEqual(names.count, FeedInterests.limit)
         XCTAssertEqual(names.first, "Wanted")
     }
@@ -64,7 +61,7 @@ final class FeedInterestsTests: XCTestCase {
     }
 
     @MainActor
-    func testCurrentReadsWishlistBindersLogAndOnboarding() throws {
+    func testCurrentReadsWishlistBindersAndLog() throws {
         let container = try ModelContainer(
             for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self,
             WishlistItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true)
@@ -78,11 +75,9 @@ final class FeedInterestsTests: XCTestCase {
         context.insert(WishlistItem(card: card("Lugia")))
         let log = InterestLog(defaults: defaults)
         log.recordView(of: card("Celebi"))
-        defaults.set("Starters", forKey: CollectingPreferences.interestsKey)
 
-        let names = FeedInterests.current(context: context, log: log, defaults: defaults)
+        let names = FeedInterests.current(context: context, log: log)
 
-        XCTAssertEqual(Array(names.prefix(3)), ["Lugia", "Celebi", "Raikou"])
-        XCTAssertTrue(names.contains("Charmander"), "onboarding's Starters pick")
+        XCTAssertEqual(names, ["Lugia", "Celebi", "Raikou"])
     }
 }

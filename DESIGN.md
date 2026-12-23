@@ -152,6 +152,8 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   as text rows; `.notice` is a message with OK; `.nameSheet` has one text field.
 - **Errors**: inline `meta` in `error` with an SF Symbol; post a VoiceOver
   announcement.
+- **Welcome tour**: a piece of the real app, then a `screenTitle` and one line just above
+  the button, so the words don't move between screens. Dots show progress only.
 - **Empty states**: `EmptyStateView` (title, one line, one primary action).
 
 ## Accessibility (WCAG 2.2 AA)

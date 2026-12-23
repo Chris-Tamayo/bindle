@@ -21,12 +21,10 @@ struct BindleApp: App {
         // Card thumbnails are cached on disk so grids stay fast and work offline (PRD Q30).
         URLCache.shared = URLCache(memoryCapacity: 32 * 1024 * 1024, diskCapacity: 256 * 1024 * 1024)
         let uiTesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
-        // UI tests start from the same blank slate as the in-memory store,
-        // whatever language a person last picked on this simulator.
+        // UI tests start from the same blank slate as the in-memory store.
         if uiTesting {
             // XCUITest waits for every transition to finish before each step.
             UIView.setAnimationsEnabled(false)
-            CollectingPreferences.reset()
             InterestLog.standard.reset()
             UserDefaults.standard.removeObject(forKey: CelebrationMemory.key)
             UserDefaults.standard.removeObject(forKey: CardSearchLayout.storageKey)

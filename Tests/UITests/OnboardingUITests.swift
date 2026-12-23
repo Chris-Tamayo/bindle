@@ -1,37 +1,33 @@
 import XCTest
 
-/// PRD v1.4 L acceptance: open the app, continue as guest, build a page,
-/// relaunch, and the page is still there, with no sign-in or paywall seen.
+/// First launch: the welcome tour, then continue as guest and build a page
+/// with no account and no paywall.
 final class OnboardingUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
     @MainActor
-    func testGuestOnboardingNeverAsksToSignIn() throws {
+    func testTourThenGuestCanBuildAPage() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing", "-onboarding"]
         app.launch()
 
-        let guest = app.buttons["onboarding.guest"]
-        XCTAssertTrue(guest.appears(timeout: 5))
-        XCTAssertEqual(guest.label, "Continue as guest")
-        XCTAssertTrue(app.buttons["onboarding.skip"].exists, "every screen can be skipped")
-        guest.tap()
-
-        // Optional preferences: just continue with the defaults.
         let next = app.buttons["onboarding.next"]
-        XCTAssertTrue(next.appears(timeout: 5))
-        XCTAssertTrue(app.buttons["onboarding.skip"].exists)
-        next.tap()
+        for title in ["Design your pages", "Track master sets", "Copy pages you love"] {
+            XCTAssertTrue(app.staticTexts[title].appears(timeout: 5), title)
+            XCTAssertTrue(app.buttons["onboarding.skip"].exists, "every screen before sign-in can be skipped")
+            next.tap()
+        }
+        XCTAssertTrue(app.staticTexts["Back up your binders"].appears(timeout: 5))
+        let guest = app.buttons["onboarding.guest"]
+        XCTAssertEqual(guest.label, "Continue as guest")
+        guest.tap()
+        let binders = app.tabBars.buttons["Binders"]
+        XCTAssertTrue(binders.appears(timeout: 5))
+        binders.tap()
 
-        let build = app.buttons["onboarding.start.binders"]
-        XCTAssertTrue(build.appears(timeout: 5))
-        XCTAssertTrue(app.buttons["onboarding.start.search"].exists)
-        XCTAssertTrue(app.buttons["onboarding.start.discover"].exists)
-        build.tap()
-
-        // Lands in Binders as a guest and can create a binder straight away.
+        // A guest can create a binder straight away.
         let create = app.buttons["emptyState.action"]
         XCTAssertTrue(create.appears(timeout: 5))
         XCTAssertEqual(create.label, "Blank binder")
@@ -43,7 +39,7 @@ final class OnboardingUITests: XCTestCase {
     }
 
     @MainActor
-    func testSkipGoesStraightToTheApp() throws {
+    func testSkipGoesToSignInAndBackReturns() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing", "-onboarding"]
         app.launch()
@@ -51,6 +47,12 @@ final class OnboardingUITests: XCTestCase {
         let skip = app.buttons["onboarding.skip"]
         XCTAssertTrue(skip.appears(timeout: 5))
         skip.tap()
+        XCTAssertTrue(app.buttons["onboarding.guest"].appears(timeout: 5))
+        app.buttons["onboarding.back"].tap()
+        XCTAssertTrue(app.staticTexts["Design your pages"].appears(timeout: 5))
+        skip.tap()
+        XCTAssertTrue(app.buttons["onboarding.guest"].appears(timeout: 5))
+        app.buttons["onboarding.guest"].tap()
         XCTAssertTrue(app.tabBars.buttons["Discover"].appears(timeout: 5))
         XCTAssertFalse(app.buttons["onboarding.guest"].exists)
     }

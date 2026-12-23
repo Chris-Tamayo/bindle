@@ -45,7 +45,7 @@ struct RootView: View {
     private static var needsOnboarding: Bool {
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("-ui-testing") { return arguments.contains("-onboarding") }
-        return !UserDefaults.standard.bool(forKey: CollectingPreferences.onboardedKey)
+        return !UserDefaults.standard.bool(forKey: WelcomeStep.doneKey)
     }
 
     var body: some View {
@@ -59,7 +59,7 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showsOnboarding) {
             OnboardingView { tab in
-                UserDefaults.standard.set(true, forKey: CollectingPreferences.onboardedKey)
+                UserDefaults.standard.set(true, forKey: WelcomeStep.doneKey)
                 selection = tab
                 showsOnboarding = false
                 analytics.track(.onboardingCompleted, ["start": tab.rawValue])
