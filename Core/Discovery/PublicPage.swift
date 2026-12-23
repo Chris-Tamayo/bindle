@@ -46,6 +46,10 @@ struct PublicPage: Decodable, Identifiable, Hashable, Sendable {
         case binderId = "binder_id"
     }
 
+    /// What to select when reading `public_page_cards` directly.
+    static let columns = "id,creator_id,creator_username,title,tags,layout,published_at,save_count,like_count,is_seed,"
+        + "source_creator_username,filled,owned,languages,capacity,grid,binder_id"
+
     var progress: PageProgress { PageProgress(owned: owned, wanted: filled - owned, capacity: capacity) }
 
     /// "@ash", or "MyBinder picks" for curated seed pages (labeled honestly, PRD Q8).
@@ -92,13 +96,27 @@ struct PublicBinder: Decodable, Identifiable, Hashable, Sendable {
     var subtitle: String { "\(creatorLabel) · \(pageCount) page\(pageCount == 1 ? "" : "s")" }
 }
 
-/// Profile › Saved: pages and binders the user saved that are still public.
+/// Binders › Saved: pages and binders the user saved that are still public.
 struct SavedItems: Decodable, Equatable, Sendable {
     var pages: [PublicPage]
     var binders: [PublicBinder]
 
     static let empty = SavedItems(pages: [], binders: [])
     var isEmpty: Bool { pages.isEmpty && binders.isEmpty }
+
+    /// What matches a search: pages by card, title or creator, binders by
+    /// title or creator (their cards aren't loaded). Empty text matches all.
+    func matching(_ text: String) -> SavedItems {
+        SavedItems(
+            pages: pages.filter { page in
+                BinderSearch.match(text, title: page.title, cards: page.grid.cards) != nil
+                    || BinderSearch.match(text, title: page.creatorLabel, cards: []) != nil
+            },
+            binders: binders.filter { binder in
+                [binder.title, binder.creatorLabel].contains { BinderSearch.match(text, title: $0, cards: []) != nil }
+            }
+        )
+    }
 }
 
 struct CreatorProfile: Decodable, Equatable, Sendable {
