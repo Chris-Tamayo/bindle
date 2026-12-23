@@ -513,3 +513,8 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - The checks that need no Mac stay on: the database and ingestion tests (`backend.yml`), the AWS synth and tests, and the website check. A merged migration updates the live database, so its tests still gate the merge.
 - One Mac run of lint and unit tests per change, plus a look at the changed screens. If main moves afterwards, run again only when the merge had conflicts or touched the same code.
 - Turning everything back on is step 6 of `Docs/launch/app-store.md`.
+
+## 2026-12-23: MyBinder picks have a star
+
+- Chris: give MyBinder picks a picture with the feel of an "Editor's pick". It is a star on a solid ink circle (`PicksBadge`), drawn in the app, so the account in the database has no picture.
+- It shows before "MyBinder picks" on tiles, opened pages and page screens, and replaces the person icon in the @mybinder search row. On tiles the saves go on their own line below. Not a check mark, which would read as "verified".
