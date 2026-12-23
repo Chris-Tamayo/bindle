@@ -144,7 +144,8 @@ struct SetRow: Decodable {
         guard let language = CardLanguage(rawValue: language) else { return nil }
         return CardSetSummary(
             id: id, name: name, language: language, releaseDate: releaseDate, totalCards: totalCards,
-            officialCards: officialCards, officialImage: officialImageURL, logoBase: logoURL, symbolBase: symbolURL, coverImageBase: coverImage
+            officialCards: officialCards, officialImage: officialImageURL, logoBase: logoURL, symbolBase: symbolURL,
+            coverImageBase: coverImage
         )
     }
 }
