@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000065",
+  "title": "Team Rocket on the job",
+  "description": "",
+  "tags": [
+    "team rocket",
+    "dark"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv10-199", "name": "Team Rocket's Weezing" },
+    { "language": "en", "tcgdexId": "sv10-191", "name": "Team Rocket's Houndoom" },
+    { "language": "en", "tcgdexId": "sv10-198", "name": "Team Rocket's Orbeetle" },
+    { "language": "en", "tcgdexId": "me02.5-238", "name": "Team Rocket's Mimikyu" },
+    { "language": "en", "tcgdexId": "sv10-238", "name": "Team Rocket's Giovanni" },
+    { "language": "en", "tcgdexId": "sv10-202", "name": "Team Rocket's Raticate" },
+    { "language": "en", "tcgdexId": "me02.5-239", "name": "Team Rocket's Dugtrio" },
+    { "language": "en", "tcgdexId": "sv10-200", "name": "Team Rocket's Murkrow" },
+    { "language": "en", "tcgdexId": "svp-203", "name": "Team Rocket's Wobbuffet" }
+  ]
+}

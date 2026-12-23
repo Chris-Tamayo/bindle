@@ -459,3 +459,8 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - The set name on a card opens the new set page: picture, size and year, every card in set order. "Start master set binder" moved there from the card page, since it's about the set. In the card picker the set name isn't a link, so the pocket being filled isn't lost.
 - "On public pages" used to list pages with any card of that Pokémon, the same as the link under it. It now lists only pages with this exact card, and the link says "See pages with any Charizard".
 - Previews of different page sizes are the same height: the row on a card page varies in width, and tiles in a grid all take the space of a 9-pocket page. Card art is cropped to the card shape, so a slightly taller photo no longer makes its pocket and page taller (this is what made some 2x2 pages in the feed taller than others).
+
+## 2026-12-23: Honest usage data wording, and clearing viewing history
+
+- Settings called usage data "anonymous", but it is linked to the account when signed in and includes card searches and the cards and pages people open. The text now says so (Chris).
+- Settings › Clear viewing history forgets the last 40 opened cards kept on the device for "For you". Likes, binders and the wishlist still count, and usage data already on the server isn't touched.

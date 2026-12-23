@@ -44,6 +44,7 @@ struct SettingsView: View {
             .bindleRow()
             LegalSection()
             UsageDataSection()
+            ViewingHistorySection()
             Section {
                 LabeledContent("Environment", value: configuration.environment.rawValue)
             } header: {

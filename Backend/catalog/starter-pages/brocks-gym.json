@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000075",
+  "title": "Brock's gym",
+  "description": "",
+  "tags": [
+    "brock",
+    "vintage"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "gym1-98", "name": "Brock" },
+    { "language": "en", "tcgdexId": "gym1-106", "name": "Brock's Training Method" },
+    { "language": "en", "tcgdexId": "gym2-101", "name": "Brock's Protection" },
+    { "language": "en", "tcgdexId": "gym1-115", "name": "Pewter City Gym" },
+    { "language": "en", "tcgdexId": "xy12-107", "name": "Brock's Grit" },
+    { "language": "en", "tcgdexId": "xyp-XY203", "name": "Gym Badge" },
+    { "language": "en", "tcgdexId": "gym1-69", "name": "Brock's Onix" },
+    { "language": "en", "tcgdexId": "gym1-72", "name": "Brock's Sandshrew" },
+    { "language": "en", "tcgdexId": "gym1-66", "name": "Brock's Geodude" }
+  ]
+}
