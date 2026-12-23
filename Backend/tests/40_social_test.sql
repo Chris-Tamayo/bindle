@@ -90,6 +90,30 @@ reset role;
 insert into checks values ('like_count is distinct users',
   (select like_count from public.pages where id = 'bbbbbbbb-0000-0000-0000-000000000001') = 2);
 
+-- Likes are private. Profile › Liked reads page_likes and public_page_cards
+-- straight through the API, so row level security is what keeps others out.
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222');
+set local role authenticated;
+insert into checks values ('you see only your own likes',
+  (select count(*) = 1 and bool_and(user_id = auth.uid()) from public.page_likes));
+insert into checks values ('a liked page''s card is readable',
+  exists (select 1 from public.public_page_cards c join public.page_likes l on l.page_id = c.id));
+reset role;
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+set local role authenticated;
+insert into checks values ('a creator can''t see who liked their page', not exists (select 1 from public.page_likes));
+insert into checks values ('my_page_state doesn''t show others'' likes',
+  public.my_page_state(array['bbbbbbbb-0000-0000-0000-000000000001'::uuid]) -> 'liked' = '[]'::jsonb);
+reset role;
+select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true);
+set local role anon;
+do $$ begin
+  if exists (select 1 from public.page_likes) then raise exception 'signed-out visitors can read likes'; end if;
+exception when insufficient_privilege then null;
+end $$;
+reset role;
+insert into checks values ('signed-out visitors see no likes', true);
+
 -- Clients cannot write likes, saves or counters directly.
 select pg_temp.as_user('22222222-2222-2222-2222-222222222222');
 set local role authenticated;

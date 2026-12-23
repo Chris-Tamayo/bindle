@@ -21,25 +21,32 @@ struct BrowsePager: View {
 
     var body: some View {
         GeometryReader { proxy in
-            ScrollView(.vertical) {
-                LazyVStack(spacing: 0) {
-                    ForEach(model.pages) { page in
-                        BrowsePageItem(page: page, savesLabel: model.sort.savesLabel(for: page))
-                            .frame(width: proxy.size.width, height: proxy.size.height)
-                            .task {
-                                analytics.track(.feedPageImpression, ["pageId": page.id.uuidString])
-                                await model.loadMoreIfNeeded(current: page)
-                                await ImagePrefetcher.prefetch(model.upcomingThumbnails(after: page))
-                            }
+            // During the push the view is first laid out without the bars, then
+            // shrinks. A scroll view made at the first height keeps its offset
+            // and shows an earlier page than the one tapped.
+            if proxy.safeAreaInsets.top > 0 {
+                ScrollView(.vertical) {
+                    LazyVStack(spacing: 0) {
+                        ForEach(model.pages) { page in
+                            BrowsePageItem(page: page, savesLabel: model.sort.savesLabel(for: page))
+                                .frame(width: proxy.size.width, height: proxy.size.height)
+                                .task {
+                                    analytics.track(.feedPageImpression, ["pageId": page.id.uuidString])
+                                    await model.loadMoreIfNeeded(current: page)
+                                    await ImagePrefetcher.prefetch(model.upcomingThumbnails(after: page))
+                                }
+                        }
                     }
+                    .scrollTargetLayout()
                 }
-                .scrollTargetLayout()
+                // Stops on a page itself, not on multiples of the scroll view's height,
+                // which could step over one.
+                .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
+                .scrollPosition(id: $current, anchor: .top)
+                .scrollIndicators(.hidden)
+                // Another height starts over at the same page.
+                .id(proxy.size.height)
             }
-            // Stops on a page itself, not on multiples of the scroll view's height,
-            // which could step over one.
-            .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
-            .scrollPosition(id: $current)
-            .scrollIndicators(.hidden)
         }
         // The keyboard from Discover's search must not resize the pages here,
         // or they stop between two of them.

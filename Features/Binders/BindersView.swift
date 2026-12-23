@@ -2,10 +2,11 @@ import SwiftData
 import SwiftUI
 
 /// Binders tab segments (PRD v1.4 N): binders for the collector, a flat
-/// gallery of every page for the designer, and every card you own (like the
-/// Wishlist's all-cards list). No sixth tab.
+/// gallery of every page for the designer, every card you own (like the
+/// Wishlist's all-cards list), and what you saved from other collectors,
+/// apart from your own binders (owner, 2026-12-23). No sixth tab.
 enum BindersSegment: String, CaseIterable, Identifiable {
-    case binders, pages, owned
+    case binders, pages, owned, saved
 
     var id: String { rawValue }
     var title: String {
@@ -13,6 +14,7 @@ enum BindersSegment: String, CaseIterable, Identifiable {
         case .binders: "Binders"
         case .pages: "Pages"
         case .owned: "Owned"
+        case .saved: "Saved"
         }
     }
 
@@ -21,6 +23,7 @@ enum BindersSegment: String, CaseIterable, Identifiable {
         case .binders: "Search binders by card"
         case .pages: "Search your pages by card"
         case .owned: "Search owned cards"
+        case .saved: "Search saved pages and binders"
         }
     }
 }
@@ -79,6 +82,8 @@ struct BindersView: View {
                     AllPagesView(searchText: searchText) { path.append($0) }
                 case .owned:
                     OwnedCardsView(searchText: searchText)
+                case .saved:
+                    SavedItemsView(searchText: searchText)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -88,6 +93,9 @@ struct BindersView: View {
             .navigationDestination(for: Binder.self) { BinderDetailView(binder: $0) }
             .navigationDestination(for: Page.self) { PageBuilderView(page: $0) }
             .navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
+            .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
+            .navigationDestination(for: PublicBinderRoute.self) { PublicBinderView(id: $0.id) }
+            .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .onChange(of: segment) { _, _ in editMode = .inactive }
             .sheet(item: $paywall) { PaywallView(reason: $0) }
             .sheet(isPresented: $isCreatingCustomSet) {
@@ -130,7 +138,7 @@ struct BindersView: View {
     /// The header's actions, on the title's row (owner: never above the title).
     @ViewBuilder
     private var headerActions: some View {
-        if segment == .owned {
+        if segment == .owned || segment == .saved {
             EmptyView()
         } else if segment == .pages {
             HeaderIconButton("New blank page", systemImage: "doc.badge.plus") { startPage() }
@@ -236,13 +244,30 @@ extension BindersView {
                     folderSection(folder, rows: entry.binderIDs.compactMap { matches[$0] }, isSearching: isSearching)
                 }
             }
-            let loose = layout.loose.compactMap { matches[$0] }
-            ForEach(loose, id: \.0.id) { binder, match in binderRow(binder, match: match) }
-                .onMove(perform: isSearching ? nil : { store.reorder(loose.map(\.0), from: $0, to: $1) })
-                // Edit mode's delete control asks first, like every other delete.
-                .onDelete { askToDelete(loose.map(\.0), at: $0) }
+            looseBinders(layout.loose.compactMap { matches[$0] }, isSearching: isSearching)
         }
         .bindleList()
+    }
+
+    /// Binders in no folder: your own, then master sets, under headers. With
+    /// only one kind, a plain list (owner, 2026-12-23).
+    @ViewBuilder
+    private func looseBinders(_ rows: [(Binder, BinderSearch.Match)], isSearching: Bool) -> some View {
+        let own = rows.filter { !$0.0.isMasterSetBinder }
+        let sets = rows.filter { $0.0.isMasterSetBinder }
+        if own.isEmpty || sets.isEmpty {
+            movableRows(rows, isSearching: isSearching)
+        } else {
+            Section { movableRows(own, isSearching: isSearching) } header: { ListSectionLabel("Binders") }
+            Section { movableRows(sets, isSearching: isSearching) } header: { ListSectionLabel("Master sets") }
+        }
+    }
+
+    private func movableRows(_ rows: [(Binder, BinderSearch.Match)], isSearching: Bool) -> some View {
+        ForEach(rows, id: \.0.id) { binder, match in binderRow(binder, match: match) }
+            .onMove(perform: isSearching ? nil : { store.reorder(rows.map(\.0), from: $0, to: $1) })
+            // Edit mode's delete control asks first, like every other delete.
+            .onDelete { askToDelete(rows.map(\.0), at: $0) }
     }
 
     /// A folder's header, then its binders unless it's collapsed. While

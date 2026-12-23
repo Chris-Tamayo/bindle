@@ -55,9 +55,13 @@ final class SyncEngine {
                 try prepareToCatchUp(with: try await remote.changes(since: nil), user: user, context: context)
             }
             try await push(remote: remote, context: context) { [self] in isOn(for: user) }
+            let publicBefore = try publicPageIDs(context)
             let changes = try await remote.changes(since: catchingUp ? nil : lastPull(for: user))
             guard isOn(for: user) else { throw CancellationError() }
             try apply(changes, context: context)
+            // One published or made private during the download is newer than the answer.
+            let changedHere = try publicPageIDs(context).symmetricDifference(publicBefore)
+            try applyPublicPages(changes, except: changedHere, context: context)
             try context.save()
             finishedSync(at: changes.serverTime, for: user)
             status = .synced(.now)
@@ -111,6 +115,19 @@ final class SyncEngine {
         }
         for remote in changes.pages {
             apply(remote, local: pagesByID[remote.id], binder: remote.binderId.flatMap { bindersByID[$0] }, context: context)
+        }
+    }
+
+    private func publicPageIDs(_ context: ModelContext) throws -> Set<UUID> {
+        Set(try context.fetch(FetchDescriptor<Page>(predicate: #Predicate { $0.isPublic == true })).map(\.id))
+    }
+
+    /// The server decides what's public. This only shows it here; it isn't an edit.
+    private func applyPublicPages(_ changes: ChangeSet, except changedHere: Set<UUID>, context: ModelContext) throws {
+        guard let publicPages = changes.publicPages.map(Set.init) else { return }
+        for page in try context.fetch(FetchDescriptor<Page>()) where !changedHere.contains(page.id) {
+            let isPublic = publicPages.contains(page.id)
+            if page.isPublic != isPublic { page.isPublic = isPublic }
         }
     }
 

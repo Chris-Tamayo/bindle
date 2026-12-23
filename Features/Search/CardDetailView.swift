@@ -17,6 +17,9 @@ struct CardDetailView: View {
     @State private var isAddingToPage = false
     @State private var addedTo: String?
     @State private var showPriceDetails = false
+    @State private var isEnlarged = false
+    /// Marking the card collected in a master set, with Undo.
+    @State private var feedback: OwnedMoveFeedback?
 
     var body: some View {
         ScrollView {
@@ -24,10 +27,6 @@ struct CardDetailView: View {
                 hero
                 VStack(alignment: .leading, spacing: BindleSpacing.md) {
                     titleBlock
-                    if onAdd == nil {
-                        // A whole set in order, from the card's set (owner, 2026-12-12).
-                        StartMasterSetButton(card: card, source: "card")
-                    }
                     priceRow
                     BuyButtons(card: card)
                     YourPagesWithCardSection(card: card)
@@ -55,8 +54,10 @@ struct CardDetailView: View {
         }
         .safeAreaInset(edge: .bottom) { actionBar }
         .sheet(isPresented: $isAddingToPage) {
-            AddCardToPageSheet(card: card) { pageTitle in addedTo = pageTitle }
+            AddCardToPageSheet(card: card, onCollect: collect) { pageTitle in addedTo = pageTitle }
         }
+        .enlargedCard(card, isPresented: $isEnlarged)
+        .ownedMoveFeedback($feedback)
         .task(id: card.id) {
             // Looking at a card counts toward the feed's personal share (PRD: ranking).
             InterestLog.standard.recordView(of: card)
@@ -66,22 +67,19 @@ struct CardDetailView: View {
 
     // MARK: Pieces
 
+    /// Tap to see the card large (Chris, 2026-12-23). A card with no photo
+    /// has nothing more to show, so it stays a picture.
     private var hero: some View {
-        ZStack {
-            CardThumbnail(card: card)
-            if let url = card.detailImageURL {
-                CachedImage(url: url) { phase in
-                    if case .success(let image) = phase {
-                        image.resizable().scaledToFit()
-                            .clipShape(CardShape())
-                    }
-                }
-            }
+        Button(action: enlarge) {
+            CardDetailImage(card: card).frame(width: 190)
         }
-        .aspectRatio(CardThumbnail.aspectRatio, contentMode: .fit)
-        .frame(width: 190)
+        .buttonStyle(.plain)
+        .allowsHitTesting(card.detailImageURL != nil)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(card.detailImageURL == nil ? "\(card.name) card, no photo yet" : "\(card.name) card image")
+        .accessibilityAddTraits(card.detailImageURL == nil ? .isImage : [.isImage, .isButton])
+        .accessibilityHint(card.detailImageURL == nil ? "" : "Shows the card large")
+        .accessibilityAction(.default, enlarge)
         .accessibilityIdentifier(card.detailImageURL == nil ? "cardDetail.noPhoto" : "cardDetail.image")
         .frame(maxWidth: .infinity)
         .padding(.vertical, BindleSpacing.md)
@@ -94,9 +92,7 @@ struct CardDetailView: View {
                 .font(.inter(.title2, .bold))
                 .foregroundStyle(BindleColor.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("\(card.setAndNumber) · \(card.language == .en ? "English" : "Japanese")")
-                .font(.inter(.subheadline))
-                .foregroundStyle(BindleColor.secondaryInk)
+            setLine
             if rarity != nil || binderCount > 0 {
                 (Text(rarity.map { "\($0)\(binderCount > 0 ? " · " : "")" } ?? "")
                     .foregroundStyle(BindleColor.secondaryInk)
@@ -112,6 +108,37 @@ struct CardDetailView: View {
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityIdentifier("cardDetail.added")
             }
+        }
+    }
+
+    /// "Base Set · 4 · English". The set opens its page, except in the card
+    /// picker, where leaving the card would lose the pocket being filled.
+    @ViewBuilder
+    private var setLine: some View {
+        let rest = (card.number.isEmpty ? "" : " · \(card.number)") + " · \(card.language == .en ? "English" : "Japanese")"
+        if onAdd == nil {
+            NavigationLink { SetPageView(card: card) } label: {
+                HStack(spacing: BindleSpacing.xxs) {
+                    (Text(card.setName).underline().foregroundStyle(BindleColor.ink)
+                     + Text(rest).foregroundStyle(BindleColor.secondaryInk))
+                        .font(.inter(.subheadline))
+                        .multilineTextAlignment(.leading)
+                    Image(systemName: "chevron.right")
+                        .font(BindleIcon.chevron)
+                        .foregroundStyle(BindleColor.ink)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: BindleMetrics.minTapTarget)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(card.setName + rest)
+            .accessibilityHint("Opens the set")
+            .accessibilityIdentifier("cardDetail.set")
+        } else {
+            Text(card.setName + rest)
+                .font(.inter(.subheadline))
+                .foregroundStyle(BindleColor.secondaryInk)
         }
     }
 
@@ -205,6 +232,15 @@ struct CardDetailView: View {
         wishlistItems.contains { $0.card?.id == card.id }
     }
 
+    private func enlarge() {
+        guard card.detailImageURL != nil else { return }
+        withoutPresentationSlide { isEnlarged = true }
+    }
+
+    private func collect(_ slot: WantedSlot) {
+        feedback = OwnedMoveFeedback(card: card, move: OwnedMoves(context: context).markOwned(slot))
+    }
+
     private func toggleWishlist() {
         if isWishlisted {
             for item in wishlistItems where item.card?.id == card.id { context.delete(item) }
@@ -212,90 +248,5 @@ struct CardDetailView: View {
         } else {
             WishlistActions(context: context).add(card)
         }
-    }
-}
-
-/// "Add to page" from search: pick an editable binder's page; the card goes
-/// into its first empty pocket as wanted (or owned, from a scan).
-struct AddCardToPageSheet: View {
-    let card: CardRef
-    /// Wanted from search; owned from a scan of a card in hand.
-    var state: SlotState = .wanted
-    var onAdded: (String) -> Void
-
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-    @Environment(ProStore.self) private var pro
-    @Environment(\.analytics) private var analytics
-    @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder) private var binders: [Binder]
-    @Query private var pages: [Page]
-    @State private var fullPage: String?
-    @State private var showPaywall = false
-
-    var body: some View {
-        NavigationStack {
-            List {
-                if binders.isEmpty {
-                    Text("Make a binder first, in the Binders tab.")
-                        .foregroundStyle(BindleColor.secondaryInk)
-                }
-                ForEach(binders) { binder in
-                    Section(binder.title) {
-                        ForEach(binder.orderedPages) { page in
-                            Button { add(to: page) } label: {
-                                HStack(spacing: BindleSpacing.sm) {
-                                    PagePreview(grid: page.grid).frame(width: 56)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(page.title).foregroundStyle(BindleColor.ink)
-                                        Text(freeLabel(page.grid))
-                                            .font(BindleFont.meta)
-                                            .foregroundStyle(BindleColor.secondaryInk)
-                                    }
-                                }
-                            }
-                            .disabled(page.grid.slots.allSatisfy { !$0.isEmpty })
-                            .accessibilityIdentifier("addToPage.\(page.title)")
-                        }
-                        Button("New page in \(binder.title)", systemImage: "plus") {
-                            guard BinderAccess(pages: pages, isPro: pro.isPro).canAddPages() else {
-                                showPaywall = true
-                                return
-                            }
-                            let page = BinderStore(context: context).addPage(to: binder)
-                            analytics.track(.pageCreated)
-                            add(to: page)
-                        }
-                    }
-                }
-            }
-            .navigationTitle("Add to page")
-            .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    HeaderTextButton(title: "Cancel") { dismiss() }
-                }
-                .plainToolbarItem()
-            }
-        }
-        .presentationDetents([.medium, .large])
-        // A half-height sheet is see-through glass on iOS 26, so the blue
-        // Add to page button behind it bled into the rows. Keep it solid.
-        .presentationBackground(BindleColor.background)
-    }
-
-    private func freeLabel(_ grid: PageGrid) -> String {
-        let free = grid.slots.filter(\.isEmpty).count
-        return free == 0 ? "Full" : "\(free) empty pocket\(free == 1 ? "" : "s")"
-    }
-
-    private func add(to page: Page) {
-        var grid = page.grid
-        guard let index = grid.slots.firstIndex(where: \.isEmpty) else { return }
-        grid.setCard(card, at: index, state: state)
-        page.grid = grid
-        BinderStore(context: context).persist()
-        onAdded(page.title)
-        dismiss()
     }
 }

@@ -12,7 +12,7 @@ change flow; this file covers what it doesn't, plus open work.
   installs on the **MyBinder Fresh** simulator (iPhone 18 Pro, iOS 27.2) and
   keeps Chris's data: never erase, uninstall or reset it. `scripts/test.sh`
   runs lint and unit tests on the worktree's own test simulator. The
-  automated UI tests are paused until launch (see CLAUDE.md for how to bring
+  automated UI tests and GitHub's Mac jobs are paused until launch (see CLAUDE.md for how to bring
   them back); check each change by hand on the simulator instead.
 - **The Mac's disk is nearly full** (often under 10 GB free). Delete only your
   own rebuildable `build/` folders and test simulators you made. Don't download
@@ -35,13 +35,17 @@ change flow; this file covers what it doesn't, plus open work.
 
 ## Merging
 
-Chris doesn't review PRs. Merge (squash) when the Mac's `scripts/test.sh`
-(lint and unit tests) passes, the change looks right on the simulator, CI is green on the PR head, and a local test merge with the latest main
-has no conflicts and no Swift file over about 385 lines (SwiftLint's limit is
-400). If main moved since CI ran, merge main into the branch first. Two PRs
-that each passed can still break main together. `Docs/decisions.md` conflicts
-often: keep every entry. After merging, put MyBinder Fresh on the new main
-unless it already runs the same code.
+Chris doesn't review PRs. Merge (squash) when one run of the Mac's
+`scripts/test.sh` (lint and unit tests) passed, the changed screens look right
+on the simulator, the GitHub checks that ran are green, and a local test merge
+with the latest main has no conflicts and no Swift file over about 385 lines
+(SwiftLint's limit is 400). GitHub runs no Mac jobs until launch (see
+CLAUDE.md), so the Mac run is the unit test gate; a failed GitHub check, such
+as the database tests on a migration, still blocks. If main moved since the
+Mac run, merge main into the branch first, and run the tests again only when
+that merge had conflicts or touched the same code. `Docs/decisions.md`
+conflicts often: keep every entry. After merging, put MyBinder Fresh on the
+new main unless it already runs the same code.
 
 Several threads install on MyBinder Fresh, and the last install wins, so a
 branch build can hide another thread's merged change. Right after you merge,
@@ -72,6 +76,7 @@ so Chris always ends up on main with every merged change. Never skip or weaken a
 ## Product calls already made
 
 - Scans are always free.
+- Add to page never lists master set pages; master sets start on the set page (2026-12-23 in `Docs/decisions.md`).
 - No weekly themes. Discover sorts by most saved this week, this month and of
   all time instead, backed by `browse_pages`.
 - No auto-arrange and no page sort: drag and drop is the ordering.

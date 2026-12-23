@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Like, Save and Add to my binder for a public page. Save is a bookmark you
-/// can undo (Profile › Saved); Add to my binder copies the page (owner,
+/// can undo (Binders › Saved); Add to my binder copies the page (owner,
 /// 2026-12-15). Signed-out users are asked to sign in and the action resumes
 /// afterwards (PRD: Copy flow, step 2).
 struct PageSocialActions: View {

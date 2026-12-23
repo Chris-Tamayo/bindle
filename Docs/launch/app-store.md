@@ -12,7 +12,7 @@ Everything needed to submit MyBinder, in the order you'll need it. Items marked
   - Display name "MyBinder Pro", description "Unlimited binders and pages."
   - Review screenshot: the paywall sheet (see section 4)
 - [ ] Paid Applications agreement, tax and banking signed (subscriptions don't load without it).
-- [ ] Privacy policy URL https://mybinder.tamago.studio/privacy/, terms URL https://mybinder.tamago.studio/terms/, support URL https://mybinder.tamago.studio/support/, marketing URL https://mybinder.tamago.studio/ (see `Docs/launch/website.md`; also set `BINDLE_PRIVACY_URL`, `BINDLE_TERMS_URL`, `BINDLE_SUPPORT_EMAIL` in `Config/Release.xcconfig`).
+- [ ] Privacy policy URL https://mybinder.tamago.studio/privacy/, terms URL https://mybinder.tamago.studio/terms/, support URL https://mybinder.tamago.studio/support/, marketing URL https://mybinder.tamago.studio/ (see `Docs/launch/website.md`; the app's own links are in `Config/Base.xcconfig`).
 - [ ] TestFlight: add internal testers, then an external group (needs Beta App Review).
 
 ## 2. Metadata
@@ -50,17 +50,19 @@ Everything needed to submit MyBinder, in the order you'll need it. Items marked
 
 ## 3. App Privacy (nutrition labels)
 
-These match what the app actually sends (see `Backend/supabase/migrations/*analytics*` and `Core/Analytics`). No tracking: no ad SDKs, no data shared with data brokers, so **"Data used to track you": none** and no App Tracking Transparency prompt.
+These match what the app actually sends, and `Resources/PrivacyInfo.xcprivacy` lists the same types, so change both together (see `Backend/supabase/migrations/*analytics*` and `Core/Analytics`). No tracking: no ad SDKs, no data shared with data brokers, so **"Data used to track you": none** and no App Tracking Transparency prompt.
 
 | Data type | Collected | Linked to user | Purpose |
 |---|---|---|---|
 | Contact Info › Email address | Yes, only if the user signs in (Apple may relay a private address) | Yes | App functionality (account) |
 | Identifiers › User ID | Yes, when signed in | Yes | App functionality, Analytics |
 | User Content › Other user content (binders, pages, titles, tags, reports) | Yes, when signed in and syncing or publishing | Yes | App functionality |
+| Search History (card search text) | Yes, unless turned off in Profile › Share usage data | Yes when signed in, otherwise a random install ID | Analytics |
+| Purchases › Purchase history (only that Pro was started or restored) | Yes, unless turned off | Yes when signed in | Analytics |
 | Usage Data › Product interaction | Yes, unless turned off in Profile › Share usage data | Yes when signed in, otherwise a random install ID | Analytics |
 | Diagnostics › Crash data, Performance data | Yes (MetricKit crash and hang reports), unless turned off | Yes when signed in | App functionality |
 
-Not collected: name, phone, address, location, contacts, photos, browsing or search history outside the app, payment info (Apple handles purchases), device ID / IDFA.
+Not collected: name, phone, address, location, contacts, photos, browsing history, payment info (Apple handles purchases), device ID / IDFA.
 
 Deletion: Profile › Delete account removes the account and every row tied to it (binders, pages, likes, saves, reports filed, analytics events, crash reports). The app then starts a new install ID.
 
@@ -87,20 +89,33 @@ Capture from the simulator with sample data after signing in to a seeded account
 >
 > User-generated content: published pages can be reported (… menu on any page or profile), users can be blocked, pages with 3 reports are hidden automatically, and moderators review a queue within 24 hours. Community rules are in Profile › Community rules. Publishing rejects profanity in titles, descriptions and tags.
 >
-> Card images and data come from TCGdex (an open card database). Bindle is an unofficial fan app with a disclaimer on the Profile screen and in the description.
+> Card images and data come from TCGdex (an open card database). MyBinder is an unofficial fan app with a disclaimer on the Profile screen and in the description.
 >
 > Account deletion: Profile › Delete account.
 
-## 6. Before each TestFlight build
+## 6. Turn the paused tests back on
 
-- [ ] `CFBundleShortVersionString` / `CFBundleVersion` bumped in `project.yml`
-- [ ] `Config/Release.xcconfig` points at the hosted project with the publishable key; legal URLs set
-- [ ] All migrations on `main` applied to the hosted project (`supabase migration list` shows none pending)
-- [ ] CI green on `main`; unit, UI and accessibility-audit tests pass locally
-- [ ] Archive with the Release configuration, upload from Xcode Organizer
+The UI tests and GitHub's Mac jobs were paused in Dec 2026 to save time before
+launch (CLAUDE.md, "Bringing the paused tests back"). Before the first external
+TestFlight build:
+
+- [ ] Set the repository variables `RUN_MAC_CI` and `RUN_UI_TESTS` to `true` (Settings > Secrets and variables > Actions > Variables).
+- [ ] Change the `RUN_UI_TESTS` default in `scripts/test.sh` to 1, and put the UI test lines back in CLAUDE.md's change flow.
+- [ ] Run the full `scripts/test.sh` and fix the UI tests that fail (BinderDashboard, BinderCardBank, PriceSparkline and Export were already failing when they were paused).
+
+## 7. Each TestFlight build
+
+`scripts/testflight.sh`, on the Mac, from a clean checkout of `origin/main`. It
+archives with the Release configuration, checks the archive really points at
+AWS, and uploads it. The build number is the commit count, so it goes up by
+itself; change `CFBundleShortVersionString` in `project.yml` for a new version.
+
+- [ ] CI green on `main` and `scripts/test.sh` passes
+- [ ] The latest `main` deploy to AWS finished (Actions > AWS)
+- [ ] Run `scripts/testflight.sh --check` (archive only, though it may create signing files with Apple), then `scripts/testflight.sh`
 - [ ] What to Test: the discover → save → mark owned → publish loop (PRD Phase 8 acceptance)
 
-## 7. Beta checklist (PRD Phase 8 acceptance)
+## 8. Beta checklist (PRD Phase 8 acceptance)
 
 A tester with no help from us can:
 
