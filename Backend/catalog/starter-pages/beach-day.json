@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000012",
+  "title": "Beach day",
+  "description": "",
+  "tags": [
+    "beach",
+    "summer"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv10.5b-129", "name": "Dwebble" },
+    { "language": "en", "tcgdexId": "sv10.5w-105", "name": "Oshawott" },
+    { "language": "en", "tcgdexId": "sv10-194", "name": "Misty's Lapras" },
+    { "language": "en", "tcgdexId": "sv03.5-170", "name": "Squirtle" },
+    { "language": "en", "tcgdexId": "sv06-207", "name": "Lana's Aid" },
+    { "language": "en", "tcgdexId": "me02.5-226", "name": "Psyduck" },
+    { "language": "en", "tcgdexId": "swshp-SWSH182", "name": "Vaporeon VMAX" },
+    { "language": "en", "tcgdexId": "sv02-204", "name": "Marill" },
+    { "language": "en", "tcgdexId": "sv10-193", "name": "Misty's Psyduck" }
+  ]
+}

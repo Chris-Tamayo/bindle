@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000018",
+  "title": "Neon Mewtwo",
+  "description": "",
+  "tags": [
+    "mewtwo",
+    "v-union"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "me01-181", "name": "Mega Latias ex" },
+    { "language": "en", "tcgdexId": "sv10-229", "name": "Team Rocket's Moltres ex" },
+    { "language": "en", "tcgdexId": "swsh8-269", "name": "Mew VMAX" },
+    { "language": "en", "tcgdexId": "swshp-SWSH159", "name": "Mewtwo V-UNION" },
+    { "language": "en", "tcgdexId": "swshp-SWSH160", "name": "Mewtwo V-UNION" },
+    { "language": "en", "tcgdexId": "swsh12tg-TG21", "name": "Duraludon VMAX" },
+    { "language": "en", "tcgdexId": "swshp-SWSH161", "name": "Mewtwo V-UNION" },
+    { "language": "en", "tcgdexId": "swshp-SWSH162", "name": "Mewtwo V-UNION" },
+    { "language": "en", "tcgdexId": "swsh9tg-TG23", "name": "Umbreon VMAX" }
+  ]
+}

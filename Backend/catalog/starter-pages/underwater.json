@@ -1,0 +1,18 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000001",
+  "title": "Under the sea",
+  "description": "",
+  "tags": ["water", "ocean", "illustration rare"],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "swshp-SWSH182", "name": "Vaporeon VMAX" },
+    { "language": "en", "tcgdexId": "sv02-204", "name": "Marill" },
+    { "language": "ja", "tcgdexId": "tcgplayer-571715", "name": "Lapras" },
+    { "language": "en", "tcgdexId": "sv06-175", "name": "Phione" },
+    { "language": "en", "tcgdexId": "sv03.5-171", "name": "Wartortle" },
+    { "language": "en", "tcgdexId": "sv06-178", "name": "Wattrel" },
+    { "language": "en", "tcgdexId": "sv01-205", "name": "Clauncher" },
+    { "language": "en", "tcgdexId": "sv04-189", "name": "Mantyke" },
+    { "language": "en", "tcgdexId": "sv06.5-067", "name": "Horsea" }
+  ]
+}
