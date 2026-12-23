@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000017",
+  "title": "Red sky",
+  "description": "",
+  "tags": [
+    "red",
+    "color"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "me02.5-243", "name": "Mightyena" },
+    { "language": "en", "tcgdexId": "sv06.5-073", "name": "Fezandipiti" },
+    { "language": "en", "tcgdexId": "sv10.5w-145", "name": "Mandibuzz" },
+    { "language": "en", "tcgdexId": "sv03-205", "name": "Scizor" },
+    { "language": "en", "tcgdexId": "sv08.5-168", "name": "Bloodmoon Ursaluna ex" },
+    { "language": "en", "tcgdexId": "svp-098", "name": "Iron Thorns" },
+    { "language": "ja", "tcgdexId": "tcgplayer-571730", "name": "Thievul" },
+    { "language": "en", "tcgdexId": "svp-097", "name": "Flutter Mane" },
+    { "language": "en", "tcgdexId": "sv02-218", "name": "Paldean Tauros" }
+  ]
+}

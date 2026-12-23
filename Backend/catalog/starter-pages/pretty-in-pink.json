@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000007",
+  "title": "Pretty in pink",
+  "description": "",
+  "tags": [
+    "pink",
+    "color"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "me02.5-236", "name": "Slurpuff" },
+    { "language": "en", "tcgdexId": "bw11-RC23", "name": "Emolga" },
+    { "language": "en", "tcgdexId": "sv07-152", "name": "Milcery" },
+    { "language": "en", "tcgdexId": "sv05-182", "name": "Minccino" },
+    { "language": "en", "tcgdexId": "svp-053", "name": "Mew ex" },
+    { "language": "en", "tcgdexId": "sv05-183", "name": "Cinccino" },
+    { "language": "en", "tcgdexId": "sv02-216", "name": "Tinkatink" },
+    { "language": "en", "tcgdexId": "sv03.5-193", "name": "Mew ex" },
+    { "language": "en", "tcgdexId": "sv06-180", "name": "Enamorus" }
+  ]
+}

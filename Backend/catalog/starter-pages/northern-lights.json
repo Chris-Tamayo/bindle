@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000021",
+  "title": "Northern lights",
+  "description": "",
+  "tags": [
+    "aurora",
+    "winter"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "swsh6-195", "name": "Melony" },
+    { "language": "en", "tcgdexId": "me02-097", "name": "Dewgong" },
+    { "language": "en", "tcgdexId": "swshp-SWSH227", "name": "Blanche" },
+    { "language": "en", "tcgdexId": "swsh12.5gg-GG38", "name": "Suicune V" },
+    { "language": "en", "tcgdexId": "swsh12.5gg-GG07", "name": "Keldeo" },
+    { "language": "en", "tcgdexId": "sv10.5b-144", "name": "Cobalion" },
+    { "language": "en", "tcgdexId": "svp-065", "name": "Scream Tail" },
+    { "language": "en", "tcgdexId": "swsh10tg-TG18", "name": "Shadow Rider Calyrex VMAX" },
+    { "language": "en", "tcgdexId": "sv04-187", "name": "Iron Moth" }
+  ]
+}

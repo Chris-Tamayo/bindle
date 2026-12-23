@@ -425,3 +425,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Owner: "can we put in the japanese text in database in addition to english so we can match on it?" Japanese cards carry their printed name (`cards.name_ja`) beside the English one, from `Backend/catalog/japanese-names.csv`. Search and scans match either. Scans also use the set code printed on Japanese cards ("SV2a").
 - Owner, on a card reprinted in another set or stamped as a promo: "it has correct card but has user choose b/w duplicates. should we add something like that?" (yes). When the card is clear but its version isn't, a "Which version is it?" bottom sheet lists each with picture, set, number and year, likeliest first. A clear match skips it; "Change version" opens it any time.
 - A page scan doesn't interrupt: it picks the likeliest version, marks the pocket "Which version?" and offers the versions when the pocket is tapped.
+
+## 2026-12-23: Starter pages come from an official MyBinder account
+
+- Chris: start Discover with 30 to 50 good pages, built from screenshots, on an official account. No made-up people, likes or saves.
+- The account is `@mybinder`. It has no sign-in, so nobody can log in as it, and the app's 20 page limit and the 20 publishes a day don't apply to it. Names containing "mybinder" are reserved.
+- Its pages use the existing `is_seed` mark: shown as "MyBinder picks", and left out of the leaderboard, Top pages and New.
+- Each page is a file in `Backend/catalog/starter-pages/`, checked against the live catalog and published by a migration (`publish_starter_page`). Every pocket is "wanted", since MyBinder owns no cards.
+- Chris sees each page before it goes live, and someone else's design needs their permission first.

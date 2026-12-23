@@ -1,0 +1,28 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000029",
+  "title": "Garden safari",
+  "description": "",
+  "tags": [
+    "garden",
+    "green"
+  ],
+  "layout": "pocket16",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv03.5-166", "name": "Bulbasaur" },
+    { "language": "en", "tcgdexId": "sv03.5-167", "name": "Ivysaur" },
+    { "language": "en", "tcgdexId": "sv03.5-198", "name": "Venusaur ex" },
+    { "language": "ja", "tcgdexId": "tcgplayer-565943", "name": "Maushold" },
+    { "language": "en", "tcgdexId": "sv06-168", "name": "Pinsir" },
+    { "language": "en", "tcgdexId": "svp-051", "name": "Snorlax" },
+    { "language": "en", "tcgdexId": "sv01-247", "name": "Koraidon ex" },
+    { "language": "ja", "tcgdexId": "tcgplayer-567966", "name": "Meditite" },
+    { "language": "ja", "tcgdexId": "tcgplayer-579457", "name": "Appletun" },
+    { "language": "en", "tcgdexId": "sv03.5-172", "name": "Caterpie" },
+    { "language": "en", "tcgdexId": "sv03.5-174", "name": "Nidoking" },
+    { "language": "ja", "tcgdexId": "tcgplayer-579456", "name": "Flapple" },
+    { "language": "en", "tcgdexId": "sv03.5-178", "name": "Tangela" },
+    { "language": "en", "tcgdexId": "sv06-185", "name": "Applin" },
+    { "language": "ja", "tcgdexId": "tcgplayer-587687", "name": "Vivillon" },
+    { "language": "en", "tcgdexId": "sv06-177", "name": "Heliolisk" }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000015",
+  "title": "Into the green",
+  "description": "",
+  "tags": [
+    "green",
+    "color"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv10.5b-118", "name": "Solosis" },
+    { "language": "en", "tcgdexId": "sv10.5b-112", "name": "Emolga" },
+    { "language": "en", "tcgdexId": "sv10.5w-088", "name": "Swadloon" },
+    { "language": "en", "tcgdexId": "me02-096", "name": "Nymble" },
+    { "language": "en", "tcgdexId": "sv03.5-172", "name": "Caterpie" },
+    { "language": "en", "tcgdexId": "sv08-212", "name": "Slakoth" },
+    { "language": "en", "tcgdexId": "sv04-233", "name": "Maushold ex" },
+    { "language": "en", "tcgdexId": "sv03.5-166", "name": "Bulbasaur" },
+    { "language": "en", "tcgdexId": "sv03.5-167", "name": "Ivysaur" }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000026",
+  "title": "Land, sea and sky",
+  "description": "",
+  "tags": [
+    "weather trio",
+    "hoenn"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "ja", "tcgdexId": "tcgplayer-709226", "name": "Legendary Summit" },
+    { "language": "ja", "tcgdexId": "tcgplayer-709227", "name": "Legendary Summit" },
+    { "language": "ja", "tcgdexId": "tcgplayer-709264", "name": "Mega Rayquaza ex" },
+    { "language": "ja", "tcgdexId": "tcgplayer-709233", "name": "Kyogre" },
+    { "language": "ja", "tcgdexId": "tcgplayer-709224", "name": "Legendary Marine Trench" },
+    { "language": "ja", "tcgdexId": "tcgplayer-709225", "name": "Legendary Marine Trench" },
+    { "language": "ja", "tcgdexId": "tcgplayer-709228", "name": "Legendary Lava Tube" },
+    { "language": "ja", "tcgdexId": "tcgplayer-709229", "name": "Legendary Lava Tube" },
+    { "language": "ja", "tcgdexId": "tcgplayer-709237", "name": "Groudon" }
+  ]
+}
