@@ -1,4 +1,4 @@
-// Runs the scanner's text reading on real Japanese card pictures, on a Mac.
+// Runs the scanner's text reading on real card pictures, on a Mac.
 // The pictures are downloaded from the catalog and roughed up like photos
 // (tilt, blur, glare, small pocket size); nothing is saved or uploaded.
 // Run it with scripts/scan-check.sh.
@@ -72,6 +72,29 @@ func distance(_ one: CGImage?, _ other: CGImage?) -> Float? {
     return (try? first.computeDistance(&value, to: second)) == nil ? nil : value
 }
 
+/// As CardRecognizer.recognizeText in the app.
+func cardLines(_ image: CGImage) -> [OCRLine] {
+    let japanese = lines(image, ["ja-JP", "en-US"])
+    guard ScanTextParser.looksJapanese(japanese) else { return lines(image, ["en-US", "ja-JP"]) }
+    let reading = ScanTextParser.parse(japanese)
+    guard reading.number == nil || reading.printedSet == nil else { return japanese }
+    return japanese + lines(image, ["en-US", "ja-JP"])
+}
+
+/// As ScanLookup in the app, without the picture comparison.
+func lookUp(_ reading: ScanReading, _ catalog: SupabaseCardCatalog) async -> [ScanCandidate]? {
+    var found: [CardRef] = []
+    for request in ScanMatcher.requests(for: reading) {
+        guard let cards = try? await catalog.search(request) else { count("lookup", "failed"); return nil }
+        found += cards
+        if !found.isEmpty, request.query.contains(" ") { break }
+    }
+    return ScanVersions.plainFirst(ScanMatcher.rank(found, for: reading))
+}
+
+/// Read only: the same search the app makes.
+let catalog = CommandLine.arguments.contains("--live")
+    ? SupabaseCardCatalog(baseURL: URL(string: "https://api.mybinder.tamago.studio")!, anonKey: "mybinder") : nil
 let rows = try String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8).split(separator: "\n").dropFirst()
     .map { $0.split(separator: ",", omittingEmptySubsequences: false).map(String.init) }
 var tally: [String: [String: Int]] = [:]
@@ -82,31 +105,38 @@ for row in rows where row[0] == "read" {
     guard let picture = await download(row[1]) else { count("download", "failed"); continue }
     for look in ["clean", "photo", "pocket"] {
         guard let image = photo(picture, look) else { continue }
-        for (order, languages) in [("en first", ["en-US", "ja-JP"]), ("ja first", ["ja-JP", "en-US"])] {
-            let found = lines(image, languages)
-            let reading = ScanTextParser.parse(found)
-            let score = reading.name.map { ScanMatcher.japaneseNameScore(row[2], $0) } ?? -1
-            let number = reading.number.map { ScanText.numberKey($0) == ScanText.numberKey(row[3]) } ?? false
-            let code = reading.printedSet.map { ScanMatcher.setKey($0) == ScanMatcher.setKey(row[4]) } ?? false
-            for key in ["\(look), \(order)", "\(look), \(order), \(row[5])"] {
-                count(key, "cards")
-                if reading.language == .ja { count(key, "japanese") }
-                if score == 3 { count(key, "name exact") }
-                if score >= 2 { count(key, "name good") }
-                if number { count(key, "number") }
-                if code { count(key, "set code") }
-                if number, score >= 2 || code { count(key, "findable") }
+        let found = cardLines(image)
+        let reading = ScanTextParser.parse(found)
+        let score = reading.name.map { ScanText.hasJapanese(row[2]) ? ScanMatcher.japaneseNameScore(row[2], $0) : ScanMatcher.nameScore(row[2], $0) } ?? -1
+        let number = reading.number.map { ScanText.numberKey($0) == ScanText.numberKey(row[3]) } ?? false
+        let code = reading.printedSet.map { ScanMatcher.setKey($0) == ScanMatcher.setKey(row[4]) } ?? false
+        for key in ["\(look)", "\(look), \(row[5])"] {
+            count(key, "cards")
+            if reading.language == .ja { count(key, "japanese") }
+            if score == 3 { count(key, "name exact") }
+            if score >= 2 { count(key, "name good") }
+            if number { count(key, "number") }
+            if code { count(key, "set code") }
+            if number, score >= 2 || code { count(key, "findable") }
+        }
+        if let catalog, let ranked = await lookUp(reading, catalog) {
+            let right = ranked.first.map { ScanText.printedName($0.card.name) == row[6]
+                && ScanText.numberKey($0.card.number) == ScanText.numberKey(row[3]) } ?? false
+            let offered = ScanVersions.all(in: ranked, for: reading).prefix(24) + ranked.prefix(9)
+            for key in ["\(look)", "\(look), \(row[5])"] {
+                if right { count(key, "live: right card") }
+                if offered.contains(where: { $0.card.imageBase == row[1] }) { count(key, "live: exact card offered") }
             }
-            if look == "photo", order == "ja first", score < 2 || !number {
-                let all = found.map(\.text)
-                examples.append("\(row[2]) \(row[3]) \(row[4]) -> \(reading.name ?? "-") \(reading.number ?? "-") "
-                    + "\(reading.setCode ?? "-") | top: \(all.prefix(4).joined(separator: " / ")) | bottom: \(all.suffix(5).joined(separator: " / "))")
-            }
+        }
+        if look == "photo", score < 2 || !number {
+            let all = found.map(\.text)
+            examples.append("\(row[2]) \(row[3]) \(row[4]) -> \(reading.name ?? "-") \(reading.number ?? "-") "
+                + "\(reading.setCode ?? "-") | top: \(all.prefix(4).joined(separator: " / ")) | bottom: \(all.suffix(5).joined(separator: " / "))")
         }
     }
 }
 for key in tally.keys.sorted() { print(key, tally[key]!.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")) }
-print("\nMisses (photo, ja first):")
+print("\nMisses (photo):")
 examples.prefix(45).forEach { print($0) }
 
 print("\nPicture distances from a photo: itself, same art in another foil, other art")
