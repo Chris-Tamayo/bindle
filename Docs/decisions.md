@@ -452,6 +452,14 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Tapping a card on an opened page opens the card. 2x2 and 3x3 pages are centered in the feed.
 - Hashtags are hidden on pages (Chris): they couldn't be tapped, searched or added in the app. They stay saved with the page, so they can come back.
 
+## 2026-12-23: TestFlight uses the same AWS backend
+
+- The Release build now points at `api.mybinder.tamago.studio` and the existing Cognito pool, the same as Debug. Before this it pointed at nothing, so search, scanning and sign-in would have been empty on TestFlight.
+- The pool is named `mybinder-dev`, but it is the only one. It has our sign-in domain, deletion protection, and Apple and Google sign-in. The API accepts only its tokens, and there is one database, so a second pool would need a second database to be of any use. Users never see the name.
+- Email codes reach only verified addresses until AWS grants SES production access. Google and Apple sign-in don't depend on it.
+- `scripts/testflight.sh` archives, checks and uploads a build. The build number is the commit count.
+- `Resources/PrivacyInfo.xcprivacy` declares UserDefaults, which Apple requires of uploaded apps.
+
 ## 2026-12-23: Honest usage data wording, and clearing viewing history
 
 - Settings called usage data "anonymous", but it is linked to the account when signed in and includes card searches and the cards and pages people open. The text now says so (Chris).
