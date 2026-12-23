@@ -187,7 +187,7 @@ struct ProfileView: View {
     private var pagesEmpty: some View {
         EmptyStateView(
             title: "No public pages yet",
-            message: "Pages you publish show here. Open a page and tap Publish to share it on Discover."
+            message: "Pages you publish show here. Open a page and tap Make public to share it on Discover."
         )
     }
 

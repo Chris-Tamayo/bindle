@@ -336,6 +336,8 @@ extension SyncAccountsTests {
     func testPublishingDuringASyncIsntUndone() async throws {
         let page = store.createDraftPage(title: "Loose")
         remote.publicPages = []
+        // The first sync asks twice; this is about a later, ordinary one.
+        await run()
         remote.onPull = { page.isPublic = true }
         await run()
         XCTAssertTrue(page.isPublic)
