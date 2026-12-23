@@ -73,6 +73,34 @@ final class FakeSyncRemote: SyncRemote, @unchecked Sendable {
         return .saved
     }
 
+    // The owned list (`OwnedSyncTests`): the later change wins, as in the database.
+    var ownedCards: [String: OwnedUpload.Item] = [:]
+    var ownedUploads: [OwnedUpload] = []
+    var ownedError: SupabaseError?
+    /// False is a server from before the owned list.
+    var keepsOwned = true
+
+    func push(_ cards: OwnedUpload) async throws -> Bool {
+        if offline { throw SupabaseError.offline }
+        if let ownedError { throw ownedError }
+        ownedUploads.append(cards)
+        for item in cards.cards {
+            if let kept = ownedCards[item.key],
+               kept.editedAt > item.editedAt || (kept.editedAt == item.editedAt && kept.owned) { continue }
+            ownedCards[item.key] = item
+        }
+        return true
+    }
+
+    func ownedChanges(since: Date?) async throws -> OwnedChanges? {
+        if offline { throw SupabaseError.offline }
+        if let ownedError { throw ownedError }
+        guard keepsOwned else { return nil }
+        return OwnedChanges(cards: ownedCards.values.map {
+            .init(key: $0.key, card: $0.card, owned: $0.owned, condition: $0.condition, editedAt: $0.editedAt)
+        }, serverTime: serverTime)
+    }
+
     func bankChanges(since: Date?) async throws -> BankChanges? {
         guard keepsBanks else { return nil }
         let cards = bankCards.flatMap { id, items in
@@ -94,7 +122,7 @@ final class SyncEngineTests: XCTestCase {
 
     override func setUp() async throws {
         container = try ModelContainer(
-            for: Binder.self, Page.self, SyncTombstone.self,
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, SyncTombstone.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         defaults = UserDefaults(suiteName: "SyncEngineTests.\(UUID())")
@@ -278,7 +306,7 @@ final class SyncEngineTests: XCTestCase {
     }
 }
 
-private extension SyncEngine.Status {
+extension SyncEngine.Status {
     var isSynced: Bool {
         if case .synced = self { return true }
         return false

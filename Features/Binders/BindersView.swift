@@ -337,7 +337,8 @@ extension BindersView {
 #Preview {
     BindersView()
         .modelContainer(
-            for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self, OwnedCopies.self, BinderFolder.self],
+            for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self, OwnedCard.self, OwnedCopies.self,
+                  BinderFolder.self],
             inMemory: true
         )
         .environment(ProStore(backend: FakePurchaseBackend()))

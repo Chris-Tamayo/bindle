@@ -66,7 +66,8 @@ final class FeedInterestsTests: XCTestCase {
     @MainActor
     func testCurrentReadsWishlistBindersLogAndOnboarding() throws {
         let container = try ModelContainer(
-            for: Binder.self, Page.self, WishlistItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self,
+            WishlistItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let context = container.mainContext
         let store = BinderStore(context: context)

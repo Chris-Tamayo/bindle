@@ -73,9 +73,13 @@ struct PageValue: Equatable, Sendable {
     var pricedWanted = 0
     var wantedSlots = 0
 
-    init(grid: PageGrid, prices: [String: CardPrice]) {
-        for slot in grid.slots {
-            guard let card = slot.card else { continue }
+    init(grid: PageGrid, prices: [String: CardPrice]) { self.init(slots: grid.slots, prices: prices) }
+
+    /// A card in several pockets counts once: you only need to own it once.
+    init(slots: [Slot], prices: [String: CardPrice]) {
+        var counted = Set<String>()
+        for slot in slots {
+            guard let card = slot.card, counted.insert(card.printingKey).inserted else { continue }
             filledSlots += 1
             if slot.state == .wanted { wantedSlots += 1 }
             guard let price = prices[card.printingKey] else { continue }

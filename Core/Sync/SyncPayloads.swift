@@ -59,6 +59,10 @@ protocol SyncRemote: Sendable {
     func push(_ bank: BankUpload) async throws -> BankWriteResult
     /// Nil from a server that doesn't keep card banks yet.
     func bankChanges(since: Date?) async throws -> BankChanges?
+    /// False when the server didn't take them.
+    func push(_ cards: OwnedUpload) async throws -> Bool
+    /// Nil from a server that doesn't keep owned cards yet.
+    func ownedChanges(since: Date?) async throws -> OwnedChanges?
 }
 
 extension Binder {

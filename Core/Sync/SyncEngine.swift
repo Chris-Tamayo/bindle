@@ -10,6 +10,7 @@ import SwiftData
 /// - Push first, then pull. Each side keeps the newer `updatedAt`.
 /// - A local edit that hasn't been pushed is never overwritten by a pull.
 /// - Deletes travel as tombstones.
+/// - What you own comes first (`SyncEngine+Owned`), and pages' marks follow it.
 /// - Card banks follow, card by card (`SyncEngine+Banks`).
 /// - Signing in turns sync on, unless this device's binders belong to another
 ///   account (`SyncEngine+Accounts`).
@@ -55,6 +56,7 @@ final class SyncEngine {
             if catchingUp {
                 try prepareToCatchUp(with: try await remote.changes(since: nil), user: user, context: context)
             }
+            let ownedProblem = try await syncOwnedOrProblem(user: user, remote: remote, context: context)
             try await push(remote: remote, context: context) { [self] in isOn(for: user) }
             let bankProblem = try await pushBanksOrProblem(user: user, remote: remote, context: context)
             let publicBefore = try publicPageIDs(context)
@@ -64,11 +66,12 @@ final class SyncEngine {
             // One published or made private during the download is newer than the answer.
             let changedHere = try publicPageIDs(context).symmetricDifference(publicBefore)
             try applyPublicPages(changes, except: changedHere, context: context)
+            try matchMarks(on: changes.pages, context: context)
             try context.save()
             finishedSync(at: changes.serverTime, for: user)
             try await pullBanks(user: user, remote: remote, context: context)
             try rescue(replaced, context: context)
-            if let bankProblem { throw bankProblem }
+            if let problem = ownedProblem ?? bankProblem { throw problem }
             status = .synced(.now)
         } catch SupabaseError.offline {
             status = .failed("You're offline. Changes are saved on this device and will sync later.")
@@ -102,9 +105,10 @@ final class SyncEngine {
         let pages = try context.fetch(FetchDescriptor(predicate: dirtyPages))
         for page in pages where page.stillExists {
             try check()
-            let payload = page.payload
+            let payload = page.payload, sent = page.gridData
             _ = try await remote.push(payload)
-            if page.stillExists, page.updatedAt == payload.updatedAt { page.needsSync = false }
+            // Marks can change without a new edit time.
+            if page.stillExists, page.updatedAt == payload.updatedAt, page.gridData == sent { page.needsSync = false }
         }
     }
 
@@ -128,6 +132,14 @@ final class SyncEngine {
             if let page, !cards.isEmpty { replaced.append(ReplacedCards(page: page, cards: cards)) }
         }
         return replaced
+    }
+
+    /// Downloaded pages show what's owned here, and owned cards the list never
+    /// heard of join it.
+    private func matchMarks(on downloaded: [PagePayload], context: ModelContext) throws {
+        let ids = Set(downloaded.map(\.id))
+        let pages = try context.fetch(FetchDescriptor<Page>()).filter { ids.contains($0.id) }
+        OwnedLibrary(context: context).reconcile(pages, learning: .found)
     }
 
     private func publicPageIDs(_ context: ModelContext) throws -> Set<UUID> {

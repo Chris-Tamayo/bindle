@@ -1,13 +1,13 @@
 import SwiftData
 import SwiftUI
 
-/// Card detail › "In your binders": every pocket of yours with this card,
-/// owned or wanted. Tap one to open its page.
+/// Card detail › "In your binders": whether you own the card, and every pocket
+/// of yours with it, owned or wanted. Tap one to open its page.
 struct YourPagesWithCardSection: View {
     let card: CardRef
     @Query(sort: \Page.updatedAt, order: .reverse) private var pages: [Page]
-    @Query private var copies: [OwnedCopies]
-    @State private var editingCopies = false
+    @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
+    @State private var editingCondition = false
 
     private struct Pocket: Identifiable {
         let page: Page
@@ -26,37 +26,34 @@ struct YourPagesWithCardSection: View {
 
     var body: some View {
         let pockets = pockets
-        if !pockets.isEmpty {
+        let entry = OwnedLibrary.entry(for: card, in: ownedCards)
+        if entry != nil || !pockets.isEmpty {
             VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
                 Text("In your binders")
                     .font(.inter(.headline))
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityAddTraits(.isHeader)
-                let owned = pockets.filter { $0.state == .owned && $0.page.grid.slots[$0.index].card?.printingKey == card.printingKey }
-                if !owned.isEmpty { copiesRow(ownedPockets: owned.count) }
+                if let entry { ownedRow(entry) }
                 ForEach(pockets) { pocket in
                     NavigationLink { PageBuilderView(page: pocket.page) } label: { row(pocket) }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("cardDetail.yourPage.\(pocket.page.title)")
                 }
             }
-            .sheet(isPresented: $editingCopies) { OwnedCopiesSheet(card: card) }
+            .sheet(isPresented: $editingCondition) { OwnedCardSheet(card: card) }
         }
     }
 
-    /// "You own 2 · Near Mint", with a button to change it (PRD v1.4 K3).
-    private func copiesRow(ownedPockets: Int) -> some View {
-        let record = CopiesRecord.byPrinting(copies)[card.printingKey]
-        let count = CopiesRecord.copies(recorded: record?.quantity, pockets: ownedPockets)
-        let summary = (["You own \(count)"] + [record?.condition?.title].compactMap { $0 }).joined(separator: " · ")
-        return Button { editingCopies = true } label: {
+    /// "You own this · Near Mint", with a button to change it (PRD v1.4 K3).
+    private func ownedRow(_ entry: OwnedCard) -> some View {
+        Button { editingCondition = true } label: {
             HStack(spacing: BindleSpacing.sm) {
-                Text(summary)
+                Text((["You own this"] + [entry.condition?.title].compactMap { $0 }).joined(separator: " · "))
                     .font(BindleFont.body)
                     .foregroundStyle(BindleColor.ink)
-                    .accessibilityIdentifier("cardDetail.copies.summary")
+                    .accessibilityIdentifier("cardDetail.owned.summary")
                 Spacer()
-                Text("Copies and condition")
+                Text("Condition")
                     .font(BindleFont.meta(.semibold))
                     .foregroundStyle(BindleColor.ink)
                     .underline()
@@ -66,8 +63,8 @@ struct YourPagesWithCardSection: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Change how many copies you have and their condition")
-        .accessibilityIdentifier("cardDetail.copies")
+        .accessibilityHint("Change its condition, or stop owning it")
+        .accessibilityIdentifier("cardDetail.owned")
     }
 
     private func row(_ pocket: Pocket) -> some View {

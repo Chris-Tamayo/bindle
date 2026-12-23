@@ -11,7 +11,7 @@ final class PageClearingTests: XCTestCase {
 
     override func setUp() async throws {
         container = try ModelContainer(
-            for: Binder.self, Page.self, SyncTombstone.self, OwnedCopies.self,
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, SyncTombstone.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
     }
@@ -33,6 +33,8 @@ final class PageClearingTests: XCTestCase {
         let page = store.addPage(to: store.createBinder(title: "Pulls"))
         fill(page, owned: [card("a"), card("b")], wanted: [card("c")])
         page.sourceCreatorUsername = "ash"
+        // As the app does after every edit; it's what lists owned cards.
+        store.persist()
 
         store.clear(page)
 
@@ -40,9 +42,10 @@ final class PageClearingTests: XCTestCase {
         XCTAssertNil(page.sourceCreatorUsername)
         XCTAssertEqual(page.bank.cards.map(\.id), ["a", "b"], "wanted cards aren't kept")
         XCTAssertEqual(Set(try fetched().ownedCards.map(\.id)), ["a", "b"])
-        let records = ["a": CopiesRecord(quantity: 3, condition: nil)]
-        let entries = OwnedCollection.entries(try fetched().ownedInputs, records: records)
-        XCTAssertEqual(entries.map(\.copies).sorted(), [1, 3], "a count you set stays")
+        let library = OwnedLibrary(context: context)
+        let entries = OwnedCollection.entries(library.ownedCards().compactMap(OwnedCollection.Owned.init),
+                                              pages: try fetched().ownedInputs(library.owned))
+        XCTAssertEqual(Set(entries.map(\.card.id)), ["a", "b"])
         XCTAssertEqual(entries.first?.places.first?.label, "Pulls · Card bank")
     }
 

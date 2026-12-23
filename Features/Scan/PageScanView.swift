@@ -11,7 +11,7 @@ struct PageScanView: View {
     @Environment(\.cardCatalog) private var catalog
     @Environment(\.analytics) private var analytics
     @Environment(\.modelContext) private var context
-    @Query private var pages: [Page]
+    @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
     @State private var model: PageScanModel?
     @State private var camera = CameraController()
     @State private var photoItem: PhotosPickerItem?
@@ -62,9 +62,9 @@ struct PageScanView: View {
         }
         .onAppear {
             if model == nil {
-                let pages = pages
+                let ownedCards = ownedCards
                 model = PageScanModel(catalog: catalog, analytics: analytics) {
-                    Set(pages.ownedCards.map(\.printingKey))
+                    OwnedSet(ownedCards).printings
                 }
             }
         }

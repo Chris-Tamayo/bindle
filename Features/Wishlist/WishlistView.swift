@@ -165,20 +165,12 @@ struct WishlistView: View {
         let actions = WishlistActions(context: context)
         let matches = actions.matchingSlotCount(for: entry.card)
         var choices: [ConfirmAction] = []
-        switch entry.source {
-        case .slot:
-            choices.append(ConfirmAction(entry.pageTitle.map { "Mark owned on \($0)" } ?? "Mark owned on this page") {
-                actions.markObtained(entry, everywhere: false)
-                analytics.track(.slotMarkedOwned, ["from": "wishlist"])
-            })
-        case .standalone:
-            choices.append(ConfirmAction("Remove from wishlist") { actions.markObtained(entry, everywhere: false) })
-        }
-        if matches > 1 || (matches == 1 && entry.pageTitle == nil) {
-            choices.append(ConfirmAction("Mark all \(matches) matching pockets owned") {
-                actions.markObtained(entry, everywhere: true)
-                analytics.track(.slotMarkedOwned, ["from": "wishlist", "count": "\(matches)"])
-            })
+        choices.append(ConfirmAction(matches > 1 ? "Mark owned in \(matches) pockets" : "Mark owned") {
+            actions.markObtained(entry)
+            analytics.track(.slotMarkedOwned, ["from": "wishlist", "count": "\(matches)"])
+        })
+        if case .standalone = entry.source {
+            choices.append(ConfirmAction("Remove from wishlist") { actions.remove(entry) })
         }
         choices.append(ConfirmAction("Buy this card") { buying = entry.card })
         return choices
@@ -243,8 +235,9 @@ extension WishlistView {
                     .accessibilityLabel(total.priced > 0 ? "\(Money.format(total.amount)) to complete" : "No price data yet")
                     .accessibilityIdentifier("wishlist.total")
             }
-            let cards = "\(entries.count) card\(entries.count == 1 ? "" : "s")"
-            Text(total.priced > 0 && total.priced < entries.count
+            let count = Wishlist.cardCount(entries)
+            let cards = "\(count) card\(count == 1 ? "" : "s")"
+            Text(total.priced > 0 && total.priced < count
                  ? "\(cards) · based on \(total.priced) with prices"
                  : cards)
                 .font(BindleFont.meta)

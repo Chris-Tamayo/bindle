@@ -24,6 +24,7 @@ struct MultiCardPicker: View {
     @Environment(PriceStore.self) private var prices
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var pages: [Page]
+    @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
     @Query(sort: \WishlistItem.createdAt, order: .reverse) private var items: [WishlistItem]
 
     @State private var source: PickerSource?
@@ -127,8 +128,8 @@ struct MultiCardPicker: View {
             if let searchModel { catalogResults(searchModel) }
         case .owned:
             localGrid(
-                PickerLibrary.filter(PickerLibrary.owned(pages: pages.compactMap(\.wishlistPage), bank: pages.bankOwnedCards), text: text),
-                empty: ("No owned cards yet", "Cards you mark owned on any page show up here.")
+                PickerLibrary.filter(ownedLibrary, text: text),
+                empty: ("No owned cards yet", "Cards you mark owned show up here.")
             )
         case .wishlist:
             localGrid(
@@ -316,7 +317,11 @@ extension MultiCardPicker {
     }
 
     private var ownedIDs: Set<String> {
-        Set(PickerLibrary.owned(pages: pages.compactMap(\.wishlistPage), bank: pages.bankOwnedCards).map(\.id))
+        OwnedSet(ownedCards).ids
+    }
+
+    private var ownedLibrary: [CardRef] {
+        PickerLibrary.owned(OwnedCollection.entries(ownedCards.compactMap(OwnedCollection.Owned.init), pages: pages.map(\.ownedInput)))
     }
 
     private func toggle(_ card: CardRef, from source: PickerSource? = nil) {

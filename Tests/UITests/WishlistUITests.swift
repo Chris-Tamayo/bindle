@@ -48,7 +48,7 @@ final class WishlistUITests: XCTestCase {
         let gotIt = app.buttons["Got it"]
         XCTAssertTrue(gotIt.appears(timeout: 5))
         gotIt.tap()
-        let markOnPage = app.buttons["Mark owned on Page 1"]
+        let markOnPage = app.buttons["Mark owned"]
         XCTAssertTrue(markOnPage.appears(timeout: 5))
         markOnPage.tap()
         XCTAssertTrue(app.staticTexts["Your wishlist is empty"].appears(timeout: 5), "owned cards leave the wishlist")

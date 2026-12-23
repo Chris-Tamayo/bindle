@@ -31,9 +31,7 @@ final class PublicPageLookTests: XCTestCase {
     }
 
     func testViewerOwnsOnlyCardsMarkedOwnedInAnyPrinting() {
-        let mine = PageGrid(layout: .pocket4, slots: [
-            Slot(card: card("a", variant: "holo"), state: .owned), Slot(card: card("c"), state: .wanted)
-        ])
-        XCTAssertEqual(PublicPageLook.ownedIDs(in: [mine, PageGrid()]), ["a"])
+        let mine = [OwnedCard(card: card("a", variant: "holo")), OwnedCard(card: card("c"), isOwned: false)]
+        XCTAssertEqual(OwnedSet(mine).ids, ["a"])
     }
 }

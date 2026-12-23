@@ -566,3 +566,13 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Migration `20261231002200_pro_grants.sql` adds `profiles.pro_until` and the private `staff.pro_grants` notes. Only the database admin can grant or read notes; the API can't, not even with the service token. Accounts that already had Pro keep it with no end date.
 - The app loads it at launch and on every return, keeps it on the device for offline use, and Settings shows "Free until <date>", or "Free" with no end date.
 - Never in exchange for App Store ratings or reviews (Apple's rules). No codes of our own either; Apple offer codes can come later for promotions.
+
+## 2026-12-23: Own a card once, and it's owned everywhere
+
+- Chris decided it: owning a card marks it owned on every page and binder, there are no copy counts, and the Owned tab keeps a total that counts each card once.
+- What you own is now a list of its own (`OwnedCard`, changed through `OwnedLibrary`). The owned marks on pages follow it; they stay on the page for share links and older versions of the app. A mark that changes this way uploads the page but isn't an edit, so "recently edited" and newer edits elsewhere aren't affected.
+- "Mark wanted" is everywhere too, says how many pages changed, and has Undo. Taking a card off a page or deleting the page keeps it owned; Owned then says "Not on a page". "I don't own this card" is on the card's condition sheet.
+- Printings: a card with no printing named is owned in any printing. A named printing, as in a Master set, needs that one. A card owned both ways is one card in Owned.
+- Values: a binder's owned value and cost to complete count a card once, however many pockets show it. Progress still counts pockets. The Wishlist total does the same.
+- Existing data: owned on any page or in a card bank joins the list, so owned on one page and wanted on another becomes owned on both. Nothing owned becomes wanted. Counts typed before stay on the phone, unused; conditions carry over. The checklist export loses its Quantity column.
+- Migration `20261231002300_owned_cards.sql` adds one private table and two functions, `sync_owned_cards` and `my_owned_cards`. The later change wins between devices, and a tie keeps the card owned.

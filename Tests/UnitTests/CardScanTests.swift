@@ -231,7 +231,7 @@ final class OwnedMoveTests: XCTestCase {
 
     override func setUp() async throws {
         container = try ModelContainer(
-            for: Binder.self, Page.self, SyncTombstone.self, WishlistItem.self,
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, SyncTombstone.self, WishlistItem.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
     }
@@ -299,7 +299,7 @@ final class OwnedMoveTests: XCTestCase {
         WishlistActions(context: context).add(charizard)
         let entry = WishlistEntry(source: .slot(pageID: page.id, index: 0), card: charizard,
                                   pageTitle: page.title, binderTitle: "B", addedAt: .now)
-        WishlistActions(context: context).markObtained(entry, everywhere: false)
+        WishlistActions(context: context).markObtained(entry)
         XCTAssertEqual(page.grid.slots[0].state, .owned)
         XCTAssertTrue(wishlist().isEmpty)
     }

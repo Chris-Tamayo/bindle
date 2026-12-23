@@ -53,7 +53,8 @@ final class BinderStyleTests: XCTestCase {
             old.mainContext.insert(BeforeBinderStyle.Binder(title: "Pulls"))
             try old.mainContext.save()
         }
-        let current = try ModelContainer(for: Binder.self, Page.self, SyncTombstone.self, WishlistItem.self,
+        let current = try ModelContainer(
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, SyncTombstone.self, WishlistItem.self,
                                          configurations: ModelConfiguration(url: url))
         let binders = try current.mainContext.fetch(FetchDescriptor<Binder>())
         XCTAssertEqual(binders.map(\.title), ["Pulls"])

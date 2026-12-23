@@ -20,8 +20,8 @@ final class CardBankTests: XCTestCase {
         var bank = CardBank()
         bank.add(card("a"))
         bank.add(card("b"))
-        XCTAssertEqual(bank.shown(ownedOnly: false, ownedPrintings: ["b"]).map(\.id), ["a", "b"])
-        XCTAssertEqual(bank.shown(ownedOnly: true, ownedPrintings: ["b"]).map(\.id), ["b"])
+        XCTAssertEqual(bank.shown(ownedOnly: false, owned: OwnedSet(["b"])).map(\.id), ["a", "b"])
+        XCTAssertEqual(bank.shown(ownedOnly: true, owned: OwnedSet(["b"])).map(\.id), ["b"])
     }
 
     func testPlaceIntoEmptyPocket() {

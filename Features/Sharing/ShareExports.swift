@@ -34,7 +34,7 @@ struct ShareExports: View {
                 }
                 .buttonStyle(PillButtonStyle(kind: .plain))
                 .accessibilityIdentifier("share.checklist")
-                note("Every card as a spreadsheet: page, pocket, set, number, name, owned or wanted, copies and condition.")
+                note("Every card as a spreadsheet: page, pocket, set, number, name, owned or wanted, and condition.")
             }
         }
     }
@@ -67,32 +67,16 @@ extension PageImageExport {
 }
 
 extension BinderChecklist {
+    @MainActor
     init(binder: Binder) {
         self.init(binderTitle: binder.title, pages: binder.orderedPages.map { Page(title: $0.title, grid: $0.grid) })
-        if let context = binder.modelContext {
-            let records = CopiesRecord.byPrinting((try? context.fetch(FetchDescriptor<OwnedCopies>())) ?? [])
-            let grids = ((try? context.fetch(FetchDescriptor<SwiftDataPage>())) ?? []).map(\.grid)
-            library = Self.library(records: records, grids: grids)
+        guard let context = binder.modelContext else { return }
+        let owned = OwnedLibrary(context: context).ownedCards()
+        for card in pages.flatMap(\.grid.cards) {
+            conditions[card.printingKey] = OwnedLibrary.entry(for: card, in: owned)?.condition
         }
-    }
-
-    /// Extra copies are the library's count less every pocket, in any binder, that holds the printing.
-    static func library(records: [String: CopiesRecord], grids: [PageGrid]) -> [String: Library] {
-        var pockets: [String: Int] = [:]
-        for slot in grids.flatMap(\.slots) where slot.state == .owned {
-            if let card = slot.card { pockets[card.printingKey, default: 0] += 1 }
-        }
-        var library: [String: Library] = [:]
-        for (key, record) in records {
-            let held = pockets[key] ?? 0
-            let copies = CopiesRecord.copies(recorded: record.quantity, pockets: held)
-            library[key] = Library(copies: copies, extraCopies: max(copies - max(held, 1), 0), condition: record.condition)
-        }
-        return library
     }
 }
-
-private typealias SwiftDataPage = Bindle.Page
 
 /// The system share sheet for a file made on demand. `ShareLink` needs its
 /// item up front, and a share sheet wrapped in a SwiftUI sheet shows up

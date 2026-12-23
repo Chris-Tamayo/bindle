@@ -58,7 +58,8 @@ extension SyncEngine {
             try makeEverythingCopies(context)
             defaults.removeObject(forKey: Self.ownerKey)
         }
-        for key in [Self.onKey(user), Self.lastPullKey(user.uuidString), Self.catchUpKey(user), Self.lastBankPullKey(user)] {
+        for key in [Self.onKey(user), Self.lastPullKey(user.uuidString), Self.catchUpKey(user), Self.lastBankPullKey(user),
+                    Self.lastOwnedPullKey(user)] {
             defaults.removeObject(forKey: key)
         }
         settingsVersion += 1
@@ -69,6 +70,10 @@ extension SyncEngine {
         for page in try context.fetch(FetchDescriptor<Page>()) where page.binder == nil { page.becomeCopy() }
         // Deletes waiting to sync were for the old account.
         for tombstone in try context.fetch(FetchDescriptor<SyncTombstone>()) { context.delete(tombstone) }
+        // The same for cards marked wanted. What's owned here is owned there too.
+        for record in try context.fetch(FetchDescriptor<OwnedCard>()) {
+            if record.isOwned { record.touch() } else { context.delete(record) }
+        }
         try context.save()
     }
 
@@ -84,7 +89,11 @@ extension SyncEngine {
             // Pending deletes count: they still have to reach their account.
             guard try context.fetchCount(FetchDescriptor<Binder>()) == 0,
                   try context.fetchCount(FetchDescriptor<Page>()) == 0,
-                  try context.fetchCount(FetchDescriptor<SyncTombstone>()) == 0 else { return false }
+                  try context.fetchCount(FetchDescriptor<SyncTombstone>()) == 0,
+                  try context.fetchCount(FetchDescriptor<OwnedCard>(predicate: #Predicate { $0.isOwned || $0.needsSync })) == 0
+            else { return false }
+            // What's left says which cards the other account no longer owns.
+            for record in try context.fetch(FetchDescriptor<OwnedCard>()) { context.delete(record) }
         }
         setDeviceOwner(user)
         return true
@@ -97,6 +106,7 @@ extension SyncEngine {
             defaults.removeObject(forKey: key)
         }
         defaults.removeObject(forKey: Self.lastBankPullKey(user))
+        defaults.removeObject(forKey: Self.lastOwnedPullKey(user))
         defaults.set(true, forKey: Self.catchUpKey(user))
         settingsVersion += 1
     }
@@ -199,10 +209,11 @@ extension SyncEngine {
 }
 
 private extension PagePayload {
-    /// The same page as far as a person can tell, whenever it was saved.
+    /// The same page as far as a person can tell, whenever it was saved. The
+    /// owned list decides the marks, so they don't make it a different page.
     func matches(_ other: PagePayload) -> Bool {
         deletedAt == other.deletedAt && title == other.title && description == other.description
-            && tags == other.tags && binderId == other.binderId && grid == other.grid
+            && tags == other.tags && binderId == other.binderId && grid.savedCopy() == other.grid.savedCopy()
     }
 }
 

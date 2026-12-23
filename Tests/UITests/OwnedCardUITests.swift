@@ -1,35 +1,32 @@
 import XCTest
 
-/// PRD v1.4 K3: copies and condition for an owned card, kept in the Owned
+/// PRD v1.4 K3: the condition of an owned card, kept in the Owned
 /// library, edited from the pocket's actions and from card detail.
-final class OwnedCopiesUITests: XCTestCase {
+final class OwnedCardUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
     @MainActor
-    func testCopiesAndConditionFromThePocketShowInOwnedAndCardDetail() throws {
+    func testConditionFromThePocketShowsInOwnedAndCardDetail() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing", "-scan-fixture"]
         app.launch()
         addScannedPikachuToANewBinder(app)
 
-        // The owned pocket's actions: 3 copies, Near Mint.
+        // The owned pocket's actions: Near Mint.
         app.descendants(matching: .any)["slot.0"].firstMatch.tap()
-        let edit = app.buttons["Copies and condition"]
+        let edit = app.buttons["Condition"]
         XCTAssertTrue(edit.appears(timeout: 5))
         edit.tap()
-        let more = app.buttons["copies.more"]
-        XCTAssertTrue(more.appears(timeout: 5))
-        more.tap()
-        more.tap()
-        XCTAssertEqual(app.staticTexts["copies.quantity"].label, "3 copies")
-        app.buttons["copies.condition.NM"].tap()
-        snapshot(app, "copies-sheet")
-        app.buttons["copies.save"].tap()
+        let nearMint = app.buttons["owned.condition.NM"]
+        XCTAssertTrue(nearMint.appears(timeout: 5))
+        nearMint.tap()
+        snapshot(app, "condition-sheet")
+        app.buttons["owned.save"].tap()
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5), "back on the page")
 
-        // The Owned view counts every copy and shows the condition.
+        // The Owned view counts the card once and shows the condition.
         // Back out of the page and the binder to the Binders tab.
         let owned = app.buttons["binders.segment.Owned"]
         for _ in 0..<3 where !owned.exists {
@@ -41,29 +38,26 @@ final class OwnedCopiesUITests: XCTestCase {
         let entry = app.buttons["owned.entry.Pikachu"]
         XCTAssertTrue(entry.appears(timeout: 5))
         XCTAssertTrue(entry.label.contains("NM"), entry.label)
-        XCTAssertTrue(entry.label.contains("3 copies (1 in pockets)"), entry.label)
-        XCTAssertEqual(app.staticTexts["owned.count"].label, "3 cards")
-        snapshot(app, "owned-copies")
+        XCTAssertEqual(app.staticTexts["owned.count"].label, "1 card")
+        snapshot(app, "owned-condition")
 
         // Card detail's "In your binders" row says so, and edits the same record.
         entry.tap()
-        let copies = app.buttons["cardDetail.copies"]
-        XCTAssertTrue(copies.appears(timeout: 10))
-        XCTAssertTrue(copies.label.contains("You own 3"), copies.label)
-        XCTAssertTrue(copies.label.contains("Near Mint"), copies.label)
-        snapshot(app, "card-detail-copies")
+        let owns = app.buttons["cardDetail.owned"]
+        XCTAssertTrue(owns.appears(timeout: 10))
+        XCTAssertTrue(owns.label.contains("You own this"), owns.label)
+        XCTAssertTrue(owns.label.contains("Near Mint"), owns.label)
+        snapshot(app, "card-detail-owned")
         let bar = app.buttons["cardDetail.add"]
-        for _ in 0..<3 where copies.frame.maxY > bar.frame.minY { app.swipeUp() }
-        copies.tap()
-        let count = app.staticTexts["copies.quantity"]
-        XCTAssertTrue(count.appears(timeout: 5))
-        XCTAssertEqual(count.label, "3 copies", "the sheet opens on the saved record")
-        app.buttons["copies.fewer"].tap()
-        app.buttons["copies.condition.none"].tap()
-        app.buttons["copies.save"].tap()
-        XCTAssertTrue(copies.appears(timeout: 5))
-        XCTAssertTrue(copies.label.contains("You own 2"), copies.label)
-        XCTAssertFalse(copies.label.contains("Near Mint"), copies.label)
+        for _ in 0..<3 where owns.frame.maxY > bar.frame.minY { app.swipeUp() }
+        owns.tap()
+        let none = app.buttons["owned.condition.none"]
+        XCTAssertTrue(none.appears(timeout: 5))
+        XCTAssertTrue(nearMint.isSelected, "the sheet opens on the saved condition")
+        none.tap()
+        app.buttons["owned.save"].tap()
+        XCTAssertTrue(owns.appears(timeout: 5))
+        XCTAssertFalse(owns.label.contains("Near Mint"), owns.label)
     }
 
     @MainActor

@@ -12,6 +12,7 @@ struct SyncSection: View {
     @Environment(\.modelContext) private var context
     @Query private var binders: [Binder]
     @Query private var pages: [Page]
+    @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
 
     var body: some View {
         Section {
@@ -38,7 +39,7 @@ struct SyncSection: View {
     }
 
     private var asksFirst: Bool {
-        sync.belongsToAnotherAccount(than: user) && !(binders.isEmpty && pages.isEmpty)
+        sync.belongsToAnotherAccount(than: user) && !(binders.isEmpty && pages.isEmpty && ownedCards.isEmpty)
     }
 
     @ViewBuilder
@@ -58,7 +59,8 @@ struct SyncSection: View {
     }
 
     private var whatIsHere: String {
-        let (count, thing) = binders.isEmpty ? (pages.count, "page") : (binders.count, "binder")
+        let (count, thing) = !binders.isEmpty ? (binders.count, "binder")
+            : !pages.isEmpty ? (pages.count, "page") : (ownedCards.count, "owned card")
         return count == 1
             ? "The \(thing) on this iPhone syncs with a different account."
             : "The \(count) \(thing)s on this iPhone sync with a different account."

@@ -108,7 +108,8 @@ struct BindleApp: App {
                 .preferredColorScheme(isUITesting && ProcessInfo.processInfo.arguments.contains("-dark") ? .dark : nil)
         }
         .modelContainer(
-            for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self, OwnedCopies.self, BinderFolder.self],
+            for: [Binder.self, Page.self, SyncTombstone.self, WishlistItem.self, OwnedCard.self, OwnedCopies.self,
+                  BinderFolder.self],
             inMemory: isUITesting
         )
     }

@@ -2,13 +2,13 @@ import SwiftUI
 
 /// "Complete this page" under the pockets (PRD v1.4 J): up to six cards that
 /// fit the page's theme, each with its reason. Tap one to put it in the
-/// next empty pocket as wanted (owned if it's owned elsewhere, like the
+/// next empty pocket as wanted (owned if you own it, like the
 /// bank), or hold and drag it onto a pocket, as with the card bank. Hidden
 /// until the page has two cards, and once it's full, so it never adds a page
 /// and no limit is reached.
 struct CompletePageRow: View {
     let page: Page
-    let ownedPrintings: Set<String>
+    let owned: OwnedSet
     let drag: CardDrag
 
     @Environment(\.modelContext) private var context
@@ -123,7 +123,7 @@ struct CompletePageRow: View {
     private func add(_ card: CardRef) {
         var grid = page.grid
         guard let pocket = grid.slots.firstIndex(where: \.isEmpty) else { return }
-        grid.setCard(card, at: pocket, state: ownedPrintings.contains(card.printingKey) ? .owned : .wanted)
+        grid.setCard(card, at: pocket, state: owned.covers(card) ? .owned : .wanted)
         page.grid = grid
         BinderStore(context: context).persist()
         suggestions.removeAll { $0.card.id == card.id }

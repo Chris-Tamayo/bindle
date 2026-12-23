@@ -4,12 +4,11 @@ import SwiftUI
 /// page in the binder (a standalone page has its own). Tap one to put it in
 /// the next empty pocket, or hold and drag it onto a pocket to swap it in (the
 /// pocket's card comes back here); drag a pocket's card here to set it aside.
-/// Each card's x removes it. "Owned only" narrows it to cards you've marked
-/// owned on any page.
+/// Each card's x removes it. "Owned only" narrows it to cards you own.
 struct CardBankView: View {
     let page: Page
     let bank: CardBank
-    let ownedPrintings: Set<String>
+    let owned: OwnedSet
     let drag: CardDrag
     let hasOpenPocket: Bool
     let putInPocket: (CardRef) -> Void
@@ -22,7 +21,7 @@ struct CardBankView: View {
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 5)
 
-    private var shown: [CardRef] { bank.shown(ownedOnly: ownedOnly, ownedPrintings: ownedPrintings) }
+    private var shown: [CardRef] { bank.shown(ownedOnly: ownedOnly, owned: owned) }
     private var isTarget: Bool { drag.target == .bank }
 
     var body: some View {
@@ -141,11 +140,11 @@ struct CardBankView: View {
 
     private func item(_ card: CardRef) -> some View {
         let isLifted = drag.origin == .bank(card.printingKey)
-        let owned = bank.isOwned(card) || ownedPrintings.contains(card.printingKey)
+        let isOwned = owned.covers(card)
         return CardThumbnail(card: card, cornerRadius: 4)
             .aspectRatio(CardThumbnail.aspectRatio, contentMode: .fit)
             .overlay(alignment: .bottomTrailing) {
-                if owned {
+                if isOwned {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.caption2)
                         .symbolRenderingMode(.palette)
@@ -159,7 +158,7 @@ struct CardBankView: View {
             .contentShape(Rectangle())
             .onTapGesture { putIn(card) }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(card.name), \(card.subtitle)\(owned ? ", owned" : "")")
+            .accessibilityLabel("\(card.name), \(card.subtitle)\(isOwned ? ", owned" : "")")
             .accessibilityHint(hasOpenPocket ? "In the card bank. Puts it in the next empty pocket" : "In the card bank")
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("bank.card.\(card.id)")

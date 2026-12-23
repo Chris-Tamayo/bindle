@@ -86,7 +86,7 @@ final class CustomMasterSetTests: XCTestCase {
     @MainActor
     func testCreatesABinderWhoseProgressCountsItsPokemon() throws {
         let container = try ModelContainer(
-            for: Binder.self, Page.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let store = BinderStore(context: container.mainContext)
         let custom = CustomMasterSet(pokemon: "Eevee", includesFamily: true)

@@ -44,7 +44,10 @@ final class SixteenPocketTests: XCTestCase {
     }
 
     func testMasterSetFillsSixteenPocketPages() throws {
-        let container = try ModelContainer(for: Binder.self, Page.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try ModelContainer(
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
         let store = BinderStore(context: container.mainContext)
         let set = CardSetSummary(id: "base1", name: "Base Set", language: .en)
         let binder = store.createCompleteSet(set, cards: (1...40).map(card), layout: .pocket16)

@@ -111,7 +111,7 @@ struct PageSaver {
         if isOwnPage {
             let copy = Page(title: source.title, layout: source.grid.layout, sortOrder: order)
             copy.tags = source.tags
-            copy.grid = source.grid.duplicated()
+            copy.grid = source.grid.marked(OwnedLibrary(context: context).owned)
             if let binderSize { copy.resize(to: binderSize) }
             context.insert(copy)
             copy.binder = binder
@@ -119,26 +119,20 @@ struct PageSaver {
             return Outcome(page: copy, result: nil)
         }
 
-        let printings = ownedPrintings()
         let copyID = UUID()
         let result = try await social.save(source.id, copyID: copyID, into: binder.payload)
         let copy = Page(title: result.page.title)
         copy.id = copyID
         context.insert(copy)
         copy.apply(result.page, binder: binder)
-        copy.markAlreadyOwned(printings)
         // The server made the copy; keep local order and queue that one change.
         if copy.sortOrder != order {
             copy.sortOrder = order
             copy.touch()
         }
         if let binderSize, copy.grid.layout != binderSize, copy.resize(to: binderSize) { copy.touch() }
+        // Saving marks the cards you own; the server's copy starts all wanted.
         BinderStore(context: context).persist()
         return Outcome(page: copy, result: result)
-    }
-
-    /// Every printing owned on any page, to mark on a copied one.
-    func ownedPrintings() -> Set<String> {
-        Set(((try? context.fetch(FetchDescriptor<Page>())) ?? []).ownedCards.map(\.printingKey))
     }
 }

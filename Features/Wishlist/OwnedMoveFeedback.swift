@@ -11,9 +11,15 @@ struct OwnedMoveFeedback: Identifiable, Equatable {
 
     private var displayName: String { name ?? card.name }
 
-    /// "Moved Charizard ex to Owned", or "Marked Charizard ex owned on Kanto 1".
+    /// "Moved Charizard ex to Owned", "Marked Charizard ex owned on 3 pages", or
+    /// "Marked Charizard ex wanted". Nil when only the pocket the user is
+    /// looking at became owned.
     var message: String? {
+        if !move.disowned.isEmpty {
+            return "Marked \(displayName) wanted" + (move.pages > 1 ? " on \(move.pages) pages" : "")
+        }
         if !move.removed.isEmpty { return "Moved \(displayName) to Owned" }
+        if move.pages > 1 { return "Marked \(displayName) owned on \(move.pages) pages" }
         if let slot = move.ownedSlots.first { return "Marked \(displayName) owned on \(slot.pageTitle)" }
         return nil
     }

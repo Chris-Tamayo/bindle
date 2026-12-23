@@ -16,7 +16,7 @@ final class SyncAccountsTests: XCTestCase {
 
     override func setUp() async throws {
         container = try ModelContainer(
-            for: Binder.self, Page.self, SyncTombstone.self,
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, SyncTombstone.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         defaults = UserDefaults(suiteName: "SyncAccountsTests.\(UUID())")
@@ -240,7 +240,7 @@ extension SyncAccountsTests {
         XCTAssertNil(remote.pages[page.id]?.binderId)
 
         let newPhone = try ModelContainer(
-            for: Binder.self, Page.self, SyncTombstone.self,
+            for: Binder.self, Page.self, OwnedCard.self, OwnedCopies.self, SyncTombstone.self,
             configurations: ModelConfiguration("NewPhone", isStoredInMemoryOnly: true)
         )
         let other = SyncEngine(defaults: UserDefaults(suiteName: "SyncAccountsTests.\(UUID())")!)

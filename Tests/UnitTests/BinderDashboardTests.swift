@@ -31,6 +31,17 @@ final class BinderDashboardTests: XCTestCase {
         XCTAssertNil(dashboard.completeSetInfo)
     }
 
+    func testACardOnTwoPagesIsWorthOneButFillsBothPockets() {
+        let pages = [
+            page([(card("a"), .owned), (card("b"), .wanted)]),
+            page([(card("a"), .owned), (card("b"), .wanted)]),
+        ]
+        let overall = BinderDashboard(pages: pages, prices: ["a": price("a", 10), "b": price("b", 4)]).overall
+        XCTAssertEqual(overall.label, "2 of 4 · 50%")
+        XCTAssertEqual(overall.value.ownedValue, 10)
+        XCTAssertEqual(overall.costLabel, "$4.00 to complete")
+    }
+
     func testCompleteSetCountsOnlyItsOwnCards() {
         let pages = [
             page([(card("1", set: "Jungle"), .owned), (card("2", set: "Jungle"), .wanted)]),

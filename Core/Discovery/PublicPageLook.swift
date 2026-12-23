@@ -27,10 +27,6 @@ struct PublicPageLook: Equatable, Sendable {
         let progress = self.grid(grid).progress
         return "You own \(progress.owned) of \(progress.filled)"
     }
-
-    static func ownedIDs(in grids: [PageGrid]) -> Set<String> {
-        Set(grids.flatMap(\.slots).filter { $0.state == .owned }.compactMap { $0.card?.id })
-    }
 }
 
 private struct PublicPageLookKey: EnvironmentKey {
@@ -44,16 +40,16 @@ extension EnvironmentValues {
     }
 }
 
-/// Keeps the look up to date with the switch and the viewer's own pages.
+/// Keeps the look up to date with the switch and the cards the viewer owns.
 private struct PublicPageLookModifier: ViewModifier {
     @AppStorage(PublicPageLook.storageKey) private var highlightsOwned = false
-    @Query private var pages: [Page]
+    @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
 
     func body(content: Content) -> some View {
         content.environment(\.publicPageLook, PublicPageLook(
             highlightsOwned: highlightsOwned,
-            // Reads every page, so only while it's needed.
-            ownedIDs: highlightsOwned ? Set(pages.ownedCards.map(\.id)) : []
+            // Reads the whole list, so only while it's needed.
+            ownedIDs: highlightsOwned ? OwnedSet(ownedCards).ids : []
         ))
     }
 }

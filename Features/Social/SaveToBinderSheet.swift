@@ -17,6 +17,7 @@ struct SaveToBinderSheet: View {
     @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }, sort: \Binder.sortOrder)
     private var binders: [Binder]
     @Query private var pages: [Page]
+    @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
 
     @State private var newBinderTitle = ""
     @State private var isWorking = false
@@ -54,16 +55,16 @@ struct SaveToBinderSheet: View {
     }
 
     private var chooser: some View {
-        let printings = Set(pages.ownedCards.map(\.printingKey))
+        let owned = OwnedSet(ownedCards)
         return List {
             Section {
-                PagePreview(grid: isOwnPage ? model.page.grid : model.page.grid.savedCopy(owning: printings))
+                PagePreview(grid: model.page.grid.marked(owned))
                     .frame(maxWidth: 220)
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
                 Text(isOwnPage
                      ? "This is your page, so this makes a duplicate. Duplicates don't count as saves."
-                     : AlreadyOwned.note(for: [model.page.grid], owning: printings))
+                     : AlreadyOwned.note(for: [model.page.grid], owning: owned))
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
             }
