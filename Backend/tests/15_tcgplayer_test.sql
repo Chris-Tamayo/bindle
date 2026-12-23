@@ -52,7 +52,7 @@ create temp table energy as select public.fill_card_images('{
 -- Japanese group from TCGplayer.
 create temp table ja as select public.ingest_tcgplayer_set('{
   "language": "ja",
-  "set": {"id": "tcgplayer-24567", "name": "M7: Aura Seeker", "serie": {"name": "Mega Evolution"}, "releaseDate": "2026-11-28", "cardCount": {"total": 2}},
+  "set": {"id": "tcgplayer-999567", "name": "M7: Aura Seeker", "serie": {"name": "Mega Evolution"}, "releaseDate": "2026-11-28", "cardCount": {"total": 2}},
   "cards": [
     {"id": "tcgplayer-735176", "localId": "011", "name": "Accelgor", "rarity": "Uncommon", "image": "https://tcgplayer-cdn.tcgplayer.com/product/735176", "tcgplayerId": 735176},
     {"id": "tcgplayer-735178", "localId": "013", "name": "Ninetales", "image": "https://tcgplayer-cdn.tcgplayer.com/product/735178", "tcgplayerId": 735178}
@@ -60,12 +60,12 @@ create temp table ja as select public.ingest_tcgplayer_set('{
 -- Re-run updates in place.
 select from public.ingest_tcgplayer_set('{
   "language": "ja",
-  "set": {"id": "tcgplayer-24567", "name": "M7: Aura Seeker", "cardCount": {"total": 2}},
+  "set": {"id": "tcgplayer-999567", "name": "M7: Aura Seeker", "cardCount": {"total": 2}},
   "cards": [{"id": "tcgplayer-735176", "localId": "011", "name": "Accelgor", "tcgplayerId": 735176}]}'::jsonb);
 -- Variant label stored; a product that lost its picture loses its image.
 select from public.ingest_tcgplayer_set('{
   "language": "ja",
-  "set": {"id": "tcgplayer-24567", "name": "M7: Aura Seeker", "cardCount": {"total": 3}},
+  "set": {"id": "tcgplayer-999567", "name": "M7: Aura Seeker", "cardCount": {"total": 3}},
   "cards": [
     {"id": "tcgplayer-735176", "localId": "011", "name": "Accelgor", "rarity": "Uncommon", "image": "https://tcgplayer-cdn.tcgplayer.com/product/735176", "tcgplayerId": 735176},
     {"id": "tcgplayer-735178", "localId": "013", "name": "Ninetales", "tcgplayerId": 735178},
@@ -74,7 +74,7 @@ select from public.ingest_tcgplayer_set('{
 create temp table sealed as select public.ingest_tcgplayer_set('{
   "language": "ja", "set": {"id": "tcgplayer-99", "name": "Sealed only"}, "cards": []}'::jsonb) as n;
 
-select from public.ingest_card_prices('{"language": "ja", "set": "tcgplayer-24567", "cards": [
+select from public.ingest_card_prices('{"language": "ja", "set": "tcgplayer-999567", "cards": [
   {"tcgdexId": "tcgplayer-735176", "prices": [{"source": "tcgplayer", "currency": "USD", "variant": "normal", "market": 0.18}]}]}'::jsonb);
 
 create temp table history as select public.import_price_history('{"date": "2024-06-01", "rows": [
@@ -98,14 +98,14 @@ insert into checks values
   ('basic energy matches', (select n from energy) = 2
      and (select image_base from public.cards where tcgdex_id = 'sve-1') = 'https://tcgplayer-cdn.tcgplayer.com/product/510001'),
   ('japanese set loaded with english names', (select n from ja) = 2
-     and (select name from public.card_sets where tcgdex_id = 'tcgplayer-24567') = 'M7: Aura Seeker'
-     and (select series_name from public.card_sets where tcgdex_id = 'tcgplayer-24567') = 'Mega Evolution'
-     and (select release_date from public.card_sets where tcgdex_id = 'tcgplayer-24567') = '2026-11-28'),
+     and (select name from public.card_sets where tcgdex_id = 'tcgplayer-999567') = 'M7: Aura Seeker'
+     and (select series_name from public.card_sets where tcgdex_id = 'tcgplayer-999567') = 'Mega Evolution'
+     and (select release_date from public.card_sets where tcgdex_id = 'tcgplayer-999567') = '2026-11-28'),
   ('japanese re-run keeps image, rarity and date',
      (select image_base from public.cards where tcgdex_id = 'tcgplayer-735176') = 'https://tcgplayer-cdn.tcgplayer.com/product/735176'
      and (select rarity from public.cards where tcgdex_id = 'tcgplayer-735176') = 'Uncommon'
      and (select count(*) from public.cards where tcgdex_id = 'tcgplayer-735176') = 1
-     and (select release_date from public.card_sets where tcgdex_id = 'tcgplayer-24567') is not null),
+     and (select release_date from public.card_sets where tcgdex_id = 'tcgplayer-999567') is not null),
   ('variant stored', (select variant from public.cards where tcgdex_id = 'tcgplayer-735179') = 'Master Ball Pattern'
      and (select variant from public.cards where tcgdex_id = 'tcgplayer-735176') = 'normal'),
   ('dropped picture cleared', (select image_base from public.cards where tcgdex_id = 'tcgplayer-735178') is null),
