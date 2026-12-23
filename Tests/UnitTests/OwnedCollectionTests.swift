@@ -86,9 +86,15 @@ final class OwnedCollectionTests: XCTestCase {
     func testValueCountsEveryCopy() {
         let eevee = card("Eevee")
         let mew = card("Mew")
-        let entries = OwnedCollection.entries([page("P", owned: [eevee, eevee, mew])])
-        let value = OwnedCollection.value(entries, prices: Dictionary(uniqueKeysWithValues: [price(eevee, 2.5)]))
-        XCTAssertEqual(value.amount, 5)
-        XCTAssertEqual(value.priced, 2)
+        let pages = [page("P", owned: [eevee, eevee, mew])]
+        let prices = Dictionary(uniqueKeysWithValues: [price(eevee, 2.5)])
+        let once = OwnedCollection.value(OwnedCollection.entries(pages), prices: prices)
+        XCTAssertEqual(once.amount, 2.5, "one card in two pockets is worth one card")
+        XCTAssertEqual(once.priced, 1)
+
+        let records = [eevee.printingKey: CopiesRecord(quantity: 2, condition: nil)]
+        let twice = OwnedCollection.value(OwnedCollection.entries(pages, records: records), prices: prices)
+        XCTAssertEqual(twice.amount, 5, "two copies you recorded count twice")
+        XCTAssertEqual(twice.priced, 2)
     }
 }

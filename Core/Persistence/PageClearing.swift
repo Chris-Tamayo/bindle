@@ -59,6 +59,14 @@ extension BinderStore {
     }
 }
 
+/// A card bank's owned cards, and the binder or page it belongs to.
+private struct OwnedBank {
+    let id: UUID
+    let binderTitle: String?
+    let updatedAt: Date
+    let cards: [CardRef]
+}
+
 /// Everything marked owned, in pockets and in card banks.
 extension Collection where Element == Page {
     var ownedCards: [CardRef] {
@@ -76,13 +84,13 @@ extension Collection where Element == Page {
         }
     }
 
-    private var ownedBanks: [(id: UUID, binderTitle: String?, updatedAt: Date, cards: [CardRef])] {
+    private var ownedBanks: [OwnedBank] {
         var seen = Set<UUID>()
         return compactMap { page in
             let id = page.binder?.id ?? page.id
             guard page.binder?.bankData != nil || page.bankData != nil, seen.insert(id).inserted else { return nil }
             let cards = page.bank.ownedCards
-            return cards.isEmpty ? nil : (id, page.binder?.title, page.updatedAt, cards)
+            return cards.isEmpty ? nil : OwnedBank(id: id, binderTitle: page.binder?.title, updatedAt: page.updatedAt, cards: cards)
         }
     }
 }
