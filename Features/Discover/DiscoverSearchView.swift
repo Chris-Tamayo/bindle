@@ -20,12 +20,8 @@ struct DiscoverQuery: Equatable {
         }
     }
 
-    /// Usernames are 3-20 of a-z, 0-9 and underscore, stored lowercase.
     private static func username(_ text: String) -> String? {
-        let lower = text.lowercased()
-        let allowed = Set("abcdefghijklmnopqrstuvwxyz0123456789_")
-        guard (3...20).contains(lower.count), lower.allSatisfy(allowed.contains) else { return nil }
-        return lower
+        UsernameRules.problem(with: text) == nil ? UsernameRules.normalized(text) : nil
     }
 }
 

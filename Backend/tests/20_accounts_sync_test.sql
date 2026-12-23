@@ -75,7 +75,16 @@ insert into checks values ('other user changes exclude ash', public.my_changes()
 insert into checks values ('other user cannot read is_pro', not has_column_privilege('public.profiles', 'is_pro', 'select'));
 insert into checks values ('username taken', public.username_problem('ash_k', auth.uid()) = 'That username is taken.');
 insert into checks values ('impersonation blocked', public.username_problem('pokemon_official') = 'That username isn''t allowed.');
-insert into checks values ('format enforced', public.username_problem('a!') like 'Use 3-20%');
+insert into checks values ('format enforced', public.username_problem('a!') like 'Use 3-30%');
+insert into checks select 'username allowed: ' || name, public.username_problem(name) is null
+  from unnest(array['ash', 'ash.k', 'a.s.h', '_ash_', '__ash', 'ash._k', '123', repeat('a', 30)]) name;
+insert into checks select 'username refused: ' || name, public.username_problem(name) like 'Use 3-30%'
+  from unnest(array['', 'ab', repeat('a', 31), 'ash k', 'ash-k', 'Ash', 'ashé']) name;
+insert into checks select 'period misplaced: ' || name, public.username_problem(name) like 'A username can''t start or end%'
+  from unnest(array['.ash', 'ash.', 'ash..k', '...']) name;
+insert into checks values ('periods do not hide a blocked word', public.username_problem('poke.mon_fan') = 'That username isn''t allowed.');
+insert into checks values ('claim username with a period', public.claim_username('Misty.W') = 'misty.w');
+insert into checks values ('creator found by username with a period', public.creator_profile('Misty.W')->>'username' = 'misty.w');
 
 do $$ begin
   begin

@@ -14,6 +14,12 @@ final class DiscoverQueryTests: XCTestCase {
         XCTAssertEqual(query.creatorUsername, "ash_ketchum")
     }
 
+    func testUsernamesWithPeriodsAreLookedUp() {
+        XCTAssertEqual(DiscoverQuery("@Ash.Ketchum").creatorUsername, "ash.ketchum")
+        XCTAssertEqual(DiscoverQuery("ash.k").creatorUsername, "ash.k")
+        XCTAssertNil(DiscoverQuery("@ash.").creatorUsername)
+    }
+
     func testNamesThatCannotBeUsernamesSkipCreatorLookup() {
         XCTAssertNil(DiscoverQuery("Mr. Mime").creatorUsername)
         XCTAssertNil(DiscoverQuery("ab").creatorUsername)
