@@ -31,6 +31,9 @@ enum TopPeriod: String, CaseIterable, Sendable {
 protocol TopPagesService: Sendable {
     func topPages(_ period: TopPeriod, limit: Int) async throws -> [PublicPage]
     func newPages(limit: Int, offset: Int) async throws -> [PublicPage]
+    /// MyBinder starter pages in this week's order, to fill a quiet This week
+    /// (migration 20261231001000_popular_and_picks).
+    func picks(limit: Int) async throws -> [PublicPage]
 }
 
 extension TopPagesService {
@@ -63,6 +66,11 @@ extension TopPagesService {
     func newPages(limit: Int, offset: Int) async throws -> [PublicPage] {
         throw SupabaseError.server(status: 404)
     }
+
+    /// No picks unless a service has them, as for a backend without them.
+    func picks(limit: Int) async throws -> [PublicPage] {
+        throw SupabaseError.server(status: 404)
+    }
 }
 
 extension PublicPage {
@@ -84,6 +92,10 @@ struct SupabaseTopPagesService: TopPagesService {
 
     func newPages(limit: Int, offset: Int) async throws -> [PublicPage] {
         try await call("new_pages", ["page_size": limit, "page_offset": offset])
+    }
+
+    func picks(limit: Int) async throws -> [PublicPage] {
+        try await call("discover_picks", ["page_size": limit])
     }
 
     private func call(_ function: String, _ params: [String: Any]) async throws -> [PublicPage] {

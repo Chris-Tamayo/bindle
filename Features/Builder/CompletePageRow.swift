@@ -107,6 +107,10 @@ struct CompletePageRow: View {
         let themes = Array(CompletePage.themes(on: cards).prefix(4))
         var results: [CompletePage.Theme: [CardRef]] = [:]
         for theme in themes {
+            if case .set(let name) = theme {
+                results[theme] = await Recommendations.cards(inSet: name, language: language, catalog: catalog)
+                continue
+            }
             for query in CompletePage.queries(for: theme) {
                 let request = CardSearchRequest(query: query, language: language, limit: 20)
                 results[theme, default: []] += (try? await catalog.search(request)) ?? []

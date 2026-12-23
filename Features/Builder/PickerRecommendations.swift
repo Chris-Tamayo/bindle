@@ -11,13 +11,19 @@ enum Recommendations {
     }
 
     /// Printing suffixes dropped to find the Pokémon: "Charizard ex" -> "Charizard".
-    private static let suffixes = [" VMAX", " VSTAR", " V", " GX", " EX", " ex", " BREAK", " LV.X", " Prime", " δ", " ★"]
+    private static let suffixes = [
+        " VMAX", " VSTAR", " V", " GX", "-GX", " EX", "-EX", " ex", " BREAK", " LV.X", " Prime", " Star", " δ", " ★", " ☆", " ◇",
+    ]
 
+    /// "Charizard" for "Charizard ex", "M Charizard EX", "Charizard ☆ δ" and
+    /// "Charizard (Box Topper)", as the catalog spells them in both languages.
     static func pokemonName(of card: CardRef) -> String {
         var name = card.name
-        for suffix in suffixes where name.hasSuffix(suffix) {
+        if let note = name.range(of: " ("), name.hasSuffix(")") { name = String(name[..<note.lowerBound]) }
+        while let suffix = suffixes.first(where: { name.hasSuffix($0) }) {
             name = String(name.dropLast(suffix.count))
         }
+        if name.hasPrefix("M ") { name = String(name.dropFirst(2)) }
         return name.trimmingCharacters(in: .whitespaces)
     }
 
@@ -42,31 +48,59 @@ enum Recommendations {
         return result
     }
 
-    /// Catalog lookups for one seed: same Pokémon, then same set.
+    /// Catalog lookups for one seed: same Pokémon, then same set. The catalog
+    /// has no artist, so "same artist" isn't here (decisions.md, 2026-12-23).
     static func candidates(for seed: CardRef, catalog: any CardCatalog) async -> [[Suggestion]] {
         let name = pokemonName(of: seed)
         let sameName = (try? await catalog.search(CardSearchRequest(query: name, language: seed.language, limit: 20))) ?? []
-        let sameSet = (try? await catalog.search(CardSearchRequest(query: seed.setName, language: seed.language, limit: 20))) ?? []
+        let sameSet = await setCards(like: seed, catalog: catalog)
         return [
             sameName.filter { pokemonName(of: $0) == name }.map { Suggestion(card: $0, reason: "Same Pokémon · \(name)") },
-            sameSet.filter { $0.setName == seed.setName }.map { Suggestion(card: $0, reason: "Same set · \(seed.setName)") },
+            sameSet.map { Suggestion(card: $0, reason: "Same set · \(seed.setName)") },
         ]
+    }
+
+    /// A set's cards by its name. Looked up as a set, because searching for
+    /// "Base Set" or "151" by text mostly finds other sets.
+    static func cards(inSet name: String, language: CardLanguage?, catalog: any CardCatalog) async -> [CardRef] {
+        guard let sets = try? await catalog.sets(language: language),
+              let set = sets.first(where: { $0.name == name }) else { return [] }
+        return (try? await catalog.cards(inSet: set)) ?? []
+    }
+
+    /// The seed's set, cards of its rarity first, so an illustration rare
+    /// brings up the set's other illustration rares.
+    private static func setCards(like seed: CardRef, catalog: any CardCatalog) async -> [CardRef] {
+        let cards = await cards(inSet: seed.setName, language: seed.language, catalog: catalog)
+        guard let rarity = seed.rarity else { return cards }
+        return cards.filter { $0.rarity == rarity } + cards.filter { $0.rarity != rarity }
+    }
+
+    /// Keeps a third of the places for the same set, so a Pokémon with many
+    /// printings (Pikachu) doesn't take them all. Unused places go back.
+    static func mix(samePokemon: [Suggestion], sameSet: [Suggestion], excluding: Set<String>, limit: Int) -> [Suggestion] {
+        let pokemon = rank([samePokemon], excluding: excluding, limit: limit)
+        let taken = excluding.union(pokemon.map(\.id))
+        let set = rank([sameSet], excluding: taken, limit: limit)
+        let kept = pokemon.prefix(max(limit - limit / 3, limit - set.count))
+        return Array(kept) + set.prefix(limit - kept.count)
     }
 }
 
 extension Recommendations {
-    /// Same-Pokémon lists first for every seed, then same-set lists, without
-    /// the cards in `excluding`. None when there is nothing to base them on.
+    /// Same-Pokémon cards for every seed, then same-set cards, without the
+    /// ones in `excluding`. None when there is nothing to base them on.
     static func load(selected: [CardRef], onPage: [CardRef], excluding: Set<String>,
                      catalog: any CardCatalog, limit: Int = 6) async -> [Suggestion] {
         let seeds = seeds(selected: selected, onPage: onPage)
         guard !seeds.isEmpty else { return [] }
-        var groups: [[Suggestion]] = []
+        var samePokemon: [Suggestion] = [], sameSet: [Suggestion] = []
         for seed in seeds {
-            groups += await candidates(for: seed, catalog: catalog)
+            let found = await candidates(for: seed, catalog: catalog)
+            samePokemon += found[0]
+            sameSet += found[1]
         }
-        let ordered = groups.enumerated().sorted { ($0.offset % 2, $0.offset) < ($1.offset % 2, $1.offset) }.map(\.element)
-        return rank(ordered, excluding: excluding, limit: limit)
+        return mix(samePokemon: samePokemon, sameSet: sameSet, excluding: excluding, limit: limit)
     }
 }
 
