@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000030",
+  "title": "Legendary lands",
+  "description": "",
+  "tags": [
+    "hoenn",
+    "stadium"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "me06-096", "name": "Legendary Summit" },
+    { "language": "en", "tcgdexId": "me06-138", "name": "Mega Rayquaza ex" },
+    { "language": "en", "tcgdexId": "me06-097", "name": "Legendary Summit" },
+    { "language": "en", "tcgdexId": "me06-098", "name": "Legendary Trench" },
+    { "language": "en", "tcgdexId": "mep-117", "name": "Kyogre" },
+    { "language": "en", "tcgdexId": "me06-099", "name": "Legendary Trench" },
+    { "language": "en", "tcgdexId": "me06-094", "name": "Legendary Pyroduct" },
+    { "language": "en", "tcgdexId": "me06-111", "name": "Groudon" },
+    { "language": "en", "tcgdexId": "me06-095", "name": "Legendary Pyroduct" }
+  ]
+}

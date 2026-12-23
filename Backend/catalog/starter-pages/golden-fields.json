@@ -1,0 +1,16 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000048",
+  "title": "Golden fields",
+  "description": "",
+  "tags": [
+    "fields",
+    "gold"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv08-205", "name": "Phanpy" },
+    { "language": "en", "tcgdexId": "sv10-189", "name": "Rapidash" },
+    { "language": "en", "tcgdexId": "sv05-175", "name": "Mudsdale" },
+    { "language": "en", "tcgdexId": "sv05-164", "name": "Grotle" }
+  ]
+}

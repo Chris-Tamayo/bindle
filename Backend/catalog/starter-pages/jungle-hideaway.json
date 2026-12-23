@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000028",
+  "title": "Jungle hideaway",
+  "description": "",
+  "tags": [
+    "jungle",
+    "green"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv07-153", "name": "Meditite" },
+    { "language": "en", "tcgdexId": "sv10.5b-088", "name": "Servine" },
+    { "language": "en", "tcgdexId": "sv10.5b-101", "name": "Panpour" },
+    { "language": "en", "tcgdexId": "sv05-164", "name": "Grotle" },
+    { "language": "en", "tcgdexId": "sv03.5-175", "name": "Psyduck" },
+    { "language": "en", "tcgdexId": "sv10.5w-095", "name": "Virizion" },
+    { "language": "en", "tcgdexId": "sv03.5-198", "name": "Venusaur ex" },
+    { "language": "en", "tcgdexId": "swsh12.5gg-GG61", "name": "Gardenia's Vigor" },
+    { "language": "en", "tcgdexId": "sv04.5-236", "name": "Clive" }
+  ]
+}

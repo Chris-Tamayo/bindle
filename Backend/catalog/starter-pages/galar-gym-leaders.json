@@ -1,0 +1,16 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000037",
+  "title": "Galar gym leaders",
+  "description": "",
+  "tags": [
+    "trainers",
+    "galar"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "en", "tcgdexId": "swsh12tg-TG27", "name": "Raihan" },
+    { "language": "en", "tcgdexId": "swsh10tg-TG25", "name": "Bea" },
+    { "language": "en", "tcgdexId": "swsh10tg-TG24", "name": "Allister" },
+    { "language": "en", "tcgdexId": "swsh10tg-TG28", "name": "Piers" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000047",
+  "title": "Bulbasaur garden",
+  "description": "",
+  "tags": [
+    "bulbasaur",
+    "flowers"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv03.5-166", "name": "Bulbasaur" },
+    { "language": "en", "tcgdexId": "sv03.5-167", "name": "Ivysaur" },
+    { "language": "en", "tcgdexId": "sv03.5-198", "name": "Venusaur ex" },
+    { "language": "en", "tcgdexId": "swsh12.5gg-GG61", "name": "Gardenia's Vigor" }
+  ]
+}
