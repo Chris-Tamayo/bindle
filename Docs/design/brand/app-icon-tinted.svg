@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><rect width="1024" height="1024" fill="#000000"/><g transform="rotate(-8 512 512)">
+ <rect x="240" y="226" width="500" height="580" rx="34" fill="#FFFFFF"/>
+ <rect x="252" y="211" width="488" height="580" rx="24" fill="#9A9A9A"/>
+ <polygon points="268,230 240,260 240,772 268,742" fill="#4E4E4E" stroke="#4E4E4E" stroke-width="8" stroke-linejoin="round"/>
+ <rect x="264" y="196" width="500" height="580" rx="34" fill="#FFFFFF" stroke="#000000" stroke-width="14"/>
+ <rect x="394" y="306" width="240" height="86" fill="#000000"/></g></svg>
