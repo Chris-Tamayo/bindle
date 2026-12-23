@@ -1,7 +1,7 @@
 import XCTest
 
 /// PRD v1.4 M: a binder's cover colour and page background, chosen from
-/// "Binder style", shown on the Binders screen, the binder and its pages.
+/// "Edit binder", shown on the Binders screen, the binder and its pages.
 final class BinderStyleUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -21,7 +21,7 @@ final class BinderStyleUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
             app.navigationBars.buttons.element(boundBy: 0).tap()
 
-            let style = app.buttons["binder.style"]
+            let style = app.buttons["binder.edit"]
             XCTAssertTrue(style.appears(timeout: 5))
             let title = app.staticTexts["binder.title"]
             XCTAssertEqual(title.value as? String ?? "", "", "no cover colour by default")
@@ -35,9 +35,9 @@ final class BinderStyleUITests: XCTestCase {
             black.tap()
             XCTAssertTrue(black.isSelected)
             XCTAssertEqual(app.otherElements["style.preview"].label, "Preview: Forest cover, black pages")
-            try audit(app, screen: "Binder style (\(mode))")
+            try audit(app, screen: "Edit binder (\(mode))")
             snapshot(app, "style-sheet-\(mode)")
-            app.buttons["style.done"].tap()
+            app.buttons["editBinder.done"].tap()
 
             // The binder's header shows the accent; its pages, the background.
             XCTAssertTrue(title.appears(timeout: 5))

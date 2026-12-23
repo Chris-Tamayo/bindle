@@ -58,7 +58,7 @@ struct BinderStore {
     func createCompleteSet(
         _ set: CardSetSummary, cards: [CardRef], tier: SetTier = .standard, layout: PageLayout = .pocket9
     ) -> Binder {
-        let suffix = tier == .standard ? "master set" : "\(tier.title.lowercased()) set"
+        let suffix = tier == .grandMaster ? "Grand Master Set" : "Master Set"
         let binder = createBinder(title: "\(set.name) \(suffix)", layout: layout)
         addCompleteSet(set, cards: cards, tier: tier, to: binder, layout: layout)
         return binder
@@ -259,5 +259,31 @@ struct BinderStore {
     static func cleanTitle(_ title: String, fallback: String) -> String {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? fallback : String(trimmed.prefix(80))
+    }
+}
+
+extension BinderStore {
+    /// Capitalizes the names the app gave master set binders before 2026-12-23
+    /// ("Neo Revelation master set"). Runs once per device, and only on a name
+    /// that is exactly the app's own, so names the user typed stay as they are.
+    /// `markSetPages` must have run: binders from another device only know
+    /// their set by its pages' cards.
+    func capitalizeSetTitles(defaults: UserDefaults = .standard) {
+        let key = "migration.setTitlesCapitalized"
+        guard !defaults.bool(forKey: key) else { return }
+        let suffixes = ["master set": "Master Set", "grand master set": "Grand Master Set"]
+        for binder in (try? context.fetch(FetchDescriptor<Binder>())) ?? [] where binder.title.hasSuffix(" master set") {
+            let setNames = binder.completeSetName.map { [$0] }
+                ?? Set(binder.pages.filter(\.isSetPage).flatMap(\.grid.cards).map(\.setName)).sorted()
+            for (old, new) in suffixes {
+                guard let name = setNames.first(where: { binder.title == "\($0) \(old)" }) else { continue }
+                binder.title = "\(name) \(new)"
+                // Not `touch()`: a newer edit from another device still wins.
+                binder.needsSync = true
+                break
+            }
+        }
+        persist()
+        defaults.set(true, forKey: key)
     }
 }

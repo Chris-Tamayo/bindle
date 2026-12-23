@@ -451,3 +451,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - While highlighting is off, a page shows its total price instead of a cost to complete.
 - Tapping a card on an opened page opens the card. 2x2 and 3x3 pages are centered in the feed.
 - Hashtags are hidden on pages (Chris): they couldn't be tapped, searched or added in the app. They stay saved with the page, so they can come back.
+
+## 2026-12-23: One Edit button for a binder
+
+- Chris couldn't find how to rename a binder (it was only in the touch-and-hold menu) and asked for name, style and page size behind one Edit button. "Edit" beside the binder's title opens "Edit binder", which replaces the "Binder style" sheet and the separate rename prompt.
+- The eye is now Discover's check circle, with the same words, "Highlight cards I own". It is filled while cards you don't own are greyed out (still the default in your own binders) and an outline for the design alone.
+- Master set binders are named "Neo Revelation Master Set". Names the app gave earlier are capitalized once on each device, only when they match the app's own wording exactly.

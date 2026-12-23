@@ -1,7 +1,7 @@
 import XCTest
 
 /// Page size belongs to the binder (owner, 2026-12-15): chosen when the
-/// binder is made, changed later for every page in Binder style, and never
+/// binder is made, changed later for every page in Edit binder, and never
 /// asked per page. Standalone pages pick their own size and change it from
 /// the page's menu. Cards that no longer fit go to the card bank.
 final class PageSizeUITests: XCTestCase {
@@ -32,10 +32,10 @@ final class PageSizeUITests: XCTestCase {
             order: ["Snorlax", "Vaporeon", "Eevee", "Flareon", "Jolteon"], app)
         XCTAssertFalse(app.buttons["builder.layout.9"].exists, "no per-page size in a binder")
         openOptions(app)
-        XCTAssertTrue(app.buttons["builder.style"].appears(timeout: 5))
+        XCTAssertTrue(app.buttons["builder.editBinder"].appears(timeout: 5))
         XCTAssertFalse(app.buttons["Page size"].exists, "a binder's page follows the binder's size")
-        app.buttons["builder.style"].tap()
-        let styleDone = app.buttons["style.done"]
+        app.buttons["builder.editBinder"].tap()
+        let styleDone = app.buttons["editBinder.done"]
         XCTAssertTrue(styleDone.appears(timeout: 5))
         styleDone.tap()
 
@@ -99,10 +99,10 @@ final class PageSizeUITests: XCTestCase {
         options.tapInPlace()
     }
 
-    /// Binder style changes every page; the card that doesn't fit goes to the bank.
+    /// Edit binder changes every page; the card that doesn't fit goes to the bank.
     @MainActor
     private func shrinkToFourPockets(_ app: XCUIApplication) throws {
-        let style = app.buttons["binder.style"]
+        let style = app.buttons["binder.edit"]
         XCTAssertTrue(style.appears(timeout: 5))
         style.tap()
         let nine = app.buttons["style.size.9"]
@@ -115,9 +115,9 @@ final class PageSizeUITests: XCTestCase {
         app.buttons["Switch to 4-pocket"].tap()
         XCTAssertTrue(app.buttons["style.size.4"].isSelected)
         XCTAssertTrue(app.staticTexts["2 across, 2 down, on every page in this binder."].exists)
-        try audit(app, screen: "Binder style, page size")
+        try audit(app, screen: "Edit binder, page size")
         snapshot(app, "binder-style-size")
-        app.buttons["style.done"].tap()
+        app.buttons["editBinder.done"].tap()
     }
 
     /// Opens a page of the open binder in the builder; returns its progress line.

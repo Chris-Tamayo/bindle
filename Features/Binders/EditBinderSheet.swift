@@ -1,21 +1,33 @@
 import SwiftUI
 
-/// "Binder style": the cover colour and the background of the binder's pages
-/// (PRD v1.4 M), and its page size. Changes apply as you tap, like the
-/// design view's eye. Free.
-struct BinderStyleSheet: View {
+/// "Edit binder": everything about a binder in one place (owner, 2026-12-23):
+/// its name, cover colour, page size and page background (PRD v1.4 M).
+/// Choices apply as you tap; the name is kept when you finish typing or close
+/// the sheet. Free.
+struct EditBinderSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Bindable var binder: Binder
     @State private var confirmingSize: PageLayout?
     @State private var stuckPages: [String] = []
+    @State private var name: String
+    /// The name as last saved, so closing the sheet only renames after an edit.
+    @State private var savedName: String
+    @FocusState private var nameFocused: Bool
 
     private let swatchColumns = [GridItem(.adaptive(minimum: 76), spacing: BindleSpacing.sm)]
+
+    init(binder: Binder) {
+        self.binder = binder
+        _name = State(initialValue: binder.title)
+        _savedName = State(initialValue: binder.title)
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: BindleSpacing.lg) {
+                    nameField
                     preview
                     section("Cover colour", note: "Shows on the Binders screen and at the top of this binder.") {
                         LazyVGrid(columns: swatchColumns, alignment: .leading, spacing: BindleSpacing.sm) {
@@ -36,18 +48,21 @@ struct BinderStyleSheet: View {
                 }
                 .padding(BindleSpacing.pageMargin)
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(BindleColor.background)
-            .navigationTitle("Binder style")
+            .navigationTitle("Edit binder")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     HeaderTextButton(title: "Done", weight: .semibold) { dismiss() }
-                        .accessibilityIdentifier("style.done")
+                        .accessibilityIdentifier("editBinder.done")
                 }
                 .plainToolbarItem()
             }
         }
         .presentationDetents([.large])
+        .onChange(of: nameFocused) { _, isFocused in if !isFocused { saveName() } }
+        .onDisappear(perform: saveName)
         .confirmSheet(item: $confirmingSize) { layout in
             ConfirmPrompt(
                 title: "Switch to \(layout.title) pages?",
@@ -62,6 +77,33 @@ struct BinderStyleSheet: View {
                     + "for the cards that wouldn't fit. Remove some bank cards, then try again."
             )
         }
+    }
+
+    private var nameField: some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+            Text("Name")
+                .font(BindleFont.body(.semibold))
+                .foregroundStyle(BindleColor.ink)
+                .accessibilityAddTraits(.isHeader)
+            TextField("Binder name", text: $name)
+                .font(BindleFont.body)
+                .padding(.horizontal, BindleSpacing.row)
+                .frame(minHeight: BindleMetrics.fieldHeight)
+                .background(Rectangle().fill(BindleColor.surface))
+                .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
+                .focused($nameFocused)
+                .submitLabel(.done)
+                .onSubmit { nameFocused = false }
+                .accessibilityIdentifier("editBinder.name")
+        }
+    }
+
+    /// An empty name goes back to the one before.
+    private func saveName() {
+        guard binder.stillExists, name != savedName else { return }
+        BinderStore(context: context).rename(binder, to: name)
+        name = binder.title
+        savedName = binder.title
     }
 
     private var pageSizeNote: String {

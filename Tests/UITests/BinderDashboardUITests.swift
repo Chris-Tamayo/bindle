@@ -43,19 +43,19 @@ final class BinderDashboardUITests: XCTestCase {
 
         Self.assertSpreads(in: app)
 
-        // The binder's eye shows the design alone and carries into its pages.
-        let binderEye = app.buttons["binder.designView"]
-        XCTAssertEqual(binderEye.value as? String, "Off")
-        binderEye.tap()
-        XCTAssertEqual(binderEye.value as? String, "On")
+        // The binder's check circle shows the design alone and carries into its pages.
+        let binderHighlight = app.buttons["binder.designView"]
+        XCTAssertEqual(binderHighlight.value as? String, "On")
+        binderHighlight.tap()
+        XCTAssertEqual(binderHighlight.value as? String, "Off")
         XCTAssertFalse(app.staticTexts["binder.progress"].exists, "design view hides progress and missing")
         app.buttons["page.Page 1"].tap()
-        let pageEye = app.buttons["builder.designView"]
-        XCTAssertTrue(pageEye.appears(timeout: 5))
-        XCTAssertEqual(pageEye.value as? String, "On", "a page opened in design view stays in design view")
+        let pageHighlight = app.buttons["builder.designView"]
+        XCTAssertTrue(pageHighlight.appears(timeout: 5))
+        XCTAssertEqual(pageHighlight.value as? String, "Off", "a page opened in design view stays in design view")
         XCTAssertFalse(app.staticTexts["builder.progress"].exists)
-        pageEye.tap()
-        XCTAssertEqual(pageEye.value as? String, "Off")
+        pageHighlight.tap()
+        XCTAssertEqual(pageHighlight.value as? String, "On")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
     }
 
