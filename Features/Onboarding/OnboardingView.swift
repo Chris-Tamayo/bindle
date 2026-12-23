@@ -120,7 +120,7 @@ struct OnboardingView: View {
         return HStack(spacing: BindleSpacing.xs) {
             ForEach(steps, id: \.self) { item in
                 Circle()
-                    .fill(item == step ? BindleColor.ink : BindleColor.hairline)
+                    .fill(item == step ? BindleColor.ink : BindleColor.fieldBorder)
                     .frame(width: 6, height: 6)
             }
         }
