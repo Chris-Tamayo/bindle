@@ -1,23 +1,19 @@
 import XCTest
 
-/// PRD: about 40% of the feed is personal, pages with cards the user owns,
-/// wants, searched, liked or saved. Opening a card counts; such pages say why.
+/// Pages with cards the user collects, wants or looked at say "For you" in the
+/// large view. Opening a card counts.
 final class FeedPersonalizationUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
     @MainActor
-    func testLookedAtCardBringsItsPagesFirstInLightAndDark() throws {
+    func testLookedAtCardMarksItsPagesInLightAndDark() throws {
         for dark in [false, true] {
             let mode = dark ? "dark" : "light"
             let app = XCUIApplication()
             app.launchArguments = ["-ui-testing"] + (dark ? ["-dark"] : [])
             app.launch()
-
-            app.tabBars.buttons["Discover"].tap()
-            XCTAssertTrue(app.staticTexts["Legendary beasts"].appears(timeout: 5), "nothing personal yet")
-            XCTAssertFalse(app.descendants(matching: .any)["feed.forYou"].firstMatch.exists)
 
             app.tabBars.buttons["Search"].tap()
             let field = app.searchFields.firstMatch
@@ -30,13 +26,11 @@ final class FeedPersonalizationUITests: XCTestCase {
             XCTAssertTrue(app.buttons["cardDetail.add"].appears(timeout: 5))
 
             app.tabBars.buttons["Discover"].tap()
-            // Pull to refresh.
-            let top = app.staticTexts["Legendary beasts"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            top.press(forDuration: 0.1, thenDragTo: top.withOffset(CGVector(dx: 0, dy: 400)), withVelocity: .slow,
-                      thenHoldForDuration: 0.5)
+            let page = app.buttons["pageResult.Eeveelutions"]
+            XCTAssertTrue(page.appears(timeout: 5))
+            page.tap()
             let forYou = app.descendants(matching: .any)["feed.forYou"].firstMatch
             XCTAssertTrue(forYou.appears(timeout: 5), "a page with Umbreon is marked for you")
-            XCTAssertTrue(app.staticTexts["Eeveelutions"].exists, "and comes first")
             XCTAssertEqual(forYou.label, "For you: cards you collect, want or looked at")
             try audit(app, screen: "Feed for you (\(mode))")
             snapshot(app, "feed-for-you-\(mode)")

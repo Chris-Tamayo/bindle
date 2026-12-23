@@ -20,7 +20,7 @@ struct PublicPage: Decodable, Identifiable, Hashable, Sendable {
     let grid: PageGrid
     var matchingCards: Int?
     var bucket: String?
-    /// Saves and likes in the Top period (top_pages); nil elsewhere.
+    /// Saves and likes in the sort's period (browse_pages), only for pages ranked by them.
     var periodSaves: Int?
     var periodLikes: Int?
     /// The binder the page sits in; its other public pages are the

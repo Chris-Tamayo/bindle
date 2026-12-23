@@ -84,67 +84,6 @@ final class SupabaseDiscoveryTests: XCTestCase {
     }
 }
 
-/// Discovery double that counts calls and can fail.
-final class CountingDiscovery: DiscoveryService, @unchecked Sendable {
-    let base = FixtureDiscoveryService()
-    var feedCalls: [[UUID]] = []
-    var error: Error?
-    var delay: Duration?
-
-    func feed(seen: [UUID], interests: [String], limit: Int) async throws -> [PublicPage] {
-        feedCalls.append(seen)
-        if let delay { try await Task.sleep(for: delay) }
-        if let error { throw error }
-        return try await base.feed(seen: seen, interests: interests, limit: limit)
-    }
-    func pages(_ request: PageSearchRequest) async throws -> [PublicPage] {
-        if let error { throw error }
-        return try await base.pages(request)
-    }
-    func creator(username: String) async throws -> CreatorProfile? { nil }
-    func pages(byCreator id: UUID) async throws -> [PublicPage] { [] }
-}
-
-@MainActor
-final class FeedModelTests: XCTestCase {
-    func testLoadsAndNeverRepeatsInSession() async {
-        let discovery = CountingDiscovery()
-        let model = FeedModel(discovery: discovery, batch: 2)
-        await model.start()
-        XCTAssertEqual(model.pages.count, 2)
-        XCTAssertEqual(model.phase, .ready)
-
-        await model.loadMoreIfNeeded(current: model.pages[1])
-        XCTAssertEqual(discovery.feedCalls.last?.count, 2, "sends the pages already shown")
-        XCTAssertEqual(Set(model.pages.map(\.id)).count, model.pages.count, "no duplicates")
-    }
-
-    func testCancelledCallerStillLoadsFeed() async {
-        let discovery = CountingDiscovery()
-        discovery.delay = .milliseconds(200)
-        let model = FeedModel(discovery: discovery)
-        let caller = Task { await model.start() }
-        try? await Task.sleep(for: .milliseconds(20))
-        caller.cancel()
-        await caller.value
-        XCTAssertEqual(model.phase, .ready, "a cancelled view task must not fail the feed")
-        XCTAssertFalse(model.pages.isEmpty)
-    }
-
-    func testOfflineShowsRetryState() async {
-        let discovery = CountingDiscovery()
-        discovery.error = SupabaseError.offline
-        let model = FeedModel(discovery: discovery)
-        await model.start()
-        XCTAssertEqual(model.phase, .failed(offline: true))
-
-        discovery.error = nil
-        await model.refresh()
-        XCTAssertEqual(model.phase, .ready)
-        XCTAssertFalse(model.pages.isEmpty)
-    }
-}
-
 @MainActor
 final class PageSearchModelTests: XCTestCase {
     func testEmptyQueryIsIdle() async {

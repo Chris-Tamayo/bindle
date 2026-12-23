@@ -110,19 +110,44 @@ struct PublicPageMoneyLabel: View {
     }
 }
 
-/// The header menu that switches the highlight on and off, for every public page.
-struct HighlightOwnedMenu: View {
+/// The header button for the highlight: a sheet from the bottom edge, like
+/// every other pop-up, turns it on or off for every public page.
+struct HighlightOwnedButton: View {
     @AppStorage(PublicPageLook.storageKey) private var highlightsOwned = false
+    @State private var isAsking = false
 
     var body: some View {
-        Menu {
-            Toggle("Highlight cards I own", isOn: $highlightsOwned)
-                .accessibilityIdentifier("discover.highlightOwned.toggle")
-        } label: {
-            HeaderIcon(systemImage: highlightsOwned ? "checkmark.circle.fill" : "checkmark.circle")
+        HeaderIconButton(
+            "Highlight cards I own", systemImage: highlightsOwned ? "checkmark.circle.fill" : "checkmark.circle"
+        ) { isAsking = true }
+            .accessibilityValue(highlightsOwned ? "On" : "Off")
+            .accessibilityIdentifier("discover.highlightOwned")
+            .highlightOwnedSheet(isPresented: $isAsking)
+    }
+}
+
+private struct HighlightOwnedSheet: ViewModifier {
+    @Binding var isPresented: Bool
+    @AppStorage(PublicPageLook.storageKey) private var highlightsOwned = false
+
+    func body(content: Content) -> some View {
+        content.confirmSheet(isPresented: $isPresented) {
+            ConfirmPrompt(
+                title: "Highlight cards I own",
+                message: highlightsOwned
+                    ? "On. Cards you don't own are greyed out on every public page."
+                    : "Greys out the cards you don't own on every public page, so yours stand out.",
+                actions: [ConfirmAction(highlightsOwned ? "Show all in full color" : "Highlight my cards") {
+                    highlightsOwned.toggle()
+                }]
+            )
         }
-        .accessibilityLabel("Highlight cards I own")
-        .accessibilityValue(highlightsOwned ? "On" : "Off")
-        .accessibilityIdentifier("discover.highlightOwned")
+    }
+}
+
+extension View {
+    /// Asks to turn the highlight on or off, for the header button and Discover's "My cards".
+    func highlightOwnedSheet(isPresented: Binding<Bool>) -> some View {
+        modifier(HighlightOwnedSheet(isPresented: isPresented))
     }
 }

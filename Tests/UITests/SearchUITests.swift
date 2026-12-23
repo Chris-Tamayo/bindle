@@ -54,9 +54,6 @@ final class SearchUITests: XCTestCase {
         app.tabBars.buttons["Search"].tap()
         XCTAssertFalse(app.buttons["Pages"].exists, "the Search tab has no Cards/Pages toggle")
         app.tabBars.buttons["Discover"].tap()
-        let open = app.buttons["discover.search"]
-        XCTAssertTrue(open.appears(timeout: 5), "Discover has a page search bar")
-        open.tap()
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.appears(timeout: 5))
         searchField.tap()

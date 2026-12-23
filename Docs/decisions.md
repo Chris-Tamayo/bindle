@@ -464,6 +464,15 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Tapping a card on an opened page opens the card. 2x2 and 3x3 pages are centered in the feed.
 - Hashtags are hidden on pages (Chris): they couldn't be tapped, searched or added in the app. They stay saved with the page, so they can come back.
 
+## 2026-12-23: Discover opens on search, filters and a grid
+
+- Chris: make the "Search pages" view the default Discover, so people can search by Pokémon or creator and filter by size and language first, with one sort for the rest. This replaces the Popular, This week and New tabs, Top pages and the separate search screen.
+- Sorts: Popular (default, unchanged ranking), most saved this week, this month and of all time, and Newest. Search and filters apply to all of them.
+- Tapping a page opens it large. Swiping up moves through the same results, and its cards open their details.
+- Pages nobody saved in the period follow the ranked ones in Popular order, so a quiet week isn't empty. When nothing is ranked, a line above the grid says so. Starter pages are never ranked by saves and stay labeled "MyBinder picks".
+- "My cards" (highlight cards I own) replaces the "Complete" filter, which went by what the page's creator owns.
+- Migration `20261231001800_browse_pages.sql` adds one function. `shuffle_feed`, `top_pages`, `new_pages` and `discover_picks` stay for older app versions. Without `browse_pages` the app falls back to `shuffle_feed` and `pages_with_card`.
+
 ## 2026-12-23: Saved moves to Binders, Profile shows liked pages
 
 - Chris: Profile should track liked pages, and saved ones go into the collection. The Binders tab has a fourth section, Saved, with saved pages and saved binders, kept apart from your own because they still belong to whoever made them. "Add to my binder" copies a page to change it.
