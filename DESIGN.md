@@ -119,7 +119,7 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   master set and the Missing list, leaving just the title and pages. The choice is remembered
   per binder and carries into its pages.
 - **Edit binder**: one text "Edit" beside a binder's title opens a sheet with its name,
-  cover, pockets per page and page background. The page's ••• menu and a binder's
+  pockets per page and page background. The page's ••• menu and a binder's
   touch-and-hold menu open the same sheet.
 - **Public pages** (Discover, page search, profiles): full color by default. The
   check circle in the header holds "Highlight cards I own", which greys out the

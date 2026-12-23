@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// "Edit binder": everything about a binder in one place (owner, 2026-12-23):
-/// its name, cover colour, page size and page background (PRD v1.4 M).
+/// its name, page size and page background (PRD v1.4 M).
 /// Choices apply as you tap; the name is kept when you finish typing or close
 /// the sheet. Free.
 struct EditBinderSheet: View {
@@ -15,8 +15,6 @@ struct EditBinderSheet: View {
     @State private var savedName: String
     @FocusState private var nameFocused: Bool
 
-    private let swatchColumns = [GridItem(.adaptive(minimum: 76), spacing: BindleSpacing.sm)]
-
     init(binder: Binder) {
         self.binder = binder
         _name = State(initialValue: binder.title)
@@ -29,12 +27,6 @@ struct EditBinderSheet: View {
                 VStack(alignment: .leading, spacing: BindleSpacing.lg) {
                     nameField
                     preview
-                    section("Cover colour", note: "Shows on the Binders screen and at the top of this binder.") {
-                        LazyVGrid(columns: swatchColumns, alignment: .leading, spacing: BindleSpacing.sm) {
-                            coverChoice(nil)
-                            ForEach(BinderCover.allCases) { coverChoice($0) }
-                        }
-                    }
                     section("Pockets per page", note: pageSizeNote) {
                         OptionBoxes(options: PageLayout.allCases,
                                     selection: Binding(get: { binder.pageLayout }, set: { requestSize($0) }),
@@ -132,18 +124,15 @@ struct EditBinderSheet: View {
     }
 
     private var preview: some View {
-        HStack(alignment: .top, spacing: BindleSpacing.sm) {
-            CoverAccent(cover: binder.cover, axis: .vertical, thickness: 6)
-            PagePreview(grid: binder.orderedPages.first?.grid ?? PageGrid(layout: binder.defaultLayout),
-                        background: binder.pageBackground)
-                .frame(width: 120)
-                .padding(3)
-        }
-        .frame(height: 170, alignment: .top)
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Preview: \(binder.cover?.title ?? "no") cover, \(binder.pageBackground.title.lowercased()) pages")
-        .accessibilityIdentifier("style.preview")
+        PagePreview(grid: binder.orderedPages.first?.grid ?? PageGrid(layout: binder.defaultLayout),
+                    background: binder.pageBackground)
+            .frame(width: 120)
+            .padding(3)
+            .frame(height: 170, alignment: .top)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Preview: \(binder.pageBackground.title.lowercased()) pages")
+            .accessibilityIdentifier("style.preview")
     }
 
     private func section(_ title: String, note: String, @ViewBuilder content: () -> some View) -> some View {
@@ -159,40 +148,6 @@ struct EditBinderSheet: View {
             content()
                 .padding(.top, BindleSpacing.xxs)
         }
-    }
-
-    private func coverChoice(_ cover: BinderCover?) -> some View {
-        let isSelected = binder.cover == cover
-        return Button {
-            binder.cover = cover
-            binder.touch()
-        } label: {
-            VStack(spacing: BindleSpacing.xxs) {
-                ZStack {
-                    if let cover {
-                        Rectangle().fill(cover.color)
-                    } else {
-                        Image(systemName: "nosign").foregroundStyle(BindleColor.secondaryInk)
-                    }
-                }
-                .frame(width: 44, height: 44)
-                .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: 1))
-                .padding(3)
-                .overlay(Rectangle().strokeBorder(isSelected ? BindleColor.ink : .clear, lineWidth: 2))
-                Text(cover?.title ?? "None")
-                    .font(BindleFont.meta)
-                    .foregroundStyle(BindleColor.ink)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(cover.map { "\($0.title) cover" } ?? "No cover colour")
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityIdentifier("style.cover.\(cover?.rawValue ?? "none")")
     }
 
     private func backgroundChoice(_ background: PageBackground) -> some View {

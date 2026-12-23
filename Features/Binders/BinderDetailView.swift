@@ -325,26 +325,21 @@ extension BinderDetailView {
 }
 
 extension BinderDetailView {
-    /// The cover colour as a thin accent above the title (PRD v1.4 M), and
-    /// Edit beside it (name, style and page size), out of the crowded navigation bar.
+    /// The title with Edit beside it (name, page size and background), out of
+    /// the crowded navigation bar.
     var titleText: some View {
-        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            CoverAccent(cover: binder.cover)
-                .frame(width: 48)
-            HStack(alignment: .firstTextBaseline, spacing: BindleSpacing.sm) {
-                Text(binder.title)
-                    .font(BindleFont.screenTitle)
-                    .tracking(BindleFont.screenTitleTracking)
-                    .foregroundStyle(BindleColor.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
-                    .accessibilityIdentifier("binder.title")
-                Spacer(minLength: 0)
-                HeaderTextButton(title: "Edit") { isEditing = true }
-                    .accessibilityLabel("Edit binder")
-                    .accessibilityIdentifier("binder.edit")
-            }
+        HStack(alignment: .firstTextBaseline, spacing: BindleSpacing.sm) {
+            Text(binder.title)
+                .font(BindleFont.screenTitle)
+                .tracking(BindleFont.screenTitleTracking)
+                .foregroundStyle(BindleColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("binder.title")
+            Spacer(minLength: 0)
+            HeaderTextButton(title: "Edit") { isEditing = true }
+                .accessibilityLabel("Edit binder")
+                .accessibilityIdentifier("binder.edit")
         }
     }
 }

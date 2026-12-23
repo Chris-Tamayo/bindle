@@ -75,7 +75,7 @@ so Chris always ends up on main with every merged change. Never skip or weaken a
 - No weekly themes. Discover has automatic Top pages (week, month, all time)
   instead, backed by `top_pages`.
 - No auto-arrange and no page sort: drag and drop is the ordering.
-- Binder style (in Edit binder) follows PRD M: covers and page backgrounds only, no tints or
+- Binder style (in Edit binder) follows PRD M: page backgrounds only (cover colors were removed on 2026-12-23), no tints or
   textures.
 - 12-pocket pages are 4 across × 3 down, matching Vault X (done, item 7
   below).

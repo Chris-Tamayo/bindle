@@ -1,14 +1,14 @@
 import XCTest
 
-/// PRD v1.4 M: a binder's cover colour and page background, chosen from
-/// "Edit binder", shown on the Binders screen, the binder and its pages.
+/// PRD v1.4 M: a binder's page background, chosen from "Edit binder" and
+/// shown on its pages.
 final class BinderStyleUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
     @MainActor
-    func testCoverColourAndPageBackgroundInLightAndDark() throws {
+    func testPageBackgroundInLightAndDark() throws {
         for dark in [false, true] {
             let app = XCUIApplication()
             app.launchArguments = ["-ui-testing"] + (dark ? ["-dark"] : [])
@@ -24,24 +24,19 @@ final class BinderStyleUITests: XCTestCase {
             let style = app.buttons["binder.edit"]
             XCTAssertTrue(style.appears(timeout: 5))
             let title = app.staticTexts["binder.title"]
-            XCTAssertEqual(title.value as? String ?? "", "", "no cover colour by default")
             style.tap()
-            let forest = app.buttons["style.cover.forest"]
-            XCTAssertTrue(forest.appears(timeout: 5))
-            forest.tap()
-            XCTAssertTrue(forest.isSelected)
             let black = app.buttons["style.page.black"]
+            XCTAssertTrue(black.appears(timeout: 5))
             if !black.isHittable { app.swipeUp() }
             black.tap()
             XCTAssertTrue(black.isSelected)
-            XCTAssertEqual(app.otherElements["style.preview"].label, "Preview: Forest cover, black pages")
+            XCTAssertEqual(app.otherElements["style.preview"].label, "Preview: black pages")
             try audit(app, screen: "Edit binder (\(mode))")
             snapshot(app, "style-sheet-\(mode)")
             app.buttons["editBinder.done"].tap()
 
-            // The binder's header shows the accent; its pages, the background.
+            // The binder's pages show the background.
             XCTAssertTrue(title.appears(timeout: 5))
-            XCTAssertEqual(title.value as? String, "Forest cover")
             try audit(app, screen: "Binder (\(mode))")
             snapshot(app, "binder-\(mode)")
             app.buttons["page.Page 1"].tap()
@@ -50,12 +45,11 @@ final class BinderStyleUITests: XCTestCase {
             snapshot(app, "page-black-\(mode)")
             app.navigationBars.buttons.element(boundBy: 0).tap()
 
-            // The Binders screen names the cover for VoiceOver and shows it.
+            // The Binders screen lists it.
             XCTAssertTrue(app.navigationBars.buttons["nav.back"].appears(timeout: 5))
             app.navigationBars.buttons["nav.back"].tap()
             let row = app.buttons["binders.row.Pulls"]
             XCTAssertTrue(row.appears(timeout: 5))
-            XCTAssertEqual(row.value as? String, "Forest cover")
             try audit(app, screen: "Binders (\(mode))")
             snapshot(app, "binders-\(mode)")
             app.terminate()

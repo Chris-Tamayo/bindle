@@ -27,18 +27,14 @@ final class Binder {
     /// A custom master set's Pokémon, one per line (`CustomMasterSet`). Nil on set master sets.
     var completeSetSpeciesRaw: String?
 
-    /// Cover colour (`BinderCover`); nil is none. Device-only for now: not synced.
+    /// No longer used: cover colours were removed on 2026-12-23. Kept so
+    /// stores made before then open unchanged.
     var coverColorRaw: String?
     /// The background of every page in this binder (`PageBackground`); nil is the default.
     var pageBackgroundRaw: String?
     /// The binder's card bank (`CardBank`), shared by every page in it. On
     /// this device only: not synced or published. Nil until first used.
     var bankData: Data?
-
-    var cover: BinderCover? {
-        get { coverColorRaw.flatMap(BinderCover.init(rawValue:)) }
-        set { coverColorRaw = newValue?.rawValue }
-    }
 
     /// Cards being considered for any page in this binder. Local only, so it
     /// doesn't queue a sync.

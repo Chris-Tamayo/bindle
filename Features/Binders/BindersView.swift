@@ -281,7 +281,6 @@ extension BindersView {
             BinderRow(binder: binder, matchSummary: match.summary)
         }
         .bindleRow()
-        .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
         .accessibilityIdentifier("binders.row.\(binder.title)")
         .contextMenu {
             Button("Edit binder", systemImage: "pencil") { editing = binder }
