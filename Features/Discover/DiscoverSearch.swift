@@ -95,6 +95,13 @@ struct BrowseBar: View {
 struct CreatorMatchRow: View {
     let creator: CreatorProfile
 
+    /// "77 pages · 1 save"
+    private var totals: String {
+        let pages = "\(creator.pageCount) page\(creator.pageCount == 1 ? "" : "s")"
+        let saves = "\(creator.savesReceived) save\(creator.savesReceived == 1 ? "" : "s")"
+        return "\(pages) · \(saves)"
+    }
+
     var body: some View {
         NavigationLink(value: CreatorRoute(username: creator.username)) {
             HStack(spacing: BindleSpacing.xs) {
@@ -110,7 +117,7 @@ struct CreatorMatchRow: View {
                     Text("@\(creator.username)")
                         .font(BindleFont.body(.semibold))
                         .foregroundStyle(BindleColor.ink)
-                    Text("\(creator.pageCount) page\(creator.pageCount == 1 ? "" : "s") · \(creator.savesReceived) save\(creator.savesReceived == 1 ? "" : "s")")
+                    Text(totals)
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
