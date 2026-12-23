@@ -33,10 +33,14 @@ checkout, another thread may be using it):
 3. **Check it on the device:** open the screens the change touched on the
    simulator and make sure the change shows up and works as expected, and
    take screenshots of those screens only, not every screen.
-4. **Merge** once the Mac unit tests pass, the device check looks right and CI is green. If the merged main is
-   the same code that was installed (the branch was up to date with main),
-   don't rebuild and reinstall after the merge. Reinstall main only when the
-   merge brought in other changes.
+4. **Merge** once one run of the Mac's lint and unit tests passed, the
+   device check looks right, and the GitHub checks that ran are green (they
+   don't need a Mac; see CI below). If main moves after that run, merge main
+   into the branch and run the tests again only when the merge had conflicts
+   or brought in changes to the same code; otherwise merge on that run. If
+   the merged main is the same code that was installed (the branch was up to
+   date with main), don't rebuild and reinstall after the merge. Reinstall
+   main only when the merge brought in other changes.
 
 Both scripts share `build/dd` (derived data) inside the worktree, so keep
 using the same worktree for a branch: a second run builds only what changed.
@@ -50,22 +54,30 @@ Delete a finished worktree's test simulator with
 
 ## CI
 
-`.github/workflows/ios.yml` runs SwiftLint in its own Linux job and the unit
-tests on one macOS runner. The UI test job (four shards) is kept but skipped
-while the UI tests are paused. When it runs, a new UI test class goes in
-shard 4 automatically; move it to another shard if shard 4's test step passes
-about 15 minutes (slow runners take up to twice as long; the job limit is 35
-minutes). CI is a backstop; the Mac run above is what gives fast answers.
+GitHub runs only the checks that need no Mac: SwiftLint (`ios.yml`, Linux),
+the database and ingestion tests (`backend.yml`, on Backend changes), the AWS
+type check, tests and synth (`aws.yml`) and the website check. Keep these: a
+merged migration updates the live database, so the database tests must pass
+first. A failed GitHub check still blocks the merge.
 
-## Bringing the UI tests back
+The GitHub Mac jobs in `ios.yml` (unit tests, and the four UI test shards) are
+kept but skipped until launch: the same unit tests run on the Mac before every
+merge, and GitHub's Mac runners were often unavailable. When the UI job runs,
+a new UI test class goes in shard 4 automatically; move it to another shard if
+shard 4's test step passes about 15 minutes (slow runners take up to twice as
+long; the job limit is 35 minutes).
 
-They were paused, not deleted. To turn them back on (at launch, or for a
-one-off run):
+## Bringing the paused tests back
 
-- **CI, every push and PR:** set the repository variable `RUN_UI_TESTS` to
-  `true` (Settings > Secrets and variables > Actions > Variables), or delete
-  the `if:` line on the `ui` job in `.github/workflows/ios.yml`.
-- **CI, once:** Actions tab > iOS > Run workflow, tick "ui".
+They were paused, not deleted, and new UI tests can still be written as
+features land. Turning them back on is on the launch checklist
+(`Docs/launch/app-store.md`). For good at launch, or for a one-off run:
+
+- **GitHub, every push and PR:** set the repository variables `RUN_MAC_CI`
+  (unit tests on a GitHub Mac) and `RUN_UI_TESTS` (UI tests) to `true`
+  (Settings > Secrets and variables > Actions > Variables), or delete the
+  `if:` lines on the `unit` and `ui` jobs in `.github/workflows/ios.yml`.
+- **GitHub, once:** Actions tab > iOS > Run workflow, tick "unit" or "ui".
 - **Mac, once:** `RUN_UI_TESTS=1 scripts/test.sh`.
 - **Mac, for good:** change the `RUN_UI_TESTS` default in `scripts/test.sh`
   to 1, and put the UI test lines back in step 2 above.
