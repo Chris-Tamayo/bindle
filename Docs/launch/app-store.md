@@ -12,7 +12,7 @@ Everything needed to submit MyBinder, in the order you'll need it. Items marked
   - Display name "MyBinder Pro", description "Unlimited binders and pages."
   - Review screenshot: the paywall sheet (see section 4)
 - [ ] Paid Applications agreement, tax and banking signed (subscriptions don't load without it).
-- [ ] Privacy policy URL https://mybinder.tamago.studio/privacy/, terms URL https://mybinder.tamago.studio/terms/, support URL https://mybinder.tamago.studio/support/, marketing URL https://mybinder.tamago.studio/ (see `Docs/launch/website.md`; also set `BINDLE_PRIVACY_URL`, `BINDLE_TERMS_URL`, `BINDLE_SUPPORT_EMAIL` in `Config/Release.xcconfig`).
+- [ ] Privacy policy URL https://mybinder.tamago.studio/privacy/, terms URL https://mybinder.tamago.studio/terms/, support URL https://mybinder.tamago.studio/support/, marketing URL https://mybinder.tamago.studio/ (see `Docs/launch/website.md`; the app's own links are in `Config/Base.xcconfig`).
 - [ ] TestFlight: add internal testers, then an external group (needs Beta App Review).
 
 ## 2. Metadata
@@ -87,17 +87,20 @@ Capture from the simulator with sample data after signing in to a seeded account
 >
 > User-generated content: published pages can be reported (… menu on any page or profile), users can be blocked, pages with 3 reports are hidden automatically, and moderators review a queue within 24 hours. Community rules are in Profile › Community rules. Publishing rejects profanity in titles, descriptions and tags.
 >
-> Card images and data come from TCGdex (an open card database). Bindle is an unofficial fan app with a disclaimer on the Profile screen and in the description.
+> Card images and data come from TCGdex (an open card database). MyBinder is an unofficial fan app with a disclaimer on the Profile screen and in the description.
 >
 > Account deletion: Profile › Delete account.
 
-## 6. Before each TestFlight build
+## 6. Each TestFlight build
 
-- [ ] `CFBundleShortVersionString` / `CFBundleVersion` bumped in `project.yml`
-- [ ] `Config/Release.xcconfig` points at the hosted project with the publishable key; legal URLs set
-- [ ] All migrations on `main` applied to the hosted project (`supabase migration list` shows none pending)
-- [ ] CI green on `main`; unit, UI and accessibility-audit tests pass locally
-- [ ] Archive with the Release configuration, upload from Xcode Organizer
+`scripts/testflight.sh`, on the Mac, from a clean checkout of `origin/main`. It
+archives with the Release configuration, checks the archive really points at
+AWS, and uploads it. The build number is the commit count, so it goes up by
+itself; change `CFBundleShortVersionString` in `project.yml` for a new version.
+
+- [ ] CI green on `main` and `scripts/test.sh` passes
+- [ ] The latest `main` deploy to AWS finished (Actions > AWS)
+- [ ] Run `scripts/testflight.sh --check` (archive only), then `scripts/testflight.sh`
 - [ ] What to Test: the discover → save → mark owned → publish loop (PRD Phase 8 acceptance)
 
 ## 7. Beta checklist (PRD Phase 8 acceptance)

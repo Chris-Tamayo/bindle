@@ -419,3 +419,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Tighter than Instagram: the 3 character minimum, the blocked words (periods and underscores are ignored when checking them) and one change every 30 days all stay.
 - Every username that was allowed before still is. Share links carry a token, not a username, so periods don't affect them.
 - The rules live in `username_problem` (migration `20261231000800`) and `Core/Auth/UsernameRules.swift`, which the username screens and Discover's creator search use. Change both together.
+
+## 2026-12-23: TestFlight uses the same AWS backend
+
+- The Release build now points at `api.mybinder.tamago.studio` and the existing Cognito pool, the same as Debug. Before this it pointed at nothing, so search, scanning and sign-in would have been empty on TestFlight.
+- The pool is named `mybinder-dev`, but it is the only one. It has our sign-in domain, deletion protection, and Apple and Google sign-in. The API accepts only its tokens, and there is one database, so a second pool would need a second database to be of any use. Users never see the name.
+- Email codes reach only verified addresses until AWS grants SES production access. Google and Apple sign-in don't depend on it.
+- `scripts/testflight.sh` archives, checks and uploads a build. The build number is the commit count.
+- `Resources/PrivacyInfo.xcprivacy` declares UserDefaults, which Apple requires of uploaded apps.
