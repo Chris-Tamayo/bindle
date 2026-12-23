@@ -9,8 +9,8 @@ import SwiftUI
 struct PageBuilderView: View {
     let page: Page
     @State private var current: Page?
-    /// The eye: full color, no owned or missing marks. Starts as the binder's
-    /// eye was left and holds while swiping between pages.
+    /// Design view: full color, no owned or missing marks. Starts as the binder's
+    /// was left and holds while swiping between pages.
     @State private var isDesignView: Bool
 
     init(page: Page) {

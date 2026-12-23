@@ -31,6 +31,15 @@ final class DiscoveryDecodingTests: XCTestCase {
         XCTAssertEqual(seed.likeCount, 0)
     }
 
+    func testOnlyTheMyBinderAccountIsOfficial() {
+        func creator(_ name: String) -> CreatorProfile {
+            CreatorProfile(id: UUID(), username: name, joinedAt: .now, pageCount: 1, savesReceived: 0, likesReceived: 0)
+        }
+        XCTAssertTrue(creator("mybinder").isOfficial)
+        XCTAssertFalse(creator("ash").isOfficial)
+        XCTAssertFalse(creator("mybinderfan").isOfficial)
+    }
+
     func testSpeciesNameStripsPrintingSuffixes() {
         XCTAssertEqual(SpeciesName.from(cardName: "Entei V"), "Entei")
         XCTAssertEqual(SpeciesName.from(cardName: "Charizard ex"), "Charizard")

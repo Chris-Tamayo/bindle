@@ -98,15 +98,19 @@ struct CreatorMatchRow: View {
     var body: some View {
         NavigationLink(value: CreatorRoute(username: creator.username)) {
             HStack(spacing: BindleSpacing.xs) {
-                Image(systemName: "person.crop.circle")
-                    .font(BindleIcon.large)
-                    .foregroundStyle(BindleColor.secondaryInk)
-                    .accessibilityHidden(true)
+                if creator.isOfficial {
+                    PicksBadge(size: .row)
+                } else {
+                    Image(systemName: "person.crop.circle")
+                        .font(BindleIcon.large)
+                        .foregroundStyle(BindleColor.secondaryInk)
+                        .accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("@\(creator.username)")
                         .font(BindleFont.body(.semibold))
                         .foregroundStyle(BindleColor.ink)
-                    Text("\(creator.pageCount) page\(creator.pageCount == 1 ? "" : "s") · \(creator.savesReceived) saves")
+                    Text(counts)
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
@@ -123,5 +127,10 @@ struct CreatorMatchRow: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("discover.creator.\(creator.username)")
+    }
+
+    private var counts: String {
+        let pages = "\(creator.pageCount) page\(creator.pageCount == 1 ? "" : "s")"
+        return pages + " · \(creator.savesReceived) save\(creator.savesReceived == 1 ? "" : "s")"
     }
 }

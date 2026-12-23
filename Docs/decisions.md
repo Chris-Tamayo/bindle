@@ -464,6 +464,16 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Tapping a card on an opened page opens the card. 2x2 and 3x3 pages are centered in the feed.
 - Hashtags are hidden on pages (Chris): they couldn't be tapped, searched or added in the app. They stay saved with the page, so they can come back.
 
+## 2026-12-23: One Edit button for a binder
+
+- Chris couldn't find how to rename a binder (it was only in the touch-and-hold menu) and asked for name, style and page size behind one Edit button. "Edit" beside the binder's title opens "Edit binder", which replaces the "Binder style" sheet and the separate rename prompt.
+- Edit binder has Cancel and Done, and nothing changes until Done. Once something has changed, swiping the sheet down does nothing.
+- New binders start with black pages and near black is removed (Chris). Binders saved as near black show as black; the others keep their background. White and "Match light or dark mode" (the old default) stay as choices.
+- "Start a master set from this binder" is removed (Chris). It added a whole set to the end of a hand-made binder and took over its progress. Master sets start in their own binder; binders that already have a set inside keep their pages and progress.
+- Binder cover colors are removed (Chris: they didn't do anything). This drops that part of PRD v1.4 M. The stored field stays, unused, so existing binders open unchanged.
+- The eye is now Discover's check circle, with the same words, "Highlight cards I own". It is filled while cards you don't own are greyed out (still the default in your own binders) and an outline for the design alone.
+- Master set binders are named "Neo Revelation Master Set". Names the app gave earlier are capitalized once on each device, only when they match the app's own wording exactly.
+
 ## 2026-12-23: Discover opens on search, filters and a grid
 
 - Chris: make the "Search pages" view the default Discover, so people can search by Pokémon or creator and filter by size and language first, with one sort for the rest. This replaces the Popular, This week and New tabs, Top pages and the separate search screen.
@@ -520,3 +530,8 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - The checks that need no Mac stay on: the database and ingestion tests (`backend.yml`), the AWS synth and tests, and the website check. A merged migration updates the live database, so its tests still gate the merge.
 - One Mac run of lint and unit tests per change, plus a look at the changed screens. If main moves afterwards, run again only when the merge had conflicts or touched the same code.
 - Turning everything back on is step 6 of `Docs/launch/app-store.md`.
+
+## 2026-12-23: MyBinder picks have a star
+
+- Chris: give MyBinder picks a picture with the feel of an "Editor's pick". It is a star on a solid ink circle (`PicksBadge`), drawn in the app, so the account in the database has no picture.
+- It shows before "MyBinder picks" on tiles, opened pages and page screens, and replaces the person icon in the @mybinder search row. On tiles the saves go on their own line below. Not a check mark, which would read as "verified".

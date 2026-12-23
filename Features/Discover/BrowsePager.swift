@@ -141,7 +141,7 @@ struct BrowsePageItem: View {
                 Text("@\(username)").foregroundStyle(BindleColor.ink)
             }
         } else {
-            Text(page.creatorLabel).foregroundStyle(BindleColor.secondaryInk)
+            PicksLabel(text: page.creatorLabel, showsBadge: page.isSeed)
         }
     }
 

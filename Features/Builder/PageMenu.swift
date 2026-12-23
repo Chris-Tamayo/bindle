@@ -38,7 +38,7 @@ struct PageTitleButton: View {
 }
 
 /// The page's ••• menu: share a link, make the page public or private,
-/// export a picture, and the binder's style (or, for a page outside a
+/// export a picture, and edit the binder (or, for a page outside a
 /// binder, its own size). Each opens its own sheet.
 struct PageOptionsMenu: View {
     let page: Page
@@ -49,7 +49,7 @@ struct PageOptionsMenu: View {
     @State private var isExporting = false
 
     private enum Sheet: String, Identifiable {
-        case share, publish, style
+        case share, publish, editBinder
         var id: String { rawValue }
     }
 
@@ -67,8 +67,8 @@ struct PageOptionsMenu: View {
                 .disabled(isExporting)
                 .accessibilityIdentifier("builder.export")
             if page.binder != nil {
-                Button("Binder style", systemImage: "paintpalette") { sheet = .style }
-                    .accessibilityIdentifier("builder.style")
+                Button("Edit binder", systemImage: "pencil") { sheet = .editBinder }
+                    .accessibilityIdentifier("builder.editBinder")
             }
             if page.binder == nil {
                 // A standalone page keeps its own size; a binder's pages follow the binder.
@@ -90,8 +90,8 @@ struct PageOptionsMenu: View {
             switch sheet {
             case .share: ShareLinkSheet(target: .page(page))
             case .publish: PublishSheet(page: page)
-            case .style:
-                if let binder = page.binder { BinderStyleSheet(binder: binder) }
+            case .editBinder:
+                if let binder = page.binder { EditBinderSheet(binder: binder) }
             }
         }
     }
