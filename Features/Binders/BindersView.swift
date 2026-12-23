@@ -244,13 +244,30 @@ extension BindersView {
                     folderSection(folder, rows: entry.binderIDs.compactMap { matches[$0] }, isSearching: isSearching)
                 }
             }
-            let loose = layout.loose.compactMap { matches[$0] }
-            ForEach(loose, id: \.0.id) { binder, match in binderRow(binder, match: match) }
-                .onMove(perform: isSearching ? nil : { store.reorder(loose.map(\.0), from: $0, to: $1) })
-                // Edit mode's delete control asks first, like every other delete.
-                .onDelete { askToDelete(loose.map(\.0), at: $0) }
+            looseBinders(layout.loose.compactMap { matches[$0] }, isSearching: isSearching)
         }
         .bindleList()
+    }
+
+    /// Binders in no folder: your own, then master sets, under headers. With
+    /// only one kind, a plain list (owner, 2026-12-23).
+    @ViewBuilder
+    private func looseBinders(_ rows: [(Binder, BinderSearch.Match)], isSearching: Bool) -> some View {
+        let own = rows.filter { !$0.0.isMasterSetBinder }
+        let sets = rows.filter { $0.0.isMasterSetBinder }
+        if own.isEmpty || sets.isEmpty {
+            movableRows(rows, isSearching: isSearching)
+        } else {
+            Section { movableRows(own, isSearching: isSearching) } header: { ListSectionLabel("Binders") }
+            Section { movableRows(sets, isSearching: isSearching) } header: { ListSectionLabel("Master sets") }
+        }
+    }
+
+    private func movableRows(_ rows: [(Binder, BinderSearch.Match)], isSearching: Bool) -> some View {
+        ForEach(rows, id: \.0.id) { binder, match in binderRow(binder, match: match) }
+            .onMove(perform: isSearching ? nil : { store.reorder(rows.map(\.0), from: $0, to: $1) })
+            // Edit mode's delete control asks first, like every other delete.
+            .onDelete { askToDelete(rows.map(\.0), at: $0) }
     }
 
     /// A folder's header, then its binders unless it's collapsed. While

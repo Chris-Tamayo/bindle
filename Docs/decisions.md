@@ -459,3 +459,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - No database change. The app reads its own rows from `page_likes`, whose row level security already returns only the caller's, then the pages from `public_page_cards`. `Backend/tests/40_social_test.sql` checks that a creator, another user and a signed-out visitor can't read someone's likes.
 - A liked page that goes private, is removed, or is by someone you blocked drops out of the list without losing the like.
 - Search in Saved matches pages by card, title or creator, and binders by title or creator.
+
+## 2026-12-23: Master sets have their own header in the Binders list
+
+- Chris: binders and master set binders serve different purposes, so divide them. They share one list, "Binders" then "Master sets"; with only one kind there are no headers. The tabs above it (Binders, Pages, Owned, Saved) stay the only way to switch what the screen shows.
+- Folders come first and can hold both kinds, since the user chose that grouping.
+- A binder counts as a master set when its first page is a set page. A binder that had pages before a set was added to it stays under Binders. Putting a page of your own in front of a set's pages moves that binder to Binders.
