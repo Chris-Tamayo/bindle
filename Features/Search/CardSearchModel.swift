@@ -34,11 +34,11 @@ final class CardSearchModel {
     private let catalog: any CardCatalog
     private let debounce: Duration
 
-    /// Starts on the language chosen in onboarding (English unless changed).
+    /// Starts on English cards; typing a Japanese name switches to Japanese.
     init(
         catalog: any CardCatalog,
         debounce: Duration = .milliseconds(250),
-        language: CardLanguage? = CollectingPreferences.languageFocus().searchLanguage,
+        language: CardLanguage? = .en,
         scope: BinderDashboard.SetScope? = nil
     ) {
         self.catalog = catalog

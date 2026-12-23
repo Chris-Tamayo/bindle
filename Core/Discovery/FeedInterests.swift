@@ -12,19 +12,17 @@ enum FeedInterests {
     static let limit = 150
 
     /// Names in priority order, de-duplicated without regard to case or
-    /// accents: wishlist, then cards on liked pages, cards looked at, cards in
-    /// the user's own binders, and the species behind onboarding's picks.
+    /// accents: wishlist, then cards on liked pages, cards looked at, and cards
+    /// in the user's own binders.
     static func names(
         wishlist: [String],
         liked: [String],
         viewed: [String],
-        binders: [String],
-        onboarding: [String]
+        binders: [String]
     ) -> [String] {
         var seen = Set<String>()
         var result: [String] = []
-        let species = onboarding.flatMap { starterSpecies[$0] ?? [] }
-        for name in wishlist + liked + viewed + binders + species {
+        for name in wishlist + liked + viewed + binders {
             let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
             let key = trimmed.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
             guard !trimmed.isEmpty, seen.insert(key).inserted else { continue }
@@ -34,24 +32,9 @@ enum FeedInterests {
         return result
     }
 
-    /// Onboarding's interest choices that name Pokémon. The others ("Vintage",
-    /// "Master sets", "Art rares"…) say nothing about which cards.
-    static let starterSpecies: [String: [String]] = [
-        "Eeveelutions": ["Eevee", "Vaporeon", "Jolteon", "Flareon", "Espeon", "Umbreon", "Leafeon", "Glaceon", "Sylveon"],
-        "Starters": [
-            "Bulbasaur", "Charmander", "Squirtle", "Chikorita", "Cyndaquil", "Totodile",
-            "Treecko", "Torchic", "Mudkip", "Pikachu"
-        ],
-        "Legendaries": [
-            "Mewtwo", "Mew", "Lugia", "Ho-Oh", "Articuno", "Zapdos", "Moltres",
-            "Raikou", "Entei", "Suicune", "Rayquaza", "Celebi"
-        ]
-    ]
-
     /// Everything on this device, read now: called for each feed request.
     @MainActor
-    static func current(context: ModelContext, log: InterestLog = .standard,
-                        defaults: UserDefaults = .standard) -> [String] {
+    static func current(context: ModelContext, log: InterestLog = .standard) -> [String] {
         let wishlist = ((try? context.fetch(FetchDescriptor<WishlistItem>(
             sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
         ))) ?? []).compactMap { $0.card?.name }
@@ -62,8 +45,7 @@ enum FeedInterests {
             wishlist: wishlist,
             liked: log.liked,
             viewed: log.viewed,
-            binders: pages.flatMap { $0.grid.cards.map(\.name) },
-            onboarding: CollectingPreferences.interests(defaults)
+            binders: pages.flatMap { $0.grid.cards.map(\.name) }
         )
     }
 }
@@ -97,7 +79,7 @@ struct InterestLog: Sendable {
         defaults.removeObject(forKey: Self.viewedKey)
     }
 
-    /// Forgets both lists (Profile's reset of onboarding answers does too).
+    /// Forgets both lists, for UI tests.
     func reset() {
         defaults.removeObject(forKey: Self.likedKey)
         defaults.removeObject(forKey: Self.viewedKey)

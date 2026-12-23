@@ -189,13 +189,6 @@ final class SupabaseCardCatalogTests: XCTestCase {
 
 @MainActor
 final class CardSearchModelTests: XCTestCase {
-    // The model's starting language comes from the stored onboarding answer;
-    // these tests expect the default (English), not whatever the host has.
-    override func setUp() {
-        super.setUp()
-        CollectingPreferences.reset()
-    }
-
     func testLoadsResultsAndClearsFilters() async {
         let model = CardSearchModel(catalog: FixtureCardCatalog.shared, debounce: .zero)
         model.query = "entei"
