@@ -1,0 +1,16 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000044",
+  "title": "Sinnoh starters",
+  "description": "",
+  "tags": [
+    "starters",
+    "30th anniversary"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "en", "tcgdexId": "mep-042", "name": "Piplup" },
+    { "language": "en", "tcgdexId": "mep-041", "name": "Chimchar" },
+    { "language": "en", "tcgdexId": "mep-040", "name": "Turtwig" },
+    { "language": "en", "tcgdexId": "sm12-233", "name": "Professor Oak’s Setup" }
+  ]
+}

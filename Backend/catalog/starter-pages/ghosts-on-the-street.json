@@ -1,0 +1,16 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000042",
+  "title": "Ghosts on the street",
+  "description": "",
+  "tags": [
+    "ghosts",
+    "night"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv06.5-068", "name": "Duskull" },
+    { "language": "en", "tcgdexId": "sv06.5-069", "name": "Dusclops" },
+    { "language": "en", "tcgdexId": "sv08.5-147", "name": "Ceruledge ex" },
+    { "language": "ja", "tcgdexId": "tcgplayer-570639", "name": "Chandelure" }
+  ]
+}

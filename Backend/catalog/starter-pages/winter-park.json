@@ -1,0 +1,16 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000052",
+  "title": "Winter park",
+  "description": "",
+  "tags": [
+    "winter",
+    "snow"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "en", "tcgdexId": "me03-089", "name": "Spewpa" },
+    { "language": "en", "tcgdexId": "swsh7-175", "name": "Glaceon V" },
+    { "language": "en", "tcgdexId": "me02-098", "name": "Piplup" },
+    { "language": "en", "tcgdexId": "sv04-188", "name": "Snorunt" }
+  ]
+}
