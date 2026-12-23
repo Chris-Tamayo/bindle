@@ -408,7 +408,7 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 ## 2026-12-23: Pages outside a binder are backed up
 
 - Chris: yes, back them up too. They follow the same switch in Settings › Sync and come back on a new iPhone, still outside a binder.
-- They're always private: the database refuses a public page with no binder, and the page menu leaves out Make public until the page is in one. Share link works on them, and is the owner's own tap.
-- Migration `20261231000900_loose_pages.sql` lets `pages.binder_id` be empty. No existing rows change.
+- Backing a page up never publishes it. Chris: a loose page can be made public on its own and belongs on Discover, with likes, saves and the profile working as for any page. Discover's full-page rule applies to it too.
+- Migration `20261231000900_loose_pages.sql` lets `pages.binder_id` be empty and the owner's policy accept it. No existing rows change.
 - The first sync after this update compares everything once, so pages made before it reach other devices. A device holding only loose pages now counts as having something on it when a different account signs in.
 - Deploy the database before installing the app: an older database refuses these pages, which fails the sync.

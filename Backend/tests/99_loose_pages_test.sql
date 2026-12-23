@@ -1,4 +1,4 @@
--- Pages outside a binder sync, stay private, and are seen only by their owner.
+-- Pages outside a binder sync, start private, and can be published on their own.
 \set ON_ERROR_STOP 1
 begin;
 insert into auth.users (id) values
@@ -19,10 +19,8 @@ select public.sync_page(pg_temp.page('2026-12-09T10:00:00Z', '{}'));
 insert into checks values ('comes back with no binder',
   (select p->'binderId' = 'null'::jsonb and p->>'title' = 'Loose page' and p->'grid'->'slots'->0->>'state' = 'owned'
    from jsonb_array_elements(public.my_changes()->'pages') p));
-do $$ begin
-  begin perform public.publish_page('88888888-0000-0000-0000-000000000002'); raise exception 'published a loose page';
-  exception when check_violation then null; end;
-end $$;
+insert into checks values ('syncing doesn''t publish it', (select visibility = 'private' from public.pages
+  where id = '88888888-0000-0000-0000-000000000002'));
 
 -- Someone else can't see it, take it over, or put a page in this binder.
 select public.sync_binder('{"id": "88888888-0000-0000-0000-000000000001", "title": "Home",
@@ -48,6 +46,39 @@ select public.sync_page(pg_temp.page('2026-12-09T10:00:00Z', '{"id": "88888888-0
 select public.delete_synced('page', '88888888-0000-0000-0000-000000000004', '2026-12-09T12:00:00Z');
 insert into checks values ('deletes', (select deleted_at is not null from public.pages
   where id = '88888888-0000-0000-0000-000000000004'));
+
+-- Published on its own: others see it on Discover, like it, save it and copy it.
+select public.sync_page(pg_temp.page('2026-12-09T13:00:00Z', '{"id": "88888888-0000-0000-0000-000000000005",
+  "grid": {"layout": "pocket4", "slots": [
+    {"card": {"id": "a", "name": "A", "setName": "Jungle", "number": "1", "language": "en"}, "state": "owned"},
+    {"card": {"id": "b", "name": "B", "setName": "Jungle", "number": "2", "language": "en"}, "state": "wanted"},
+    {"card": {"id": "c", "name": "C", "setName": "Jungle", "number": "3", "language": "en"}, "state": "wanted"},
+    {"card": {"id": "d", "name": "D", "setName": "Jungle", "number": "4", "language": "en"}, "state": "wanted"}]}}'));
+select public.publish_page('88888888-0000-0000-0000-000000000005');
+select public.sync_page(pg_temp.page('2026-12-09T14:00:00Z', '{"id": "88888888-0000-0000-0000-000000000005",
+  "title": "Renamed", "grid": {"layout": "pocket4", "slots": [
+    {"card": {"id": "a", "name": "A", "setName": "Jungle", "number": "1", "language": "en"}, "state": "owned"},
+    {"card": {"id": "b", "name": "B", "setName": "Jungle", "number": "2", "language": "en"}, "state": "wanted"},
+    {"card": {"id": "c", "name": "C", "setName": "Jungle", "number": "3", "language": "en"}, "state": "wanted"},
+    {"card": {"id": "d", "name": "D", "setName": "Jungle", "number": "4", "language": "en"}, "state": "wanted"}]}}'));
+select set_config('request.jwt.claims', '{"sub": "88888888-8888-8888-8888-888888888882", "role": "authenticated"}', true);
+select public.claim_username('loose_fan');
+insert into checks values ('others see it, with no binder', (select binder_id is null and title = 'Renamed'
+  from public.public_page_cards where id = '88888888-0000-0000-0000-000000000005'));
+insert into checks values ('it is on Discover', exists (select 1 from public.new_pages(50, 0) n
+  where to_jsonb(n)::text like '%88888888-0000-0000-0000-000000000005%'));
+insert into checks values ('it can be liked',
+  (public.like_page('88888888-0000-0000-0000-000000000005', true)->>'likeCount')::integer = 1);
+select public.bookmark_page('88888888-0000-0000-0000-000000000005', true);
+insert into checks values ('it is in Saved', public.my_saved()::text like '%88888888-0000-0000-0000-000000000005%');
+select public.sync_binder('{"id": "88888888-0000-0000-0000-000000000006", "title": "Fan",
+  "defaultLayout": "pocket4", "sortOrder": 0, "updatedAt": "2026-12-09T10:00:00Z"}'::jsonb);
+insert into checks values ('it can be copied', public.save_page('88888888-0000-0000-0000-000000000005',
+  '88888888-0000-0000-0000-000000000007', '88888888-0000-0000-0000-000000000006') is not null);
+select set_config('request.jwt.claims', '{"sub": "88888888-8888-8888-8888-888888888881", "role": "authenticated"}', true);
+select public.unpublish_page('88888888-0000-0000-0000-000000000005');
+insert into checks values ('and made private again', not exists (select 1 from public.public_page_cards
+  where id = '88888888-0000-0000-0000-000000000005'));
 reset role;
 do $$ declare failed text; begin
   select string_agg(name, ', ') into failed from checks where not ok;

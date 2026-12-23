@@ -1,13 +1,11 @@
--- Pages outside a binder are backed up too (Chris, 2026-12-23). They're only
--- ever their owner's: such a page can't be public. No existing row changes.
+-- Pages outside a binder are backed up too, and can be published one by one
+-- like any other page (Chris, 2026-12-23). They arrive private; only
+-- publish_page makes a page public. No existing row changes.
 -- To undo: delete from public.pages where binder_id is null, then
--- alter table public.pages drop constraint loose_pages_are_private,
---   alter column binder_id set not null;
+-- alter table public.pages alter column binder_id set not null;
 -- and restore the policy from 20261210000000_accounts_and_sync.sql.
 
 alter table public.pages alter column binder_id drop not null;
-alter table public.pages add constraint loose_pages_are_private
-  check (binder_id is not null or visibility = 'private');
 
 -- As in 20261210000000_accounts_and_sync.sql, plus pages with no binder.
 alter policy "Owners manage their pages" on public.pages
