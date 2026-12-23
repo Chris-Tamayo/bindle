@@ -155,7 +155,7 @@ final class SyncEngine {
     }
 }
 
-private extension PersistentModel {
+extension PersistentModel {
     /// False once it's deleted, which can happen while another row uploads.
     var stillExists: Bool { !isDeleted && modelContext != nil }
 }
