@@ -57,7 +57,7 @@ final class CardSearchModel {
     }
 
     var hasActiveFilters: Bool {
-        !query.isEmpty || language != nil || selectedSet != nil
+        !query.isEmpty || (scope == nil && (language != nil || selectedSet != nil))
     }
 
     /// Plain-language description of the active filters for empty states (PRD Q29).
@@ -67,6 +67,9 @@ final class CardSearchModel {
         if let selectedSet { parts.append("in \(selectedSet.name)") }
         return parts.joined(separator: " ")
     }
+
+    /// A master set's bank has no filters to clear, only what's typed.
+    var clearTitle: String { scope == nil ? "Clear filters" : "Clear search" }
 
     func clearFilters() {
         query = ""
@@ -104,6 +107,10 @@ final class CardSearchModel {
 
     private func results(for request: CardSearchRequest) async throws -> [CardRef] {
         guard let scope else { return try await catalog.search(request) }
+        // Nothing typed: the whole set, in its order.
+        if request.query.trimmingCharacters(in: .whitespaces).isEmpty, let selectedSet {
+            return try await catalog.cards(inSet: selectedSet).filter(scope.contains)
+        }
         var request = request
         request.limit = 100
         guard let species = scope.species else { return try await catalog.search(request).filter(scope.contains) }

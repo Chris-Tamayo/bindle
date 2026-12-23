@@ -132,12 +132,14 @@ struct MultiCardPicker: View {
         case .owned:
             localGrid(
                 PickerLibrary.filter(inScope(ownedLibrary), text: text),
-                empty: ("No owned cards yet", "Cards you mark owned show up here.")
+                empty: scope.map { ("No owned cards from \($0.label)", "Cards from it that you mark owned show up here.") }
+                    ?? ("No owned cards yet", "Cards you mark owned show up here.")
             )
         case .wishlist:
             localGrid(
                 PickerLibrary.filter(inScope(PickerLibrary.wishlist(pages: pages.compactMap(\.wishlistPage), items: items)), text: text),
-                empty: ("Your wishlist is empty", "Wanted cards from your pages and cards you save show up here.")
+                empty: scope.map { ("No wanted cards from \($0.label)", "Cards from it that you want show up here.") }
+                    ?? ("Your wishlist is empty", "Wanted cards from your pages and cards you save show up here.")
             )
         }
     }

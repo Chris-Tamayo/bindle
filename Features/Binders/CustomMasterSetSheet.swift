@@ -161,7 +161,7 @@ struct CustomMasterSetSheet: View {
             OptionBoxes(options: PageLayout.allCases, selection: $layout,
                         title: { "\($0.capacity)" }, identifier: "customSet.layout")
             Text("\(picked.count) cards on \(pageCount) page\(pageCount == 1 ? "" : "s"), oldest set first. "
-                 + "Every card starts as wanted.")
+                 + "Cards you own are marked owned. The rest start as wanted.")
                 .font(BindleFont.body)
                 .foregroundStyle(BindleColor.ink)
                 .fixedSize(horizontal: false, vertical: true)

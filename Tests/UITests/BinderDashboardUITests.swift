@@ -89,7 +89,7 @@ final class BinderDashboardUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Grand Master · 16"].exists)
         master.tap()
         XCTAssertEqual(app.staticTexts["masterSet.count"].label,
-                       "14 cards on 2 pages, in set order. Every card starts as wanted.")
+                       "14 cards on 2 pages, in set order. Cards you own are marked owned. The rest start as wanted.")
         app.buttons["masterSet.create"].tap()
 
         let progress = app.staticTexts["masterSet.progress"]

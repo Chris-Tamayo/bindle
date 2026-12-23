@@ -79,6 +79,12 @@ final class BinderKindTests: XCTestCase {
         await model.loadScope()
         await model.run(debounced: false)
         XCTAssertEqual(Set(model.loadedCards.map(\.id)), Set(all.filter { $0.setName == name && $0.language == .en }.map(\.id)))
+        XCTAssertFalse(model.hasActiveFilters, "the set can't be cleared")
+        model.query = "zzz"
+        XCTAssertEqual(model.clearTitle, "Clear search")
+        model.clearFilters()
+        XCTAssertTrue(model.query.isEmpty)
+        XCTAssertNotNil(model.selectedSet)
 
         let pikachu = CardSearchModel(catalog: FixtureCardCatalog.shared, debounce: .zero,
                                       scope: .init(name: "Every Pikachu", language: .en, tier: .standard, species: ["Pikachu"]))
