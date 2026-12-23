@@ -64,7 +64,7 @@ final class BuilderUITests: XCTestCase {
         XCTAssertFalse(app.buttons["builder.layout.9"].exists)
     }
 
-    /// PRD v1.4 I: a blank page offers starting actions; the picker keeps a
+    /// PRD v1.4 I: a blank page offers Copy a page; the picker keeps a
     /// multi-card selection across tabs and adds it in one tap, in order.
     @MainActor
     func testBlankPageMultiSelectAcrossTabs() throws {
@@ -76,14 +76,9 @@ final class BuilderUITests: XCTestCase {
         app.tapNewBlankBinder()
         app.fillNewBinder("Eeveelutions")
 
-        let start = app.buttons["blank.search"]
-        XCTAssertTrue(start.appears(timeout: 5), "a blank page shows starting actions")
-        XCTAssertTrue(app.buttons["blank.owned"].exists)
-        XCTAssertTrue(app.buttons["blank.copy"].exists)
-        // The start actions sit below the page and the docked bar: scroll to them.
-        let barTop = app.buttons["builder.addCard"].frame.minY - 8
-        for _ in 0..<3 where start.frame.maxY > barTop { app.swipeUp() }
-        start.tap()
+        let start = app.buttons["blank.copy"]
+        XCTAssertTrue(start.appears(timeout: 5), "a blank page offers a page to copy")
+        app.descendants(matching: .any)["slot.0"].firstMatch.tap()
 
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.appears(timeout: 5))
@@ -109,7 +104,7 @@ final class BuilderUITests: XCTestCase {
         XCTAssertTrue(progress.appears(timeout: 5))
         XCTAssertEqual(progress.label, "0 of 9 owned")
         XCTAssertTrue(app.staticTexts["2 needed · 7 open pockets"].exists)
-        XCTAssertFalse(app.buttons["blank.search"].exists, "starting actions leave once the page has cards")
+        XCTAssertFalse(app.buttons["blank.copy"].exists, "Copy a page leaves once the page has cards")
     }
 
     /// The card bank: add a card you're considering, then drag it into a pocket.

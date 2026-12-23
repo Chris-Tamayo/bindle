@@ -17,12 +17,9 @@ final class PickerRecommendationsUITests: XCTestCase {
         app.tapNewBlankBinder()
         app.fillNewBinder("Eevee page")
 
-        let start = app.buttons["blank.search"]
+        let start = app.buttons["blank.copy"]
         XCTAssertTrue(start.appears(timeout: 5))
-        // The start actions sit below the page and the docked bar: scroll to them.
-        let barTop = app.buttons["builder.addCard"].frame.minY - 8
-        for _ in 0..<3 where start.frame.maxY > barTop { app.swipeUp() }
-        start.tap()
+        app.descendants(matching: .any)["slot.0"].firstMatch.tap()
         XCTAssertFalse(app.descendants(matching: .any)["picker.recommended"].exists, "no suggestions before anything is picked")
 
         let searchField = app.searchFields.firstMatch
@@ -51,11 +48,9 @@ final class PickerRecommendationsUITests: XCTestCase {
         app.tapNewBlankBinder()
         app.fillNewBinder("Eevee page")
 
-        let start = app.buttons["blank.search"]
+        let start = app.buttons["blank.copy"]
         XCTAssertTrue(start.appears(timeout: 5))
-        let barTop = app.buttons["builder.addCard"].frame.minY - 8
-        for _ in 0..<3 where start.frame.maxY > barTop { app.swipeUp() }
-        start.tap()
+        app.descendants(matching: .any)["slot.0"].firstMatch.tap()
         XCTAssertTrue(app.buttons["picker.source.Search"].appears(timeout: 5))
         XCTAssertFalse(app.buttons["picker.source.All cards"].exists, "Search and All cards are one tab")
 

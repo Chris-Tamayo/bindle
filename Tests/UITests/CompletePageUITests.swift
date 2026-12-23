@@ -18,11 +18,9 @@ final class CompletePageUITests: XCTestCase {
         app.tapNewBlankBinder()
         app.fillNewBinder("Eeveelutions")
 
-        let start = app.buttons["blank.search"]
+        let start = app.buttons["blank.copy"]
         XCTAssertTrue(start.appears(timeout: 5))
-        let startBarTop = app.buttons["builder.addCard"].frame.minY - 8
-        for _ in 0..<3 where start.frame.maxY > startBarTop { app.swipeUp() }
-        start.tap()
+        app.descendants(matching: .any)["slot.0"].firstMatch.tap()
 
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.appears(timeout: 5))
