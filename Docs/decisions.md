@@ -426,6 +426,15 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Owner, on a card reprinted in another set or stamped as a promo: "it has correct card but has user choose b/w duplicates. should we add something like that?" (yes). When the card is clear but its version isn't, a "Which version is it?" bottom sheet lists each with picture, set, number and year, likeliest first. A clear match skips it; "Change version" opens it any time.
 - A page scan doesn't interrupt: it picks the likeliest version, marks the pocket "Which version?" and offers the versions when the pocket is tapped.
 
+## 2026-12-23: Popular by likes and saves, MyBinder picks, better suggestions
+
+- Chris approved: Popular ranks by likes, saves and copies, older ones slowly counting less. A person who saved or copied a page is worth 3 points and a like 1, halving every 30 days. Zero-point pages follow, newest first. This replaces the 40/40/20 trending, personal and new mix (PRD Q17) and its spreading of creators; "For you" still labels pages with your cards but no longer moves them up. Reports still push a page down.
+- This week still counts only the last 7 days. With fewer than 10 ranked pages the app adds MyBinder picks after them, up to 10 in all, captioned "Picked by MyBinder, not ranked". Picks are starter pages (`is_seed`) in an order that changes weekly. They stay out of Top pages, New and the leaderboard; in Popular they rank by their real likes and saves only.
+- Your own likes and saves never count, every pocket must be filled, and master set pages stay out.
+- Migration `20261231001000_popular_and_picks.sql`: functions only, redefines `shuffle_feed`, adds `discover_picks` and `page_popularity`. An older backend just has no picks.
+- Suggestions when adding a card: same Pokémon, then same set, with every third card from the set. "Same set" (also in Complete this page) now looks the set up instead of searching its name (searching "Base Set" mostly found other sets) and puts cards of the same rarity first.
+- No "Same artist" yet: the catalog has no artist. Learned "often paired with" suggestions wait until after launch.
+
 ## 2026-12-23: Starter pages come from an official MyBinder account
 
 - Chris: start Discover with 30 to 50 good pages, built from screenshots, on an official account. No made-up people, likes or saves.

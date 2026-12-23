@@ -127,6 +127,30 @@ final class RankedFeedModelTests: XCTestCase {
         XCTAssertNotNil(model.pages[0].periodSaves)
     }
 
+    func testAQuietWeekIsFilledWithUnrankedPicks() async {
+        let all = FixtureDiscoveryService().pages
+        var ranked = all[0]
+        ranked.periodSaves = 2
+        ranked.periodLikes = 1
+        let model = RankedFeedModel.week(WeekWithPicks(ranked: [ranked], picks: Array(all.dropFirst())))
+        await model.start()
+        XCTAssertEqual(model.pages.map(\.id), all.map(\.id), "ranked pages first, then picks")
+        XCTAssertEqual(model.weekCaption(for: model.pages[0]), "#1 · 2 saves this week · 1 like")
+        XCTAssertEqual(model.weekCaption(for: model.pages[1]), "Picked by MyBinder, not ranked")
+        XCTAssertEqual(model.pages[1].creatorLabel, "MyBinder picks")
+    }
+
+    func testABusyWeekHasNoPicksAndMissingPicksAreFine() async {
+        let page = FixtureDiscoveryService().pages[0]
+        let busy = RankedFeedModel.week(WeekWithPicks(ranked: Array(repeating: page, count: 10), picks: nil))
+        await busy.start()
+        XCTAssertEqual(busy.phase, .ready)
+        let quiet = RankedFeedModel.week(WeekWithPicks(ranked: [page], picks: nil))
+        await quiet.start()
+        XCTAssertEqual(quiet.phase, .ready, "a backend without discover_picks still shows the ranking")
+        XCTAssertEqual(quiet.pages.map(\.id), [page.id])
+    }
+
     func testNewIsNewestFirst() async {
         let model = RankedFeedModel.new(FixtureTopPagesService())
         await model.start()
@@ -147,6 +171,18 @@ final class RankedFeedModelTests: XCTestCase {
         await model.refresh()
         XCTAssertEqual(model.phase, .ready)
         XCTAssertTrue(model.pages.isEmpty, "an empty list is ready, not failed")
+    }
+}
+
+/// `picks` nil: a backend without discover_picks.
+private struct WeekWithPicks: TopPagesService {
+    let ranked: [PublicPage]
+    let picks: [PublicPage]?
+    func topPages(_ period: TopPeriod, limit: Int) async throws -> [PublicPage] { ranked }
+    func picks(limit: Int) async throws -> [PublicPage] {
+        XCTAssertEqual(limit, 10 - ranked.count, "only fills the gap")
+        guard let picks else { throw SupabaseError.server(status: 404) }
+        return Array(picks.prefix(limit))
     }
 }
 
