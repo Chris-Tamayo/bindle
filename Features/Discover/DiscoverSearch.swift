@@ -106,7 +106,7 @@ struct CreatorMatchRow: View {
                     Text("@\(creator.username)")
                         .font(BindleFont.body(.semibold))
                         .foregroundStyle(BindleColor.ink)
-                    Text("\(creator.pageCount) page\(creator.pageCount == 1 ? "" : "s") · \(creator.savesReceived) saves")
+                    Text(counts)
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
@@ -123,5 +123,10 @@ struct CreatorMatchRow: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("discover.creator.\(creator.username)")
+    }
+
+    private var counts: String {
+        let pages = "\(creator.pageCount) page\(creator.pageCount == 1 ? "" : "s")"
+        return pages + " · \(creator.savesReceived) save\(creator.savesReceived == 1 ? "" : "s")"
     }
 }

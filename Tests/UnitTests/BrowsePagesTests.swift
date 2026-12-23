@@ -73,8 +73,9 @@ final class BrowsePagesServiceTests: XCTestCase {
 final class BrowseSortTests: XCTestCase {
     func testAQuietPeriodSaysSo() {
         var page = FixtureDiscoveryService().pages[0]
-        XCTAssertEqual(BrowseSort.week.quietNote(for: [page]), "No saves this week, so these are in Popular order.")
-        XCTAssertEqual(BrowseSort.all.quietNote(for: [page]), "No saves yet, so these are in Popular order.")
+        XCTAssertEqual(BrowseSort.week.quietNote(for: [page]),
+                       "Nobody has saved a collector's page this week yet. These are in Popular order.")
+        XCTAssertEqual(BrowseSort.all.quietNote(for: [page]), "Nobody has saved a collector's page yet. These are in Popular order.")
         XCTAssertNil(BrowseSort.popular.quietNote(for: [page]))
         XCTAssertNil(BrowseSort.week.quietNote(for: []))
         page.periodSaves = 0 // ranked by its likes

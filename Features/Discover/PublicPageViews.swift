@@ -26,8 +26,8 @@ struct PublicPageCell: View {
             PublicPageMoneyLabel(grid: page.grid)
                 .font(BindleFont.meta.monospacedDigit())
                 .foregroundStyle(BindleColor.secondaryInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                // Wraps with the highlight on: "$19.18 to complete · You own 3 of 9".
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }
