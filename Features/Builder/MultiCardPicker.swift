@@ -127,7 +127,7 @@ struct MultiCardPicker: View {
             if let searchModel { catalogResults(searchModel) }
         case .owned:
             localGrid(
-                PickerLibrary.filter(PickerLibrary.owned(pages: pages.compactMap(\.wishlistPage)), text: text),
+                PickerLibrary.filter(PickerLibrary.owned(pages: pages.compactMap(\.wishlistPage), bank: pages.bankOwnedCards), text: text),
                 empty: ("No owned cards yet", "Cards you mark owned on any page show up here.")
             )
         case .wishlist:
@@ -316,7 +316,7 @@ extension MultiCardPicker {
     }
 
     private var ownedIDs: Set<String> {
-        Set(PickerLibrary.owned(pages: pages.compactMap(\.wishlistPage)).map(\.id))
+        Set(PickerLibrary.owned(pages: pages.compactMap(\.wishlistPage), bank: pages.bankOwnedCards).map(\.id))
     }
 
     private func toggle(_ card: CardRef, from source: PickerSource? = nil) {

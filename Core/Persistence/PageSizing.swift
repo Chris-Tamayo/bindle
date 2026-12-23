@@ -27,9 +27,16 @@ extension Page {
         guard grid.layout != layout else { return true }
         let moving = grid.cardsRemoved(changingTo: layout)
         var bank = self.bank
-        let newIDs = Set(moving.map(\.id)).subtracting(bank.cards.map(\.id))
+        let newIDs = Set(moving.map(\.printingKey)).subtracting(bank.cards.map(\.printingKey))
         guard bank.cards.count + newIDs.count <= CardBank.limit else { return false }
-        for card in moving { bank.add(card) }
+        let owned = AlreadyOwned.printings(in: [grid])
+        for card in moving {
+            if owned.contains(card.printingKey) {
+                bank.keepOwned(card)
+            } else {
+                bank.add(card)
+            }
+        }
         grid.changeLayout(to: layout)
         self.bank = bank
         self.grid = grid

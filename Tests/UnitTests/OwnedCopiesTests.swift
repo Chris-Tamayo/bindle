@@ -14,17 +14,18 @@ final class OwnedCopiesTests: XCTestCase {
         return .init(id: UUID(), title: title, binderTitle: "Pulls", grid: grid, updatedAt: .now)
     }
 
-    func testWithoutARecordEachOwnedPocketIsOneCopyWithNoCondition() {
+    func testWithoutARecordACardOnTwoPagesIsOneCopyWithNoCondition() {
         let entries = OwnedCollection.entries([
             page("Page 1", [(pikachu, .owned), (charizard, .wanted)]),
             page("Page 2", [(pikachu, .owned)]),
         ])
         XCTAssertEqual(entries.count, 1, "wanted cards aren't owned")
-        XCTAssertEqual(entries.first?.copies, 2, "two owned pockets, two copies, as before")
+        XCTAssertEqual(entries.first?.copies, 1, "the same card on two pages is one card")
+        XCTAssertEqual(entries.first?.places.count, 2)
         XCTAssertNil(entries.first?.condition)
     }
 
-    func testRecordedCopiesAddToTheTotalsButNeverFallBelowThePockets() {
+    func testRecordedCopiesCountInTheTotals() {
         let pages = [page("Page 1", [(pikachu, .owned), (charizard, .owned)]), page("Page 2", [(pikachu, .owned)])]
         let records = [
             pikachu.printingKey: CopiesRecord(quantity: 5, condition: .lightlyPlayed),
@@ -48,7 +49,9 @@ final class OwnedCopiesTests: XCTestCase {
     func testCopiesRule() {
         XCTAssertEqual(CopiesRecord.copies(recorded: nil, pockets: 1), 1)
         XCTAssertEqual(CopiesRecord.copies(recorded: 3, pockets: 1), 3)
-        XCTAssertEqual(CopiesRecord.copies(recorded: 1, pockets: 2), 2)
+        XCTAssertEqual(CopiesRecord.copies(recorded: 1, pockets: 2), 1)
+        XCTAssertEqual(CopiesRecord.copies(recorded: nil, pockets: 3), 1)
+        XCTAssertEqual(CopiesRecord.copies(recorded: 2, pockets: 3), 2, "a count you set stays")
         XCTAssertEqual(CopiesRecord.copies(recorded: nil, pockets: 0), 0)
     }
 
@@ -56,17 +59,17 @@ final class OwnedCopiesTests: XCTestCase {
         let container = try ModelContainer(for: Binder.self, Page.self, OwnedCopies.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let store = OwnedCopiesStore(context: container.mainContext)
-        store.save(CopiesRecord(quantity: 3, condition: .nearMint), for: pikachu, pockets: 1)
-        store.save(CopiesRecord(quantity: 4, condition: .moderatelyPlayed), for: pikachu, pockets: 1)
+        store.save(CopiesRecord(quantity: 3, condition: .nearMint), for: pikachu)
+        store.save(CopiesRecord(quantity: 4, condition: .moderatelyPlayed), for: pikachu)
         XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<OwnedCopies>()), 1, "one record per printing")
         XCTAssertEqual(store.record(for: pikachu), CopiesRecord(quantity: 4, condition: .moderatelyPlayed))
 
-        store.save(CopiesRecord(quantity: 1, condition: nil), for: pikachu, pockets: 1)
+        store.save(CopiesRecord(quantity: 1, condition: nil), for: pikachu)
         XCTAssertNil(store.record(for: pikachu), "one copy, no condition: nothing to keep")
         XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<OwnedCopies>()), 0)
 
-        store.save(CopiesRecord(quantity: 1, condition: nil), for: charizard, pockets: 3)
-        XCTAssertNil(store.record(for: charizard), "fewer than the pockets is clamped to the pockets: still the default")
+        store.save(CopiesRecord(quantity: 2, condition: nil), for: charizard)
+        XCTAssertEqual(store.record(for: charizard)?.quantity, 2, "two of a card is kept even when it's in two pockets")
     }
 
     /// A store made before `OwnedCopies` existed opens with the new model:
@@ -113,5 +116,18 @@ final class OwnedCopiesTests: XCTestCase {
             ["Owned", "1", "NM"],
             ["Wanted", "", ""],
         ])
+    }
+
+    /// One card shown on two pages isn't two in the checklist either.
+    func testChecklistCountsOneCardOnTwoPagesOnce() {
+        var grid = PageGrid(layout: .pocket4)
+        grid.setCard(pikachu, at: 0, state: .owned)
+        let pages = [BinderChecklist.Page(title: "Page 1", grid: grid), .init(title: "Page 2", grid: grid)]
+        var checklist = BinderChecklist(binderTitle: "Pulls", pages: pages)
+        XCTAssertEqual(checklist.rows.map { $0[7] }, ["1", ""])
+        checklist.library = BinderChecklist.library(
+            records: [pikachu.printingKey: CopiesRecord(quantity: 2, condition: nil)], grids: [grid, grid]
+        )
+        XCTAssertEqual(checklist.rows.map { $0[7] }, ["1", "1"])
     }
 }

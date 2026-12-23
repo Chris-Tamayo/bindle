@@ -15,7 +15,7 @@ struct OwnedCopiesSheet: View {
     @State private var condition: CardCondition?
     @State private var loaded = false
 
-    /// Pockets where this printing is owned: the fewest copies you can have.
+    /// Pockets where this printing is owned.
     private var pockets: Int {
         pages.reduce(0) { total, page in
             total + page.grid.slots.filter { $0.state == .owned && $0.card?.printingKey == card.printingKey }.count
@@ -39,8 +39,9 @@ struct OwnedCopiesSheet: View {
                         }
                     }
                     .accessibilityElement(children: .combine)
-                    quantityRow(minimum: max(pockets, 1))
-                    Text(pockets > 1 ? "In \(pockets) pockets, so at least \(pockets)." : "Count copies you keep outside a binder too.")
+                    quantityRow
+                    Text(pockets > 1 ? "In \(pockets) pockets. Raise this if you have more than one."
+                         : "Count copies you keep outside a binder too.")
                         .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
                         .fixedSize(horizontal: false, vertical: true)
@@ -64,7 +65,7 @@ struct OwnedCopiesSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     HeaderTextButton(title: "Save", weight: .semibold) {
                         OwnedCopiesStore(context: context).save(
-                            CopiesRecord(quantity: quantity, condition: condition), for: card, pockets: pockets
+                            CopiesRecord(quantity: quantity, condition: condition), for: card
                         )
                         dismiss()
                     }
@@ -76,21 +77,21 @@ struct OwnedCopiesSheet: View {
                 guard !loaded else { return }
                 loaded = true
                 let record = OwnedCopiesStore(context: context).record(for: card)
-                quantity = CopiesRecord.copies(recorded: record?.quantity, pockets: pockets)
+                quantity = CopiesRecord.copies(recorded: record?.quantity, pockets: max(pockets, 1))
                 condition = record?.condition
             }
         }
     }
 
     /// Plain minus and plus; the system stepper sits in a grey capsule.
-    private func quantityRow(minimum: Int) -> some View {
+    private var quantityRow: some View {
         HStack(spacing: BindleSpacing.xs) {
             Text(quantity == 1 ? "1 copy" : "\(quantity) copies")
                 .font(BindleFont.body(.semibold).monospacedDigit())
                 .foregroundStyle(BindleColor.ink)
                 .accessibilityIdentifier("copies.quantity")
             Spacer(minLength: 0)
-            stepButton("One fewer copy", systemImage: "minus", to: quantity - 1, isOn: quantity > minimum)
+            stepButton("One fewer copy", systemImage: "minus", to: quantity - 1, isOn: quantity > 1)
                 .accessibilityIdentifier("copies.fewer")
             stepButton("One more copy", systemImage: "plus", to: quantity + 1, isOn: quantity < 99)
                 .accessibilityIdentifier("copies.more")

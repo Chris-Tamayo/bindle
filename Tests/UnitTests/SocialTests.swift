@@ -184,6 +184,44 @@ final class PageSaverTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Page>()), 0)
     }
 
+    func testCardsYouOwnAreOwnedInTheCopyByExactPrinting() async throws {
+        let store = BinderStore(context: context)
+        let cards = source.grid.cards
+        let mine = store.createDraftPage()
+        var grid = mine.grid
+        grid.setCard(cards[0], at: 0, state: .owned)
+        grid.setCard(cards[1].printing("test-foil"), at: 1, state: .owned)
+        grid.setCard(cards[2], at: 2, state: .wanted)
+        mine.grid = grid
+        let saver = PageSaver(context: context, social: FakeSocial())
+        let binder = store.createBinder(title: "Mine")
+        let expected = cards.filter { $0.printingKey == cards[0].printingKey }.count
+
+        let saved = try await saver.save(source, into: binder, isOwnPage: false).page
+        XCTAssertEqual(saved.grid.progress.owned, expected)
+        XCTAssertEqual(saved.grid.cards, cards)
+        XCTAssertTrue(saved.needsSync, "the server's copy is all wanted, so the marks go up")
+
+        let blank = store.addPage(to: binder)
+        try await saver.fill(blank, with: source, isOwnPage: false)
+        XCTAssertEqual(blank.grid.progress.owned, expected)
+    }
+
+    func testNoteSaysWhatWillHappen() {
+        let cards = Array(FixtureCardCatalog.shared.cards.prefix(3))
+        var grid = PageGrid(layout: .pocket4)
+        for (index, card) in cards.enumerated() { grid.setCard(card, at: index) }
+        let keys = cards.map(\.printingKey)
+        XCTAssertEqual(AlreadyOwned.note(for: [grid], owning: []),
+                       "You don't own any of these cards yet, so they all start as wanted.")
+        XCTAssertEqual(AlreadyOwned.note(for: [grid], owning: [keys[0]]),
+                       "You own 1 of these 3 cards, so it'll be marked owned. The rest start as wanted.")
+        XCTAssertEqual(AlreadyOwned.note(for: [grid], owning: Set(keys.prefix(2))),
+                       "You own 2 of these 3 cards, so they'll be marked owned. The rest start as wanted.")
+        XCTAssertEqual(AlreadyOwned.note(for: [grid], owning: Set(keys)),
+                       "You own all 3 cards, so they'll all be marked owned.")
+    }
+
     // MARK: "Copy a page" fills the blank page
 
     func testFillingABlankPageKeepsItsPlaceAndCreditsTheCreator() async throws {

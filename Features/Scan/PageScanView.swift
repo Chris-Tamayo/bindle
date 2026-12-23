@@ -64,7 +64,7 @@ struct PageScanView: View {
             if model == nil {
                 let pages = pages
                 model = PageScanModel(catalog: catalog, analytics: analytics) {
-                    Set(pages.flatMap { $0.grid.slots.filter { $0.state == .owned }.compactMap(\.card?.printingKey) })
+                    Set(pages.ownedCards.map(\.printingKey))
                 }
             }
         }

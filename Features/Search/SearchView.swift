@@ -85,7 +85,7 @@ extension SearchView {
 
     /// Cards marked owned on any page, for the check badge.
     private var ownedCardIDs: Set<String> {
-        Set(pages.flatMap { $0.grid.slots.filter { $0.state == .owned }.compactMap(\.card?.id) })
+        Set(pages.ownedCards.map(\.id))
     }
 }
 

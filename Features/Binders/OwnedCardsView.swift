@@ -22,7 +22,7 @@ struct OwnedCardsView: View {
     }
 
     var body: some View {
-        let all = OwnedCollection.entries(pages.map(\.ownedInput), records: CopiesRecord.byPrinting(copies))
+        let all = OwnedCollection.entries(pages.ownedInputs, records: CopiesRecord.byPrinting(copies))
         let shown = OwnedCollection.apply(all, filter: activeFilter, sort: sort, prices: prices.prices)
         Group {
             if all.isEmpty {

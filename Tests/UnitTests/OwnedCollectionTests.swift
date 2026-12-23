@@ -33,17 +33,17 @@ final class OwnedCollectionTests: XCTestCase {
         ])
         XCTAssertEqual(entries.map(\.card.name), ["Pikachu", "Eevee", "Pikachu"], "wanted Mew isn't owned")
         let first = entries[0]
-        XCTAssertEqual(first.copies, 2)
+        XCTAssertEqual(first.copies, 1, "one card shown on two pages")
         XCTAssertEqual(first.places.map(\.label), ["Pulls · Page 1", "Drafts · Page 3"])
-        XCTAssertEqual(first.placeSummary, "2 copies · Pulls · Page 1, Drafts · Page 3")
+        XCTAssertEqual(first.placeSummary, "Pulls · Page 1, Drafts · Page 3")
         XCTAssertEqual(entries[2].card.variant, "holofoil", "another printing is its own row")
         XCTAssertEqual(entries[1].placeSummary, "Pulls · Page 1")
     }
 
-    func testTwoCopiesOnOnePageNameThePageOnce() {
+    func testTwoPocketsOnOnePageNameThePageOnce() {
         let eevee = card("Eevee")
         let entry = OwnedCollection.entries([page("Page 1", owned: [eevee, eevee])])[0]
-        XCTAssertEqual(entry.placeSummary, "2 copies · Pulls · Page 1")
+        XCTAssertEqual(entry.placeSummary, "Pulls · Page 1")
         XCTAssertEqual(entry.places.map(\.index), [0, 1])
     }
 
@@ -86,9 +86,15 @@ final class OwnedCollectionTests: XCTestCase {
     func testValueCountsEveryCopy() {
         let eevee = card("Eevee")
         let mew = card("Mew")
-        let entries = OwnedCollection.entries([page("P", owned: [eevee, eevee, mew])])
-        let value = OwnedCollection.value(entries, prices: Dictionary(uniqueKeysWithValues: [price(eevee, 2.5)]))
-        XCTAssertEqual(value.amount, 5)
-        XCTAssertEqual(value.priced, 2)
+        let pages = [page("P", owned: [eevee, eevee, mew])]
+        let prices = Dictionary(uniqueKeysWithValues: [price(eevee, 2.5)])
+        let once = OwnedCollection.value(OwnedCollection.entries(pages), prices: prices)
+        XCTAssertEqual(once.amount, 2.5, "one card in two pockets is worth one card")
+        XCTAssertEqual(once.priced, 1)
+
+        let records = [eevee.printingKey: CopiesRecord(quantity: 2, condition: nil)]
+        let twice = OwnedCollection.value(OwnedCollection.entries(pages, records: records), prices: prices)
+        XCTAssertEqual(twice.amount, 5, "two copies you recorded count twice")
+        XCTAssertEqual(twice.priced, 2)
     }
 }

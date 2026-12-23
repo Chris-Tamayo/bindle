@@ -85,6 +85,23 @@ final class SharedCopierTests: XCTestCase {
         XCTAssertTrue(binder.orderedPages.allSatisfy { $0.sourceCreatorUsername == "ash" && !$0.isPublic && $0.needsSync })
     }
 
+    func testCardsYouOwnAreOwnedInTheCopy() async throws {
+        let item = try await sample(FixtureShareService.pageToken)
+        let store = BinderStore(context: context)
+        let card = try XCTUnwrap(item.pages[0].grid.cards.first)
+        let mine = store.createDraftPage()
+        var grid = mine.grid
+        grid.setCard(card, at: 0, state: .owned)
+        mine.grid = grid
+
+        let page = SharedCopier(context: context)
+            .copy(item.pages[0], from: item, isOwn: false, into: store.createBinder(title: "Mine"))
+
+        for slot in page.grid.slots where !slot.isEmpty {
+            XCTAssertEqual(slot.state == .owned, slot.card?.printingKey == card.printingKey)
+        }
+    }
+
     func testOwnLinkCopiesAsIs() async throws {
         let item = try await sample(FixtureShareService.pageToken)
         let binder = BinderStore(context: context).createBinder(title: "Mine")

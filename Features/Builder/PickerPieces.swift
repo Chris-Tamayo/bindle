@@ -43,11 +43,12 @@ struct PickAccessibility: ViewModifier {
 
 /// The picker's local sources, as pure functions for tests.
 enum PickerLibrary {
-    /// Every card owned on any page, most recently changed page first, once each.
-    static func owned(pages: [WishlistPage]) -> [CardRef] {
+    /// Every card owned on any page, most recently changed page first, once each,
+    /// then owned cards kept in card banks.
+    static func owned(pages: [WishlistPage], bank: [CardRef] = []) -> [CardRef] {
         unique(pages.sorted { $0.updatedAt > $1.updatedAt }.flatMap { page in
             page.grid.slots.compactMap { $0.state == .owned ? $0.card : nil }
-        })
+        } + bank)
     }
 
     /// Every wanted card, from pages and standalone items, once each.

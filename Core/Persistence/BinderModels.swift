@@ -193,13 +193,15 @@ final class Page {
         self.grid = grid
     }
 
-    /// Moves a pocket's card into the bank.
-    func stashInBank(_ pocket: Int) {
+    /// Moves a pocket's card into the bank; false when it had to stay.
+    @discardableResult
+    func stashInBank(_ pocket: Int) -> Bool {
         var grid = self.grid
         var bank = self.bank
-        CardBank.stash(pocket, grid: &grid, bank: &bank)
+        guard CardBank.stash(pocket, grid: &grid, bank: &bank) else { return false }
         self.bank = bank
         self.grid = grid
+        return true
     }
 
     /// Marks a local edit.
