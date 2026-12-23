@@ -228,3 +228,73 @@ final class SyncAccountsTests: XCTestCase {
         XCTAssertNotNil(remote.binders[binder.id])
     }
 }
+
+/// Pages outside a binder.
+extension SyncAccountsTests {
+    func testLoosePageComesBackOnANewPhone() async throws {
+        let page = store.createDraftPage(title: "Loose")
+        page.grid = grid("entei")
+        await run()
+        XCTAssertFalse(page.needsSync)
+        XCTAssertNotNil(remote.pages[page.id])
+        XCTAssertNil(remote.pages[page.id]?.binderId)
+
+        let newPhone = try ModelContainer(
+            for: Binder.self, Page.self, SyncTombstone.self,
+            configurations: ModelConfiguration("NewPhone", isStoredInMemoryOnly: true)
+        )
+        let other = SyncEngine(defaults: UserDefaults(suiteName: "SyncAccountsTests.\(UUID())")!)
+        await other.sync(user: user, remote: remote, context: newPhone.mainContext)
+        let pages = try newPhone.mainContext.fetch(FetchDescriptor<Page>())
+        XCTAssertEqual(pages.map(\.title), ["Loose"])
+        XCTAssertEqual(pages.first?.grid, grid("entei"))
+        XCTAssertNil(pages.first?.binder)
+        XCTAssertEqual(pages.first?.isPublic, false)
+    }
+
+    func testLoosePagesFromBeforeGetTodaysDateOnce() async throws {
+        // Synced before loose pages did: caught up, but without their marker.
+        await run()
+        defaults.removeObject(forKey: "sync.loosePages.\(user)")
+        let page = store.createDraftPage(title: "Old")
+        page.touch(Date(timeIntervalSince1970: 1_000))
+        XCTAssertTrue(sync.needsCatchUp(for: user))
+        await run()
+        XCTAssertGreaterThan(page.updatedAt, Date.now.addingTimeInterval(-60))
+        XCTAssertFalse(sync.needsCatchUp(for: user))
+    }
+
+    func testLoosePageFollowsTheSwitch() async throws {
+        store.createDraftPage(title: "Loose")
+        sync.setOn(false, for: user)
+        await run()
+        XCTAssertTrue(remote.pages.isEmpty)
+    }
+
+    func testLoosePageMovedToABinderAndDeletedPagesSync() async throws {
+        let moved = store.createDraftPage(title: "Moved")
+        let deleted = store.createDraftPage(title: "Deleted")
+        let deletedID = deleted.id
+        await run()
+        let binder = store.createBinder(title: "B")
+        store.move(moved, to: binder)
+        store.delete(deleted)
+        await run()
+        XCTAssertEqual(remote.pages[moved.id]?.binderId, binder.id)
+        XCTAssertNotNil(remote.pages[deletedID]?.deletedAt)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Page>()).map(\.title), ["Moved"])
+    }
+
+    func testLoosePagesOfAnotherAccountAreAskedAboutToo() async throws {
+        let page = store.createDraftPage(title: "Theirs")
+        await run(as: other, on: FakeSyncRemote())
+        let oldID = page.id
+        await run()
+        XCTAssertTrue(remote.pages.isEmpty)
+        XCTAssertEqual(sync.deviceOwner, other)
+        try sync.addDeviceBinders(to: user, context: context)
+        await run()
+        XCTAssertNotEqual(page.id, oldID)
+        XCTAssertEqual(remote.pages.count, 1)
+    }
+}

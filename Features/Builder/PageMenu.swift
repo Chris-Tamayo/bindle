@@ -58,7 +58,8 @@ struct PageOptionsMenu: View {
             Button("Share link", systemImage: "link") { sheet = .share }
                 .accessibilityIdentifier("builder.share")
             // Master set pages stay out of Discover: everyone's would look the same.
-            if !page.isSetPage || page.isPublic {
+            // A page outside a binder is private until it's added to one.
+            if page.isPublic || (page.binder != nil && !page.isSetPage) {
                 Button(page.isPublic ? "Make private" : "Make public",
                        systemImage: page.isPublic ? "lock" : "globe") { sheet = .publish }
                     .accessibilityIdentifier("builder.publish")

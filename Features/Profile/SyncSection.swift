@@ -11,6 +11,7 @@ struct SyncSection: View {
     @Environment(\.appConfiguration) private var configuration
     @Environment(\.modelContext) private var context
     @Query private var binders: [Binder]
+    @Query private var pages: [Page]
 
     var body: some View {
         Section {
@@ -37,15 +38,13 @@ struct SyncSection: View {
     }
 
     private var asksFirst: Bool {
-        sync.belongsToAnotherAccount(than: user) && !binders.isEmpty
+        sync.belongsToAnotherAccount(than: user) && !(binders.isEmpty && pages.isEmpty)
     }
 
     @ViewBuilder
     private var otherAccount: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            Text(binders.count == 1
-                 ? "The binder on this iPhone syncs with a different account."
-                 : "The \(binders.count) binders on this iPhone sync with a different account.")
+            Text(whatIsHere)
                 .font(BindleFont.body)
             note("You can add private copies to this account. The other account keeps its own. Nothing syncs until you choose.")
         }
@@ -56,6 +55,13 @@ struct SyncSection: View {
         .accessibilityIdentifier("profile.addBinders")
         Button("Keep sync off") { sync.setOn(false, for: user) }
             .accessibilityIdentifier("profile.keepSyncOff")
+    }
+
+    private var whatIsHere: String {
+        let (count, thing) = binders.isEmpty ? (pages.count, "page") : (binders.count, "binder")
+        return count == 1
+            ? "The \(thing) on this iPhone syncs with a different account."
+            : "The \(count) \(thing)s on this iPhone sync with a different account."
     }
 
     private func note(_ text: String) -> some View {

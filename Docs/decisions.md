@@ -151,7 +151,7 @@ applied in code plus anything decided during implementation.
 |---|---|---|
 | Tabs | Still five. Binders tab gets a [Binders, Pages] switch; no Page tab, no centre create button | Addendum N. |
 | Pages view | 3-across grid of every page (all binders plus drafts) with owned count and binder name or "Draft". Sort: most recent, by binder, most complete. Filter: EN/JP, set, and search by card name or title | Addendum N. Theme and species filters wait for page tags and card species data. |
-| Drafts | "New blank page" makes a page with no binder. Menu: Duplicate, Add to / Move to binder, Delete (confirmed). Drafts stay on this device until added to a binder, then sync with it | Addendum N; the sync API is binder-scoped. |
+| Drafts | "New blank page" makes a page with no binder. Menu: Duplicate, Add to / Move to binder, Delete (confirmed). Drafts sync like any page since 2026-12-23 (see below) | Addendum N. |
 | Wishlist | Adds a Binder sort and filters for language, set and price band (unpriced cards never fall in a band). Every row has Buy; tapping a wanted card opens its page, "Got it" is on swipe and long-press | Addendum N. Wanted cards on drafts are listed under "Drafts". |
 ## v1.4 addendum: guest-first onboarding and the name (2026-12-09)
 
@@ -404,3 +404,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Master set pages can't be made public: everyone's would look the same in Discover. The app hides the option and `publish_page` refuses.
 - When Pro lapses, nothing is lost and nothing becomes read-only. Everything stays editable, but new pages past 20 and another master set need Pro. The old rule (first 3 binders editable, the rest read-only) had no equivalent without a binder limit.
 - `pages.is_set_page` (migration `20261231000100`) carries the marker between devices.
+
+## 2026-12-23: Pages outside a binder are backed up
+
+- Chris: yes, back them up too. They follow the same switch in Settings › Sync and come back on a new iPhone, still outside a binder.
+- They're always private: the database refuses a public page with no binder, and the page menu leaves out Make public until the page is in one. Share link works on them, and is the owner's own tap.
+- Migration `20261231000800_loose_pages.sql` lets `pages.binder_id` be empty. No existing rows change.
+- The first sync after this update compares everything once, so pages made before it reach other devices. A device holding only loose pages now counts as having something on it when a different account signs in.
+- Deploy the database before installing the app: an older database refuses these pages, which fails the sync.
