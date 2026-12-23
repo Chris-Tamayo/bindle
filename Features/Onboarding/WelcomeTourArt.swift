@@ -36,7 +36,7 @@ enum WelcomeTourSample {
         var id: String { title }
     }
 
-    /// Four of MyBinder's own pages, as Discover shows them.
+    /// Four of MyBinder's own pages, laid out like Discover.
     static let publicPages = [
         page("Paldea starters", .pocket9, [
             ("Sprigatito", "196"), ("Floragato", "197"), ("Meowscarada ex", "256"),
@@ -200,9 +200,9 @@ struct MasterSetArt: View {
     }
 }
 
-/// Screen 3: four pages as Discover shows them, two columns.
+/// Screen 3: four pages in two columns like Discover, with only their titles (Chris, 2026-12-23).
 struct DiscoverPagesArt: View {
-    private static let captionHeight: CGFloat = 40
+    private static let captionHeight: CGFloat = 24
 
     var body: some View {
         GeometryReader { space in
@@ -227,12 +227,11 @@ struct DiscoverPagesArt: View {
             PagePreview(grid: page.grid)
                 .environment(\.isDesignView, true)
                 .frame(width: page.grid.layout.previewWidth(forHeight: height), height: height)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(page.title).font(BindleFont.meta(.semibold)).foregroundStyle(BindleColor.ink)
-                Text("MyBinder picks").font(BindleFont.meta).foregroundStyle(BindleColor.secondaryInk)
-            }
-            .lineLimit(1)
-            .frame(height: Self.captionHeight - BindleSpacing.xxs, alignment: .top)
+            Text(page.title)
+                .font(BindleFont.meta(.semibold))
+                .foregroundStyle(BindleColor.ink)
+                .lineLimit(1)
+                .frame(height: Self.captionHeight - BindleSpacing.xxs, alignment: .top)
         }
     }
 
