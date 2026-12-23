@@ -9,7 +9,9 @@ import json
 import pathlib
 import sys
 import urllib.parse
+import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 API = "https://api.mybinder.tamago.studio/rest/v1"
 PAGES = pathlib.Path(__file__).resolve().parent.parent / "catalog" / "starter-pages"
@@ -17,8 +19,14 @@ CAPACITY = {"pocket4": 4, "pocket9": 9, "pocket12": 12, "pocket16": 16}
 
 
 def fetch(path, **query):
-    with urllib.request.urlopen(f"{API}/{path}?{urllib.parse.urlencode(query)}", timeout=30) as reply:
-        return json.load(reply)
+    url = f"{API}/{path}?{urllib.parse.urlencode(query)}"
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as reply:
+                return json.load(reply)
+        except urllib.error.URLError:  # a dropped connection, or an error reply
+            if attempt == 2:
+                raise
 
 
 def check(page):
@@ -47,7 +55,8 @@ def main():
     if len(sys.argv) < 3 or sys.argv[1] not in ("check", "sql"):
         sys.exit(__doc__)
     pages = [json.loads((PAGES / f"{name}.json").read_text()) for name in sys.argv[2:]]
-    checked = [(page, check(page)) for page in pages]
+    with ThreadPoolExecutor(4) as pool:
+        checked = list(zip(pages, pool.map(check, pages)))
     if sys.argv[1] == "check":
         for page, cards in checked:
             print(page["title"])

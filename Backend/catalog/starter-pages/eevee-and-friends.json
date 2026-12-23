@@ -1,0 +1,15 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000039",
+  "title": "Eevee and friends",
+  "description": "",
+  "tags": [
+    "eevee"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv08.5-144", "name": "Leafeon ex" },
+    { "language": "en", "tcgdexId": "sv08.5-156", "name": "Sylveon ex" },
+    { "language": "en", "tcgdexId": "sv08.5-161", "name": "Umbreon ex" },
+    { "language": "en", "tcgdexId": "sv08.5-167", "name": "Eevee ex" }
+  ]
+}
