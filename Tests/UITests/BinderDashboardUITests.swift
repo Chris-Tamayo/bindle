@@ -27,7 +27,6 @@ final class BinderDashboardUITests: XCTestCase {
         let progress = app.staticTexts["binder.progress"]
         XCTAssertTrue(progress.appears(timeout: 5))
         XCTAssertEqual(progress.label, "0 of 1 · 0%")
-        XCTAssertTrue(app.buttons["binder.startMasterSet"].exists, "a quiet way to start a master set")
 
         app.swipeUp()
         XCTAssertTrue(app.buttons["binder.missing.Entei"].appears(timeout: 5), "missing cards are listed")
@@ -43,19 +42,19 @@ final class BinderDashboardUITests: XCTestCase {
 
         Self.assertSpreads(in: app)
 
-        // The binder's eye shows the design alone and carries into its pages.
-        let binderEye = app.buttons["binder.designView"]
-        XCTAssertEqual(binderEye.value as? String, "Off")
-        binderEye.tap()
-        XCTAssertEqual(binderEye.value as? String, "On")
+        // The binder's check circle shows the design alone and carries into its pages.
+        let binderHighlight = app.buttons["binder.designView"]
+        XCTAssertEqual(binderHighlight.value as? String, "On")
+        binderHighlight.tap()
+        XCTAssertEqual(binderHighlight.value as? String, "Off")
         XCTAssertFalse(app.staticTexts["binder.progress"].exists, "design view hides progress and missing")
         app.buttons["page.Page 1"].tap()
-        let pageEye = app.buttons["builder.designView"]
-        XCTAssertTrue(pageEye.appears(timeout: 5))
-        XCTAssertEqual(pageEye.value as? String, "On", "a page opened in design view stays in design view")
+        let pageHighlight = app.buttons["builder.designView"]
+        XCTAssertTrue(pageHighlight.appears(timeout: 5))
+        XCTAssertEqual(pageHighlight.value as? String, "Off", "a page opened in design view stays in design view")
         XCTAssertFalse(app.staticTexts["builder.progress"].exists)
-        pageEye.tap()
-        XCTAssertEqual(pageEye.value as? String, "Off")
+        pageHighlight.tap()
+        XCTAssertEqual(pageHighlight.value as? String, "On")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
     }
 
@@ -68,13 +67,10 @@ final class BinderDashboardUITests: XCTestCase {
         app.launch()
 
         app.tabBars.buttons["Binders"].tap()
-        app.tapNewBlankBinder()
-        app.fillNewBinder("Kanto")
-        // Wait for the builder before going back, or the tap can land mid-push.
-        XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-
-        let start = app.buttons["binder.startMasterSet"]
+        let new = app.buttons["binders.new"]
+        XCTAssertTrue(new.appears(timeout: 5))
+        new.tapInPlace()
+        let start = app.buttons["binders.new.masterSet"]
         XCTAssertTrue(start.appears(timeout: 5))
         start.tap()
         // Set rows carry a picture now, so 151 starts below the fold, where the

@@ -1,11 +1,11 @@
 import SwiftUI
 
 /// A blank binder: its name and its page size, chosen once here and
-/// changeable later in Binder settings (owner, 2026-12-15).
+/// changeable later in Edit binder (owner, 2026-12-15).
 struct NewBinderSheet: View {
     var heading = "New binder"
     var namePrompt = "Binder name"
-    var note = "Every page in this binder uses this size. You can change it later in the binder's settings."
+    var note = "Every page in this binder uses this size. You can change it later with Edit in the binder."
     let create: (String, PageLayout) -> Void
 
     @Environment(\.dismiss) private var dismiss

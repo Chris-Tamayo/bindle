@@ -15,14 +15,13 @@ struct BinderDetailView: View {
     @State private var deleting: Page?
     @State private var renaming: Page?
     @State private var buying: CardRef?
-    @State private var isStartingSet = false
     @State private var paywall: PaywallView.Reason?
-    @State private var isStyling = false
+    @State private var isEditing = false
     @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
-    /// The eye: every page in full color with no owned or missing marks.
+    /// Design view: every page in full color with no owned or missing marks.
     /// Kept per binder in UserDefaults. Plain state, saved on change: an
     /// `@AppStorage` made in `init` with a per-binder key didn't redraw this
-    /// screen on iOS 17 when the eye was tapped (iOS 18 and later did).
+    /// screen on iOS 17 when the button was tapped (iOS 18 and later did).
     @State private var isDesignView: Bool
 
     init(binder: Binder) {
@@ -93,9 +92,8 @@ struct BinderDetailView: View {
     private func withDialogs(_ content: some View) -> some View {
         content
             .sheet(item: $buying) { BuySheet(card: $0) }
-            .sheet(isPresented: $isStartingSet) { CompleteSetSheet(into: binder) { _ in } }
             .sheet(item: $paywall) { PaywallView(reason: $0) }
-            .sheet(isPresented: $isStyling) { BinderStyleSheet(binder: binder) }
+            .sheet(isPresented: $isEditing) { EditBinderSheet(binder: binder) }
             .nameSheet(item: $renaming) { page in
                 NamePrompt(title: "Rename page", placeholder: "Title", current: page.title) { store.rename(page, to: $0) }
             }
@@ -255,13 +253,6 @@ extension BinderDetailView {
                 SectionTitle(title: "Master set", detail: nil)
                 CompleteSetRow(set: set)
             }
-        } else {
-            // A quiet text link, like the app's other inline actions (e.g. Wishlist's "Clear").
-            Button("Start a master set from this binder") {
-                if access.canStartMasterSet { isStartingSet = true } else { paywall = .masterSets }
-            }
-            .buttonStyle(InlineLinkButtonStyle())
-            .accessibilityIdentifier("binder.startMasterSet")
         }
     }
 
@@ -325,25 +316,21 @@ extension BinderDetailView {
 }
 
 extension BinderDetailView {
-    /// The cover colour as a thin accent above the title (PRD v1.4 M), and
-    /// the style button beside it, out of the crowded navigation bar.
+    /// The title with Edit beside it (name, page size and background), out of
+    /// the crowded navigation bar.
     var titleText: some View {
-        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            CoverAccent(cover: binder.cover)
-                .frame(width: 48)
-            HStack(alignment: .firstTextBaseline, spacing: BindleSpacing.sm) {
-                Text(binder.title)
-                    .font(BindleFont.screenTitle)
-                    .tracking(BindleFont.screenTitleTracking)
-                    .foregroundStyle(BindleColor.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
-                    .accessibilityIdentifier("binder.title")
-                Spacer(minLength: 0)
-                HeaderIconButton("Binder style", systemImage: "paintpalette") { isStyling = true }
-                    .accessibilityIdentifier("binder.style")
-            }
+        HStack(alignment: .firstTextBaseline, spacing: BindleSpacing.sm) {
+            Text(binder.title)
+                .font(BindleFont.screenTitle)
+                .tracking(BindleFont.screenTitleTracking)
+                .foregroundStyle(BindleColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("binder.title")
+            Spacer(minLength: 0)
+            HeaderTextButton(title: "Edit") { isEditing = true }
+                .accessibilityLabel("Edit binder")
+                .accessibilityIdentifier("binder.edit")
         }
     }
 }

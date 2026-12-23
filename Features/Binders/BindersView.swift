@@ -39,7 +39,7 @@ struct BindersView: View {
 
     @State private var isCreating = false
     @State private var isCreatingPage = false
-    @State private var renaming: Binder?
+    @State private var editing: Binder?
     @State private var deleting: Binder?
     @State private var path = NavigationPath()
     @State private var isCreatingCompleteSet = false
@@ -114,9 +114,7 @@ struct BindersView: View {
             .sheet(isPresented: $isCreating) {
                 NewBinderSheet { title, layout in create(title: title, layout: layout) }
             }
-            .nameSheet(item: $renaming) { binder in
-                NamePrompt(title: "Rename binder", placeholder: "Title", current: binder.title) { store.rename(binder, to: $0) }
-            }
+            .sheet(item: $editing) { EditBinderSheet(binder: $0) }
             .confirmSheet(item: $deleting) { binder in
                 ConfirmPrompt(
                     title: "Delete \u{201C}\(binder.title)\u{201D}?",
@@ -308,12 +306,9 @@ extension BindersView {
             BinderRow(binder: binder, matchSummary: match.summary)
         }
         .bindleRow()
-        .accessibilityValue(binder.cover.map { "\($0.title) cover" } ?? "")
         .accessibilityIdentifier("binders.row.\(binder.title)")
         .contextMenu {
-            Button("Rename", systemImage: "pencil") {
-                renaming = binder
-            }
+            Button("Edit binder", systemImage: "pencil") { editing = binder }
             if !folders.isEmpty || access.isPro {
                 MoveToFolderMenu(
                     binder: binder, folders: folders, canCreate: access.isPro,

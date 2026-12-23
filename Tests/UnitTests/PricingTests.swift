@@ -344,7 +344,7 @@ final class WishlistActionsTests: XCTestCase {
         let cards = (1...11).reversed().map { card("c\($0)", number: "\($0)") }
         let binder = BinderStore(context: context).createCompleteSet(set, cards: cards, layout: .pocket9)
 
-        XCTAssertEqual(binder.title, "Neo Revelation master set")
+        XCTAssertEqual(binder.title, "Neo Revelation Master Set")
         XCTAssertEqual(binder.completeSetID, "neo3")
         XCTAssertEqual(binder.completeSetCardCount, 11)
         XCTAssertEqual(binder.languageFocusRaw, "ja")
