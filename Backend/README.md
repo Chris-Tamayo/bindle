@@ -101,6 +101,8 @@ cards, pictures and links going missing:
   Japanese TCGplayer groups (05:30-05:40) and 10 English picture groups
   (05:50), so each set is refreshed every 3-4 weeks. A set that fails is
   retried once, then logged.
+- **Set series** checked against a source are kept in
+  [catalog/verified-sets.csv](catalog/README.md) and win over the import.
 - **Cards printed without a number** (vintage Japanese sets, My First Battle)
   are kept, ordered Pokémon by name, then Trainers, then Energy. Promos
   printed only with a code ("M-P") are numbered "M-P 1", "M-P 2"... in

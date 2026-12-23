@@ -1,0 +1,665 @@
+set_id,language,set_name,series,series_source
+2011bw,en,McDonald's Collection 2011,McDonald's Collection,https://api.tcgdex.net/v2/en/sets/2011bw
+2012bw,en,McDonald's Collection 2012,McDonald's Collection,https://api.tcgdex.net/v2/en/sets/2012bw
+2014xy,en,McDonald's Collection 2014,McDonald's Collection,https://api.tcgdex.net/v2/en/sets/2014xy
+2015xy,en,McDonald's Collection 2015,McDonald's Collection,https://api.tcgdex.net/v2/en/sets/2015xy
+2016xy,en,McDonald's Collection 2016,McDonald's Collection,https://api.tcgdex.net/v2/en/sets/2016xy
+2017sm,en,McDonald's Collection 2017,McDonald's Collection,https://api.tcgdex.net/v2/en/sets/2017sm
+2018sm,en,McDonald's Collection 2018,McDonald's Collection,https://api.tcgdex.net/v2/en/sets/2018sm
+2019sm,en,McDonald's Collection 2019,McDonald's Collection,https://api.tcgdex.net/v2/en/sets/2019sm
+2021swsh,en,McDonald's Collection 2021,McDonald's Collection,https://api.tcgdex.net/v2/en/sets/2021swsh
+2022swsh,en,McDonald's Collection 2022,McDonald's Collection,https://api.tcgdex.net/v2/en/sets/2022swsh
+2023sv,en,McDonald's Collection 2023,McDonald's Collection,https://api.tcgdex.net/v2/en/sets/2023sv
+2024sv,en,McDonald's Collection 2024,McDonald's Collection,https://api.tcgdex.net/v2/en/sets/2024sv
+30th,en,30th Celebration,Mega Evolution,https://api.tcgdex.net/v2/en/sets/30th
+30th-c,en,30th Classic Collection,Mega Evolution,https://api.tcgdex.net/v2/en/sets/30th-c
+base1,en,Base Set,Base,https://api.tcgdex.net/v2/en/sets/base1
+base2,en,Jungle,Base,https://api.tcgdex.net/v2/en/sets/base2
+base3,en,Fossil,Base,https://api.tcgdex.net/v2/en/sets/base3
+base4,en,Base Set 2,Base,https://api.tcgdex.net/v2/en/sets/base4
+base5,en,Team Rocket,Base,https://api.tcgdex.net/v2/en/sets/base5
+basep,en,Wizards Black Star Promos,Base,https://api.tcgdex.net/v2/en/sets/basep
+bog,en,Best of game,E-Card,https://api.tcgdex.net/v2/en/sets/bog
+bw1,en,Black & White,Black & White,https://api.tcgdex.net/v2/en/sets/bw1
+bw10,en,Plasma Blast,Black & White,https://api.tcgdex.net/v2/en/sets/bw10
+bw11,en,Legendary Treasures,Black & White,https://api.tcgdex.net/v2/en/sets/bw11
+bw2,en,Emerging Powers,Black & White,https://api.tcgdex.net/v2/en/sets/bw2
+bw3,en,Noble Victories,Black & White,https://api.tcgdex.net/v2/en/sets/bw3
+bw4,en,Next Destinies,Black & White,https://api.tcgdex.net/v2/en/sets/bw4
+bw5,en,Dark Explorers,Black & White,https://api.tcgdex.net/v2/en/sets/bw5
+bw6,en,Dragons Exalted,Black & White,https://api.tcgdex.net/v2/en/sets/bw6
+bw7,en,Boundaries Crossed,Black & White,https://api.tcgdex.net/v2/en/sets/bw7
+bw8,en,Plasma Storm,Black & White,https://api.tcgdex.net/v2/en/sets/bw8
+bw9,en,Plasma Freeze,Black & White,https://api.tcgdex.net/v2/en/sets/bw9
+bwp,en,BW Black Star Promos,Black & White,https://api.tcgdex.net/v2/en/sets/bwp
+cel25,en,Celebrations,Sword & Shield,https://api.tcgdex.net/v2/en/sets/cel25
+cel25cc,en,Celebrations Classic Collection,Sword & Shield,https://api.tcgdex.net/v2/en/sets/cel25cc
+col1,en,Call of Legends,Call of Legends,https://api.tcgdex.net/v2/en/sets/col1
+dc1,en,Double Crisis,XY,https://api.tcgdex.net/v2/en/sets/dc1
+det1,en,Detective Pikachu,Sun & Moon,https://api.tcgdex.net/v2/en/sets/det1
+dp1,en,Diamond & Pearl,Diamond & Pearl,https://api.tcgdex.net/v2/en/sets/dp1
+dp2,en,Mysterious Treasures,Diamond & Pearl,https://api.tcgdex.net/v2/en/sets/dp2
+dp3,en,Secret Wonders,Diamond & Pearl,https://api.tcgdex.net/v2/en/sets/dp3
+dp4,en,Great Encounters,Diamond & Pearl,https://api.tcgdex.net/v2/en/sets/dp4
+dp5,en,Majestic Dawn,Diamond & Pearl,https://api.tcgdex.net/v2/en/sets/dp5
+dp6,en,Legends Awakened,Diamond & Pearl,https://api.tcgdex.net/v2/en/sets/dp6
+dp7,en,Stormfront,Diamond & Pearl,https://api.tcgdex.net/v2/en/sets/dp7
+dpp,en,DP Black Star Promos,Diamond & Pearl,https://api.tcgdex.net/v2/en/sets/dpp
+dv1,en,Dragon Vault,Black & White,https://api.tcgdex.net/v2/en/sets/dv1
+ecard1,en,Expedition Base Set,E-Card,https://api.tcgdex.net/v2/en/sets/ecard1
+ecard2,en,Aquapolis,E-Card,https://api.tcgdex.net/v2/en/sets/ecard2
+ecard3,en,Skyridge,E-Card,https://api.tcgdex.net/v2/en/sets/ecard3
+ex1,en,Ruby & Sapphire,EX,https://api.tcgdex.net/v2/en/sets/ex1
+ex10,en,Unseen Forces,EX,https://api.tcgdex.net/v2/en/sets/ex10
+ex11,en,Delta Species,EX,https://api.tcgdex.net/v2/en/sets/ex11
+ex12,en,Legend Maker,EX,https://api.tcgdex.net/v2/en/sets/ex12
+ex13,en,Holon Phantoms,EX,https://api.tcgdex.net/v2/en/sets/ex13
+ex14,en,Crystal Guardians,EX,https://api.tcgdex.net/v2/en/sets/ex14
+ex15,en,Dragon Frontiers,EX,https://api.tcgdex.net/v2/en/sets/ex15
+ex16,en,Power Keepers,EX,https://api.tcgdex.net/v2/en/sets/ex16
+ex2,en,Sandstorm,EX,https://api.tcgdex.net/v2/en/sets/ex2
+ex3,en,Dragon,EX,https://api.tcgdex.net/v2/en/sets/ex3
+ex4,en,Team Magma vs Team Aqua,EX,https://api.tcgdex.net/v2/en/sets/ex4
+ex5,en,Hidden Legends,EX,https://api.tcgdex.net/v2/en/sets/ex5
+ex5.5,en,Poké Card Creator Pack,EX,https://api.tcgdex.net/v2/en/sets/ex5.5
+ex6,en,FireRed & LeafGreen,EX,https://api.tcgdex.net/v2/en/sets/ex6
+ex7,en,Team Rocket Returns,EX,https://api.tcgdex.net/v2/en/sets/ex7
+ex8,en,Deoxys,EX,https://api.tcgdex.net/v2/en/sets/ex8
+ex9,en,Emerald,EX,https://api.tcgdex.net/v2/en/sets/ex9
+exu,en,Unseen Forces Unown Collection,EX,https://api.tcgdex.net/v2/en/sets/exu
+fut2020,en,Pokémon Futsal 2020,Sword & Shield,https://api.tcgdex.net/v2/en/sets/fut2020
+g1,en,Generations,XY,https://api.tcgdex.net/v2/en/sets/g1
+gym1,en,Gym Heroes,Gym,https://api.tcgdex.net/v2/en/sets/gym1
+gym2,en,Gym Challenge,Gym,https://api.tcgdex.net/v2/en/sets/gym2
+hgss1,en,HeartGold SoulSilver,HeartGold & SoulSilver,https://api.tcgdex.net/v2/en/sets/hgss1
+hgss2,en,Unleashed,HeartGold & SoulSilver,https://api.tcgdex.net/v2/en/sets/hgss2
+hgss3,en,Undaunted,HeartGold & SoulSilver,https://api.tcgdex.net/v2/en/sets/hgss3
+hgss4,en,Triumphant,HeartGold & SoulSilver,https://api.tcgdex.net/v2/en/sets/hgss4
+hgssp,en,HGSS Black Star Promos,HeartGold & SoulSilver,https://api.tcgdex.net/v2/en/sets/hgssp
+jumbo,en,Jumbo cards,Miscellaneous,https://api.tcgdex.net/v2/en/sets/jumbo
+lc,en,Legendary Collection,Legendary Collection,https://api.tcgdex.net/v2/en/sets/lc
+me01,en,Mega Evolution,Mega Evolution,https://api.tcgdex.net/v2/en/sets/me01
+me02,en,Phantasmal Flames,Mega Evolution,https://api.tcgdex.net/v2/en/sets/me02
+me02.5,en,Ascended Heroes,Mega Evolution,https://api.tcgdex.net/v2/en/sets/me02.5
+me03,en,Perfect Order,Mega Evolution,https://api.tcgdex.net/v2/en/sets/me03
+me04,en,Chaos Rising,Mega Evolution,https://api.tcgdex.net/v2/en/sets/me04
+me05,en,Pitch Black,Mega Evolution,https://api.tcgdex.net/v2/en/sets/me05
+me06,en,Delta Reign,Mega Evolution,https://api.tcgdex.net/v2/en/sets/me06
+mee,en,Mega Evolution Energy,Mega Evolution,https://api.tcgdex.net/v2/en/sets/mee
+mep,en,MEP Black Star Promos,Mega Evolution,https://api.tcgdex.net/v2/en/sets/mep
+mfb,en,My First Battle,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/mfb
+miscp,en,Miscellaneous Promos,Miscellaneous,https://api.tcgdex.net/v2/en/sets/miscp
+neo1,en,Neo Genesis,Neo,https://api.tcgdex.net/v2/en/sets/neo1
+neo2,en,Neo Discovery,Neo,https://api.tcgdex.net/v2/en/sets/neo2
+neo3,en,Neo Revelation,Neo,https://api.tcgdex.net/v2/en/sets/neo3
+neo4,en,Neo Destiny,Neo,https://api.tcgdex.net/v2/en/sets/neo4
+np,en,Nintendo Black Star Promos,,
+pl1,en,Platinum,Platinum,https://api.tcgdex.net/v2/en/sets/pl1
+pl2,en,Rising Rivals,Platinum,https://api.tcgdex.net/v2/en/sets/pl2
+pl3,en,Supreme Victors,Platinum,https://api.tcgdex.net/v2/en/sets/pl3
+pl4,en,Arceus,Platinum,https://api.tcgdex.net/v2/en/sets/pl4
+pop1,en,POP Series 1,POP,https://api.tcgdex.net/v2/en/sets/pop1
+pop2,en,POP Series 2,POP,https://api.tcgdex.net/v2/en/sets/pop2
+pop3,en,POP Series 3,POP,https://api.tcgdex.net/v2/en/sets/pop3
+pop4,en,POP Series 4,POP,https://api.tcgdex.net/v2/en/sets/pop4
+pop5,en,POP Series 5,POP,https://api.tcgdex.net/v2/en/sets/pop5
+pop6,en,POP Series 6,POP,https://api.tcgdex.net/v2/en/sets/pop6
+pop7,en,POP Series 7,POP,https://api.tcgdex.net/v2/en/sets/pop7
+pop8,en,POP Series 8,POP,https://api.tcgdex.net/v2/en/sets/pop8
+pop9,en,POP Series 9,POP,https://api.tcgdex.net/v2/en/sets/pop9
+rc,en,Radiant Collection,Black & White,https://api.tcgdex.net/v2/en/sets/rc
+ru1,en,Pokémon Rumble,Platinum,https://api.tcgdex.net/v2/en/sets/ru1
+si1,en,Southern Islands,Neo,https://api.tcgdex.net/v2/en/sets/si1
+sm1,en,Sun & Moon,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm1
+sm10,en,Unbroken Bonds,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm10
+sm11,en,Unified Minds,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm11
+sm115,en,Hidden Fates,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm115
+sm12,en,Cosmic Eclipse,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm12
+sm2,en,Guardians Rising,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm2
+sm3,en,Burning Shadows,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm3
+sm3.5,en,Shining Legends,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm3.5
+sm4,en,Crimson Invasion,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm4
+sm5,en,Ultra Prism,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm5
+sm6,en,Forbidden Light,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm6
+sm7,en,Celestial Storm,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm7
+sm7.5,en,Dragon Majesty,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm7.5
+sm8,en,Lost Thunder,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm8
+sm9,en,Team Up,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sm9
+sma,en,Hidden Fates Shiny Vault,Sun & Moon,https://api.tcgdex.net/v2/en/sets/sma
+smp,en,SM Black Star Promos,Sun & Moon,https://api.tcgdex.net/v2/en/sets/smp
+sp,en,Sample,E-Card,https://api.tcgdex.net/v2/en/sets/sp
+sv01,en,Scarlet & Violet,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv01
+sv02,en,Paldea Evolved,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv02
+sv03,en,Obsidian Flames,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv03
+sv03.5,en,151,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv03.5
+sv04,en,Paradox Rift,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv04
+sv04.5,en,Paldean Fates,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv04.5
+sv05,en,Temporal Forces,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv05
+sv06,en,Twilight Masquerade,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv06
+sv06.5,en,Shrouded Fable,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv06.5
+sv07,en,Stellar Crown,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv07
+sv08,en,Surging Sparks,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv08
+sv08.5,en,Prismatic Evolutions,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv08.5
+sv09,en,Journey Together,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv09
+sv10,en,Destined Rivals,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv10
+sv10.5b,en,Black Bolt,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv10.5b
+sv10.5w,en,White Flare,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sv10.5w
+sve,en,Scarlet & Violet Energy,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/sve
+svp,en,SVP Black Star Promos,Scarlet & Violet,https://api.tcgdex.net/v2/en/sets/svp
+swsh1,en,Sword & Shield,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh1
+swsh10,en,Astral Radiance,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh10
+swsh10.5,en,Pokémon GO,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh10.5
+swsh10tg,en,Astral Radiance Trainer Gallery,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh10tg
+swsh11,en,Lost Origin,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh11
+swsh11tg,en,Lost Origin Trainer Gallery,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh11tg
+swsh12,en,Silver Tempest,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh12
+swsh12.5,en,Crown Zenith,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh12.5
+swsh12.5gg,en,Crown Zenith Galarian Gallery,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh12.5gg
+swsh12tg,en,Silver Tempest Trainer Gallery,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh12tg
+swsh2,en,Rebel Clash,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh2
+swsh3,en,Darkness Ablaze,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh3
+swsh3.5,en,Champion's Path,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh3.5
+swsh4,en,Vivid Voltage,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh4
+swsh4.5,en,Shining Fates,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh4.5
+swsh4.5sv,en,Shining Fates Shiny Vault,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh4.5sv
+swsh5,en,Battle Styles,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh5
+swsh6,en,Chilling Reign,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh6
+swsh7,en,Evolving Skies,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh7
+swsh8,en,Fusion Strike,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh8
+swsh9,en,Brilliant Stars,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh9
+swsh9tg,en,Brilliant Stars Trainer Gallery,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swsh9tg
+swshp,en,SWSH Black Star Promos,Sword & Shield,https://api.tcgdex.net/v2/en/sets/swshp
+tcgplayer-24493,en,e-Reader Sample Cards,E-Card,the set's name
+tk-bw-e,en,BW trainer Kit (Excadrill),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-bw-e
+tk-bw-z,en,BW trainer Kit (Zoroark),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-bw-z
+tk-dp-l,en,DP trainer Kit (Lucario),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-dp-l
+tk-dp-m,en,DP trainer Kit (Manaphy),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-dp-m
+tk-ex-latia,en,EX trainer Kit (Latias),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-ex-latia
+tk-ex-latio,en,EX trainer Kit (Latios),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-ex-latio
+tk-ex-m,en,EX trainer Kit 2 (Minun),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-ex-m
+tk-ex-p,en,EX trainer Kit 2 (Plusle),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-ex-p
+tk-hs-g,en,HS trainer Kit (Gyarados),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-hs-g
+tk-hs-r,en,HS trainer Kit (Raichu),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-hs-r
+tk-sm-l,en,SM trainer Kit (Lycanroc),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-sm-l
+tk-sm-r,en,SM trainer Kit (Alolan Raichu),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-sm-r
+tk-xy-b,en,XY trainer Kit (Bisharp),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-xy-b
+tk-xy-latia,en,XY trainer Kit (Latias),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-xy-latia
+tk-xy-latio,en,XY trainer Kit (Latios),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-xy-latio
+tk-xy-n,en,XY trainer Kit (Noivern),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-xy-n
+tk-xy-p,en,XY trainer Kit (Pikachu Libre),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-xy-p
+tk-xy-su,en,XY trainer Kit (Suicune),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-xy-su
+tk-xy-sy,en,XY trainer Kit (Sylveon),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-xy-sy
+tk-xy-w,en,XY trainer Kit (Wigglytuff),Trainer kits,https://api.tcgdex.net/v2/en/sets/tk-xy-w
+wp,en,W Promotional,Base,https://api.tcgdex.net/v2/en/sets/wp
+xy0,en,Kalos Starter Set,XY,https://api.tcgdex.net/v2/en/sets/xy0
+xy1,en,XY,XY,https://api.tcgdex.net/v2/en/sets/xy1
+xy10,en,Fates Collide,XY,https://api.tcgdex.net/v2/en/sets/xy10
+xy11,en,Steam Siege,XY,https://api.tcgdex.net/v2/en/sets/xy11
+xy12,en,Evolutions,XY,https://api.tcgdex.net/v2/en/sets/xy12
+xy2,en,Flashfire,XY,https://api.tcgdex.net/v2/en/sets/xy2
+xy3,en,Furious Fists,XY,https://api.tcgdex.net/v2/en/sets/xy3
+xy4,en,Phantom Forces,XY,https://api.tcgdex.net/v2/en/sets/xy4
+xy5,en,Primal Clash,XY,https://api.tcgdex.net/v2/en/sets/xy5
+xy6,en,Roaring Skies,XY,https://api.tcgdex.net/v2/en/sets/xy6
+xy7,en,Ancient Origins,XY,https://api.tcgdex.net/v2/en/sets/xy7
+xy8,en,BREAKthrough,XY,https://api.tcgdex.net/v2/en/sets/xy8
+xy9,en,BREAKpoint,XY,https://api.tcgdex.net/v2/en/sets/xy9
+xya,en,Yellow A Alternate,XY,https://api.tcgdex.net/v2/en/sets/xya
+xyp,en,XY Black Star Promos,XY,https://api.tcgdex.net/v2/en/sets/xyp
+tcgplayer-23598,ja,SV1a: Triplet Beat,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23599,ja,SV2a: Pokemon Card 151,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23600,ja,SV3a: Raging Surf,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23601,ja,SV4a: Shiny Treasure ex,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23602,ja,SV5a: Crimson Haze,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23603,ja,SV6a: Night Wanderer,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23604,ja,SV7a: Paradise Dragona,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23605,ja,SV1S: Scarlet ex,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23606,ja,SV1V: Violet ex,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23607,ja,SV2P: Snow Hazard,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23608,ja,SV2D: Clay Burst,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23609,ja,SV3: Ruler of the Black Flame,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23610,ja,SV4K: Ancient Roar,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23611,ja,SV4M: Future Flash,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23612,ja,SV5K: Wild Force,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23613,ja,SV5M: Cyber Judge,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23614,ja,SV6: Transformation Mask,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23615,ja,SV7: Stellar Miracle,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23616,ja,S1W: Sword,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23617,ja,S1H: Shield,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23618,ja,S2: Rebellion Crash,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23619,ja,S3: Infinity Zone,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23620,ja,S4: Amazing Volt Tackle,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23621,ja,S5I: Single Strike Master,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23622,ja,S5R: Rapid Strike Master,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23623,ja,S6H: Silver Lance,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23624,ja,S6K: Jet-Black Spirit,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23625,ja,S7D: Skyscraping Perfection,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23626,ja,S7R: Blue Sky Stream,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23627,ja,S8: Fusion Arts,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23628,ja,S9: Star Birth,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23629,ja,S10D: Time Gazer,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23630,ja,S10P: Space Juggler,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23631,ja,S11: Lost Abyss,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23632,ja,S12: Paradigm Trigger,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23633,ja,S1a: VMAX Rising,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23634,ja,S2a: Explosive Walker,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23635,ja,S3a: Legendary Heartbeat,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23636,ja,S5a: Peerless Fighters,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23637,ja,S6a: Eevee Heroes,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23638,ja,S8a: 25th Anniversary Collection,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23639,ja,S9a: Battle Region,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23640,ja,S10a: Dark Phantasma,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23641,ja,S10b: Pokemon GO,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23642,ja,S11a: Incandescent Arcana,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23643,ja,S4a: Shiny Star V,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23644,ja,S8b: VMAX Climax,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23645,ja,S12a: VSTAR Universe,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23674,ja,SM0: Pikachu's New Friends,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23675,ja,SM1S: Collection Sun,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23676,ja,SM1M: Collection Moon,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23677,ja,SM2K: Islands Await You,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23678,ja,SM2L: Alolan Moonlight,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23679,ja,SM3H: To Have Seen the Battle Rainbow,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23680,ja,SM3N: Darkness that Consumes Light,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23681,ja,SM4S: Awakened Heroes,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23682,ja,SM4A: Ultradimensional Beasts,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23683,ja,SM5S: Ultra Sun,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23684,ja,SM5M: Ultra Moon,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23685,ja,SM6: Forbidden Light,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23686,ja,SM7: Sky-Splitting Charisma,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23687,ja,SM8: Super-Burst Impact,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23688,ja,SM9: Tag Bolt,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23689,ja,SM10: Double Blaze,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23690,ja,SM11: Miracle Twin,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23691,ja,SM12: Alter Genesis,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23693,ja,SM2+: Facing a New Trial,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23694,ja,SM3+: Shining Legends,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23695,ja,SM5+: Ultra Force,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23696,ja,SM6a: Dragon Storm,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23697,ja,SM6b: Champion Road,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23698,ja,SM7a: Thunderclap Spark,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23699,ja,SM7b: Fairy Rise,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23700,ja,SM8a: Dark Order,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23701,ja,SM9a: Night Unison,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23702,ja,SM9b: Full Metal Wall,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23703,ja,SM10a: GG End,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23704,ja,SM10b: Sky Legend,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23705,ja,SM11a: Remix Bout,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23706,ja,SM11b: Dream League,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23707,ja,SM4+: GX Battle Boost,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23708,ja,SM8b: GX Ultra Shiny,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23709,ja,SM12a: TAG TEAM GX: Tag All Stars,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23720,ja,Awakening Legends,Neo,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23721,ja,Expansion Pack,Base,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23722,ja,Pokemon Jungle,Base,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23723,ja,Mystery of the Fossils,Base,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23724,ja,Rocket Gang,Base,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23725,ja,Leaders' Stadium,Gym,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23726,ja,Challenge from the Darkness,Gym,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23727,ja,"Gold, Silver, to a New World...",Neo,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23728,ja,Crossing the Ruins...,Neo,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23729,ja,"Darkness, and to Light...",Neo,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23730,ja,Base Expansion Pack,E-Card,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23731,ja,The Town on No Map,E-Card,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23732,ja,Wind from the Sea,E-Card,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23733,ja,Split Earth,E-Card,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23734,ja,Mysterious Mountains,E-Card,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23740,ja,Expansion Pack (No Rarity),Base,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23777,ja,SV8: Super Electric Breaker,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23779,ja,SV-P Promotional Cards,Promos,the set's name
+tcgplayer-23793,ja,SV: Ceruledge ex Stellar Tera Type Starter Set,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23794,ja,SV: Stellar Miracle Deck Build Box,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23795,ja,SV: Chien-Pao ex Battle Master Deck,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23796,ja,SV: Terastal Charizard ex Battle Master Deck,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23798,ja,SV: Sylveon ex Stellar Tera Type Starter Set,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23799,ja,SV: Mewtwo ex Terastal Starter Set,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23800,ja,SV: Skeledirge ex Terastal Starter Set,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23801,ja,SV: Ruler of the Black Flame Deck Build Box,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23802,ja,WCS23: 2023 World Championships Yokohama Deck: Pikachu,,
+tcgplayer-23803,ja,SV: ex Start Decks,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23804,ja,SV: ex Special Set,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23805,ja,SV: ex Starter Set Pikachu ex & Pawmot,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23806,ja,SV: Premium Trainer Box ex,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23807,ja,SV: ex Starter Set Sprigatito & Lucario ex,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23808,ja,SV: ex Starter Set Quaxly & Mimikyu ex,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23809,ja,SV: ex Starter Set Fuecoco & Ampharos ex,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23810,ja,SV: Ancient Koraidon ex Starter Deck & Build Set,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23811,ja,SV: Future Miraidon ex Starter Deck & Build Set,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23812,ja,"SV: Venusaur, Charizard & Blastoise Special Deck Set",Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23817,ja,Pokemon TCG Classic: Blastoise,,
+tcgplayer-23818,ja,Pokemon TCG Classic: Charizard,,
+tcgplayer-23819,ja,Pokemon TCG Classic: Venusaur,,
+tcgplayer-23822,ja,Battle Academy,,
+tcgplayer-23826,ja,sGG: Gengar VMAX High-Class Deck,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23827,ja,sGI: Inteleon VMAX High-Class Deck,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23829,ja,SS: Silver Lance & Jet-Black Spirit Jumbo Pack Set,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23830,ja,s0: Charizard VSTAR vs Rayquaza VMAX Special Deck Set,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23831,ja,sp6: VSTAR Special Set,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23832,ja,sPD: Deoxys VSTAR & VMAX High-Class Deck,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23833,ja,sPZ: Zeraora VSTAR & VMAX High-Class Deck,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23835,ja,sN: Start Deck 100 CoroCoro Comic Version,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23836,ja,sLL: Lucario Starter Set VSTAR,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23837,ja,sK: VSTAR Premium Trainer Box,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23838,ja,s8a-G: 25th Anniversary Golden Box,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23839,ja,sJ: Zacian & Zamazenta vs Eternatus Special Deck Set,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23840,ja,sp5: V-UNION Special Card Sets,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23841,ja,sp4: Eevee Heroes VMAX Special Set,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23842,ja,sEK: Blastoise Starter Set VMAX,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23843,ja,sC2: Charizard Starter Set VMAX 2,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23844,ja,sEF: Venusaur Starter Set VMAX,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23847,ja,s8a-P: Promo Card Pack 25th Anniversary Edition,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23852,ja,sp2: VMAX Special Set,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23853,ja,sD: V Starter Decks,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23854,ja,sC: Charizard Starter Set VMAX,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23855,ja,sC: Grimmsnarl Starter Set VMAX,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23856,ja,sp1: Zacian + Zamazenta Box,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23857,ja,sA: Fighting Starter Set V,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23858,ja,sA: Fire Starter Set V,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23859,ja,SI: Start Deck 100,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23860,ja,sA: Grass Starter Set V,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23861,ja,sA: Lightning Starter Set V,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23862,ja,sA: Water Starter Set V,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23863,ja,sB: Sword & Shield Premium Trainer Box,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23864,ja,sF: Single Strike & Rapid Strike Premium Trainer Boxes,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23865,ja,sH: Sword & Shield Family Pokemon Card Game,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23866,ja,sLD: Darkrai Starter Set VSTAR,Sword & Shield,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23868,ja,smM: Tag Team GX Starter Sets,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23869,ja,smP2: Great Detective Pikachu,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23870,ja,smL: Sun & Moon Family Pokemon Card Game,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23871,ja,smN: Tag Team GX Deck Build Box,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23872,ja,smK: Trainer Battle Decks,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23873,ja,smJ: Tag Team GX Premium Trainer Box,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23875,ja,"smI: Flareon-GX, Vaporeon-GX & Jolteon-GX Starter Sets",Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23876,ja,S-P: Sword & Shield Promos,Sword & Shield,the set's name
+tcgplayer-23877,ja,smP1: Rockruff Full Power Deck,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23878,ja,smB: Premium Trainer Box,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23879,ja,smA: Sun & Moon Starter Set,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23880,ja,sm1+: Enhanced Expansion Pack Sun & Moon,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23881,ja,SM-P: Sun & Moon Promos,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23882,ja,smC: Tapu Bulu-GX Enhanced Starter Set,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23883,ja,smD: Ash vs Team Rocket Deck Kit,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23884,ja,smE: Solgaleo-GX & Lunala-GX Legendary Starter Set,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23885,ja,smF: Ultra Sun & Ultra Moon Premium Trainer Box,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23886,ja,smG: Ultra Sun & Ultra Moon Deck Build Boxes,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23887,ja,SM: The Best of XY,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23888,ja,smH: GX Starter Decks,Sun & Moon,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23893,ja,BW1: Black Collection,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23894,ja,BW1: White Collection,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23895,ja,BW2: Red Collection,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23896,ja,BW3: Psycho Drive,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23897,ja,BW3: Hail Blizzard,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23898,ja,BW4: Dark Rush,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23899,ja,BW5: Dragon Blast,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23900,ja,BW5: Dragon Blade,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23901,ja,BW6: Freeze Bolt,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23902,ja,BW6: Cold Flare,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23903,ja,BW7: Plasma Gale,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23904,ja,BW8: Spiral Force,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23905,ja,BW8: Thunder Knuckle,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23906,ja,BW9: Megalo Cannon,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23908,ja,XY-P: XY Promos,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23909,ja,SV8a: Terastal Fest ex,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23910,ja,Dragon Selection,Black & White,https://bulbapedia.bulbagarden.net/wiki/User:Ruixiang95/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_subsets
+tcgplayer-23911,ja,Shiny Collection,Black & White,https://bulbapedia.bulbagarden.net/wiki/User:Ruixiang95/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_subsets
+tcgplayer-23912,ja,EX Battle Boost,Black & White,https://bulbapedia.bulbagarden.net/wiki/User:Ruixiang95/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_subsets
+tcgplayer-23913,ja,XY10: Awakening Psychic King,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23914,ja,XY-Bx: Collection X,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23915,ja,XY-By: Collection Y,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23916,ja,XY11-Bb: Fever-Burst Fighter,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23917,ja,XY11-Br: Cruel Traitor,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23918,ja,XY2: Wild Blaze,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23919,ja,XY3: Rising Fist,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23920,ja,XY4: Phantom Gate,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23921,ja,XY5-Bg: Gaia Volcano,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23922,ja,XY5-Bt: Tidal Storm,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23923,ja,XY6: Emerald Break,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23924,ja,XY7: Bandit Ring,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23925,ja,XY8-Bb: Blue Shock,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23926,ja,XY8-Br: Red Flash,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23927,ja,XY9: Rage of the Broken Heavens,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23933,ja,CS1: Journey Partners Collection Sheet,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23934,ja,Battle Theme Deck: Victini,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23935,ja,BKR: Reshiram-EX Battle Strength Deck,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23936,ja,BKZ: Zekrom-EX Battle Strength Deck,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23937,ja,Mewtwo vs Genesect Deck Kit (Mewtwo),Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23938,ja,Blastoise + Kyurem-EX Combo Deck,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23939,ja,Everyone's Exciting Battle,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23940,ja,Master Deck Build Box EX,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23941,ja,Keldeo Battle Strength Deck,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23942,ja,Garchomp Half Deck,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23943,ja,Hydreigon Half Deck,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23944,ja,Battle Gift Set: Thundurus vs Tornadus,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23945,ja,Team Plasma's Powered Half Deck,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23946,ja,BKB: Black Kyurem-EX Battle Strength Deck,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23947,ja,BKW: White Kyurem-EX Battle Strength Deck,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23949,ja,Team Plasma Battle Gift Set,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23950,ja,BK: Virizion Battle Strength Deck,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23951,ja,BK: Terrakion Battle Strength Deck,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23952,ja,BK: Cobalion Battle Strength Deck,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23955,ja,Mewtwo vs Genesect Deck Kit (Genesect),Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-23958,ja,XYA: M Charizard-EX Mega Battle Deck,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23959,ja,XYB: Dialga-EX + Aegislash-EX Hyper Metal Chain Deck,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23960,ja,XYC: Super Legend Set: Xerneas-EX & Yveltal-EX,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23961,ja,XYD: M Rayquaza-EX Mega Battle Deck,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23962,ja,XYE: Emboar-EX vs Togekiss-EX Deck Kit,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23963,ja,BREAK Starter Pack,XY,https://bulbapedia.bulbagarden.net/wiki/XY_BREAK_TCG_Era_merchandise
+tcgplayer-23964,ja,CP1: Magma Gang vs Aqua Gang: Double Crisis,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23965,ja,XYF: Golduck BREAK + Palkia-EX Combo Deck,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23966,ja,CP2: Legendary Shine Collection,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23968,ja,XYG: Zygarde-EX Perfect Battle Deck,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23969,ja,XYH: M Audino-EX Mega Battle Deck,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23970,ja,CP3: PokeKyun Collection,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23971,ja,Yveltal Half Deck,XY,https://bulbapedia.bulbagarden.net/wiki/XY_TCG_Era_merchandise
+tcgplayer-23972,ja,CP4: Premium Champion Pack,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23973,ja,DP1: Space-Time Creation,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23974,ja,DP2: Secret of the Lakes,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23975,ja,DP3: Shining Darkness,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23976,ja,DP4: Dawn Dash,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23977,ja,DP4: Moonlit Pursuit,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23978,ja,DP5: Temple of Anger,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23979,ja,DP5: Cry from the Mysterious,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23980,ja,Xerneas Half Deck,XY,https://bulbapedia.bulbagarden.net/wiki/XY_TCG_Era_merchandise
+tcgplayer-23981,ja,CP5: Mythical & Legendary Dream Shine Collection,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23982,ja,CP6: Expansion Pack 20th Anniversary,XY,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23983,ja,XY Beginning Set,XY,https://bulbapedia.bulbagarden.net/wiki/XY_TCG_Era_merchandise
+tcgplayer-23985,ja,M Master Deck Build Box Power Style,XY,https://bulbapedia.bulbagarden.net/wiki/XY_TCG_Era_merchandise
+tcgplayer-23986,ja,M Master Deck Build Box Speed Style,XY,https://bulbapedia.bulbagarden.net/wiki/XY_TCG_Era_merchandise
+tcgplayer-23987,ja,SNP: Noivern BREAK Evolution Pack,XY,https://bulbapedia.bulbagarden.net/wiki/XY_BREAK_TCG_Era_merchandise
+tcgplayer-23988,ja,SNP: Raichu BREAK Evolution Pack,XY,https://bulbapedia.bulbagarden.net/wiki/XY_BREAK_TCG_Era_merchandise
+tcgplayer-23998,ja,Pt1: Galactic's Conquest,Platinum,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-23999,ja,Pt2: Bonds to the End of Time,Platinum,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24000,ja,Pt3: Beat of the Frontier,Platinum,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24001,ja,Pt4: Advent of Arceus,Platinum,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24004,ja,PtM: Mewtwo LV.X Collection Pack,Platinum,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24005,ja,PtR: Regigigas LV.X Collection Pack,Platinum,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24006,ja,PtS: Shaymin LV.X Collection Pack,Platinum,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24013,ja,Neo Premium File 1,Neo,https://bulbapedia.bulbagarden.net/wiki/Neo_TCG_Era_merchandise
+tcgplayer-24017,ja,Neo Premium File 2,Neo,https://bulbapedia.bulbagarden.net/wiki/Neo_TCG_Era_merchandise
+tcgplayer-24018,ja,Neo Premium File 3,Neo,https://bulbapedia.bulbagarden.net/wiki/Neo_TCG_Era_merchandise
+tcgplayer-24019,ja,Southern Island,Base,https://bulbapedia.bulbagarden.net/wiki/Original_TCG_Era_merchandise
+tcgplayer-24021,ja,L2: Revival Legends,HeartGold & SoulSilver,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24022,ja,LL: Lost Link,HeartGold & SoulSilver,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24023,ja,L-P: Legends Promos,HeartGold & SoulSilver,the set's name
+tcgplayer-24024,ja,L3: Clash at the Summit,HeartGold & SoulSilver,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24025,ja,L1: HeartGold Collection,HeartGold & SoulSilver,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24026,ja,L1: SoulSilver Collection,HeartGold & SoulSilver,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24027,ja,Intense Fight in the Destroyed Sky,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24028,ja,Leafeon vs Metagross Expert Deck (Leafeon),HeartGold & SoulSilver,https://bulbapedia.bulbagarden.net/wiki/LEGEND_TCG_Era_merchandise
+tcgplayer-24029,ja,Leafeon vs Metagross Expert Deck (Metagross),HeartGold & SoulSilver,https://bulbapedia.bulbagarden.net/wiki/LEGEND_TCG_Era_merchandise
+tcgplayer-24030,ja,Infernape vs Gallade SP Deck Kit (Infernape),Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24031,ja,Infernape vs Gallade SP Deck Kit (Gallade),Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24032,ja,Garchomp vs Charizard SP Deck Kit (Garchomp),Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24033,ja,Garchomp vs Charizard SP Deck Kit (Charizard),Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24035,ja,DPt Gift Box (Chimchar),Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24036,ja,DPt Gift Box (Pikachu),Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24037,ja,DPt Gift Box (Piplup),Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24038,ja,DPt Gift Box (Turtwig),Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24039,ja,Heatran vs Regigigas Deck Kit,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/DP_TCG_Era_merchandise
+tcgplayer-24040,ja,Entry Pack,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/DP_TCG_Era_merchandise
+tcgplayer-24041,ja,Entry Pack '08,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/DP_TCG_Era_merchandise
+tcgplayer-24042,ja,Entry Pack DPt (Dialga),Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24043,ja,Entry Pack DPt (Giratina),Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24044,ja,Entry Pack DPt (Palkia),Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24045,ja,Giratina vs Dialga Deck Kit (Dialga),Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/DP_TCG_Era_merchandise
+tcgplayer-24046,ja,Giratina vs Dialga Deck Kit (Giratina),Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/DP_TCG_Era_merchandise
+tcgplayer-24047,ja,Bastiodon the Defender Half Deck,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/DP_TCG_Era_merchandise
+tcgplayer-24048,ja,Rampardos the Attacker Constructed Half Deck,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/DP_TCG_Era_merchandise
+tcgplayer-24050,ja,Dialga LV.X Constructed Standard Deck,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/DP_TCG_Era_merchandise
+tcgplayer-24051,ja,Palkia LV.X Constructed Standard Deck,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/DP_TCG_Era_merchandise
+tcgplayer-24052,ja,Magmortar vs Electivire Deck Kit,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/DP_TCG_Era_merchandise
+tcgplayer-24053,ja,World Champions Pack,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24054,ja,Arceus LV.X Deck: Grass & Fire,Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24055,ja,Arceus LV.X Deck: Lightning & Psychic,Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24056,ja,Battle Starter Deck (Blastoise),HeartGold & SoulSilver,https://bulbapedia.bulbagarden.net/wiki/LEGEND_TCG_Era_merchandise
+tcgplayer-24057,ja,Battle Starter Deck (Magmortar),HeartGold & SoulSilver,https://bulbapedia.bulbagarden.net/wiki/LEGEND_TCG_Era_merchandise
+tcgplayer-24058,ja,Battle Starter Deck (Raichu),HeartGold & SoulSilver,https://bulbapedia.bulbagarden.net/wiki/LEGEND_TCG_Era_merchandise
+tcgplayer-24059,ja,Battle Starter Deck (Torterra),HeartGold & SoulSilver,https://bulbapedia.bulbagarden.net/wiki/LEGEND_TCG_Era_merchandise
+tcgplayer-24080,ja,L2: Steelix Constructed Standard Deck,HeartGold & SoulSilver,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24081,ja,L2: Tyranitar Constructed Standard Deck,HeartGold & SoulSilver,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24082,ja,Earth's Groudon ex Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24083,ja,Ocean's Kyogre ex Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24084,ja,Holon Phantom,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24085,ja,Holon Research Tower,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24086,ja,Holon Research Tower Fire Quarter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24087,ja,Holon Research Tower Lightning Quarter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24088,ja,Holon Research Tower Water Quarter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24090,ja,Offense and Defense of the Furthest Ends,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24091,ja,Imprison! Gardevoir ex Constructed Standard Deck,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24092,ja,Shockwave! Tyranitar ex Constructed Standard Deck,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24093,ja,Gift Box Mew - Lucario (Mew Quarter Deck),EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24094,ja,Gift Box Mew - Lucario (Lucario Quarter Deck),EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24095,ja,Gift Box Mew - Lucario (Crawdaunt Quarter Deck),EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24096,ja,Gift Box Mew - Lucario (Mightyena Quarter Deck),EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24098,ja,Gift Box Mew - Lucario (Pokemon Star),EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24099,ja,Miracle Crystal,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24100,ja,Master Kit (Bulbasaur),EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24101,ja,Mirage Forest,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24102,ja,Mirage's Mew Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24103,ja,"Golden Sky, Silvery Ocean",EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24104,ja,Feraligatr Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24105,ja,Meganium Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24106,ja,Typhlosion Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24107,ja,Fighting Quick Construction Pack,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24108,ja,Fire Quick Construction Pack,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24109,ja,Grass Quick Construction Pack,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24110,ja,Lightning Quick Construction Pack,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24111,ja,Psychic Quick Construction Pack,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24112,ja,Water Quick Construction Pack,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24113,ja,Silver Deck Kit,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24114,ja,Clash of the Blue Sky,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24115,ja,Deoxys Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24116,ja,Rayquaza Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24117,ja,Flight of Legends,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24118,ja,Metagross Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24119,ja,Undone Seal,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24120,ja,Gift Box (Latias),EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24121,ja,Gift Box (Latios),EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24122,ja,Aqua Deck Kit,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24123,ja,Magma Deck Kit,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24124,ja,Magma VS Aqua: Two Ambitions,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24125,ja,Flygon Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24126,ja,Salamence Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24127,ja,Emerald Gift Box (Deoxys),EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24128,ja,Rulers of the Heavens,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24129,ja,ADV Expansion Pack,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24130,ja,Emerald Gift Box (Rayquaza),EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24131,ja,Mudkip Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24132,ja,Torchic Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24133,ja,Treecko Constructed Starter Deck,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24134,ja,Black Deck Kit,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24135,ja,Rocket Gang Strikes Back,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24136,ja,DPt-P Promotional cards,Promos,the set's name
+tcgplayer-24137,ja,DP-P Promotional cards,Promos,the set's name
+tcgplayer-24138,ja,PCG-P Promotional cards,Promos,the set's name
+tcgplayer-24139,ja,Miracle of the Desert,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24140,ja,ADV-P Promotional cards,Promos,the set's name
+tcgplayer-24141,ja,Pokemon Web,,
+tcgplayer-24142,ja,J Promotional cards,Promos,the set's name
+tcgplayer-24143,ja,P Promotional cards,Promos,the set's name
+tcgplayer-24144,ja,Movie Commemoration Random Pack,Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24145,ja,11th Movie Commemoration Set,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/DP_TCG_Era_merchandise
+tcgplayer-24146,ja,10th Movie Commemoration Set,Diamond & Pearl,https://bulbapedia.bulbagarden.net/wiki/DP_TCG_Era_merchandise
+tcgplayer-24147,ja,Movie Commemoration VS Pack: Sea's Manaphy,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24148,ja,Movie Commemoration VS Pack: Aura's Lucario,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24149,ja,Movie Commemoration VS Pack,EX,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24150,ja,Theater Limited VS Pack,E-Card,https://bulbapedia.bulbagarden.net/wiki/E-Card_TCG_Era_merchandise
+tcgplayer-24151,ja,Melee! Pokemon Scramble,Platinum,https://bulbapedia.bulbagarden.net/wiki/DPt_TCG_Era_merchandise
+tcgplayer-24152,ja,PPP Promotional cards,Promos,the set's name
+tcgplayer-24153,ja,XY Era Unnumbered Energies,XY,the set's name
+tcgplayer-24154,ja,PokePark Forest,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24155,ja,PLAY Promotional cards,Promos,the set's name
+tcgplayer-24156,ja,McDonald's Pokémon-e Minimum Pack,E-Card,https://bulbapedia.bulbagarden.net/wiki/E-Card_TCG_Era_merchandise
+tcgplayer-24157,ja,T Promotional cards,Promos,the set's name
+tcgplayer-24158,ja,Master Kit (Torchic),EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24159,ja,Master Kit (Side Deck),EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24160,ja,Intro Pack Neo (Chikorita),Neo,https://bulbapedia.bulbagarden.net/wiki/Neo_TCG_Era_merchandise
+tcgplayer-24161,ja,Intro Pack Neo (Totodile),Neo,https://bulbapedia.bulbagarden.net/wiki/Neo_TCG_Era_merchandise
+tcgplayer-24167,ja,Pokemon-e Starter Deck,E-Card,https://bulbapedia.bulbagarden.net/wiki/E-Card_TCG_Era_merchandise
+tcgplayer-24168,ja,Intro Pack (Bulbasaur),Base,https://bulbapedia.bulbagarden.net/wiki/Original_TCG_Era_merchandise
+tcgplayer-24169,ja,Intro Pack (Squirtle),Base,https://bulbapedia.bulbagarden.net/wiki/Original_TCG_Era_merchandise
+tcgplayer-24172,ja,Unnumbered Promotional cards,Promos,the set's name
+tcgplayer-24173,ja,SV9: Battle Partners,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24174,ja,SVN: Battle Partners Deck Build Box,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24175,ja,City Gym Decks,Gym,https://bulbapedia.bulbagarden.net/wiki/Original_TCG_Era_merchandise
+tcgplayer-24180,ja,Pokemon VS,,
+tcgplayer-24194,ja,CoroCoro Promotional Cards,Promos,the set's name
+tcgplayer-24195,ja,How I Became a Pokemon Card,,
+tcgplayer-24196,ja,Elementary School Competition,,
+tcgplayer-24197,ja,64 Mario Stadium Best Photo Contest,,
+tcgplayer-24198,ja,Pokemon Card Information Promotional cards,Promos,the set's name
+tcgplayer-24199,ja,Battle Road,,
+tcgplayer-24200,ja,World Hobby Fair,,
+tcgplayer-24201,ja,Champion Road,,
+tcgplayer-24202,ja,Gym Challenge,,
+tcgplayer-24203,ja,Pokemon Card Design Contest,,
+tcgplayer-24204,ja,Pokemon Card Fan Club,,
+tcgplayer-24205,ja,Unnumbered World Championships,,
+tcgplayer-24206,ja,Vending Machine cards Series 1 (Blue),Base,https://bulbapedia.bulbagarden.net/wiki/Vending_Machine_cards_(TCG)
+tcgplayer-24207,ja,Vending Machine cards Series 2 (Red),Base,https://bulbapedia.bulbagarden.net/wiki/Vending_Machine_cards_(TCG)
+tcgplayer-24208,ja,Vending Machine cards Series 3 (Green),Base,https://bulbapedia.bulbagarden.net/wiki/Vending_Machine_cards_(TCG)
+tcgplayer-24230,ja,SV: ex Starter Set Steven's Beldum & Metagross ex,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24231,ja,SV: ex Starter Set Marnie's Morpeko & Grimmsnarl ex,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24260,ja,SV9a: Heat Wave Arena,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24310,ja,SV10: The Glory of Team Rocket,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24324,ja,SVM: Generations Start Decks,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24342,ja,BW-P Promotional cards,Promos,the set's name
+tcgplayer-24349,ja,SV11B: Black Bolt,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24350,ja,SV11W: White Flare,Scarlet & Violet,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24399,ja,m1L: Mega Brave,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24400,ja,m1S: Mega Symphonia,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24420,ja,Scarlet & Violet Era Unnumbered Energies,Scarlet & Violet,the set's name
+tcgplayer-24423,ja,M-P Promotional Cards,Promos,the set's name
+tcgplayer-24444,ja,MBG: MEGA Starter Set Mega Gengar ex,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24445,ja,MBD: MEGA Starter Set Mega Diancie ex,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24459,ja,M2: Inferno X,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24494,ja,Player Placement Trainer Promos,Promos,the set's name
+tcgplayer-24499,ja,M2a: High Class Pack: MEGA Dream ex,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24503,ja,Movie Commemoration VS Pack: Sky-Splitting Deoxys,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24514,ja,BW: Extra Regulation Box,Black & White,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24521,ja,Trainer Prize Cards,,
+tcgplayer-24567,ja,MC: Start Deck 100 Battle Collection,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24568,ja,Japanese CD Promo,Promos,the set's name
+tcgplayer-24597,ja,Quick Starter Gift Set (Green Deck),Base,https://bulbapedia.bulbagarden.net/wiki/Original_TCG_Era_merchandise
+tcgplayer-24598,ja,Quick Starter Gift Set (Red Deck),Base,https://bulbapedia.bulbagarden.net/wiki/Original_TCG_Era_merchandise
+tcgplayer-24600,ja,M3: Nihil Zero,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24607,ja,MP1: Start Deck 100 Battle Collection CoroCiao Version,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24612,ja,Random Constructed Starter Decks (Venusaur/Charizard/Blastoise),EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24653,ja,M4: Ninja Spinner,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24711,ja,M5: Abyss Eye,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24721,ja,M6a: MEGA Expansion 30th Celebration,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24781,ja,Mega Evolution Era Unnumbered Energies,Mega Evolution,the set's name
+tcgplayer-24785,ja,Sun & Moon Era Unnumbered Energies,Sun & Moon,the set's name
+tcgplayer-24791,ja,M6: Storm Emeralda,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24792,ja,MEZ: Starter Set ex Zoroark ex,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24793,ja,MEE: Starter Set ex Eevee ex,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24794,ja,MEM: Starter Set ex Meowscarada ex,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24817,ja,Sword & Shield Era Unnumbered Energies,Sword & Shield,the set's name
+tcgplayer-24835,ja,PokePark Blue,EX,https://bulbapedia.bulbagarden.net/wiki/PCG_TCG_Era_merchandise
+tcgplayer-24856,ja,MF: 30th CELEBRATION Premium Deck Set Espeon & Umbreon,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24862,ja,LEGEND Era Unnumbered Energies,HeartGold & SoulSilver,the set's name
+tcgplayer-24863,ja,HSZ: National Beginning Set,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-24900,ja,HSP: Beginning Set Pikachu Version,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-24903,ja,HS: Beginning Set,Black & White,https://bulbapedia.bulbagarden.net/wiki/BW_TCG_Era_merchandise
+tcgplayer-24945,ja,"mG: Mega Feraligatr ex, Mega Dragonite ex, and Mega Gengar ex Special Deck Set",Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24956,ja,M7: Aura Seeker,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
+tcgplayer-24972,ja,MA: Premium Trainer Box MEGA,Mega Evolution,https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_Pok%C3%A9mon_Trading_Card_Game_expansions
