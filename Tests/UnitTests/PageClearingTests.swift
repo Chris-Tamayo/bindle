@@ -33,6 +33,8 @@ final class PageClearingTests: XCTestCase {
         let page = store.addPage(to: store.createBinder(title: "Pulls"))
         fill(page, owned: [card("a"), card("b")], wanted: [card("c")])
         page.sourceCreatorUsername = "ash"
+        // As the app does after every edit; it's what lists owned cards.
+        store.persist()
 
         store.clear(page)
 

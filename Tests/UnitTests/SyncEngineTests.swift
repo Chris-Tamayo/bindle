@@ -306,7 +306,7 @@ final class SyncEngineTests: XCTestCase {
     }
 }
 
-private extension SyncEngine.Status {
+extension SyncEngine.Status {
     var isSynced: Bool {
         if case .synced = self { return true }
         return false
