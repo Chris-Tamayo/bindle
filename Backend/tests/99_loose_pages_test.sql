@@ -61,7 +61,11 @@ select public.sync_page(pg_temp.page('2026-12-09T14:00:00Z', '{"id": "88888888-0
     {"card": {"id": "b", "name": "B", "setName": "Jungle", "number": "2", "language": "en"}, "state": "wanted"},
     {"card": {"id": "c", "name": "C", "setName": "Jungle", "number": "3", "language": "en"}, "state": "wanted"},
     {"card": {"id": "d", "name": "D", "setName": "Jungle", "number": "4", "language": "en"}, "state": "wanted"}]}}'));
+-- Their own devices are told, however long ago it was edited. Others aren't.
+insert into checks values ('own devices know it is public',
+  (public.my_changes('2100-01-01')->'publicPages') = '["88888888-0000-0000-0000-000000000005"]'::jsonb);
 select set_config('request.jwt.claims', '{"sub": "88888888-8888-8888-8888-888888888882", "role": "authenticated"}', true);
+insert into checks values ('others aren''t told', (public.my_changes()->'publicPages') = '[]'::jsonb);
 select public.claim_username('loose_fan');
 insert into checks values ('others see it, with no binder', (select binder_id is null and title = 'Renamed'
   from public.public_page_cards where id = '88888888-0000-0000-0000-000000000005'));
@@ -79,6 +83,7 @@ select set_config('request.jwt.claims', '{"sub": "88888888-8888-8888-8888-888888
 select public.unpublish_page('88888888-0000-0000-0000-000000000005');
 insert into checks values ('and made private again', not exists (select 1 from public.public_page_cards
   where id = '88888888-0000-0000-0000-000000000005'));
+insert into checks values ('own devices know it is private', (public.my_changes()->'publicPages') = '[]'::jsonb);
 reset role;
 do $$ declare failed text; begin
   select string_agg(name, ', ') into failed from checks where not ok;

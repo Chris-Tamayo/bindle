@@ -461,6 +461,20 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - "My cards" (highlight cards I own) replaces the "Complete" filter, which went by what the page's creator owns.
 - Migration `20261231001800_browse_pages.sql` adds one function. `shuffle_feed`, `top_pages`, `new_pages` and `discover_picks` stay for older app versions. Without `browse_pages` the app falls back to `shuffle_feed` and `pages_with_card`.
 
+## 2026-12-23: Every device shows which pages are public
+
+- Chris approved fixing a public page that looked private on a new phone, including the live database change.
+- `my_changes` (migration `20261231001700`) also returns `publicPages`, the ids of all your public pages, on every sync. The app marks its pages from that list. An older backend doesn't send it, and the app then leaves them alone.
+- Only Make public and Make private change what's public. Syncing just shows it.
+
+## 2026-12-23: TestFlight uses the same AWS backend
+
+- The Release build now points at `api.mybinder.tamago.studio` and the existing Cognito pool, the same as Debug. Before this it pointed at nothing, so search, scanning and sign-in would have been empty on TestFlight.
+- The pool is named `mybinder-dev`, but it is the only one. It has our sign-in domain, deletion protection, and Apple and Google sign-in. The API accepts only its tokens, and there is one database, so a second pool would need a second database to be of any use. Users never see the name.
+- Email codes reach only verified addresses until AWS grants SES production access. Google and Apple sign-in don't depend on it.
+- `scripts/testflight.sh` archives, checks and uploads a build. The build number is the commit count.
+- `Resources/PrivacyInfo.xcprivacy` declares UserDefaults, which Apple requires of uploaded apps.
+
 ## 2026-12-23: Honest usage data wording, and clearing viewing history
 
 - Settings called usage data "anonymous", but it is linked to the account when signed in and includes card searches and the cards and pages people open. The text now says so (Chris).
