@@ -18,6 +18,7 @@ struct PocketGrid: View {
     /// Pocket frames in this view's own coordinate space, for drawing.
     @State private var frames: [Int: CGRect] = [:]
     @State private var gridGlobal: CGRect = .zero
+    @State private var shown = ShownColumns()
 
     private let reflow = Animation.spring(response: 0.3, dampingFraction: 0.84)
     private let space = "pocketGrid"
@@ -34,19 +35,20 @@ struct PocketGrid: View {
 
     var body: some View {
         let keys = pocketKeys(for: grid.slots)
+        let columns = shown.update(to: grid.layout.columns)
         Grid(horizontalSpacing: BindleSpacing.xs, verticalSpacing: BindleSpacing.xs) {
             ForEach(0..<grid.layout.rows, id: \.self) { row in
                 GridRow {
-                    ForEach(0..<grid.layout.columns, id: \.self) { column in
-                        let index = row * grid.layout.columns + column
+                    ForEach(0..<columns, id: \.self) { column in
+                        let index = row * columns + column
                         // Layout only: the cards are drawn in the overlay so they can move.
                         Color.clear
                             .aspectRatio(CardThumbnail.aspectRatio, contentMode: .fit)
                             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(space)) } action: {
-                                frames[index] = $0
+                                if shown.count == columns { frames[index] = $0 }
                             }
                             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                                drag.pocketFrames[index] = $0
+                                if shown.count == columns { drag.pocketFrames[index] = $0 }
                             }
                             .accessibilityHidden(true)
                     }
@@ -133,6 +135,20 @@ struct PocketGrid: View {
             .animation(isLifted ? nil : reflow, value: frame)
             .zIndex(isLifted ? 2 : 1)
             .opacity(frames.isEmpty ? 0 : 1)
+    }
+}
+
+/// How many columns the grid shows now. When a page gets a smaller size, a pocket
+/// that's going away can report its old place after the new pocket with its
+/// number has; comparing with this drops that late report.
+@MainActor
+private final class ShownColumns {
+    private(set) var count = 0
+
+    /// Called while drawing, so the count is right before any pocket reports.
+    func update(to columns: Int) -> Int {
+        count = columns
+        return columns
     }
 }
 
