@@ -14,10 +14,8 @@ struct PublicPageCell: View {
                 .font(BindleFont.body(.semibold))
                 .foregroundStyle(BindleColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("\(page.creatorLabel) · \(savesLabel ?? totalSaves)")
+            PicksLabel(text: "\(page.creatorLabel) · \(savesLabel ?? totalSaves)", showsBadge: page.isSeed)
                 .font(BindleFont.meta)
-                .foregroundStyle(BindleColor.secondaryInk)
-                .fixedSize(horizontal: false, vertical: true)
             if page.isMixedLanguage {
                 Text(page.languageLabel)
                     .font(BindleFont.meta)
@@ -108,9 +106,8 @@ struct PublicPageView: View {
                 Text("@\(username)").font(BindleFont.body)
             }
         } else {
-            Text(page.creatorLabel)
+            PicksLabel(text: page.creatorLabel, showsBadge: page.isSeed)
                 .font(BindleFont.body)
-                .foregroundStyle(BindleColor.secondaryInk)
         }
     }
 

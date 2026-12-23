@@ -127,6 +127,9 @@ struct CreatorProfile: Decodable, Equatable, Sendable {
     let savesReceived: Int
     let likesReceived: Int
     var bestPageTitle: String?
+
+    /// MyBinder's own account, which publishes the "MyBinder picks" pages.
+    var isOfficial: Bool { username == AppBrand.officialUsername }
 }
 
 enum PageSort: String, CaseIterable, Identifiable, Sendable {
