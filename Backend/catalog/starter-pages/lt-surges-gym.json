@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000077",
+  "title": "Lt. Surge's gym",
+  "description": "",
+  "tags": [
+    "lt. surge",
+    "vintage"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "gym1-118", "name": "Secret Mission" },
+    { "language": "en", "tcgdexId": "gym2-84", "name": "Lt. Surge's Pikachu" },
+    { "language": "en", "tcgdexId": "gym1-6", "name": "Lt. Surge's Electabuzz" },
+    { "language": "en", "tcgdexId": "gym1-101", "name": "Lt. Surge" },
+    { "language": "en", "tcgdexId": "me01-170", "name": "Lt. Surge's Bargain" },
+    { "language": "en", "tcgdexId": "gym1-80", "name": "Lt. Surge's Magnemite" },
+    { "language": "en", "tcgdexId": "gym1-112", "name": "Lt. Surge's Treaty" },
+    { "language": "en", "tcgdexId": "gym2-107", "name": "Lt. Surge's Secret Plan" },
+    { "language": "en", "tcgdexId": "gym1-120", "name": "Vermilion City Gym" }
+  ]
+}

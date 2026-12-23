@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000074",
+  "title": "Misty's gym",
+  "description": "",
+  "tags": [
+    "misty",
+    "vintage"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "gym1-85", "name": "Misty's Goldeen" },
+    { "language": "en", "tcgdexId": "gym1-114", "name": "Misty's Wrath" },
+    { "language": "en", "tcgdexId": "xy12-80", "name": "Misty's Determination" },
+    { "language": "en", "tcgdexId": "gym1-123", "name": "Misty's Duel" },
+    { "language": "en", "tcgdexId": "xy12-108", "name": "Misty's Determination" },
+    { "language": "en", "tcgdexId": "gym1-56", "name": "Misty's Starmie" },
+    { "language": "en", "tcgdexId": "gym2-89", "name": "Misty's Poliwag" },
+    { "language": "en", "tcgdexId": "gym2-118", "name": "Misty's Tears" },
+    { "language": "en", "tcgdexId": "gym2-108", "name": "Misty's Wish" }
+  ]
+}
