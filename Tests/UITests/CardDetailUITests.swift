@@ -90,7 +90,8 @@ final class CardDetailUITests: XCTestCase {
         let face = app.descendants(matching: .any)["cardDetail.noPhoto"]
         XCTAssertTrue(face.appears(timeout: 5), "detail shows the no-photo face, not a blank or broken image")
         XCTAssertEqual(face.label, "Bellsprout card, no photo yet")
-        XCTAssertTrue(app.staticTexts["Pokemon Jungle · Japanese"].exists, "a card printed without a number shows its set alone")
+        XCTAssertEqual(app.buttons["cardDetail.set"].label, "Pokemon Jungle · Japanese",
+                       "a card printed without a number shows its set alone")
         snapshot(app, "no-photo-detail")
     }
 
