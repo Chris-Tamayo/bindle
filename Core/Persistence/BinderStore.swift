@@ -60,15 +60,6 @@ struct BinderStore {
     ) -> Binder {
         let suffix = tier == .grandMaster ? "Grand Master Set" : "Master Set"
         let binder = createBinder(title: "\(set.name) \(suffix)", layout: layout)
-        addCompleteSet(set, cards: cards, tier: tier, to: binder, layout: layout)
-        return binder
-    }
-
-    /// Adds a master set's pages, in set order with every card wanted, to the
-    /// end of an existing binder ("Start a master set from this binder").
-    func addCompleteSet(
-        _ set: CardSetSummary, cards: [CardRef], tier: SetTier = .standard, to binder: Binder, layout: PageLayout = .pocket9
-    ) {
         // Each card once per printing the tier collects, in set order (PRD v1.4 B).
         let ordered = tier.slots(for: cards)
         binder.languageFocusRaw = set.language.rawValue
@@ -77,13 +68,12 @@ struct BinderStore {
         binder.completeSetName = set.name
         binder.completeSetTier = tier
         binder.touch()
-        let first = (binder.pages.map(\.sortOrder).max() ?? -1) + 1
         for (pageIndex, start) in stride(from: 0, to: ordered.count, by: layout.capacity).enumerated() {
             let chunk = ordered[start..<min(start + layout.capacity, ordered.count)]
             let title = chunk.count == 1
                 ? chunk.first!.shortLabel
                 : "\(chunk.first!.shortLabel)–\(chunk.last!.number.isEmpty ? chunk.last!.name : chunk.last!.number)"
-            let page = Page(title: title, layout: layout, sortOrder: first + pageIndex)
+            let page = Page(title: title, layout: layout, sortOrder: pageIndex)
             var grid = PageGrid(layout: layout)
             for (slot, card) in chunk.enumerated() { grid.setCard(card, at: slot) }
             page.grid = grid
@@ -92,6 +82,7 @@ struct BinderStore {
             page.binder = binder
         }
         persist()
+        return binder
     }
 
     /// A custom master set (PRD v1.4 B, Pro): one binder with the picked

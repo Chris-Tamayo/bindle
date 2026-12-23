@@ -27,7 +27,6 @@ final class BinderDashboardUITests: XCTestCase {
         let progress = app.staticTexts["binder.progress"]
         XCTAssertTrue(progress.appears(timeout: 5))
         XCTAssertEqual(progress.label, "0 of 1 · 0%")
-        XCTAssertTrue(app.buttons["binder.startMasterSet"].exists, "a quiet way to start a master set")
 
         app.swipeUp()
         XCTAssertTrue(app.buttons["binder.missing.Entei"].appears(timeout: 5), "missing cards are listed")
@@ -68,13 +67,10 @@ final class BinderDashboardUITests: XCTestCase {
         app.launch()
 
         app.tabBars.buttons["Binders"].tap()
-        app.tapNewBlankBinder()
-        app.fillNewBinder("Kanto")
-        // Wait for the builder before going back, or the tap can land mid-push.
-        XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-
-        let start = app.buttons["binder.startMasterSet"]
+        let new = app.buttons["binders.new"]
+        XCTAssertTrue(new.appears(timeout: 5))
+        new.tapInPlace()
+        let start = app.buttons["binders.new.masterSet"]
         XCTAssertTrue(start.appears(timeout: 5))
         start.tap()
         // Set rows carry a picture now, so 151 starts below the fold, where the

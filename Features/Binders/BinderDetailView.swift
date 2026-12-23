@@ -15,7 +15,6 @@ struct BinderDetailView: View {
     @State private var deleting: Page?
     @State private var renaming: Page?
     @State private var buying: CardRef?
-    @State private var isStartingSet = false
     @State private var paywall: PaywallView.Reason?
     @State private var isEditing = false
     @AppStorage("binder.missingOrder") private var missingOrder: MissingOrder = .set
@@ -93,7 +92,6 @@ struct BinderDetailView: View {
     private func withDialogs(_ content: some View) -> some View {
         content
             .sheet(item: $buying) { BuySheet(card: $0) }
-            .sheet(isPresented: $isStartingSet) { CompleteSetSheet(into: binder) { _ in } }
             .sheet(item: $paywall) { PaywallView(reason: $0) }
             .sheet(isPresented: $isEditing) { EditBinderSheet(binder: binder) }
             .nameSheet(item: $renaming) { page in
@@ -255,13 +253,6 @@ extension BinderDetailView {
                 SectionTitle(title: "Master set", detail: nil)
                 CompleteSetRow(set: set)
             }
-        } else {
-            // A quiet text link, like the app's other inline actions (e.g. Wishlist's "Clear").
-            Button("Start a master set from this binder") {
-                if access.canStartMasterSet { isStartingSet = true } else { paywall = .masterSets }
-            }
-            .buttonStyle(InlineLinkButtonStyle())
-            .accessibilityIdentifier("binder.startMasterSet")
         }
     }
 
