@@ -121,4 +121,41 @@ final class CardImageLoaderTests: XCTestCase {
         XCTAssertNil(image)
         XCTAssertNil(loader.cachedImage(for: url))
     }
+
+    /// A 6x4 picture, blue along its top edge and red below.
+    private func loadSideways(_ url: String) async throws -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let data = UIGraphicsImageRenderer(size: CGSize(width: 6, height: 4), format: format).pngData { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 6, height: 4))
+            UIColor.blue.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 6, height: 1))
+        }
+        StubURLProtocol.handler = { request in
+            (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, data)
+        }
+        let image = await makeLoader().image(for: try XCTUnwrap(URL(string: url)))
+        return try XCTUnwrap(image)
+    }
+
+    func testSidewaysCardPhotoIsTurnedUprightWithItsTopOnTheLeft() async throws {
+        let image = try await loadSideways("https://tcgplayer-cdn.tcgplayer.com/product/716162_400w.jpg")
+        XCTAssertEqual(image.size, CGSize(width: 4, height: 6))
+        let cgImage = try XCTUnwrap(image.cgImage)
+        var pixels = [UInt8](repeating: 0, count: 4 * 6 * 4)
+        let context = try XCTUnwrap(CGContext(
+            data: &pixels, width: 4, height: 6, bitsPerComponent: 8, bytesPerRow: 16,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: 4, height: 6))
+        let row = 3 * 16
+        XCTAssertGreaterThan(pixels[row + 2], pixels[row], "the left edge is the card's blue top")
+        XCTAssertGreaterThan(pixels[row + 12], pixels[row + 14], "the right edge is red")
+    }
+
+    func testOtherWidePicturesStayAsTheyAre() async throws {
+        let logo = try await loadSideways("https://assets.tcgdex.net/en/base/base1/logo.png")
+        XCTAssertEqual(logo.size, CGSize(width: 6, height: 4), "set logos are wide on purpose")
+    }
 }

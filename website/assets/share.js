@@ -50,6 +50,8 @@
       img.loading = "lazy";
       img.decoding = "async";
       img.referrerPolicy = "no-referrer";
+      // BREAK and LEGEND photos lie on their side: stand them up, as in the app.
+      img.onload = () => { if (img.naturalWidth > img.naturalHeight) img.classList.add("sideways"); };
       img.onerror = () => { img.replaceWith(el("span", "name", card.name || "Card")); };
       cell.append(img);
     } else {
