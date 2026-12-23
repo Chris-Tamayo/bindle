@@ -70,7 +70,7 @@ struct PagePreview: View {
     var background: PageBackground = .standard
 
     var body: some View {
-        Grid(horizontalSpacing: 2, verticalSpacing: 2) {
+        Grid(horizontalSpacing: PageLayout.previewGap, verticalSpacing: PageLayout.previewGap) {
             ForEach(0..<grid.layout.rows, id: \.self) { row in
                 GridRow {
                     ForEach(0..<grid.layout.columns, id: \.self) { column in

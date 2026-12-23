@@ -443,6 +443,14 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Each page is a file in `Backend/catalog/starter-pages/`, checked against the live catalog and published by a migration (`publish_starter_page`). Every pocket is "wanted", since MyBinder owns no cards.
 - Chris sees each page before it goes live, and someone else's design needs their permission first.
 
+## 2026-12-23: Card page: large card, set page, and two kinds of "pages with this card"
+
+- Chris asked whether Add to page should offer master set pages: no. Each pocket there belongs to one card of the set, so they aren't listed. A master set still missing the card offers "Mark as collected" at the top of the sheet instead, with Undo. Pages the user added beside a master set are still listed.
+- Tapping the card opens it large over a dimmed page; a tap goes back.
+- The set name on a card opens the new set page: picture, size and year, every card in set order. "Start master set binder" moved there from the card page, since it's about the set. In the card picker the set name isn't a link, so the pocket being filled isn't lost.
+- "On public pages" used to list pages with any card of that Pokémon, the same as the link under it. It now lists only pages with this exact card, and the link says "See pages with any Charizard".
+- Previews of different page sizes are the same height: the row on a card page varies in width, and tiles in a grid all take the space of a 9-pocket page. Card art is cropped to the card shape, so a slightly taller photo no longer makes its pocket and page taller (this is what made some 2x2 pages in the feed taller than others).
+
 ## 2026-12-23: Discover pages are full color, with a switch for cards you own
 
 - Chris: people should be able to explore either way, by the design alone or by what they own.

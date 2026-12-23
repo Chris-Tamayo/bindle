@@ -61,7 +61,7 @@ struct PublicBinderView: View {
             VStack(alignment: .leading, spacing: BindleSpacing.md) {
                 if let binder {
                     header(binder)
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: BindleSpacing.sm), GridItem(.flexible())],
+                    LazyVGrid(columns: PublicPageTilePreview.columns,
                               spacing: BindleSpacing.md) {
                         ForEach(binder.pages ?? []) { page in
                             NavigationLink(value: page) { PublicPageCell(page: page) }
