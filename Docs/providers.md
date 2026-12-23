@@ -85,3 +85,23 @@ for the card.
 
 - pokemontcg.io: deprecated, new registrations closed.
 - Scrydex: paid; only relevant for pokemontcg.io migrations.
+
+## Japanese card names — type-null/PTCG-database, TCGdex and PokeAPI (2026-12-23)
+
+`Backend/catalog/japanese-names.csv` gives the printed Japanese name for each
+English card name (3,783 names, 95% of Japanese cards). Its `source` column:
+
+| Source | From | Licence |
+|---|---|---|
+| `official` | [type-null/PTCG-database](https://github.com/type-null/PTCG-database), a copy of the official pokemon-card.com card search | MIT for the compilation |
+| `tcgdex` | [TCGdex](https://github.com/tcgdex/cards-database) cards linked to the same TCGplayer product | MIT |
+| `species` | The Pokemon's official name from [PokeAPI](https://github.com/PokeAPI/pokeapi), with an ending or owner seen on other cards | BSD 3-Clause |
+| `game` | The item's official name in the games, from PokeAPI, when pokemon-card.com lists a card with it | BSD 3-Clause |
+
+Cards were paired by set code and number, or by TCGplayer product, and checked
+against the Pokemon. Where the first two sources both have a card, they agree on
+7,004 of 7,016 (the other 12 differ only in a subtitle). TCGdex names that
+pokemon-card.com and PokeAPI don't back were dropped, because some of its vintage
+Trainers are machine translated. Nothing here was translated by us. Keep the
+licence notices with the data. To add a name, add it to the file and to
+`public.japanese_names` in a new migration.

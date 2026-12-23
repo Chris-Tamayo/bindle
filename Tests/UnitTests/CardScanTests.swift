@@ -102,11 +102,14 @@ final class CardScanMatcherTests: XCTestCase {
         XCTAssertTrue(ScanMatcher.requests(for: reading).allSatisfy { $0.language == .en && $0.limit == 100 })
     }
 
-    func testJapaneseNameSearchesByNumber() {
-        // Japanese cards are catalogued under English names.
+    func testJapaneseCardSearchesByNameThenSetCodeThenNumber() {
         let reading = ScanReading(name: "ピカチュウ", number: "025", total: "165", language: .ja)
-        XCTAssertEqual(ScanMatcher.requests(for: reading).map(\.query), ["025", "25"])
+        XCTAssertEqual(ScanMatcher.requests(for: reading).map(\.query),
+                       ["ピカチュウ 025", "ピカチュウ 25", "ピカチュウ", "025", "25"])
         XCTAssertEqual(ScanMatcher.requests(for: reading).first?.language, .ja)
+        let coded = ScanReading(name: "アローラ ガラガラ", number: "025", total: "165", setCode: "SV2a", language: .ja)
+        XCTAssertEqual(ScanMatcher.requests(for: coded).prefix(4).map(\.query),
+                       ["アローラガラガラ 025", "アローラガラガラ 25", "sv2a 025", "sv2a 25"])
     }
 
     func testNumberDecidesBetweenSameNameCards() {
@@ -115,7 +118,7 @@ final class CardScanMatcherTests: XCTestCase {
             card("sv03.5-025", "Pikachu", "25", set: "151"),
             card("base1-58", "Pikachu", "58", set: "Base Set"),
             card("base1-60", "Pikachu ex", "60", set: "Other"),
-        ], for: reading, setTotals: ["Base Set": 102, "151": 165])
+        ], for: reading, setTotals: ["Base Set": [102], "151": [165, 207]])
         XCTAssertEqual(ranked.map(\.card.id), ["base1-58", "sv03.5-025", "base1-60"])
         XCTAssertEqual(ranked.first?.score, 7, "name 3 + number 3 + set size 1")
         XCTAssertGreaterThanOrEqual(ranked.first?.score ?? 0, ScanMatcher.confidentScore)
@@ -126,7 +129,7 @@ final class CardScanMatcherTests: XCTestCase {
         let ranked = ScanMatcher.rank([
             card("a-58", "Pikachu", "58", set: "Legendary Collection"),
             card("base1-58", "Pikachu", "58", set: "Base Set"),
-        ], for: reading, setTotals: ["Base Set": 102, "Legendary Collection": 110])
+        ], for: reading, setTotals: ["Base Set": [102], "Legendary Collection": [110]])
         XCTAssertEqual(ranked.first?.card.id, "base1-58")
     }
 

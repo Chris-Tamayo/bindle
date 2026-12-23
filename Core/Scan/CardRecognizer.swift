@@ -71,12 +71,22 @@ enum CardRecognizer {
 
     // MARK: Text
 
-    /// Every line of text, English and Japanese, top-left origin.
+    /// Every line of text, English and Japanese, top-left origin. Vision only
+    /// reads Japanese when it's asked for first, and reads English and small
+    /// numbers better the other way round, so a card can take both.
     static func recognizeText(_ image: UIImage) -> [OCRLine] {
+        let japanese = recognizeText(image, languages: ["ja-JP", "en-US"])
+        guard ScanTextParser.looksJapanese(japanese) else { return recognizeText(image, languages: ["en-US", "ja-JP"]) }
+        let reading = ScanTextParser.parse(japanese)
+        guard reading.number == nil || reading.printedSet == nil else { return japanese }
+        return japanese + ScanTextParser.bottomLines(recognizeText(image, languages: ["en-US", "ja-JP"]))
+    }
+
+    private static func recognizeText(_ image: UIImage, languages: [String]) -> [OCRLine] {
         guard let cgImage = image.cgImage else { return [] }
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
-        request.recognitionLanguages = ["en-US", "ja-JP"]
+        request.recognitionLanguages = languages
         // Names are proper nouns: correction turns "Gengar" into "Gender".
         request.usesLanguageCorrection = false
         try? VNImageRequestHandler(cgImage: cgImage).perform([request])
@@ -101,11 +111,15 @@ enum CardRecognizer {
     /// Distance from the scanned card to each candidate's catalog picture.
     /// Candidates whose picture can't be loaded are left out.
     static func imageDistances(from scan: UIImage, to cards: [CardRef],
-                               load: @Sendable (URL) async -> UIImage?) async -> [String: Float] {
-        var thumbnails: [(String, UIImage)] = []
-        for card in cards {
-            guard let url = card.thumbnailURL, let thumbnail = await load(url) else { continue }
-            thumbnails.append((card.id, thumbnail))
+                               load: @escaping @Sendable (URL) async -> UIImage?) async -> [String: Float] {
+        let thumbnails = await withTaskGroup(of: (String, UIImage)?.self) { group in
+            for card in cards {
+                guard let url = card.thumbnailURL else { continue }
+                group.addTask { await load(url).map { (card.id, $0) } }
+            }
+            var loaded: [(String, UIImage)] = []
+            for await case let thumbnail? in group { loaded.append(thumbnail) }
+            return loaded
         }
         guard !thumbnails.isEmpty else { return [:] }
         let pictures = thumbnails

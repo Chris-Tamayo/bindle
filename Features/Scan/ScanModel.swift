@@ -6,9 +6,15 @@ struct ScanResult: Equatable {
     let photo: UIImage
     let reading: ScanReading
     let candidates: [ScanCandidate]
+    /// The user picked the version, so it isn't asked again.
+    var versionChosen = false
 
     var best: ScanCandidate? { candidates.first }
     var alternatives: [ScanCandidate] { Array(candidates.dropFirst().prefix(8)) }
+    /// This card in other sets, stamps and foils, itself included.
+    var versions: [ScanCandidate] { ScanVersions.all(in: candidates, for: reading) }
+    /// The versions to ask about: the card is known, its version isn't.
+    var unsureVersions: [ScanCandidate] { versionChosen ? [] : ScanVersions.unsure(in: candidates, for: reading) }
     /// Name and number both matched: worth saying "Looks like".
     var isConfident: Bool { (best?.score ?? 0) >= ScanMatcher.confidentScore }
 }
@@ -97,11 +103,11 @@ final class ScanModel {
         phase = .review(ScanResult(photo: lastPhoto ?? UIImage(), reading: reading, candidates: [candidate]))
     }
 
-    /// Puts a picked alternative first.
+    /// Puts a picked alternative or version first.
     func choose(_ candidate: ScanCandidate) {
         guard case .review(let result) = phase else { return }
         let rest = result.candidates.filter { $0.id != candidate.id }
-        phase = .review(ScanResult(photo: result.photo, reading: result.reading, candidates: [candidate] + rest))
+        phase = .review(ScanResult(photo: result.photo, reading: result.reading, candidates: [candidate] + rest, versionChosen: true))
     }
 
     func added(to destination: String) {

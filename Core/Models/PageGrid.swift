@@ -43,6 +43,7 @@ struct Slot: Codable, Hashable, Sendable {
         if var card {
             // A slot holds one printing; the catalog's printing list isn't stored.
             card.variants = nil
+            card.nameJa = nil
             self.card = card
             self.state = state == .empty ? .wanted : state
         } else {

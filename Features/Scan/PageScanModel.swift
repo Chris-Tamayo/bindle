@@ -33,11 +33,16 @@ struct PocketScan: Identifiable, Equatable {
     var include = false
     /// Already owned on one of your pages: not added again unless turned on.
     var alreadyOwned = false
+    /// The card is known but which version of it isn't: the likeliest is
+    /// chosen and marked, for the user to check.
+    var versionUnsure = false
 
     var id: Int { index }
     var isConfident: Bool { (candidates.first?.score ?? 0) >= ScanMatcher.confidentScore }
-    /// Needs the user: a read with no pick yet.
-    var needsReview: Bool { status != .empty && chosen == nil }
+    /// Needs the user: a read with no pick yet, or an uncertain version.
+    var needsReview: Bool { status != .empty && (chosen == nil || versionUnsure) }
+    /// This card in other sets, stamps and foils, itself included.
+    var versions: [ScanCandidate] { ScanVersions.all(in: candidates, for: reading) }
 }
 
 /// A whole-page scan (PRD v1.4 E, free, on the device): photo in, a pocket
@@ -135,6 +140,7 @@ final class PageScanModel {
                 }
                 if pocket.status == .matched, pocket.isConfident, let best = pocket.candidates.first {
                     choose(best.card, for: &pocket, owned: owned)
+                    pocket.versionUnsure = !ScanVersions.unsure(in: pocket.candidates, for: item.reading).isEmpty
                 }
             }
             results.append(pocket)
@@ -157,6 +163,7 @@ final class PageScanModel {
     func pick(_ card: CardRef, forPocket index: Int) {
         guard let position = pockets.firstIndex(where: { $0.index == index }) else { return }
         choose(card, for: &pockets[position], owned: ownedKeys())
+        pockets[position].versionUnsure = false
         if pockets[position].status != .matched { pockets[position].status = .matched }
     }
 
