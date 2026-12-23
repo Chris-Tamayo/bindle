@@ -31,6 +31,7 @@ struct CardBank: Codable, Equatable, Sendable {
         guard !contains(card.id), !isFull else { return false }
         var card = card
         card.variants = nil
+        card.nameJa = nil
         cards.insert(card, at: min(max(index ?? cards.count, 0), cards.count))
         return true
     }

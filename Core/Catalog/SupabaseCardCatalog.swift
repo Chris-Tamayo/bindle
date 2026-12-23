@@ -89,12 +89,15 @@ struct CardRow: Decodable {
     let setName: String
     /// Printings, from `set_cards` only.
     var variants: [String]?
+    /// The printed Japanese name, from `search_cards` only.
+    var nameJa: String?
 
     enum CodingKeys: String, CodingKey {
         case id, name, number, language, rarity, variants
         case tcgdexId = "tcgdex_id"
         case imageBase = "image_base"
         case setName = "set_name"
+        case nameJa = "name_ja"
     }
 
     var cardRef: CardRef {
@@ -107,7 +110,8 @@ struct CardRow: Decodable {
             language: CardLanguage(rawValue: language) ?? .en,
             rarity: rarity,
             imageBase: imageBase,
-            variants: variants
+            variants: variants,
+            nameJa: nameJa
         )
     }
 }
@@ -119,6 +123,7 @@ struct SetRow: Decodable {
     let language: String
     let releaseDate: String?
     let totalCards: Int?
+    var officialCards: Int?
     var officialImageURL: String?
     var logoURL: String?
     var symbolURL: String?
@@ -128,6 +133,7 @@ struct SetRow: Decodable {
         case id, name, language
         case releaseDate = "release_date"
         case totalCards = "total_cards"
+        case officialCards = "official_cards"
         case officialImageURL = "official_image_url"
         case logoURL = "logo_url"
         case symbolURL = "symbol_url"
@@ -138,7 +144,7 @@ struct SetRow: Decodable {
         guard let language = CardLanguage(rawValue: language) else { return nil }
         return CardSetSummary(
             id: id, name: name, language: language, releaseDate: releaseDate, totalCards: totalCards,
-            officialImage: officialImageURL, logoBase: logoURL, symbolBase: symbolURL, coverImageBase: coverImage
+            officialCards: officialCards, officialImage: officialImageURL, logoBase: logoURL, symbolBase: symbolURL, coverImageBase: coverImage
         )
     }
 }

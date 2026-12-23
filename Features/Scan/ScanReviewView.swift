@@ -19,6 +19,7 @@ struct ScanReviewView: View {
     @State private var addingToPage = false
     @State private var wanted: [WantedSlot] = []
     @State private var confirmingPrinting: WantedSlot?
+    @State private var choosingVersion = false
 
     private var card: CardRef? { result.best?.card }
 
@@ -43,8 +44,12 @@ struct ScanReviewView: View {
         .safeAreaInset(edge: .bottom) { actionBar }
         .task(id: card?.id) {
             guard let card else { return }
+            if !result.unsureVersions.isEmpty { choosingVersion = true }
             wanted = OwnedMoves(context: context).wantedSlots(for: card)
             await prices.load([card] + result.alternatives.map(\.card))
+        }
+        .sheet(isPresented: $choosingVersion) {
+            VersionSheet(versions: result.versions, photo: result.photo) { model.choose($0) }
         }
         .sheet(isPresented: $addingToPage) {
             if let card {
@@ -96,6 +101,9 @@ struct ScanReviewView: View {
                         .font(BindleFont.body(.semibold).monospacedDigit())
                         .foregroundStyle(BindleColor.ink)
                         .padding(.top, BindleSpacing.xxs)
+                }
+                if result.versions.count > 1 {
+                    textButton("Change version", id: "scanReview.version") { choosingVersion = true }
                 }
                 yourPhoto
                     .padding(.top, BindleSpacing.xs)

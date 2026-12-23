@@ -87,7 +87,7 @@ struct PageScanReviewView: View {
 
     @ViewBuilder
     private func badge(_ pocket: PocketScan) -> some View {
-        if pocket.chosen != nil, pocket.include {
+        if pocket.chosen != nil, pocket.include, !pocket.versionUnsure {
             Image(systemName: "checkmark.circle.fill")
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(BindleColor.background, BindleColor.ink)
@@ -103,6 +103,7 @@ struct PageScanReviewView: View {
     private func caption(_ pocket: PocketScan) -> String {
         if let card = pocket.chosen {
             if pocket.alreadyOwned, !pocket.include { return "\(card.name) · You own it" }
+            if pocket.versionUnsure { return "\(card.name) · Which version?" }
             return pocket.include ? card.name : "\(card.name) · Left out"
         }
         switch pocket.status {
@@ -185,6 +186,7 @@ struct PocketCheckSheet: View {
                         .tint(BindleColor.switchOn)
                         .accessibilityIdentifier("pocketCheck.include")
                     }
+                    if current.versions.count > 1, current.chosen != nil { versions }
                     alternatives
                     Button("Search for it") { searching = true }
                         .font(BindleFont.body(.medium))
@@ -214,9 +216,19 @@ struct PocketCheckSheet: View {
         .presentationBackground(BindleColor.background)
     }
 
+    private var versions: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            EyebrowLabel(current.versionUnsure ? "Which version is it?" : "Versions")
+            VersionList(versions: current.versions, selected: current.versionUnsure ? nil : current.chosen?.id) { version in
+                model.pick(version.card, forPocket: current.index)
+            }
+        }
+    }
+
     @ViewBuilder
     private var alternatives: some View {
-        let others = current.candidates.filter { $0.card.id != current.chosen?.id }.prefix(8)
+        let versionIDs = current.chosen == nil ? [] : Set(current.versions.map(\.id))
+        let others = current.candidates.filter { $0.card.id != current.chosen?.id && !versionIDs.contains($0.id) }.prefix(8)
         if !others.isEmpty {
             VStack(alignment: .leading, spacing: BindleSpacing.xs) {
                 EyebrowLabel(current.chosen == nil ? "Could be" : "Or it might be")

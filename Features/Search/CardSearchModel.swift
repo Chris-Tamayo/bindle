@@ -13,7 +13,12 @@ final class CardSearchModel {
         case failed(CardCatalogError)
     }
 
-    var query = ""
+    var query = "" {
+        didSet {
+            // A Japanese name is only on Japanese cards.
+            if query != oldValue, language == .en, ScanText.hasJapanese(query) { setLanguage(.ja) }
+        }
+    }
     var language: CardLanguage? = .en
     var selectedSet: CardSetSummary?
     private(set) var phase: Phase = .idle

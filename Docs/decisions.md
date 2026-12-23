@@ -419,3 +419,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Tighter than Instagram: the 3 character minimum, the blocked words (periods and underscores are ignored when checking them) and one change every 30 days all stay.
 - Every username that was allowed before still is. Share links carry a token, not a username, so periods don't affect them.
 - The rules live in `username_problem` (migration `20261231000800`) and `Core/Auth/UsernameRules.swift`, which the username screens and Discover's creator search use. Change both together.
+
+## 2026-12-23: Japanese card names, and "Which version is it?" in scans
+
+- Owner: "can we put in the japanese text in database in addition to english so we can match on it?" Japanese cards carry their printed name (`cards.name_ja`) beside the English one, from `Backend/catalog/japanese-names.csv`. Search and scans match either. Scans also use the set code printed on Japanese cards ("SV2a").
+- Owner, on a card reprinted in another set or stamped as a promo: "it has correct card but has user choose b/w duplicates. should we add something like that?" (yes). When the card is clear but its version isn't, a "Which version is it?" bottom sheet lists each with picture, set, number and year, likeliest first. A clear match skips it; "Change version" opens it any time.
+- A page scan doesn't interrupt: it picks the likeliest version, marks the pocket "Which version?" and offers the versions when the pocket is tapped.

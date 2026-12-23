@@ -128,6 +128,7 @@ extension CardRef {
         var card = self
         card.variant = nil
         card.variants = nil
+        card.nameJa = nil
         return card
     }
 }

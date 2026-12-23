@@ -22,7 +22,12 @@ struct ScanReading: Equatable, Sendable {
     var number: String?
     /// What follows the slash: "102", "TG30", or a Japanese promo code like "SV-P".
     var total: String?
+    /// The set code Japanese cards print by the number: "SV2a", "S12a".
+    var setCode: String?
     var language: CardLanguage = .en
+
+    /// The set as the card prints it: its code, or the promo code after the number.
+    var printedSet: String? { setCode ?? total.flatMap { $0.hasSuffix("-P") ? $0 : nil } }
 
     var isEmpty: Bool { name == nil && number == nil }
 
@@ -39,7 +44,21 @@ enum ScanTextParser {
         let japanese = name.map(ScanText.hasJapanese) ?? false
             || found?.total.map { $0.hasSuffix("-P") } ?? false
             || lines.contains { ScanText.hasJapanese($0.text) && $0.box.minY < 0.3 }
-        return ScanReading(name: name, number: found?.number, total: found?.total, language: japanese ? .ja : .en)
+            || lines.filter { ScanText.hasJapanese($0.text) }.count > 1
+        return ScanReading(name: name, number: found?.number, total: found?.total,
+                           setCode: japanese ? setCode(in: lines) : nil, language: japanese ? .ja : .en)
+    }
+
+    // MARK: Set code
+
+    /// "SV2a", "S12a", "SM8b" or "M1L", printed small at the bottom of
+    /// Japanese cards since Sun & Moon.
+    static func setCode(in lines: [OCRLine]) -> String? {
+        let pattern = #"(?<![A-Za-z0-9])((?:SV|SM|S|M|sv|sm|s|m)[0-9]{1,2}[A-Za-z+]?)(?![A-Za-z0-9])"#
+        for line in lines.sorted(by: { $0.box.midY > $1.box.midY }) where line.box.midY > 0.75 {
+            if let found = ScanText.groups(pattern, in: line.text) { return found[0] }
+        }
+        return nil
     }
 
     // MARK: Collector number
@@ -132,6 +151,11 @@ enum ScanText {
         "pokemon tool", "trainer's", "you may", "this card", "once during", "attach", "search your",
         "draw ", "discard", "flip a coin", "your opponent", "進化", "から進化",
     ]
+
+    /// "Pikachu (Cosmos Holo)" -> "Pikachu": what is printed as the name.
+    static func printedName(_ name: String) -> String {
+        replacing(#"\s*[\(\[].*$"#, in: name) { _ in "" }
+    }
 
     static func hasJapanese(_ text: String) -> Bool {
         text.unicodeScalars.contains { scalar in
