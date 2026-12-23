@@ -451,3 +451,8 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - While highlighting is off, a page shows its total price instead of a cost to complete.
 - Tapping a card on an opened page opens the card. 2x2 and 3x3 pages are centered in the feed.
 - Hashtags are hidden on pages (Chris): they couldn't be tapped, searched or added in the app. They stay saved with the page, so they can come back.
+
+## 2026-12-23: Honest usage data wording, and clearing viewing history
+
+- Settings called usage data "anonymous", but it is linked to the account when signed in and includes card searches and the cards and pages people open. The text now says so (Chris).
+- Settings › Clear viewing history forgets the last 40 opened cards kept on the device for "For you". Likes, binders and the wishlist still count, and usage data already on the server isn't touched.
