@@ -72,12 +72,15 @@ export function parseGroups(json: unknown): Group[] {
     const groupId = typeof g.groupId === "number" ? g.groupId : NaN;
     const name = str(g.name);
     if (!Number.isInteger(groupId) || !name) return [];
-    const published = str(g.publishedOn)?.slice(0, 10);
+    // A real date is a day at midnight ("2026-11-27T00:00:00"). For a group
+    // without one TCGplayer sends the moment it was asked
+    // ("2026-12-22T20:00:09.3038293Z"), a new "release date" every day.
+    const published = str(g.publishedOn)?.match(/^(\d{4}-\d{2}-\d{2})(T00:00:00(\.0+)?Z?)?$/)?.[1];
     return [{
       groupId,
       name,
       ...(str(g.abbreviation) ? { abbreviation: str(g.abbreviation) } : {}),
-      ...(published && /^\d{4}-\d{2}-\d{2}$/.test(published) ? { publishedOn: published } : {}),
+      ...(published ? { publishedOn: published } : {}),
     }];
   });
 }

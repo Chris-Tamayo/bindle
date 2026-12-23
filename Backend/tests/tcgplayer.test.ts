@@ -338,3 +338,13 @@ test("markReprints finds cards from other sets by their printed total", () => {
   assert.deepEqual(ids([card(1, "XY01"), card(2, "XY02"), card(3, "86", "146")]), [3]);
   assert.deepEqual(ids([]), []);
 });
+
+test("parseGroups leaves out the date TCGplayer makes up for undated groups", () => {
+  assert.deepEqual(parseGroups({ results: [
+    { groupId: 24204, name: "Pokemon Card Fan Club", publishedOn: "2026-12-22T20:00:09.3038293Z" },
+    { groupId: 24956, name: "M7: Aura Seeker", publishedOn: "2026-11-27T00:00:00" },
+  ] }), [
+    { groupId: 24204, name: "Pokemon Card Fan Club" },
+    { groupId: 24956, name: "M7: Aura Seeker", publishedOn: "2026-11-27" },
+  ]);
+});
