@@ -124,10 +124,10 @@ struct DiscoverView: View {
         }
     }
 
-    /// This week's line above each page: "#1 this week · 12 saves this week · 3 likes".
+    /// This week's line above each page: its rank, or that it's a pick.
     private func caption(for page: PublicPage, in model: any DiscoverFeedSource) -> String? {
-        guard tab == .week, let ranked = model as? RankedFeedModel, let rank = ranked.rank(of: page) else { return nil }
-        return "#\(rank) · \(page.periodLabel(.week))"
+        guard tab == .week, let ranked = model as? RankedFeedModel else { return nil }
+        return ranked.weekCaption(for: page)
     }
 
     private func feed(_ model: any DiscoverFeedSource) -> some View {
