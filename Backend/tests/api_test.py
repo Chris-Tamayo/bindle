@@ -38,6 +38,15 @@ def rpc(name: str, params: dict | None = None, bearer: str | None = None):
         return error.code, json.loads(error.read() or b"null")
 
 
+def get(table: str, bearer: str) -> int:
+    request = urllib.request.Request(f"http://127.0.0.1:{PORT}/{table}", headers={"authorization": f"Bearer {bearer}"})
+    try:
+        with urllib.request.urlopen(request, timeout=10) as reply:
+            return reply.status
+    except urllib.error.HTTPError as error:
+        return error.code
+
+
 def check(what: str, ok: bool, detail=None) -> None:
     print(("ok   " if ok else "FAIL ") + what, "" if ok else detail)
     if not ok:
@@ -93,6 +102,12 @@ def run() -> None:
     status, reply = rpc("record_ingest_run", run, service_token.token(SERVICE_KEY))
     check("the service token can write", status == 200, reply)
     check("a signed-in user can't", rpc("record_ingest_run", run, a)[0] in (401, 403))
+
+    # Granted Pro is set on the server only, and its notes can't be read.
+    check("a signed-in user can't grant Pro",
+          rpc("grant_pro", {"who": name, "ends_at": None, "note": "me"}, a)[0] in (401, 403, 404))
+    for who, bearer in (("a signed-in user", a), ("the service token", service_token.token(SERVICE_KEY))):
+        check(f"{who} can't read Pro notes", get("pro_grants", bearer) in (401, 403, 404))
 
     for user in (a, b):
         check("delete_my_account", rpc("delete_my_account", bearer=user)[0] in (200, 204))

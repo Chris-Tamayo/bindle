@@ -39,10 +39,12 @@ struct BindleApp: App {
             ? AuthSession(accessToken: "ui-testing", refreshToken: "ui-testing", expiresAt: .distantFuture,
                           userID: UUID(uuidString: "00000000-0000-0000-0000-0000000000a1")!)
             : nil
+        let grants = uiTesting ? Self.uiTestingGrants(for: uiSession) : ProGrantStore()
         let authService = AuthService(
             http: http,
             backend: AppConfiguration.current.authBackend(http: http),
-            store: uiTesting ? MemorySessionStore(uiSession) : AppConfiguration.current.sessionStore
+            store: uiTesting ? MemorySessionStore(uiSession) : AppConfiguration.current.sessionStore,
+            grants: grants
         )
         _auth = State(initialValue: authService)
         let tracker: Analytics = if let http {
@@ -94,10 +96,12 @@ struct BindleApp: App {
                     await analytics.flush()
                     await pro.start()
                 }
-                .onChange(of: scenePhase) { _, phase in
+                .onChange(of: scenePhase, initial: true) { _, phase in
                     if phase == .background { Task { await analytics.flush() } }
+                    // At launch and on every return, so free Pro starts and ends without opening Settings.
+                    if phase == .active, auth.session != nil { Task { try? await auth.loadProfile() } }
                 }
-                .onChange(of: auth.profile?.isPro, initial: true) { _, granted in pro.grantedByServer = granted ?? false }
+                .onChange(of: auth.proGrant, initial: true) { _, grant in pro.grant = grant }
                 .tint(BindleColor.accent)
                 // The app follows the phone's light/dark setting. UI tests pass
                 // `-dark` to audit dark mode, since the simulator can't be switched from a test.
@@ -111,6 +115,17 @@ struct BindleApp: App {
 }
 
 extension BindleApp {
+    /// With `-signed-in`, `-pro-until 2027-12-23` or `-pro-until forever` starts UI tests with free Pro.
+    private static func uiTestingGrants(for session: AuthSession?) -> ProGrantStore? {
+        // Launch arguments of the form `-name value` land in UserDefaults.
+        guard let session, let until = UserDefaults.standard.string(forKey: "pro-until"),
+              let defaults = UserDefaults(suiteName: "ui-testing.pro-grant") else { return nil }
+        let store = ProGrantStore(defaults: defaults)
+        let date = try? Date(until, strategy: .iso8601.year().month().day())
+        store.save(until == "forever" || date != nil ? ProGrant(userID: session.userID, until: date) : nil)
+        return store
+    }
+
     /// Backend discovery when configured, sample seed pages otherwise.
     private func makeDiscovery() -> any DiscoveryService {
         guard !isUITesting, let http = configuration.supabaseHTTP else {

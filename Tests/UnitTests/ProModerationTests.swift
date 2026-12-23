@@ -164,8 +164,22 @@ final class ProStoreTests: XCTestCase {
         await backend.lapse()
         await store.refresh()
         XCTAssertFalse(store.isPro)
-        store.grantedByServer = true
+        store.grant = ProGrant(userID: UUID(), until: nil)
         XCTAssertTrue(store.isPro)
+        XCTAssertEqual(store.grant?.label, "Free")
+    }
+
+    func testGrantEndsOnItsDate() async {
+        let store = ProStore(backend: FakePurchaseBackend())
+        let until = Date.now.addingTimeInterval(3600)
+        store.grant = ProGrant(userID: UUID(), until: until)
+        XCTAssertTrue(store.isPro)
+        XCTAssertEqual(store.grant?.label, "Free until \(until.formatted(date: .abbreviated, time: .omitted))")
+        XCTAssertEqual(store.grant?.isActive(at: until), false)
+        store.grant = ProGrant(userID: UUID(), until: .now.addingTimeInterval(-1))
+        XCTAssertFalse(store.isPro)
+        await store.purchase()
+        XCTAssertTrue(store.isPro, "a subscription counts after the grant ends")
     }
 
     func testRestoreWithoutSubscriptionExplains() async {

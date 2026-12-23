@@ -9,7 +9,7 @@ struct ProSection: View {
     var body: some View {
         Section {
             if pro.isPro {
-                LabeledContent(AppBrand.pro, value: pro.isSubscribed ? "Active" : "Granted")
+                LabeledContent(AppBrand.pro, value: pro.isSubscribed ? "Active" : pro.grant?.label ?? "Free")
                     .accessibilityIdentifier("profile.proStatus")
                 if pro.isSubscribed, let manage = URL(string: "https://apps.apple.com/account/subscriptions") {
                     Link("Manage subscription", destination: manage)

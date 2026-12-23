@@ -558,3 +558,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - An owned card also goes back to the bank if another device's copy of a page replaces the pocket it was just put in, or if its binder was deleted elsewhere before the card was backed up (the binder then stays, as a copy).
 - A bank card or suggestion goes into a pocket as owned only when you own that exact printing, not another printing of the card.
 - Banks already on a phone upload the first time it syncs with this version. The full card snapshots make a 500 card bank about 150 KB.
+
+## 2026-12-23: Free Pro for people Chris chooses
+
+- Chris wants to give some people free access and people who give feedback a free year. `Backend/scripts/pro-access.py give <username or email> <forever or date> "<who and why>"` does it on our server; Apple isn't involved and nobody is charged. They must have signed in to MyBinder once.
+- When the date passes the account is on the free plan again. Every page and binder stays and stays editable, as when a subscription ends. A subscription bought from Apple is separate.
+- Migration `20261231002200_pro_grants.sql` adds `profiles.pro_until` and the private `staff.pro_grants` notes. Only the database admin can grant or read notes; the API can't, not even with the service token. Accounts that already had Pro keep it with no end date.
+- The app loads it at launch and on every return, keeps it on the device for offline use, and Settings shows "Free until <date>", or "Free" with no end date.
+- Never in exchange for App Store ratings or reviews (Apple's rules). No codes of our own either; Apple offer codes can come later for promotions.

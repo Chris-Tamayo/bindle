@@ -6,20 +6,26 @@ struct UserProfile: Decodable, Equatable, Sendable {
     let id: UUID
     let username: String?
     let isPro: Bool
+    /// When granted Pro ends; nil with `isPro` means no end date.
+    var proUntil: Date?
     var isAdmin = false
     var suspendedUntil: Date?
 
     enum CodingKeys: String, CodingKey {
         case id, username
         case isPro = "is_pro"
+        case proUntil = "pro_until"
         case isAdmin = "is_admin"
         case suspendedUntil = "suspended_until"
     }
 
-    init(id: UUID, username: String?, isPro: Bool, isAdmin: Bool = false, suspendedUntil: Date? = nil) {
+    init(
+        id: UUID, username: String?, isPro: Bool, proUntil: Date? = nil, isAdmin: Bool = false, suspendedUntil: Date? = nil
+    ) {
         self.id = id
         self.username = username
         self.isPro = isPro
+        self.proUntil = proUntil
         self.isAdmin = isAdmin
         self.suspendedUntil = suspendedUntil
     }
@@ -29,6 +35,7 @@ struct UserProfile: Decodable, Equatable, Sendable {
         id = try container.decode(UUID.self, forKey: .id)
         username = try container.decodeIfPresent(String.self, forKey: .username)
         isPro = try container.decodeIfPresent(Bool.self, forKey: .isPro) ?? false
+        proUntil = try container.decodeIfPresent(Date.self, forKey: .proUntil)
         isAdmin = try container.decodeIfPresent(Bool.self, forKey: .isAdmin) ?? false
         suspendedUntil = try container.decodeIfPresent(Date.self, forKey: .suspendedUntil)
     }
@@ -49,6 +56,9 @@ final class AuthService {
 
     private(set) var state: State
     private(set) var profile: UserProfile?
+    /// Free Pro given to the signed-in account. Kept on the device, so it's
+    /// known at launch and offline.
+    private(set) var proGrant: ProGrant?
     /// Signed in, still finding out whether the account has a username.
     private(set) var isFinishingSignIn = false
     /// Just signed in to an account with no username: the sign-in screen asks for one.
@@ -57,6 +67,7 @@ final class AuthService {
     private let http: SupabaseHTTP?
     private let backend: (any AuthBackend)?
     private let store: SessionStore
+    private let grants: ProGrantStore?
     private let now: @Sendable () -> Date
     /// The email code in flight, by address.
     private var pendingEmail: (email: String, challenge: EmailCodeChallenge)?
@@ -67,12 +78,18 @@ final class AuthService {
         self.init(http: http, backend: http.map(SupabaseAuthBackend.init(http:)), store: store, now: now)
     }
 
-    init(http: SupabaseHTTP?, backend: (any AuthBackend)?, store: SessionStore, now: @escaping @Sendable () -> Date = { .now }) {
+    init(
+        http: SupabaseHTTP?, backend: (any AuthBackend)?, store: SessionStore, grants: ProGrantStore? = nil,
+        now: @escaping @Sendable () -> Date = { .now }
+    ) {
         self.http = http
         self.backend = backend
         self.store = store
         self.now = now
-        state = store.load().map(State.signedIn) ?? .signedOut
+        self.grants = grants
+        let session = store.load()
+        state = session.map(State.signedIn) ?? .signedOut
+        proGrant = session.flatMap { grants?.load(for: $0.userID) }
     }
 
     var isAvailable: Bool { http != nil && backend != nil }
@@ -168,8 +185,13 @@ final class AuthService {
 
     func loadProfile() async throws {
         let http = try requireHTTP()
+        let user = session?.userID
         let data = try await http.rpc("my_profile", bearer: try await validAccessToken())
-        profile = try SupabaseDate.decoder.decode(UserProfile.self, from: data)
+        let loaded = try SupabaseDate.decoder.decode(UserProfile.self, from: data)
+        // Signed out, or in to another account, while it loaded.
+        guard let user, session?.userID == user else { throw SupabaseError.unauthorized }
+        profile = loaded
+        setProGrant(loaded.isPro ? ProGrant(userID: user, until: loaded.proUntil) : nil)
     }
 
     /// Claims a username. Throws `SupabaseError.message` with a user-facing reason.
@@ -218,7 +240,13 @@ final class AuthService {
 
     private static let unavailable = SupabaseError.message("Accounts aren't available in this build.")
 
+    private func setProGrant(_ grant: ProGrant?) {
+        proGrant = grant
+        grants?.save(grant)
+    }
+
     private func setSession(_ session: AuthSession) {
+        if proGrant?.userID != session.userID { setProGrant(nil) }
         store.save(session)
         state = .signedIn(session)
     }
@@ -227,6 +255,7 @@ final class AuthService {
         store.save(nil)
         state = .signedOut
         profile = nil
+        setProGrant(nil)
         isChoosingUsername = false
     }
 }
