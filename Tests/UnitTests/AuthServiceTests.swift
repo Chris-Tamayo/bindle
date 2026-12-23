@@ -130,6 +130,47 @@ final class AuthServiceTests: XCTestCase {
         XCTAssertFalse(AuthService.isPlausibleEmail(""))
     }
 
+    func testFreeProIsRememberedOfflineAndForgottenOnSignOut() async throws {
+        let suite = "ProGrantTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let grants = ProGrantStore(defaults: defaults)
+        let session = AuthSession(accessToken: "a", refreshToken: "r", expiresAt: .distantFuture, userID: userID)
+        let store = MemorySessionStore(session)
+        func launch() -> AuthService {
+            AuthService(http: http, backend: SupabaseAuthBackend(http: http), store: store, grants: grants)
+        }
+        let id = userID.uuidString
+        route { _ in (200, Data(#"{"id":"\#(id)","is_pro":true,"pro_until":"2099-12-23T12:00:00+00:00"}"#.utf8)) }
+        let first = launch()
+        XCTAssertNil(first.proGrant)
+        try await first.loadProfile()
+        XCTAssertEqual(first.proGrant?.until, Date(timeIntervalSince1970: 4_101_710_400))
+
+        // Relaunched with no connection.
+        route { _ in (500, Data()) }
+        let second = launch()
+        XCTAssertEqual(second.proGrant, first.proGrant)
+        try? await second.loadProfile()
+        XCTAssertEqual(second.proGrant, first.proGrant)
+        XCTAssertNil(grants.load(for: UUID()), "another account doesn't get it")
+
+        // Ended on the server.
+        route { _ in (200, Data(#"{"id":"\#(id)","is_pro":false}"#.utf8)) }
+        try await second.loadProfile()
+        XCTAssertNil(second.proGrant)
+        XCTAssertNil(launch().proGrant)
+
+        // No end date, then signed out.
+        route { _ in (200, Data(#"{"id":"\#(id)","is_pro":true,"pro_until":null}"#.utf8)) }
+        try await second.loadProfile()
+        XCTAssertEqual(second.proGrant, ProGrant(userID: userID, until: nil))
+        await second.signOut()
+        XCTAssertNil(second.proGrant)
+        XCTAssertNil(grants.load(for: userID))
+    }
+
     func testRestoresSessionFromStore() {
         let session = AuthSession(accessToken: "a", refreshToken: "r", expiresAt: .distantFuture, userID: userID)
         let auth = AuthService(http: http, store: MemorySessionStore(session))

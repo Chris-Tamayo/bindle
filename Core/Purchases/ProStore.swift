@@ -53,8 +53,8 @@ enum BinderLimits {
 @Observable
 final class ProStore {
     private(set) var isSubscribed = false
-    /// Pro granted on the server, e.g. a leaderboard month (PRD Q23).
-    var grantedByServer = false
+    /// Free Pro given on the server, for good or until a date.
+    var grant: ProGrant?
     private(set) var product: ProProduct?
     private(set) var isWorking = false
     var errorText: String?
@@ -66,7 +66,7 @@ final class ProStore {
         self.backend = backend
     }
 
-    var isPro: Bool { isSubscribed || grantedByServer }
+    var isPro: Bool { isSubscribed || grant?.isActive() == true }
 
     /// Loads the product and current entitlement, then follows changes.
     func start() async {

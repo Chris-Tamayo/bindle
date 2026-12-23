@@ -99,6 +99,17 @@ Supabase (read only; `--help` lists what it checks):
 Backend/scripts/verify-catalog.py --pictures 500 --csv ~/Desktop/differences.csv
 ```
 
+## Free Pro for chosen people
+
+```sh
+Backend/scripts/pro-access.py give ash 2027-12-23 "Sent great feedback"   # or: forever
+Backend/scripts/pro-access.py end ash "Asked to stop"
+Backend/scripts/pro-access.py list                                        # or: show ash
+```
+
+By username or sign-in email, after the person has signed in once. The notes
+are in `staff.pro_grants`, which the API doesn't serve.
+
 ## Shell on the server
 
 ```sh

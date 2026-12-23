@@ -9,7 +9,7 @@ Everything needed to submit MyBinder, in the order you'll need it. Items marked
 - [ ] Subscription group "MyBinder Pro" with one auto-renewable subscription:
   - Product ID `com.tamagostudio.bindle.pro.monthly` (must match exactly)
   - Duration 1 month, price $4.99 (Tier for USD 4.99), no introductory offer
-  - Display name "MyBinder Pro", description "Unlimited binders and pages."
+  - Display name "MyBinder Pro", description "Unlimited pages and master sets."
   - Review screenshot: the paywall sheet (see section 4)
 - [ ] Paid Applications agreement, tax and banking signed (subscriptions don't load without it).
 - [ ] Privacy policy URL https://mybinder.tamago.studio/privacy/, terms URL https://mybinder.tamago.studio/terms/, support URL https://mybinder.tamago.studio/support/, marketing URL https://mybinder.tamago.studio/ (see `Docs/launch/website.md`; the app's own links are in `Config/Base.xcconfig`).
@@ -64,7 +64,7 @@ These match what the app actually sends, and `Resources/PrivacyInfo.xcprivacy` l
 
 Not collected: name, phone, address, location, contacts, photos, browsing history, payment info (Apple handles purchases), device ID / IDFA.
 
-Deletion: Profile › Delete account removes the account and every row tied to it (binders, pages, likes, saves, reports filed, analytics events, crash reports). The app then starts a new install ID.
+Deletion: Profile › Settings › Delete account removes the account and every row tied to it (binders, pages, likes, saves, reports filed, analytics events, crash reports). The app then starts a new install ID.
 
 ## 4. Screenshots
 
@@ -85,13 +85,13 @@ Capture from the simulator with sample data after signing in to a seeded account
 >
 > Sign in: use Sign in with Apple with any Apple ID, or the demo account below (Owner: create one and fill in).
 >
-> Subscription: MyBinder Pro ($4.99/month) is offered only when the user creates a 4th binder (Binders › + three times, then + again). The paywall shows price, renewal terms, Restore and Close, and links to Terms and Privacy.
+> Subscription: MyBinder Pro ($4.99/month) is offered when the user adds a 21st page (Binders › + for a binder, then + to add pages) or starts a second master set. It can also be opened any time from Profile › Settings › Get MyBinder Pro. The paywall shows price, renewal terms, Restore and Close, and links to Terms and Privacy.
 >
 > User-generated content: published pages can be reported (… menu on any page or profile), users can be blocked, pages with 3 reports are hidden automatically, and moderators review a queue within 24 hours. Community rules are in Profile › Community rules. Publishing rejects profanity in titles, descriptions and tags.
 >
 > Card images and data come from TCGdex (an open card database). MyBinder is an unofficial fan app with a disclaimer on the Profile screen and in the description.
 >
-> Account deletion: Profile › Delete account.
+> Account deletion: Profile › Settings › Delete account.
 
 ## 6. Turn the paused tests back on
 
