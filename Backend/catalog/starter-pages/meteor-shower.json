@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000027",
+  "title": "Meteor shower",
+  "description": "",
+  "tags": [
+    "stars",
+    "night sky"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv04-201", "name": "Minior" },
+    { "language": "en", "tcgdexId": "sv04-201", "name": "Minior" },
+    { "language": "en", "tcgdexId": "xyp-XY67a", "name": "Jirachi" },
+    { "language": "en", "tcgdexId": "sv04-201", "name": "Minior" },
+    { "language": "en", "tcgdexId": "sv04-201", "name": "Minior" },
+    { "language": "en", "tcgdexId": "sv04-201", "name": "Minior" },
+    { "language": "en", "tcgdexId": "me01-143", "name": "Helioptile" },
+    { "language": "en", "tcgdexId": "me01-143", "name": "Helioptile" },
+    { "language": "en", "tcgdexId": "me01-143", "name": "Helioptile" }
+  ]
+}
