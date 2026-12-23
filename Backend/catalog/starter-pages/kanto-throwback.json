@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000070",
+  "title": "Kanto throwback",
+  "description": "",
+  "tags": [
+    "starters",
+    "vintage"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "gym2-39", "name": "Erika's Bulbasaur" },
+    { "language": "en", "tcgdexId": "gym2-41", "name": "Erika's Ivysaur" },
+    { "language": "en", "tcgdexId": "gym2-4", "name": "Erika's Venusaur" },
+    { "language": "en", "tcgdexId": "base5-50", "name": "Charmander" },
+    { "language": "en", "tcgdexId": "base5-32", "name": "Dark Charmeleon" },
+    { "language": "en", "tcgdexId": "base5-4", "name": "Dark Charizard" },
+    { "language": "en", "tcgdexId": "base5-68", "name": "Squirtle" },
+    { "language": "en", "tcgdexId": "base5-46", "name": "Dark Wartortle" },
+    { "language": "en", "tcgdexId": "base5-3", "name": "Dark Blastoise" }
+  ]
+}

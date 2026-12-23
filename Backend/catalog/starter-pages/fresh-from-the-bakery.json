@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000072",
+  "title": "Fresh from the bakery",
+  "description": "",
+  "tags": [
+    "fidough",
+    "bakery"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv07-066", "name": "Fidough" },
+    { "language": "en", "tcgdexId": "sv04.5-038", "name": "Fidough" },
+    { "language": "en", "tcgdexId": "sv01-098", "name": "Fidough" },
+    { "language": "en", "tcgdexId": "sv01-213", "name": "Fidough" },
+    { "language": "en", "tcgdexId": "sv07-169", "name": "Dachsbun ex" },
+    { "language": "en", "tcgdexId": "sv07-067", "name": "Dachsbun ex" },
+    { "language": "en", "tcgdexId": "svp-069", "name": "Fidough" },
+    { "language": "en", "tcgdexId": "sv04.5-161", "name": "Dachsbun" },
+    { "language": "en", "tcgdexId": "sv04.5-039", "name": "Dachsbun" }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000076",
+  "title": "Sabrina's gym",
+  "description": "",
+  "tags": [
+    "sabrina",
+    "vintage"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "gym1-125", "name": "Sabrina's Gaze" },
+    { "language": "en", "tcgdexId": "gym2-20", "name": "Sabrina" },
+    { "language": "en", "tcgdexId": "gym2-121", "name": "Sabrina's Psychic Control" },
+    { "language": "en", "tcgdexId": "gym1-117", "name": "Sabrina's ESP" },
+    { "language": "en", "tcgdexId": "sm9-181", "name": "Sabrina’s Suggestion" },
+    { "language": "en", "tcgdexId": "gym2-16", "name": "Sabrina's Alakazam" },
+    { "language": "en", "tcgdexId": "gym2-122", "name": "Saffron City Gym" },
+    { "language": "en", "tcgdexId": "gym2-56", "name": "Sabrina's Hypno" },
+    { "language": "en", "tcgdexId": "gym2-58", "name": "Sabrina's Kadabra" }
+  ]
+}
