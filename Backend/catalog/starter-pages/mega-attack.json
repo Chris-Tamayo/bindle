@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000061",
+  "title": "Mega attack",
+  "description": "",
+  "tags": [
+    "mega",
+    "color"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "me02.5-268", "name": "Mega Hawlucha ex" },
+    { "language": "en", "tcgdexId": "me02.5-269", "name": "Mega Gengar ex" },
+    { "language": "en", "tcgdexId": "me02.5-265", "name": "Mega Froslass ex" },
+    { "language": "en", "tcgdexId": "me02.5-271", "name": "Mega Dragonite ex" },
+    { "language": "en", "tcgdexId": "mep-023", "name": "Mega Charizard X ex" },
+    { "language": "en", "tcgdexId": "mep-033", "name": "Mega Lucario ex" },
+    { "language": "en", "tcgdexId": "me02.5-270", "name": "Mega Scrafty ex" },
+    { "language": "en", "tcgdexId": "mep-032", "name": "Mega Gardevoir ex" },
+    { "language": "en", "tcgdexId": "me02.5-267", "name": "Mega Diancie ex" }
+  ]
+}

@@ -457,3 +457,8 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Chris approved fixing a public page that looked private on a new phone, including the live database change.
 - `my_changes` (migration `20261231001700`) also returns `publicPages`, the ids of all your public pages, on every sync. The app marks its pages from that list. An older backend doesn't send it, and the app then leaves them alone.
 - Only Make public and Make private change what's public. Syncing just shows it.
+
+## 2026-12-23: Honest usage data wording, and clearing viewing history
+
+- Settings called usage data "anonymous", but it is linked to the account when signed in and includes card searches and the cards and pages people open. The text now says so (Chris).
+- Settings › Clear viewing history forgets the last 40 opened cards kept on the device for "For you". Likes, binders and the wishlist still count, and usage data already on the server isn't touched.

@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000066",
+  "title": "Family time",
+  "description": "",
+  "tags": [
+    "home",
+    "cozy"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv01-211", "name": "Ralts" },
+    { "language": "en", "tcgdexId": "sv01-212", "name": "Kirlia" },
+    { "language": "en", "tcgdexId": "sv01-245", "name": "Gardevoir ex" },
+    { "language": "en", "tcgdexId": "sv06-188", "name": "Eevee" },
+    { "language": "en", "tcgdexId": "sv04-193", "name": "Plusle" },
+    { "language": "en", "tcgdexId": "sv04-194", "name": "Minun" },
+    { "language": "en", "tcgdexId": "me02-099", "name": "Yamper" },
+    { "language": "en", "tcgdexId": "sv10.5w-154", "name": "Lillipup" },
+    { "language": "en", "tcgdexId": "me01-154", "name": "Stufful" }
+  ]
+}

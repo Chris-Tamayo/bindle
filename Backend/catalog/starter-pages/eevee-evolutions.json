@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000060",
+  "title": "Eevee evolutions",
+  "description": "",
+  "tags": [
+    "eevee",
+    "color"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "svp-167", "name": "Flareon" },
+    { "language": "en", "tcgdexId": "svp-168", "name": "Vaporeon" },
+    { "language": "en", "tcgdexId": "svp-169", "name": "Jolteon" },
+    { "language": "en", "tcgdexId": "sv08.5-033", "name": "Espeon" },
+    { "language": "en", "tcgdexId": "sv08.5-074", "name": "Eevee" },
+    { "language": "en", "tcgdexId": "sv08.5-059", "name": "Umbreon" },
+    { "language": "en", "tcgdexId": "svp-170", "name": "Leafeon" },
+    { "language": "en", "tcgdexId": "svp-171", "name": "Glaceon" },
+    { "language": "en", "tcgdexId": "svp-172", "name": "Sylveon" }
+  ]
+}

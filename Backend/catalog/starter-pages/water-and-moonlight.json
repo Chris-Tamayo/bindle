@@ -1,0 +1,16 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000068",
+  "title": "Water and moonlight",
+  "description": "",
+  "tags": [
+    "water",
+    "blue"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "en", "tcgdexId": "sv10.5w-110", "name": "Swanna" },
+    { "language": "en", "tcgdexId": "sv10.5w-126", "name": "Frillish" },
+    { "language": "en", "tcgdexId": "sv10.5w-106", "name": "Dewott" },
+    { "language": "en", "tcgdexId": "sv10.5w-105", "name": "Oshawott" }
+  ]
+}
