@@ -211,8 +211,9 @@ final class SyncEngineTests: XCTestCase {
     func testPayloadRoundTripsThroughServerJSON() throws {
         var grid = PageGrid(layout: .pocket4)
         grid.setCard(entei(), at: 0, state: .owned)
+        let binderID = UUID()
         let payload = PagePayload(
-            id: UUID(), binderId: UUID(), title: "P", description: "", tags: ["entei"], sortOrder: 2,
+            id: UUID(), binderId: binderID, title: "P", description: "", tags: ["entei"], sortOrder: 2,
             updatedAt: Date(timeIntervalSince1970: 1_765_274_400.123), grid: grid
         )
         let data = try SupabaseDate.encoder.encode(payload)
@@ -225,7 +226,7 @@ final class SyncEngineTests: XCTestCase {
         // Server echoes it back with microseconds and explicit nulls.
         let serverJSON = """
         {"binders":[],"serverTime":"2026-12-09T10:00:00.123456+00:00","pages":[{
-          "id":"\(payload.id)","binderId":"\(payload.binderId)","title":"P","description":"","tags":["entei"],
+          "id":"\(payload.id)","binderId":"\(binderID)","title":"P","description":"","tags":["entei"],
           "sortOrder":2,"updatedAt":"2025-12-09T10:00:00.123+00:00","deletedAt":null,
           "grid":{"layout":"pocket4","slots":[
             {"card":{"id":"neo3-6","name":"Entei","setName":"Neo Revelation","number":"6","language":"en"},"state":"owned"},

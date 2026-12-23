@@ -46,10 +46,7 @@ extension SyncEngine {
     /// Puts this device's binders in `user`'s account as well. They become new,
     /// private copies, so the other account's own are never touched.
     func addDeviceBinders(to user: UUID, context: ModelContext) throws {
-        for binder in try context.fetch(FetchDescriptor<Binder>()) { binder.becomeCopy() }
-        // The other account's deletes aren't this account's.
-        for tombstone in try context.fetch(FetchDescriptor<SyncTombstone>()) { context.delete(tombstone) }
-        try context.save()
+        try makeEverythingCopies(context)
         setDeviceOwner(user)
         setOn(true, for: user)
     }
@@ -58,15 +55,21 @@ extension SyncEngine {
     /// binders here are only on this device again, ready for another account.
     func accountDeleted(_ user: UUID, context: ModelContext) throws {
         if !belongsToAnotherAccount(than: user) {
-            for binder in try context.fetch(FetchDescriptor<Binder>()) { binder.becomeCopy() }
-            for tombstone in try context.fetch(FetchDescriptor<SyncTombstone>()) { context.delete(tombstone) }
-            try context.save()
+            try makeEverythingCopies(context)
             defaults.removeObject(forKey: Self.ownerKey)
         }
         for key in [Self.onKey(user), Self.lastPullKey(user.uuidString), Self.catchUpKey(user)] {
             defaults.removeObject(forKey: key)
         }
         settingsVersion += 1
+    }
+
+    private func makeEverythingCopies(_ context: ModelContext) throws {
+        for binder in try context.fetch(FetchDescriptor<Binder>()) { binder.becomeCopy() }
+        for page in try context.fetch(FetchDescriptor<Page>()) where page.binder == nil { page.becomeCopy() }
+        // Deletes waiting to sync were for the old account.
+        for tombstone in try context.fetch(FetchDescriptor<SyncTombstone>()) { context.delete(tombstone) }
+        try context.save()
     }
 
     /// Records `user` as the owner if nobody else is. False when the binders
@@ -80,6 +83,7 @@ extension SyncEngine {
         if deviceOwner != nil {
             // Pending deletes count: they still have to reach their account.
             guard try context.fetchCount(FetchDescriptor<Binder>()) == 0,
+                  try context.fetchCount(FetchDescriptor<Page>()) == 0,
                   try context.fetchCount(FetchDescriptor<SyncTombstone>()) == 0 else { return false }
         }
         setDeviceOwner(user)
@@ -98,9 +102,10 @@ extension SyncEngine {
 
     // MARK: Catching up
 
-    /// The first sync with an account, and the first after a time switched off.
+    /// The first sync with an account, the first after a time switched off, and
+    /// once for pages outside a binder, which didn't sync before 2026-12-23.
     func needsCatchUp(for user: UUID) -> Bool {
-        defaults.bool(forKey: Self.catchUpKey(user))
+        defaults.bool(forKey: Self.catchUpKey(user)) || !defaults.bool(forKey: Self.loosePagesKey(user))
     }
 
     /// Before the upload: anything changed both here and in the account since
@@ -115,16 +120,16 @@ extension SyncEngine {
             if edited, remoteBinders[binder.id]?.deletedAt != nil {
                 // Deleted elsewhere but edited here: it stays, as a new binder.
                 binder.becomeCopy()
-                continue
             }
-            for page in binder.pages where page.needsSync {
-                guard let remote = remotePages[page.id], let local = page.payload, !remote.matches(local),
-                      remote.updatedAt > lastPull || remote.updatedAt > local.updatedAt else { continue }
-                if remote.deletedAt == nil {
-                    page.title = String(page.title.prefix(80 - Self.copySuffix.count)) + Self.copySuffix
-                }
-                page.becomeCopy()
+        }
+        for page in try context.fetch(FetchDescriptor<Page>()) where page.needsSync {
+            let local = page.payload
+            guard let remote = remotePages[page.id], !remote.matches(local),
+                  remote.updatedAt > lastPull || remote.updatedAt > local.updatedAt else { continue }
+            if remote.deletedAt == nil {
+                page.title = String(page.title.prefix(80 - Self.copySuffix.count)) + Self.copySuffix
             }
+            page.becomeCopy()
         }
         // Saved before the pull brings in rows with the old ids.
         try context.save()
@@ -141,7 +146,6 @@ extension SyncEngine {
             // A newer name or order from another device still wins.
             .filter { binder in remoteBinders[binder.id].map { $0.updatedAt <= binder.updatedAt } ?? true }
         let pages = try context.fetch(FetchDescriptor<Page>(predicate: #Predicate { $0.needsSync == true }))
-            .filter { $0.binder != nil }
         let now = Date.now
         func date(_ index: Int, of count: Int) -> Date { now.addingTimeInterval(Double(index - count) / 1000) }
         for (index, binder) in binders.sorted(by: { $0.updatedAt < $1.updatedAt }).enumerated() {
@@ -156,6 +160,7 @@ extension SyncEngine {
     func finishedSync(at serverTime: Date, for user: UUID) {
         defaults.set(serverTime, forKey: Self.lastPullKey(user.uuidString))
         defaults.removeObject(forKey: Self.catchUpKey(user))
+        defaults.set(true, forKey: Self.loosePagesKey(user))
     }
 
     func lastPull(for user: UUID) -> Date? {
@@ -188,6 +193,7 @@ extension SyncEngine {
     /// The name is from when sync asked first; a yes or no then still counts.
     private static func onKey(_ user: UUID) -> String { "sync.consent.\(user)" }
     private static func catchUpKey(_ user: UUID) -> String { "sync.catchUp.\(user)" }
+    private static func loosePagesKey(_ user: UUID) -> String { "sync.loosePages.\(user)" }
     private static func lastPullKey(_ user: String) -> String { "sync.lastPull.\(user)" }
 }
 

@@ -93,7 +93,7 @@ final class SyncEngine {
         let pages = try context.fetch(FetchDescriptor(predicate: dirtyPages))
         for page in pages where page.stillExists {
             try check()
-            guard let payload = page.payload else { continue }
+            let payload = page.payload
             _ = try await remote.push(payload)
             if page.stillExists, page.updatedAt == payload.updatedAt { page.needsSync = false }
         }
@@ -110,7 +110,7 @@ final class SyncEngine {
             bindersByID[remote.id] = apply(remote, local: bindersByID[remote.id], context: context)
         }
         for remote in changes.pages {
-            apply(remote, local: pagesByID[remote.id], binder: bindersByID[remote.binderId], context: context)
+            apply(remote, local: pagesByID[remote.id], binder: remote.binderId.flatMap { bindersByID[$0] }, context: context)
         }
     }
 
@@ -141,7 +141,8 @@ final class SyncEngine {
             if let local, !local.needsSync { context.delete(local) }
             return
         }
-        guard let binder else { return }
+        // Its binder is gone here. A page outside a binder never had one.
+        guard binder != nil || remote.binderId == nil else { return }
         if let local {
             if !local.needsSync, remote.updatedAt > local.updatedAt { local.apply(remote, binder: binder) }
             return

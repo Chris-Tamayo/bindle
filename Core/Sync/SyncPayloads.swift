@@ -17,7 +17,8 @@ struct BinderPayload: Codable, Equatable, Sendable {
 /// `{ layout, slots: [ { card, state } ] }`, which the server stores as slots.
 struct PagePayload: Codable, Equatable, Sendable {
     let id: UUID
-    var binderId: UUID
+    /// Nil for a page outside a binder.
+    var binderId: UUID?
     var title: String
     var description: String
     var tags: [String]
@@ -75,15 +76,14 @@ extension Binder {
 }
 
 extension Page {
-    var payload: PagePayload? {
-        guard let binder else { return nil }
-        return PagePayload(
-            id: id, binderId: binder.id, title: title, description: pageDescription, tags: tags,
+    var payload: PagePayload {
+        PagePayload(
+            id: id, binderId: binder?.id, title: title, description: pageDescription, tags: tags,
             sortOrder: sortOrder, updatedAt: updatedAt, grid: grid, isSetPage: isSetPage
         )
     }
 
-    func apply(_ remote: PagePayload, binder: Binder) {
+    func apply(_ remote: PagePayload, binder: Binder?) {
         title = remote.title
         pageDescription = remote.description
         tags = remote.tags
