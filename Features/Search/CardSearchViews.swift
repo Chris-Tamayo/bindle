@@ -144,7 +144,7 @@ struct CardSearchResults<Row: View, Cell: View>: View {
                 EmptyStateView(
                     title: "No cards found",
                     message: emptyMessage,
-                    actionTitle: model.hasActiveFilters ? "Clear filters" : nil,
+                    actionTitle: model.hasActiveFilters ? model.clearTitle : nil,
                     actionKind: .selected
                 ) {
                     model.clearFilters()
