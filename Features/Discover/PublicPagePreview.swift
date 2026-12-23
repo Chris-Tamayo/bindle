@@ -30,6 +30,11 @@ extension PublicPagePreview {
 struct PublicPageTilePreview: View {
     let grid: PageGrid
 
+    /// Two tiles a row, lined up at the top when one has a longer caption.
+    static let columns = [
+        GridItem(.flexible(), spacing: BindleSpacing.sm, alignment: .top), GridItem(.flexible(), alignment: .top),
+    ]
+
     var body: some View {
         Color.clear
             .aspectRatio(PageLayout.pocket9.previewWidth(forHeight: 1000) / 1000, contentMode: .fit)

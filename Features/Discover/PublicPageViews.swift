@@ -177,7 +177,7 @@ struct CreatorProfileView: View {
                                   identifier: "creator.segment")
                     switch segment {
                     case .pages:
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: BindleSpacing.sm), GridItem(.flexible())],
+                        LazyVGrid(columns: PublicPageTilePreview.columns,
                                   spacing: BindleSpacing.md) {
                             ForEach(pages) { page in
                                 NavigationLink(value: page) { PublicPageCell(page: page) }

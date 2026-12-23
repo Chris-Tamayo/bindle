@@ -86,7 +86,7 @@ struct PageSearchResults: View {
             case .loaded(let pages):
                 ScrollView {
                     LazyVGrid(
-                        columns: [GridItem(.flexible(), spacing: BindleSpacing.sm), GridItem(.flexible())],
+                        columns: PublicPageTilePreview.columns,
                         spacing: BindleSpacing.md
                     ) {
                         ForEach(pages) { page in
