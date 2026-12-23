@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000067",
+  "title": "Slow morning",
+  "description": "",
+  "tags": [
+    "home",
+    "cozy"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "svp-044", "name": "Charmander" },
+    { "language": "en", "tcgdexId": "sv05-167", "name": "Litten" },
+    { "language": "en", "tcgdexId": "sv07-143", "name": "Bulbasaur" },
+    { "language": "en", "tcgdexId": "sv01-213", "name": "Fidough" },
+    { "language": "en", "tcgdexId": "svp-173", "name": "Eevee" },
+    { "language": "en", "tcgdexId": "sv05-180", "name": "Lickitung" },
+    { "language": "en", "tcgdexId": "me03-095", "name": "Espurr" },
+    { "language": "en", "tcgdexId": "sv04-196", "name": "Joltik" },
+    { "language": "en", "tcgdexId": "swsh12tg-TG07", "name": "Rockruff" }
+  ]
+}

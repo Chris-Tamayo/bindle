@@ -467,3 +467,8 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - "Copy a page" opens a sheet with My pages, Saved and Discover (with its search, sort and filters). Tapping a page previews it, and "Use this page" fills the blank page instead of adding another.
 - In a binder the page keeps the binder's size, and cards that don't fit go to the card bank. A page outside a binder takes the design's size.
 - Copying your own page keeps its owned and wanted marks, like Duplicate. Someone else's starts all wanted, credits them and counts as a save, so it needs an account. The server only copies into a binder, so a page outside one asks which binder first.
+
+## 2026-12-23: Honest usage data wording, and clearing viewing history
+
+- Settings called usage data "anonymous", but it is linked to the account when signed in and includes card searches and the cards and pages people open. The text now says so (Chris).
+- Settings › Clear viewing history forgets the last 40 opened cards kept on the device for "For you". Likes, binders and the wishlist still count, and usage data already on the server isn't touched.
