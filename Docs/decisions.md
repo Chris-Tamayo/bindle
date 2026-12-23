@@ -54,7 +54,7 @@ applied in code plus anything decided during implementation.
 | Sign-in | Sign in with Apple only, exchanged for a Supabase session (`/auth/v1/token?grant_type=id_token`) with a hashed nonce | PRD MVP account method. No SDK: four auth calls. |
 | Session storage | Keychain, this device only, after first unlock; refreshed 60 s before expiry; a revoked refresh token signs out | Standard for tokens; never in UserDefaults. |
 | When sign-in is asked | Only from Profile for now; publish/like/save prompts arrive with those features | PRD Q22: no account needed to build. |
-| Usernames | `claim_username()` on the server: 3-20 `[a-z0-9_]`, unique, blocked impersonation/profanity terms, change once per 30 days | PRD: unique, moderated, rate-limited changes. Moderators can extend `blocked_username_terms`. |
+| Usernames | `claim_username()` on the server: 3-30 letters, numbers, periods and underscores (see 2026-12-23), unique, blocked impersonation/profanity terms, change once per 30 days | PRD: unique, moderated, rate-limited changes. Moderators can extend `blocked_username_terms`. |
 | Profiles | Public columns only (username, display name, avatar, join date); `is_pro` and language preference readable only by the owner | Public endpoints never expose private fields. |
 | Cloud tables | `binders`, `pages`, `slots`, `blocks` with RLS: owners see their own; others see only live public pages from creators they haven't blocked | PRD acceptance: private data inaccessible to other users. Tested in `20_accounts_sync_test.sql`. |
 | Client-writable page columns | Title, layout, tags, order, binder, timestamps. Not visibility, counters or attribution | Publishing and save counts go through server functions in Phases 4-5. |
@@ -412,3 +412,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Migration `20261231000900_loose_pages.sql` lets `pages.binder_id` be empty and the owner's policy accept it. No existing rows change.
 - The first sync after this update compares everything once, so pages made before it reach other devices. A device holding only loose pages now counts as having something on it when a different account signs in.
 - Deploy the database before installing the app: an older database refuses these pages, which fails the sync.
+
+## 2026-12-23: Usernames follow Instagram's rules
+
+- Chris asked for periods, by Instagram's convention: up to 30 letters, numbers, periods and underscores, no period first or last, no two in a row, and case doesn't matter.
+- Tighter than Instagram: the 3 character minimum, the blocked words (periods and underscores are ignored when checking them) and one change every 30 days all stay.
+- Every username that was allowed before still is. Share links carry a token, not a username, so periods don't affect them.
+- The rules live in `username_problem` (migration `20261231000800`) and `Core/Auth/UsernameRules.swift`, which the username screens and Discover's creator search use. Change both together.

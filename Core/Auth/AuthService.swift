@@ -175,7 +175,7 @@ final class AuthService {
     /// Claims a username. Throws `SupabaseError.message` with a user-facing reason.
     func claimUsername(_ username: String) async throws {
         let http = try requireHTTP()
-        _ = try await http.rpc("claim_username", ["desired": username], bearer: try await validAccessToken())
+        _ = try await http.rpc("claim_username", ["desired": UsernameRules.normalized(username)], bearer: try await validAccessToken())
         // Claimed: the step is done even if the reload below fails.
         isChoosingUsername = false
         try await loadProfile()
