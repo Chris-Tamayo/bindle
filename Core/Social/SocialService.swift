@@ -112,8 +112,12 @@ protocol SocialService: Sendable {
     func bookmark(_ pageID: UUID, saved: Bool) async throws -> BookmarkResult
     /// Save or unsave a public binder; returns whether it's saved now.
     func bookmarkBinder(_ binderID: UUID, saved: Bool) async throws -> Bool
-    /// Profile › Saved.
+    /// Binders › Saved.
     func savedItems() async throws -> SavedItems
+    /// The signed-in user's own likes, newest first. Nobody else's can be read.
+    func likedPageIDs() async throws -> [UUID]
+    /// These pages, in this order, leaving out any that aren't public now.
+    func publicPages(_ ids: [UUID]) async throws -> [PublicPage]
 }
 
 extension SocialService {
@@ -126,6 +130,8 @@ extension SocialService {
     }
 
     func savedItems() async throws -> SavedItems { .empty }
+    func likedPageIDs() async throws -> [UUID] { [] }
+    func publicPages(_ ids: [UUID]) async throws -> [PublicPage] { [] }
 }
 
 struct SupabaseSocialService: SocialService {
@@ -177,6 +183,39 @@ struct SupabaseSocialService: SocialService {
         try await call("my_saved", [:])
     }
 
+    /// Reads `page_likes` directly: its row level security returns only the
+    /// caller's rows, so likes stay private without a server function.
+    func likedPageIDs() async throws -> [UUID] {
+        struct Row: Decodable {
+            let pageID: UUID
+            enum CodingKeys: String, CodingKey { case pageID = "page_id" }
+        }
+        let batch = 1000
+        var ids: [UUID] = []
+        while true {
+            let data = try await http.get("rest/v1/page_likes", query: [
+                URLQueryItem(name: "select", value: "page_id"),
+                URLQueryItem(name: "order", value: "created_at.desc,page_id"),
+                URLQueryItem(name: "limit", value: "\(batch)"),
+                URLQueryItem(name: "offset", value: "\(ids.count)"),
+            ], bearer: try await accessToken())
+            let rows: [Row] = try decode(data)
+            ids += rows.map(\.pageID)
+            if rows.count < batch { return ids }
+        }
+    }
+
+    func publicPages(_ ids: [UUID]) async throws -> [PublicPage] {
+        guard !ids.isEmpty else { return [] }
+        let data = try await http.get("rest/v1/public_page_cards", query: [
+            URLQueryItem(name: "select", value: PublicPage.columns),
+            URLQueryItem(name: "id", value: "in.(\(ids.map(\.uuidString).joined(separator: ",")))"),
+        ], bearer: try await accessToken())
+        let pages: [PublicPage] = try decode(data)
+        let byID = Dictionary(pages.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return ids.compactMap { byID[$0] }
+    }
+
     private func call<T: Decodable>(_ function: String, _ params: [String: Any]) async throws -> T {
         let data = try await http.rpc(function, params, bearer: try await accessToken())
         return try decode(data)
@@ -194,7 +233,8 @@ struct SupabaseSocialService: SocialService {
 /// Offline stand-in for builds without a backend and UI tests. Counts start
 /// from the page's own numbers; nothing leaves the device.
 actor FixtureSocialService: SocialService {
-    private var liked: Set<UUID> = []
+    /// Newest first.
+    private var liked: [UUID] = []
     private var saved: Set<UUID> = []
     /// Saved pages and binders, newest first.
     private var bookmarks: [UUID] = []
@@ -214,7 +254,7 @@ actor FixtureSocialService: SocialService {
     }
 
     func like(_ pageID: UUID, liked isLiked: Bool) async throws -> LikeResult {
-        if isLiked { liked.insert(pageID) } else { liked.remove(pageID) }
+        if !isLiked { liked.removeAll { $0 == pageID } } else if !liked.contains(pageID) { liked.insert(pageID, at: 0) }
         let base = pages[pageID]?.likeCount ?? 0
         return LikeResult(liked: isLiked, likeCount: base + (liked.contains(pageID) ? 1 : 0))
     }
@@ -232,7 +272,7 @@ actor FixtureSocialService: SocialService {
 
     func reactions(for pageIDs: [UUID]) async throws -> PageReactions {
         PageReactions(
-            liked: liked.intersection(pageIDs), saved: saved.intersection(pageIDs),
+            liked: Set(liked).intersection(pageIDs), saved: saved.intersection(pageIDs),
             bookmarked: Set(bookmarks).intersection(pageIDs)
         )
     }
@@ -255,6 +295,9 @@ actor FixtureSocialService: SocialService {
     func savedItems() async throws -> SavedItems {
         SavedItems(pages: bookmarks.compactMap { pages[$0] }, binders: binderBookmarks.compactMap { binders[$0] })
     }
+
+    func likedPageIDs() async throws -> [UUID] { liked }
+    func publicPages(_ ids: [UUID]) async throws -> [PublicPage] { ids.compactMap { pages[$0] } }
 
     func notifications() async throws -> [BindleNotification] { [] }
     func markNotificationsRead() async throws {}

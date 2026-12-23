@@ -451,3 +451,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - While highlighting is off, a page shows its total price instead of a cost to complete.
 - Tapping a card on an opened page opens the card. 2x2 and 3x3 pages are centered in the feed.
 - Hashtags are hidden on pages (Chris): they couldn't be tapped, searched or added in the app. They stay saved with the page, so they can come back.
+
+## 2026-12-23: Saved moves to Binders, Profile shows liked pages
+
+- Chris: Profile should track liked pages, and saved ones go into the collection. The Binders tab has a fourth section, Saved, with saved pages and saved binders, kept apart from your own because they still belong to whoever made them. "Add to my binder" copies a page to change it.
+- Profile's third tab is Liked, newest like first. Only the account owner sees it: a creator gets a count, never names, and public profiles show nothing about likes.
+- No database change. The app reads its own rows from `page_likes`, whose row level security already returns only the caller's, then the pages from `public_page_cards`. `Backend/tests/40_social_test.sql` checks that a creator, another user and a signed-out visitor can't read someone's likes.
+- A liked page that goes private, is removed, or is by someone you blocked drops out of the list without losing the like.
+- Search in Saved matches pages by card, title or creator, and binders by title or creator.
