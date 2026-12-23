@@ -15,7 +15,8 @@ struct EditBinderSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     let binder: Binder
-    private let original: Draft
+    /// As the sheet opened. State, so a sync meanwhile can't pass for an edit.
+    @State private var original: Draft
     @State private var draft: Draft
     @State private var confirmingSize: PageLayout?
     @State private var stuckPages: [String] = []
@@ -24,7 +25,7 @@ struct EditBinderSheet: View {
     init(binder: Binder) {
         self.binder = binder
         let draft = Draft(name: binder.title, layout: binder.pageLayout, background: binder.pageBackground)
-        original = draft
+        _original = State(initialValue: draft)
         _draft = State(initialValue: draft)
     }
 

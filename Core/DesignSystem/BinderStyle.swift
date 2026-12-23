@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The page's background: black for new binders (owner, 2026-12-23), white, or
-/// the app's own page colour, which follows light and dark mode. On a fixed one, the pockets are drawn in the matching
-/// light or dark appearance so outlines, Wanted greying and text keep their
+/// the app's own page colour, which follows light and dark mode. On black or
+/// white, the pockets are drawn in the matching light or dark appearance so outlines, Wanted greying and text keep their
 /// tested contrast. Real binder pages are black or white, so no gradients,
 /// patterns or images (PRD v1.4 M).
 enum PageBackground: String, CaseIterable, Identifiable, Sendable {

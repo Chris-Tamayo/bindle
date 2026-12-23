@@ -25,12 +25,12 @@ final class BinderStyleUITests: XCTestCase {
             XCTAssertTrue(style.appears(timeout: 5))
             let title = app.staticTexts["binder.title"]
             style.tap()
-            let black = app.buttons["style.page.black"]
-            XCTAssertTrue(black.appears(timeout: 5))
-            if !black.isHittable { app.swipeUp() }
-            black.tap()
-            XCTAssertTrue(black.isSelected)
-            XCTAssertEqual(app.otherElements["style.preview"].label, "Preview: black pages")
+            let white = app.buttons["style.page.white"]
+            XCTAssertTrue(white.appears(timeout: 5))
+            if !white.isHittable { app.swipeUp() }
+            white.tap()
+            XCTAssertTrue(white.isSelected)
+            XCTAssertEqual(app.otherElements["style.preview"].label, "Preview: white pages")
             try audit(app, screen: "Edit binder (\(mode))")
             snapshot(app, "style-sheet-\(mode)")
             app.buttons["editBinder.done"].tap()
@@ -41,8 +41,8 @@ final class BinderStyleUITests: XCTestCase {
             snapshot(app, "binder-\(mode)")
             app.buttons["page.Page 1"].tap()
             XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
-            try audit(app, screen: "Page on black (\(mode))")
-            snapshot(app, "page-black-\(mode)")
+            try audit(app, screen: "Page on white (\(mode))")
+            snapshot(app, "page-white-\(mode)")
             app.navigationBars.buttons.element(boundBy: 0).tap()
 
             // The Binders screen lists it.

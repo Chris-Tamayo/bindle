@@ -120,7 +120,9 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   per binder and carries into its pages.
 - **Edit binder**: one text "Edit" beside a binder's title opens a sheet with its name,
   pockets per page and page background. The page's ••• menu and a binder's
-  touch-and-hold menu open the same sheet.
+  touch-and-hold menu open the same sheet. Nothing changes until Done; Cancel keeps
+  the binder as it was.
+- **Page background**: black for new binders, white, or matching light or dark mode.
 - **Public pages** (Discover, page search, profiles): full color by default. The
   check circle in the header holds "Highlight cards I own", which greys out the
   cards the viewer doesn't own and shows "You own 3 of 9" and the cost to

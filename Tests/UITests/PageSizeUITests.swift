@@ -109,15 +109,15 @@ final class PageSizeUITests: XCTestCase {
         XCTAssertTrue(nine.appears(timeout: 5))
         XCTAssertTrue(nine.isSelected)
         app.buttons["style.size.4"].tap()
-        let warning = "1 card won't fit on 4-pocket pages and will move to this binder's card bank."
-        XCTAssertTrue(app.staticTexts[warning].appears(timeout: 5))
-        snapshot(app, "binder-size-confirm")
-        app.buttons["Switch to 4-pocket"].tap()
         XCTAssertTrue(app.buttons["style.size.4"].isSelected)
         XCTAssertTrue(app.staticTexts["2 across, 2 down, on every page in this binder."].exists)
         try audit(app, screen: "Edit binder, page size")
         snapshot(app, "binder-style-size")
         app.buttons["editBinder.done"].tap()
+        let warning = "1 card won't fit on 4-pocket pages and will move to this binder's card bank."
+        XCTAssertTrue(app.staticTexts[warning].appears(timeout: 5))
+        snapshot(app, "binder-size-confirm")
+        app.buttons["Switch to 4-pocket"].tap()
     }
 
     /// Opens a page of the open binder in the builder; returns its progress line.

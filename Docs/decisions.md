@@ -455,6 +455,8 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 ## 2026-12-23: One Edit button for a binder
 
 - Chris couldn't find how to rename a binder (it was only in the touch-and-hold menu) and asked for name, style and page size behind one Edit button. "Edit" beside the binder's title opens "Edit binder", which replaces the "Binder style" sheet and the separate rename prompt.
+- Edit binder has Cancel and Done, and nothing changes until Done. Once something has changed, swiping the sheet down does nothing.
+- New binders start with black pages and near black is removed (Chris). Binders saved as near black show as black; the others keep their background. White and "Match light or dark mode" (the old default) stay as choices.
 - Binder cover colors are removed (Chris: they didn't do anything). This drops that part of PRD v1.4 M. The stored field stays, unused, so existing binders open unchanged.
 - The eye is now Discover's check circle, with the same words, "Highlight cards I own". It is filled while cards you don't own are greyed out (still the default in your own binders) and an outline for the design alone.
 - Master set binders are named "Neo Revelation Master Set". Names the app gave earlier are capitalized once on each device, only when they match the app's own wording exactly.
