@@ -116,6 +116,10 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   full color with no owned or missing marks, and hides progress, cost,
   master set and the Missing list, leaving just the title and pages. The binder's eye is remembered
   per binder and carries into its pages.
+- **Public pages** (Discover, page search, profiles): full color by default. The
+  check circle in the header holds "Highlight cards I own", which greys out the
+  cards the viewer doesn't own and shows "You own 3 of 9" and the cost to
+  complete. The creator's own owned marks are never shown.
 - **Progress**: 4pt square bar, hairline track, ink fill,
   always beside a text value.
 - **Empty pocket**: 8pt corner, 1pt dashed (4, 3) `fieldBorder`, 17pt plus.

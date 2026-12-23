@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// Search result / profile cell: grid preview, then "214 saves · 6/9 owned".
+/// Search result / profile cell: grid preview, then "@ash · 214 saves" and its price.
 struct PublicPageCell: View {
     let page: PublicPage
 
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            PagePreview(grid: page.grid)
+            PublicPagePreview(grid: page.grid)
+                .frame(maxWidth: .infinity)
             // Title and creator wrap in a narrow cell, never clipped.
             Text(page.title)
                 .font(BindleFont.body(.semibold))
@@ -21,7 +22,7 @@ struct PublicPageCell: View {
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
             }
-            PageMoneyLabel(grid: page.grid)
+            PublicPageMoneyLabel(grid: page.grid)
                 .font(BindleFont.meta.monospacedDigit())
                 .foregroundStyle(BindleColor.secondaryInk)
                 .lineLimit(1)
@@ -51,7 +52,7 @@ struct PublicPageView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: BindleSpacing.md) {
-                PagePreview(grid: page.grid)
+                PublicPageCards(grid: page.grid)
                     .frame(maxWidth: 520)
                     .frame(maxWidth: .infinity)
                 VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
@@ -70,7 +71,7 @@ struct PublicPageView: View {
                     Text(page.countsLabel)
                         .font(BindleFont.meta.monospacedDigit())
                         .foregroundStyle(BindleColor.secondaryInk)
-                    PageMoneyLabel(grid: page.grid)
+                    PublicPageMoneyLabel(grid: page.grid)
                         .font(BindleFont.meta.monospacedDigit())
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
@@ -86,6 +87,8 @@ struct PublicPageView: View {
         .navigationBarTitleDisplayMode(.inline)
         .plainBackButton()
         .toolbar {
+            ToolbarItem(placement: .primaryAction) { HighlightOwnedMenu() }
+                .plainToolbarItem()
             if !page.isSeed {
                 ToolbarItem(placement: .primaryAction) {
                     SafetyMenu(creatorID: page.creatorId, creatorUsername: page.creatorUsername, pageID: page.id)

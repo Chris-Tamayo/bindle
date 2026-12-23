@@ -162,7 +162,7 @@ struct TopPageRow: View {
                 .foregroundStyle(BindleColor.ink)
                 .fixedSize()
                 .frame(minWidth: 28, alignment: .leading)
-            PagePreview(grid: page.grid)
+            PublicPagePreview(grid: page.grid)
                 .frame(width: 84)
             VStack(alignment: .leading, spacing: BindleSpacing.tight) {
                 Text(page.title)
