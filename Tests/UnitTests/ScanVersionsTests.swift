@@ -63,6 +63,25 @@ final class ScanVersionsTests: XCTestCase {
         XCTAssertEqual(reading("PRONO D 229/S-P").printedSet, "S-P")
     }
 
+    func testStrayJapaneseOnAnEnglishCardStaysEnglish() {
+        let texts = ["BASIC）Rockruff", "B70出", "STRIKE", "When it rubs the rocks on its neck against you,", "ジム", "TG07/TG30"]
+        let lines = texts.enumerated().map { index, text in
+            OCRLine(text, box: CGRect(x: 0.1, y: 0.05 + 0.15 * CGFloat(index), width: 0.4, height: 0.03))
+        }
+        XCTAssertFalse(ScanTextParser.looksJapanese(lines))
+        XCTAssertEqual(ScanTextParser.cleanName("Keldeo X"), "Keldeo GX")
+        XCTAssertEqual(ScanTextParser.cleanName("STAGEZ Vivillon"), "Vivillon")
+    }
+
+    func testAnOversizeTwinIsOfferedButNeverAsked() {
+        let reading = ScanReading(name: "Charizard GX", number: "SM60")
+        let ranked = ScanMatcher.rank([card("big", "Charizard GX (SM Black Star Promos)", "SM60", set: "Jumbo cards"),
+                                       card("small", "Charizard GX", "SM60", set: "SM Black Star Promos")], for: reading)
+        XCTAssertEqual(ranked.first?.id, "small")
+        XCTAssertTrue(ScanVersions.unsure(in: ranked, for: reading).isEmpty)
+        XCTAssertEqual(ScanVersions.all(in: ranked, for: reading).count, 2)
+    }
+
     // MARK: Versions
 
     func testSameArtInTwoSetsAsks() {

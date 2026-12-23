@@ -46,10 +46,19 @@ enum ScanTextParser {
                            setCode: japanese ? setCode(in: lines) : nil, language: japanese ? .ja : .en)
     }
 
-    /// Two lines with Japanese, or one long enough not to be a misread.
+    /// Enough of the text is Japanese. English cards read in Japanese come
+    /// back with a stray character or two among all their Latin letters.
     static func looksJapanese(_ lines: [OCRLine]) -> Bool {
-        let found = lines.filter { ScanText.hasJapanese($0.text) }
-        return found.count > 1 || found.contains { $0.text.filter { ScanText.hasJapanese(String($0)) }.count > 2 }
+        let text = lines.map(\.text).joined()
+        let japanese = text.filter { ScanText.hasJapanese(String($0)) }.count
+        let latin = text.filter { $0.isASCII && $0.isLetter }.count
+        return japanese > 2 && japanese * 5 >= latin
+    }
+
+    /// The lines of a second, English reading worth adding to a Japanese
+    /// one: those with a collector number or a set code.
+    static func bottomLines(_ lines: [OCRLine]) -> [OCRLine] {
+        lines.filter { number(in: $0.text, japanese: true) != nil || setCode(in: [$0]) != nil }
     }
 
     // MARK: Set code
@@ -172,9 +181,11 @@ enum ScanTextParser {
         // HP in either order, with or without a space: "HP60", "60 HP", "HP 60".
         text = ScanText.replacing(#"\bHP\s*[0-9OoIl]{2,3}\b|\b[0-9OoIl]{2,3}\s*HP\b"#, in: text, options: .caseInsensitive) { _ in "" }
         // Leading stage words that print on the same line as the name.
-        let stages = #"^(basic|stage\s*[12]|restored|level-up|baby|たね|[12]進化)\s*(?=\p{L})"#
+        let stages = #"^(basic|stage\s*[12z]|restored|level-up|baby|たね|[12]進化)\s*(?=\p{L})"#
         text = ScanText.replacing(stages, in: text, options: .caseInsensitive) { _ in "" }
         text = text.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters.subtracting(["'", "’", "."])))
+        // The GX logo is often read as a lone X: "Keldeo X", "DarkraiX".
+        text = ScanText.replacing(#"(?<=[a-z]) ?X$"#, in: text) { _ in " GX" }
         let lowered = text.lowercased()
         let letters = text.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
         guard letters >= 2, Double(letters) >= Double(text.count) * 0.6 else { return nil }

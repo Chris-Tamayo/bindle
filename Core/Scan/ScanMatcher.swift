@@ -72,10 +72,12 @@ enum ScanMatcher {
         }.map(\.1)
     }
 
-    /// Name -1-3, number -1-3, set size 0-1, set code 0-2.
+    /// Name -1-3, number -1-3, set size 0-1, set code 0-2. An oversize card
+    /// comes just after its normal twin, so it never makes the choice unclear.
     static func score(_ card: CardRef, for reading: ScanReading, setTotals: [String: Set<Int>] = [:]) -> Double {
-        nameScore(card, reading.name) + numberScore(card.number, reading)
-            + totalScore(setTotals[card.setName], reading.total) + setCodeScore(card.setName, reading.printedSet)
+        let oversize: Double = card.setName == "Jumbo cards" ? 0.5 : 0
+        return nameScore(card, reading.name) + numberScore(card.number, reading)
+            + totalScore(setTotals[card.setName], reading.total) + setCodeScore(card.setName, reading.printedSet) - oversize
     }
 
     /// The printed name against the card's: the Japanese one for a Japanese

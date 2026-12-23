@@ -79,7 +79,7 @@ enum CardRecognizer {
         guard ScanTextParser.looksJapanese(japanese) else { return recognizeText(image, languages: ["en-US", "ja-JP"]) }
         let reading = ScanTextParser.parse(japanese)
         guard reading.number == nil || reading.printedSet == nil else { return japanese }
-        return japanese + recognizeText(image, languages: ["en-US", "ja-JP"])
+        return japanese + ScanTextParser.bottomLines(recognizeText(image, languages: ["en-US", "ja-JP"]))
     }
 
     private static func recognizeText(_ image: UIImage, languages: [String]) -> [OCRLine] {

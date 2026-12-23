@@ -78,7 +78,7 @@ func cardLines(_ image: CGImage) -> [OCRLine] {
     guard ScanTextParser.looksJapanese(japanese) else { return lines(image, ["en-US", "ja-JP"]) }
     let reading = ScanTextParser.parse(japanese)
     guard reading.number == nil || reading.printedSet == nil else { return japanese }
-    return japanese + lines(image, ["en-US", "ja-JP"])
+    return japanese + ScanTextParser.bottomLines(lines(image, ["en-US", "ja-JP"]))
 }
 
 /// As ScanLookup in the app, without the picture comparison.
