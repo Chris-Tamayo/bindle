@@ -451,3 +451,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - While highlighting is off, a page shows its total price instead of a cost to complete.
 - Tapping a card on an opened page opens the card. 2x2 and 3x3 pages are centered in the feed.
 - Hashtags are hidden on pages (Chris): they couldn't be tapped, searched or added in the app. They stay saved with the page, so they can come back.
+
+## 2026-12-23: Every device shows which pages are public
+
+- Chris approved fixing a public page that looked private on a new phone, including the live database change.
+- `my_changes` (migration `20261231001700`) also returns `publicPages`, the ids of all your public pages, on every sync. The app marks its pages from that list. An older backend doesn't send it, and the app then leaves them alone.
+- Only Make public and Make private change what's public. Syncing just shows it.

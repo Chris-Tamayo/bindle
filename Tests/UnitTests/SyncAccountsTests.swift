@@ -297,4 +297,47 @@ extension SyncAccountsTests {
         XCTAssertNotEqual(page.id, oldID)
         XCTAssertEqual(remote.pages.count, 1)
     }
+
+    // MARK: Public pages
+
+    func testNewPhoneShowsPublicPagesAsPublic() async throws {
+        let shown = Page(title: "Shown").payload
+        let hidden = Page(title: "Hidden").payload
+        remote.pages = [shown.id: shown, hidden.id: hidden]
+        remote.publicPages = [shown.id]
+        await run()
+        let pages = try context.fetch(FetchDescriptor<Page>(sortBy: [SortDescriptor(\.title)]))
+        XCTAssertEqual(pages.map(\.isPublic), [false, true])
+        XCTAssertTrue(pages.allSatisfy { !$0.needsSync }, "showing it isn't an edit")
+    }
+
+    func testPublishingOnAnotherPhoneShowsHereWithoutAnEdit() async throws {
+        let page = store.createDraftPage(title: "Loose")
+        remote.publicPages = []
+        await run()
+        XCTAssertFalse(page.isPublic)
+        let edited = page.updatedAt
+        remote.publicPages = [page.id]
+        await run()
+        XCTAssertTrue(page.isPublic)
+        remote.publicPages = []
+        await run()
+        XCTAssertFalse(page.isPublic)
+        XCTAssertEqual(page.updatedAt, edited)
+    }
+
+    func testPublicPagesStayAsTheyAreWhenTheServerDoesntSay() async throws {
+        let page = store.createDraftPage(title: "Loose")
+        page.isPublic = true
+        await run()
+        XCTAssertTrue(page.isPublic)
+    }
+
+    func testPublishingDuringASyncIsntUndone() async throws {
+        let page = store.createDraftPage(title: "Loose")
+        remote.publicPages = []
+        remote.onPull = { page.isPublic = true }
+        await run()
+        XCTAssertTrue(page.isPublic)
+    }
 }

@@ -37,6 +37,9 @@ struct PagePayload: Codable, Equatable, Sendable {
 struct ChangeSet: Decodable, Equatable, Sendable {
     var binders: [BinderPayload]
     var pages: [PagePayload]
+    /// Every page of theirs that is public, not only changed ones. Nil from a
+    /// server that doesn't send it yet.
+    var publicPages: [UUID]?
     var serverTime: Date
 }
 
