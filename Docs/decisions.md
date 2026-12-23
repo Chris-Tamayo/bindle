@@ -459,3 +459,8 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Email codes reach only verified addresses until AWS grants SES production access. Google and Apple sign-in don't depend on it.
 - `scripts/testflight.sh` archives, checks and uploads a build. The build number is the commit count.
 - `Resources/PrivacyInfo.xcprivacy` declares UserDefaults, which Apple requires of uploaded apps.
+
+## 2026-12-23: Honest usage data wording, and clearing viewing history
+
+- Settings called usage data "anonymous", but it is linked to the account when signed in and includes card searches and the cards and pages people open. The text now says so (Chris).
+- Settings › Clear viewing history forgets the last 40 opened cards kept on the device for "For you". Likes, binders and the wishlist still count, and usage data already on the server isn't touched.

@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000063",
+  "title": "Trainers and partners",
+  "description": "",
+  "tags": [
+    "trainers",
+    "color"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "swsh12tg-TG01", "name": "Braixen" },
+    { "language": "en", "tcgdexId": "swsh12tg-TG11", "name": "Altaria" },
+    { "language": "en", "tcgdexId": "swsh11tg-TG08", "name": "Hisuian Arcanine" },
+    { "language": "en", "tcgdexId": "swsh11tg-TG09", "name": "Spiritomb" },
+    { "language": "en", "tcgdexId": "swsh11tg-TG11", "name": "Castform" },
+    { "language": "en", "tcgdexId": "swsh10tg-TG03", "name": "Kingdra" },
+    { "language": "en", "tcgdexId": "swsh12tg-TG02", "name": "Milotic" },
+    { "language": "en", "tcgdexId": "swsh10tg-TG09", "name": "Mightyena" },
+    { "language": "en", "tcgdexId": "swsh12tg-TG03", "name": "Flaaffy" }
+  ]
+}

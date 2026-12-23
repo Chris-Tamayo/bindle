@@ -1,0 +1,21 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000071",
+  "title": "Johto throwback",
+  "description": "",
+  "tags": [
+    "starters",
+    "vintage"
+  ],
+  "layout": "pocket9",
+  "cards": [
+    { "language": "en", "tcgdexId": "neo1-53", "name": "Chikorita" },
+    { "language": "en", "tcgdexId": "neo1-29", "name": "Bayleef" },
+    { "language": "en", "tcgdexId": "neo1-11", "name": "Meganium" },
+    { "language": "en", "tcgdexId": "neo4-61", "name": "Cyndaquil" },
+    { "language": "en", "tcgdexId": "neo4-39", "name": "Dark Quilava" },
+    { "language": "en", "tcgdexId": "neo4-10", "name": "Dark Typhlosion" },
+    { "language": "en", "tcgdexId": "neo4-85", "name": "Totodile" },
+    { "language": "en", "tcgdexId": "neo4-32", "name": "Dark Croconaw" },
+    { "language": "en", "tcgdexId": "neo4-5", "name": "Dark Feraligatr" }
+  ]
+}

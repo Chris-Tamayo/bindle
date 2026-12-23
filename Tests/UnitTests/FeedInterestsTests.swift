@@ -54,6 +54,15 @@ final class FeedInterestsTests: XCTestCase {
         XCTAssertTrue(log.viewed.isEmpty && log.liked.isEmpty)
     }
 
+    func testClearingViewingHistoryKeepsLikes() {
+        let log = InterestLog(defaults: defaults)
+        log.recordView(of: card("Entei"))
+        log.recordLike(of: [card("Suicune")])
+        log.clearViewed()
+        XCTAssertTrue(log.viewed.isEmpty)
+        XCTAssertEqual(log.liked, ["Suicune"])
+    }
+
     @MainActor
     func testCurrentReadsWishlistBindersLogAndOnboarding() throws {
         let container = try ModelContainer(
