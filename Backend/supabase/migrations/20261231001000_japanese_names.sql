@@ -3879,6 +3879,9 @@ where s.id = c.set_id
 
 -- search_cards also returns the Japanese name, and ranks an exact or starting
 -- Japanese name like an English one.
+-- Load pg_trgm before the function's SET clauses name its settings, as in
+-- 20261222000000.
+select extensions.similarity('', '');
 drop function public.search_cards(text, text, uuid, integer, integer);
 create function public.search_cards(
   query text default '',
