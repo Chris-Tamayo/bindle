@@ -50,17 +50,19 @@ Everything needed to submit MyBinder, in the order you'll need it. Items marked
 
 ## 3. App Privacy (nutrition labels)
 
-These match what the app actually sends (see `Backend/supabase/migrations/*analytics*` and `Core/Analytics`). No tracking: no ad SDKs, no data shared with data brokers, so **"Data used to track you": none** and no App Tracking Transparency prompt.
+These match what the app actually sends, and `Resources/PrivacyInfo.xcprivacy` lists the same types, so change both together (see `Backend/supabase/migrations/*analytics*` and `Core/Analytics`). No tracking: no ad SDKs, no data shared with data brokers, so **"Data used to track you": none** and no App Tracking Transparency prompt.
 
 | Data type | Collected | Linked to user | Purpose |
 |---|---|---|---|
 | Contact Info › Email address | Yes, only if the user signs in (Apple may relay a private address) | Yes | App functionality (account) |
 | Identifiers › User ID | Yes, when signed in | Yes | App functionality, Analytics |
 | User Content › Other user content (binders, pages, titles, tags, reports) | Yes, when signed in and syncing or publishing | Yes | App functionality |
+| Search History (card search text) | Yes, unless turned off in Profile › Share usage data | Yes when signed in, otherwise a random install ID | Analytics |
+| Purchases › Purchase history (only that Pro was started or restored) | Yes, unless turned off | Yes when signed in | Analytics |
 | Usage Data › Product interaction | Yes, unless turned off in Profile › Share usage data | Yes when signed in, otherwise a random install ID | Analytics |
 | Diagnostics › Crash data, Performance data | Yes (MetricKit crash and hang reports), unless turned off | Yes when signed in | App functionality |
 
-Not collected: name, phone, address, location, contacts, photos, browsing or search history outside the app, payment info (Apple handles purchases), device ID / IDFA.
+Not collected: name, phone, address, location, contacts, photos, browsing history, payment info (Apple handles purchases), device ID / IDFA.
 
 Deletion: Profile › Delete account removes the account and every row tied to it (binders, pages, likes, saves, reports filed, analytics events, crash reports). The app then starts a new install ID.
 
