@@ -72,6 +72,7 @@ so Chris always ends up on main with every merged change. Never skip or weaken a
 ## Product calls already made
 
 - Scans are always free.
+- Add to page never lists master set pages; master sets start on the set page (2026-12-23 in `Docs/decisions.md`).
 - No weekly themes. Discover has automatic Top pages (week, month, all time)
   instead, backed by `top_pages`.
 - No auto-arrange and no page sort: drag and drop is the ordering.

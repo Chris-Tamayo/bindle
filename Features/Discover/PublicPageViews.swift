@@ -6,8 +6,7 @@ struct PublicPageCell: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            PublicPagePreview(grid: page.grid)
-                .frame(maxWidth: .infinity)
+            PublicPageTilePreview(grid: page.grid)
             // Title and creator wrap in a narrow cell, never clipped.
             Text(page.title)
                 .font(BindleFont.body(.semibold))

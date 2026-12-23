@@ -1,7 +1,7 @@
 import XCTest
 
 /// Where a master set binder starts (owner, 2026-12-12): Binders' "+" menu
-/// and empty state, Search's set filter, and a card's set.
+/// and empty state, Search's set filter, and a set's page.
 final class MasterSetEntryUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -62,7 +62,7 @@ final class MasterSetEntryUITests: XCTestCase {
     }
 
     @MainActor
-    func testStartFromCardDetailUsesTheCardsSet() throws {
+    func testStartFromTheCardsSetPage() throws {
         let app = launch()
         app.tabBars.buttons["Search"].tap()
         let search = app.searchFields.firstMatch
@@ -72,10 +72,14 @@ final class MasterSetEntryUITests: XCTestCase {
         let entei = app.buttons["search.card.neo3-6"]
         XCTAssertTrue(entei.appears(timeout: 10))
         entei.tap()
+        let setLink = app.buttons["cardDetail.set"]
+        XCTAssertTrue(setLink.appears(timeout: 5))
+        XCTAssertFalse(app.buttons["masterSet.start"].exists, "it starts from the set, not the card")
+        setLink.tap()
 
         let start = app.buttons["masterSet.start"]
         XCTAssertTrue(start.appears(timeout: 5))
-        snapshot(app, "card-detail-start-master")
+        snapshot(app, "set-page-start-master")
         start.tap()
         XCTAssertTrue(app.staticTexts["masterSet.count"].appears(timeout: 10))
         XCTAssertTrue(app.navigationBars["Neo Revelation"].exists, "the card's set is chosen")
