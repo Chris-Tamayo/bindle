@@ -8,7 +8,7 @@ import SwiftUI
 /// and no limit is reached.
 struct CompletePageRow: View {
     let page: Page
-    let ownedIDs: Set<String>
+    let ownedPrintings: Set<String>
     let drag: CardDrag
 
     @Environment(\.modelContext) private var context
@@ -123,7 +123,7 @@ struct CompletePageRow: View {
     private func add(_ card: CardRef) {
         var grid = page.grid
         guard let pocket = grid.slots.firstIndex(where: \.isEmpty) else { return }
-        grid.setCard(card, at: pocket, state: ownedIDs.contains(card.id) ? .owned : .wanted)
+        grid.setCard(card, at: pocket, state: ownedPrintings.contains(card.printingKey) ? .owned : .wanted)
         page.grid = grid
         BinderStore(context: context).persist()
         suggestions.removeAll { $0.card.id == card.id }

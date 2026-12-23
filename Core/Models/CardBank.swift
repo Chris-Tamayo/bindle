@@ -3,15 +3,22 @@ import Foundation
 /// A binder's card bank (owner, 2026-12-15): cards you're considering but
 /// haven't put in a pocket, ready for any page in the binder, so you can swap
 /// options in and out while deciding. A standalone page has its own. Stored
-/// as a small list of card snapshots (no images), on this device only.
+/// as a small list of card snapshots (no images), and backed up to the account
+/// (`CardBank+Sync`); never published.
 struct CardBank: Codable, Equatable, Sendable {
     /// Plenty for weighing options across a binder, and keeps the stored list small.
-    static let limit = 120
+    static let limit = 500
 
-    private(set) var cards: [CardRef] = []
+    var cards: [CardRef] = []
     /// Printings here that you own, so a card set aside stays in your
     /// collection. Optional: banks stored before this have none.
-    private var ownedKeys: Set<String>?
+    var ownedKeys: Set<String>?
+    /// Changes the account doesn't have yet, by printing. Nil until the bank
+    /// first syncs, when everything in it is new.
+    var pending: [String: Change]?
+    /// Owned cards that went from here to a pocket, and when, in case another
+    /// device's copy of that page replaces this one (`SyncEngine`).
+    var placed: [String: Date]?
 
     init() {}
 
@@ -20,8 +27,11 @@ struct CardBank: Codable, Equatable, Sendable {
         self = data.flatMap { try? JSONDecoder().decode(CardBank.self, from: $0) } ?? CardBank()
     }
 
-    /// What to store: nil for an empty bank.
-    var data: Data? { isEmpty ? nil : try? JSONEncoder().encode(self) }
+    /// What to store: nil for an empty bank with nothing left to tell the account.
+    var data: Data? {
+        let isDone = isEmpty && pending?.isEmpty != false && placed == nil
+        return isDone ? nil : try? JSONEncoder().encode(self)
+    }
 
     var isEmpty: Bool { cards.isEmpty }
     var isFull: Bool { cards.count >= Self.limit }
@@ -30,22 +40,28 @@ struct CardBank: Codable, Equatable, Sendable {
 
     func isOwned(_ card: CardRef) -> Bool { ownedKeys?.contains(card.printingKey) == true }
 
-    private mutating func markOwned(_ card: CardRef) {
-        ownedKeys = (ownedKeys ?? []).union([card.printingKey])
-    }
-
-    private mutating func unmark(_ card: CardRef) {
-        ownedKeys?.remove(card.printingKey)
+    /// Marks a card here owned or not, without noting it for the account.
+    mutating func setOwned(_ key: String, _ isOwned: Bool) {
+        if isOwned { ownedKeys = (ownedKeys ?? []).union([key]) } else { ownedKeys?.remove(key) }
         if ownedKeys?.isEmpty == true { ownedKeys = nil }
     }
 
     /// Keeps an owned card here, past the limit rather than lose it.
     mutating func keepOwned(_ card: CardRef) {
+        guard !contains(card.printingKey) || !isOwned(card) else { return }
         if !contains(card.printingKey) { cards.append(Self.stored(card)) }
-        markOwned(card)
+        setOwned(card.printingKey, true)
+        noteChange(card.printingKey)
     }
 
-    private static func stored(_ card: CardRef) -> CardRef {
+    /// Keeps the card but no longer as owned.
+    mutating func unmarkOwned(_ key: String) {
+        guard ownedKeys?.contains(key) == true else { return }
+        noteChange(key)
+        setOwned(key, false)
+    }
+
+    static func stored(_ card: CardRef) -> CardRef {
         var card = card
         card.variants = nil
         card.nameJa = nil
@@ -60,6 +76,7 @@ struct CardBank: Codable, Equatable, Sendable {
     mutating func add(_ card: CardRef, at index: Int? = nil) -> Bool {
         guard !contains(card.printingKey), !isFull else { return false }
         cards.insert(Self.stored(card), at: min(max(index ?? cards.count, 0), cards.count))
+        noteChange(card.printingKey)
         return true
     }
 
@@ -68,18 +85,32 @@ struct CardBank: Codable, Equatable, Sendable {
     /// their binder's.
     mutating func absorb(_ other: CardBank) {
         for card in other.cards {
-            if other.isOwned(card) { keepOwned(card) } else if !contains(card.printingKey) { cards.append(card) }
+            if other.isOwned(card) {
+                keepOwned(card)
+            } else if !contains(card.printingKey) {
+                cards.append(card)
+                noteChange(card.printingKey)
+            }
         }
+        if let theirs = other.placed { placed = (placed ?? [:]).merging(theirs) { max($0, $1) } }
     }
 
     mutating func remove(_ key: String) {
-        for card in cards where card.printingKey == key { unmark(card) }
+        guard contains(key) else { return }
+        noteChange(key)
+        setOwned(key, false)
         cards.removeAll { $0.printingKey == key }
     }
 
+    /// Empties the bank, as when its cards join another one.
+    mutating func removeAll() {
+        for card in cards { remove(card.printingKey) }
+        placed = nil
+    }
+
     /// The cards to show: all of them, or only ones you own.
-    func shown(ownedOnly: Bool, ownedIDs: Set<String>) -> [CardRef] {
-        ownedOnly ? cards.filter { ownedIDs.contains($0.id) } : cards
+    func shown(ownedOnly: Bool, ownedPrintings: Set<String>) -> [CardRef] {
+        ownedOnly ? cards.filter { ownedPrintings.contains($0.printingKey) } : cards
     }
 
     // MARK: Moving between the bank and the pockets
@@ -91,11 +122,15 @@ struct CardBank: Codable, Equatable, Sendable {
         guard grid.slots.indices.contains(pocket), let index = bank.cards.firstIndex(where: { $0.printingKey == key }) else { return }
         let card = bank.cards[index]
         let displaced = grid.slots[pocket]
+        if bank.isOwned(card), state == .owned { bank.notePlaced(key) }
         bank.remove(key)
         grid.setCard(card, at: pocket, state: state)
         guard let old = displaced.card else { return }
         // A straight swap, so it goes in even when the bank is over its limit.
-        if !bank.contains(old.printingKey) { bank.cards.insert(stored(old), at: min(index, bank.cards.count)) }
+        if !bank.contains(old.printingKey) {
+            bank.cards.insert(stored(old), at: min(index, bank.cards.count))
+            bank.noteChange(old.printingKey)
+        }
         if displaced.state == .owned { bank.keepOwned(old) }
     }
 

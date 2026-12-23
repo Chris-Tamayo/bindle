@@ -548,5 +548,13 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Chris: a page can be cleared from its ••• menu, after a confirmation, with an Undo. It then offers the same start as a new page, including Copy a page. Master set pages don't have it.
 - Owned cards go to the card bank and still count as owned (Owned, the picker, highlights, scans). Wanted cards are removed.
 - The bank now marks which of its cards you own. "Move to card bank" and shrinking a page keep the mark too; before, they dropped the card from the collection.
-- A full bank (120 cards) now says so when it leaves a card out or a card stays in its pocket. Clearing a page never refuses an owned card.
-- The bank is on this device only, so the marks are too. Syncing it needs a database change.
+- A full bank now says so when it leaves a card out or a card stays in its pocket. Clearing a page never refuses an owned card.
+
+## 2026-12-23: Card banks are backed up
+
+- Chris approved backing card banks up to the account, including the storage for it. A bank now holds up to 500 cards, up from 120.
+- Migration `20261231002100_card_banks.sql` adds one table and two functions, `sync_card_bank` and `my_card_banks`. Only the owner reaches a bank, only through those, and publishing a page or binder never includes it.
+- It syncs card by card, so two devices can change one bank. The later change wins, except that a device that didn't know a card was owned can't remove it or mark it wanted.
+- An owned card also goes back to the bank if another device's copy of a page replaces the pocket it was just put in, or if its binder was deleted elsewhere before the card was backed up (the binder then stays, as a copy).
+- A bank card or suggestion goes into a pocket as owned only when you own that exact printing, not another printing of the card.
+- Banks already on a phone upload the first time it syncs with this version. The full card snapshots make a 500 card bank about 150 KB.

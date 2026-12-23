@@ -117,7 +117,7 @@ final class PageClearingTests: XCTestCase {
     func testMessageSaysWhatHappensToOwnedCards() {
         let page = store.createDraftPage()
         fill(page, owned: [card("a"), card("b")], wanted: [card("c")])
-        XCTAssertEqual(page.clearMessage, "Your 2 owned cards go to the card bank on this iPhone and still count as owned. "
+        XCTAssertEqual(page.clearMessage, "Your 2 owned cards go to the card bank and still count as owned. "
             + "The wanted card is removed.")
     }
 }

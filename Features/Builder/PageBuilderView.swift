@@ -40,7 +40,7 @@ private struct PageEditor: View {
     @State private var pickerTarget: PickerTarget?
     @State private var actionSlot: Int?
     @State private var drag = CardDrag()
-    @State private var ownedIDs: Set<String> = []
+    @State private var ownedPrintings: Set<String> = []
     @State private var requestedLayout: PageLayout?
     @State private var isRenaming = false
     @State private var isCopyingPage = false
@@ -82,7 +82,7 @@ private struct PageEditor: View {
                 }
                 gridView(grid)
                     .zIndex(1)
-                if !isDesignView { CompletePageRow(page: page, ownedIDs: ownedIDs, drag: drag) }
+                if !isDesignView { CompletePageRow(page: page, ownedPrintings: ownedPrintings, drag: drag) }
                 bankView(page.bank, grid: grid)
                 if pages.count > 1 {
                     PageDots(count: pages.count, selected: pageIndex) { select(pages[$0]) }
@@ -178,7 +178,7 @@ extension PageEditor {
     }
 
     private func bankView(_ bank: CardBank, grid: PageGrid) -> some View {
-        CardBankView(page: page, bank: bank, ownedIDs: ownedIDs, drag: drag,
+        CardBankView(page: page, bank: bank, ownedPrintings: ownedPrintings, drag: drag,
                      hasOpenPocket: grid.openPocketCount > 0) { card in
             if let pocket = page.grid.slots.firstIndex(where: \.isEmpty) { place(card.printingKey, into: pocket) }
         }
@@ -232,10 +232,10 @@ extension PageEditor {
             }
     }
 
-    /// Cards marked owned on any page or in a bank, for the bank's "Owned only" and for
+    /// Printings marked owned on any page or in a bank, for the bank's "Owned only" and for
     /// placing bank cards as owned. Cached: it decodes every page.
     private func refreshOwned() {
-        ownedIDs = Set(allPages.ownedCards.map(\.id))
+        ownedPrintings = Set(allPages.ownedCards.map(\.printingKey))
     }
 
     private func configureDrag() {
@@ -247,7 +247,7 @@ extension PageEditor {
 
     /// A bank card into a pocket; the pocket's card, if any, goes to the bank.
     private func place(_ key: String, into pocket: Int) {
-        let isOwned = page.bank.cards.contains { $0.printingKey == key && ownedIDs.contains($0.id) }
+        let isOwned = page.bank.contains(key) && ownedPrintings.contains(key)
         page.placeFromBank(key, into: pocket, state: isOwned ? .owned : .wanted)
         BinderStore(context: context).persist()
     }
@@ -259,7 +259,7 @@ extension PageEditor {
         guard page.grid.slots.indices.contains(pocket) else { return }
         if !page.grid.slots[pocket].isEmpty { stash(pocket) }
         guard page.grid.slots[pocket].isEmpty else { return }
-        update { $0.setCard(card, at: pocket, state: ownedIDs.contains(card.id) ? .owned : .wanted) }
+        update { $0.setCard(card, at: pocket, state: ownedPrintings.contains(card.printingKey) ? .owned : .wanted) }
     }
 
     /// A pocket's card out to the bank.
