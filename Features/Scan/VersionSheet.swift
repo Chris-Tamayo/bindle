@@ -90,7 +90,7 @@ struct VersionList: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if version.id == selected {
                 Image(systemName: "checkmark")
-                    .font(BindleIcon.badge)
+                    .font(BindleIcon.row)
                     .foregroundStyle(BindleColor.ink)
             }
         }
