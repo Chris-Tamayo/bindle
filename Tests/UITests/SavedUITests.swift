@@ -1,7 +1,7 @@
 import XCTest
 
 /// Save is a bookmark you can undo, for pages and binders, listed on
-/// Profile › Saved; a saved page leads to its creator, their binder, and
+/// Binders › Saved; a saved page leads to its creator, their binder, and
 /// Add to my binder (owner, 2026-12-15).
 final class SavedUITests: XCTestCase {
     override func setUpWithError() throws {
@@ -14,8 +14,8 @@ final class SavedUITests: XCTestCase {
         app.launchArguments = ["-ui-testing", "-signed-in"]
         app.launch()
 
-        app.tabBars.buttons["Profile"].tap()
-        app.buttons["profile.segment.Saved"].tap()
+        app.tabBars.buttons["Binders"].tap()
+        app.buttons["binders.segment.Saved"].tap()
         XCTAssertTrue(app.staticTexts["Nothing saved yet"].appears(timeout: 5))
 
         app.tabBars.buttons["Discover"].tap()
@@ -25,7 +25,7 @@ final class SavedUITests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.buttons["page.bookmark"].firstMatch.label.hasPrefix("Saved,"), "Save fills in at once")
 
-        app.tabBars.buttons["Profile"].tap()
+        app.tabBars.buttons["Binders"].tap()
         let saved = app.buttons["saved.page.Legendary beasts"]
         XCTAssertTrue(saved.appears(timeout: 5), "the saved page is in Saved")
         saved.tap()
@@ -51,5 +51,31 @@ final class SavedUITests: XCTestCase {
 
         XCTAssertTrue(app.buttons["saved.binder.Starter picks"].appears(timeout: 5), "the saved binder is in Saved")
         XCTAssertFalse(app.buttons["saved.page.Legendary beasts"].exists, "the unsaved page left Saved")
+    }
+
+    /// Likes show on Profile, and only there (owner, 2026-12-23).
+    @MainActor
+    func testLikedPageShowsOnProfileUntilUnliked() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-signed-in"]
+        app.launch()
+
+        app.tabBars.buttons["Profile"].tap()
+        app.buttons["profile.segment.Liked"].tap()
+        XCTAssertTrue(app.staticTexts["No liked pages yet"].appears(timeout: 5))
+
+        app.tabBars.buttons["Discover"].tap()
+        let like = app.buttons["page.like"].firstMatch
+        XCTAssertTrue(like.appears(timeout: 5))
+        like.tap()
+
+        app.tabBars.buttons["Profile"].tap()
+        let liked = app.buttons["liked.page.Legendary beasts"]
+        XCTAssertTrue(liked.appears(timeout: 5))
+        liked.tap()
+        XCTAssertTrue(app.buttons["page.like"].appears(timeout: 5))
+        app.buttons["page.like"].tap()
+        app.navigationBars.buttons["nav.back"].tap()
+        XCTAssertTrue(app.staticTexts["No liked pages yet"].appears(timeout: 5), "an unliked page leaves Liked")
     }
 }

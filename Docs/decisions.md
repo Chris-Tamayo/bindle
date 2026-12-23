@@ -206,16 +206,19 @@ applied in code plus anything decided during implementation.
 - Owner: "add sign in with google as option", and chose email sign-in with a one-time code. Sign-in now offers Apple, Google, then email, everywhere it's asked (Profile, publish, social actions).
 - Google: Supabase OAuth with PKCE in an ephemeral `ASWebAuthenticationSession`, returning to `bindle://auth-callback`. No Google SDK and no iOS client ID; Supabase holds the Google web client. Owner steps: `Docs/launch/sign-in-setup.md`.
 - Email: Supabase OTP (`/auth/v1/otp` then `/auth/v1/verify` type email), 6-digit code, no password, account created on first use. Needs the Magic Link template to show `{{ .Token }}` and a custom SMTP sender before launch.
+
 ## 2026-12-10: Whole app follows the phone's light/dark mode
 
 - Owner: "follow phones dark mode setting across whole app". Discover was forced dark (PRD: feed dark-first); it now follows the system like every other screen, and its tab bar is no longer forced dark. Every color token already has a light and dark value with WCAG AA contrast (DesignTokenTests).
 - UI tests can pass `-dark` (only with `-ui-testing`) to run the accessibility audit on every tab in dark mode.
+
 ## 2026-12-10: Set pictures in set lists
 
 - Owner: "its kind of hard to remember what a set looks like from just text alone." The Search set filter (now a sheet instead of a text menu) and the new master set list show each set's picture, card count, year and symbol.
 - Picture order: TCGdex set logo (English; stored by the nightly English price job, which already loads every set's TCGdex record), else the set's cover card, else the grid mark. Never a broken icon.
 - Japanese sets have no logos: TCGdex has none for them and TCGplayer/tcgcsv publish no set art. So they show their cover card.
 - Cover card: the set's most valuable card by TCGplayer USD market price, else its first card. Recomputed daily at 14:30 UTC after the price jobs (`refresh_set_covers`).
+
 ## 2026-12-10: Binders search and Search title
 
 - Owner: "on binder page, its weird for search to pop in and out when selecting b/w binders and page. can we search cards by binder too". The Binders tab has one always-visible search bar for both segments. On Binders it filters binders by title or any card on their pages and shows the matching cards on each row ("Charizard, Charizard ex" or "Eevee and 2 more"); on Pages it is the existing "Search your pages by card". Reordering is off while a search is active.
@@ -330,6 +333,7 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Search and All cards were the same catalog. One Search tab: before you type, it shows up to 12 cards recommended for the page (from the page's cards, or your picks on an empty page); with nothing to go on it shows every card, as All cards did. Typing shows results. The strip of suggestions stays on Owned and Wishlist, and on Search once you've typed.
 - Complete this page suggestions can be tapped (next empty pocket) or held and dragged onto a pocket, like bank cards. A card dropped on a full pocket sends that card to the bank, as a bank swap does; nothing moves if the bank is full.
 - Holding a bank card (or a suggestion) shows its name above it while you drag.
+
 ## 2026-12-15: Profile shows public work; Saved
 
 - Chris: Profile and Binders were redundant. Profile now shows what others see of you, Binders (public) and Pages (public), plus a third tab, Saved. The Binders tab stays the private workspace with everything.
@@ -459,6 +463,20 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - While highlighting is off, a page shows its total price instead of a cost to complete.
 - Tapping a card on an opened page opens the card. 2x2 and 3x3 pages are centered in the feed.
 - Hashtags are hidden on pages (Chris): they couldn't be tapped, searched or added in the app. They stay saved with the page, so they can come back.
+
+## 2026-12-23: Saved moves to Binders, Profile shows liked pages
+
+- Chris: Profile should track liked pages, and saved ones go into the collection. The Binders tab has a fourth section, Saved, with saved pages and saved binders, kept apart from your own because they still belong to whoever made them. "Add to my binder" copies a page to change it.
+- Profile's third tab is Liked, newest like first. Only the account owner sees it: a creator gets a count, never names, and public profiles show nothing about likes.
+- No database change. The app reads its own rows from `page_likes`, whose row level security already returns only the caller's, then the pages from `public_page_cards`. `Backend/tests/40_social_test.sql` checks that a creator, another user and a signed-out visitor can't read someone's likes.
+- A liked page that goes private, is removed, or is by someone you blocked drops out of the list without losing the like.
+- Search in Saved matches pages by card, title or creator, and binders by title or creator.
+
+## 2026-12-23: Master sets have their own header in the Binders list
+
+- Chris: binders and master set binders serve different purposes, so divide them. They share one list, "Binders" then "Master sets"; with only one kind there are no headers. The tabs above it (Binders, Pages, Owned, Saved) stay the only way to switch what the screen shows.
+- Folders come first and can hold both kinds, since the user chose that grouping.
+- A binder counts as a master set when its first page is a set page. A binder that had pages before a set was added to it stays under Binders. Putting a page of your own in front of a set's pages moves that binder to Binders.
 
 ## 2026-12-23: Every device shows which pages are public
 

@@ -123,6 +123,11 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   complete. The creator's own owned marks are never shown.
 - **Progress**: 4pt square bar, hairline track, ink fill,
   always beside a text value.
+- **Binder list**: folders, then "Binders" and "Master sets" under section labels.
+  With only one kind there are no labels.
+- **Saved and Liked**: what you saved (pages and binders) is a segment of the
+  Binders tab, apart from your own; pages you liked are on Profile, with a lock
+  and "Only you can see your likes."
 - **Empty pocket**: 8pt corner, 1pt dashed (4, 3) `fieldBorder`, 17pt plus.
 - **Sheets**: inline title, Cancel leading, confirm trailing (Body SemiBold).
   Bottom bars: surface + top hairline + one primary button.
