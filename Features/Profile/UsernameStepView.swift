@@ -23,7 +23,7 @@ struct UsernameStepView: View {
                     .tracking(BindleTracking.title)
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text("It's shown on pages you publish. 3-20 lowercase letters, numbers or underscores.")
+                Text("It's shown on pages you publish. \(UsernameRules.hint)")
                     .font(BindleFont.body)
                     .foregroundStyle(BindleColor.secondaryInk)
             }
@@ -63,6 +63,11 @@ struct UsernameStepView: View {
 
     private func save() {
         guard canSave else { return }
+        if let problem = UsernameRules.problem(with: username) {
+            errorText = problem
+            UIAccessibility.post(notification: .announcement, argument: problem)
+            return
+        }
         isSaving = true
         Task {
             defer { isSaving = false }
