@@ -120,8 +120,8 @@ struct BinderStore {
         return binder
     }
 
-    /// A blank page that isn't in a binder yet (PRD v1.4 N). It syncs like
-    /// any page, and stays private until it's added to a binder.
+    /// A blank page that isn't in a binder yet (PRD v1.4 N). It syncs and
+    /// can be published like any page.
     @discardableResult
     func createDraftPage(title: String = "", layout: PageLayout = .default) -> Page {
         let page = Page(title: Self.cleanTitle(title, fallback: "New page"), layout: layout)

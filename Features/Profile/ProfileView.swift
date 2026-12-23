@@ -164,9 +164,9 @@ struct ProfileView: View {
     /// Binders with at least one published page.
     private var publicBinders: [Binder] { binders.filter { $0.pages.contains(where: \.isPublic) } }
 
-    /// Published pages in binders, newest first.
+    /// Published pages, in a binder or not, newest first.
     private var publicPages: [Page] {
-        pages.filter { $0.isPublic && $0.binder != nil }.sorted { $0.updatedAt > $1.updatedAt }
+        pages.filter { $0.isPublic }.sorted { $0.updatedAt > $1.updatedAt }
     }
 
     private var countsText: String {
