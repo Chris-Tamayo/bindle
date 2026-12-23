@@ -145,6 +145,7 @@ applied in code plus anything decided during implementation.
 | Master set in a binder | "Start a master set from this binder" appends the set's pages to the end of the binder. Progress counts only that set's cards (name + language); older master sets count the whole binder | Addendum M; one master set per binder for now. |
 | Tiers | Only Standard (one of every numbered card) is generated and labelled. Master and Grand Master need per-card variant data that isn't ingested yet | Addendum B: "label clearly what is included". Next step. |
 | Missing list | By set or by price; tap opens the page; Buy on every row. Buying never marks a card owned | Addendum M. |
+
 ## v1.4 addendum: Binders / Pages and the Wishlist (2026-12-09)
 
 | Decision | Choice | Why |
@@ -153,6 +154,7 @@ applied in code plus anything decided during implementation.
 | Pages view | 3-across grid of every page (all binders plus drafts) with owned count and binder name or "Draft". Sort: most recent, by binder, most complete. Filter: EN/JP, set, and search by card name or title | Addendum N. Theme and species filters wait for page tags and card species data. |
 | Drafts | "New blank page" makes a page with no binder. Menu: Duplicate, Add to / Move to binder, Delete (confirmed). Drafts sync like any page since 2026-12-23 (see below) | Addendum N. |
 | Wishlist | Adds a Binder sort and filters for language, set and price band (unpriced cards never fall in a band). Every row has Buy; tapping a wanted card opens its page, "Got it" is on swipe and long-press | Addendum N. Wanted cards on drafts are listed under "Drafts". |
+
 ## v1.4 addendum: guest-first onboarding and the name (2026-12-09)
 
 | Decision | Choice | Why |
@@ -180,6 +182,7 @@ applied in code plus anything decided during implementation.
 - Chris approved: the Search tab is cards only, with no Cards/Pages toggle above the filters.
 - Page search lives on Discover, with the community: a search bar at the top of the feed opens "Search pages", which finds pages by Pokémon with the same sort and filter pills, and shows a creator row when the text matches a username ("@name" looks up only the creator). Creator lookup is exact, using the existing `creator_profile` function, so no backend change.
 - Card detail keeps the "On public pages" row and adds a "See pages with this card" link to the full list (any printing, or this exact printing).
+
 ## Skeleton loading (2026-12-09)
 
 - Loading states that fill a screen or section show grey skeletons in the shape of the real content instead of a spinner: card search results (grid or list, matching the chosen layout, also in the picker), page search results, the Discover feed, "On public pages" on card detail, a creator profile, the card price block, notifications, the leaderboard, and the master-set sheet.
@@ -193,6 +196,7 @@ applied in code plus anything decided during implementation.
 - Chris asked for "Inter, Roboto, Arial, sans-serif". On iOS a CSS fallback stack doesn't apply, so the app bundles Inter (SIL Open Font License, `Resources/Fonts/Inter-OFL.txt`): Regular, Medium, SemiBold and Bold. Roboto and Arial aren't needed; if Inter ever fails to load, iOS falls back to SF Pro at the same size.
 - Every text style keeps Dynamic Type (`Font.custom(_:size:relativeTo:)` at Apple's default sizes). Weights go through `BindleFont.body(_:)` / `meta(_:)` / `Font.inter(_:_:)`, which pick the matching bundled face. Navigation and tab bar titles use Inter too. SF Symbols icons keep the system font.
 - Prices keep tabular numbers (`monospacedDigit()`, Inter's tnum feature).
+
 ## Master and Grand Master tiers (2026-12-10)
 
 - Tiers follow PRD v1.4 B. **Standard:** one of every numbered card, any printing. **Master:** every printing from booster packs: normal, holo, reverse holo, Poké Ball and Master Ball reverses, and 1st Edition. **Grand Master:** every printing we have data for, including W promos, stamped printings (set logo and others), cosmos reverses, shadowless and copyright variants.
@@ -206,16 +210,19 @@ applied in code plus anything decided during implementation.
 - Owner: "add sign in with google as option", and chose email sign-in with a one-time code. Sign-in now offers Apple, Google, then email, everywhere it's asked (Profile, publish, social actions).
 - Google: Supabase OAuth with PKCE in an ephemeral `ASWebAuthenticationSession`, returning to `bindle://auth-callback`. No Google SDK and no iOS client ID; Supabase holds the Google web client. Owner steps: `Docs/launch/sign-in-setup.md`.
 - Email: Supabase OTP (`/auth/v1/otp` then `/auth/v1/verify` type email), 6-digit code, no password, account created on first use. Needs the Magic Link template to show `{{ .Token }}` and a custom SMTP sender before launch.
+
 ## 2026-12-10: Whole app follows the phone's light/dark mode
 
 - Owner: "follow phones dark mode setting across whole app". Discover was forced dark (PRD: feed dark-first); it now follows the system like every other screen, and its tab bar is no longer forced dark. Every color token already has a light and dark value with WCAG AA contrast (DesignTokenTests).
 - UI tests can pass `-dark` (only with `-ui-testing`) to run the accessibility audit on every tab in dark mode.
+
 ## 2026-12-10: Set pictures in set lists
 
 - Owner: "its kind of hard to remember what a set looks like from just text alone." The Search set filter (now a sheet instead of a text menu) and the new master set list show each set's picture, card count, year and symbol.
 - Picture order: TCGdex set logo (English; stored by the nightly English price job, which already loads every set's TCGdex record), else the set's cover card, else the grid mark. Never a broken icon.
 - Japanese sets have no logos: TCGdex has none for them and TCGplayer/tcgcsv publish no set art. So they show their cover card.
 - Cover card: the set's most valuable card by TCGplayer USD market price, else its first card. Recomputed daily at 14:30 UTC after the price jobs (`refresh_set_covers`).
+
 ## 2026-12-10: Binders search and Search title
 
 - Owner: "on binder page, its weird for search to pop in and out when selecting b/w binders and page. can we search cards by binder too". The Binders tab has one always-visible search bar for both segments. On Binders it filters binders by title or any card on their pages and shows the matching cards on each row ("Charizard, Charizard ex" or "Eevee and 2 more"); on Pages it is the existing "Search your pages by card". Reordering is off while a search is active.
@@ -330,6 +337,7 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Search and All cards were the same catalog. One Search tab: before you type, it shows up to 12 cards recommended for the page (from the page's cards, or your picks on an empty page); with nothing to go on it shows every card, as All cards did. Typing shows results. The strip of suggestions stays on Owned and Wishlist, and on Search once you've typed.
 - Complete this page suggestions can be tapped (next empty pocket) or held and dragged onto a pocket, like bank cards. A card dropped on a full pocket sends that card to the bank, as a bank swap does; nothing moves if the bank is full.
 - Holding a bank card (or a suggestion) shows its name above it while you drag.
+
 ## 2026-12-15: Profile shows public work; Saved
 
 - Chris: Profile and Binders were redundant. Profile now shows what others see of you, Binders (public) and Pages (public), plus a third tab, Saved. The Binders tab stays the private workspace with everything.
@@ -459,6 +467,14 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - The set name on a card opens the new set page: picture, size and year, every card in set order. "Start master set binder" moved there from the card page, since it's about the set. In the card picker the set name isn't a link, so the pocket being filled isn't lost.
 - "On public pages" used to list pages with any card of that Pokémon, the same as the link under it. It now lists only pages with this exact card, and the link says "See pages with any Charizard".
 - Previews of different page sizes are the same height: the row on a card page varies in width, and tiles in a grid all take the space of a 9-pocket page. Card art is cropped to the card shape, so a slightly taller photo no longer makes its pocket and page taller (this is what made some 2x2 pages in the feed taller than others).
+
+## 2026-12-23: TestFlight uses the same AWS backend
+
+- The Release build now points at `api.mybinder.tamago.studio` and the existing Cognito pool, the same as Debug. Before this it pointed at nothing, so search, scanning and sign-in would have been empty on TestFlight.
+- The pool is named `mybinder-dev`, but it is the only one. It has our sign-in domain, deletion protection, and Apple and Google sign-in. The API accepts only its tokens, and there is one database, so a second pool would need a second database to be of any use. Users never see the name.
+- Email codes reach only verified addresses until AWS grants SES production access. Google and Apple sign-in don't depend on it.
+- `scripts/testflight.sh` archives, checks and uploads a build. The build number is the commit count.
+- `Resources/PrivacyInfo.xcprivacy` declares UserDefaults, which Apple requires of uploaded apps.
 
 ## 2026-12-23: Honest usage data wording, and clearing viewing history
 
