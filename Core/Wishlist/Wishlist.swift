@@ -240,13 +240,15 @@ enum Wishlist {
         }
     }
 
-    /// Total cost to complete everything with a price, and how many entries
-    /// were priced. A card wanted in several pockets is bought once.
+    /// Total cost to complete everything with a price, and how many cards
+    /// were priced. A card wanted in several pockets is bought, and counted, once.
     static func total(_ entries: [WishlistEntry], prices: [String: CardPrice]) -> (amount: Decimal, priced: Int) {
-        let priced = entries.filter { prices[$0.card.printingKey] != nil }
-        let keys = Set(priced.map(\.card.printingKey))
-        return (keys.compactMap { prices[$0]?.marketPrice }.reduce(0, +), priced.count)
+        let priced = Set(entries.map(\.card.printingKey)).compactMap { prices[$0]?.marketPrice }
+        return (priced.reduce(0, +), priced.count)
     }
+
+    /// How many different cards the list asks for.
+    static func cardCount(_ entries: [WishlistEntry]) -> Int { Set(entries.map(\.card.printingKey)).count }
 
     /// Plain-text checklist for the share sheet (PRD: MVP may share plain text),
     /// one line per card in the list's order, with where it's wanted.

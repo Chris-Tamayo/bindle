@@ -13,6 +13,8 @@ struct OwnedLibrary {
     struct Change: Equatable {
         var cards: [CardRef] = []
         var pages = 0
+        /// Conditions that left with cards no longer owned, by printing, for Undo.
+        var conditions: [String: CardCondition] = [:]
     }
 
     var owned: OwnedSet { OwnedSet(ownedCards()) }
@@ -24,11 +26,12 @@ struct OwnedLibrary {
     // MARK: Owning and not owning
 
     @discardableResult
-    func own(_ cards: [CardRef], now: Date = .now) -> Change {
+    func own(_ cards: [CardRef], conditions: [String: CardCondition] = [:], now: Date = .now) -> Change {
         var records = self.records(), owned = self.owned
         var change = Change()
         for card in cards where !owned.covers(card) {
             record(card, in: &records, now: now)
+            records[card.printingKey]?.condition = conditions[card.printingKey]
             owned.insert(card.printingKey)
             change.cards.append(card)
         }
@@ -50,8 +53,10 @@ struct OwnedLibrary {
     @discardableResult
     func disown(exactly cards: [CardRef], now: Date = .now) -> Change {
         var records = self.records()
+        var change = Change(cards: cards)
         for card in cards {
             guard let record = records[card.printingKey], record.isOwned else { continue }
+            change.conditions[card.printingKey] = record.condition
             record.isOwned = false
             record.conditionRaw = nil
             record.touch(now)
@@ -66,7 +71,8 @@ struct OwnedLibrary {
             context.insert(record)
             records[card.id] = record
         }
-        return Change(cards: cards, pages: cards.isEmpty ? 0 : mark(pages(), as: owned))
+        if !cards.isEmpty { change.pages = mark(pages(), as: owned) }
+        return change
     }
 
     // MARK: Condition

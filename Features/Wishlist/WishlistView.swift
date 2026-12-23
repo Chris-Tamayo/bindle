@@ -235,8 +235,9 @@ extension WishlistView {
                     .accessibilityLabel(total.priced > 0 ? "\(Money.format(total.amount)) to complete" : "No price data yet")
                     .accessibilityIdentifier("wishlist.total")
             }
-            let cards = "\(entries.count) card\(entries.count == 1 ? "" : "s")"
-            Text(total.priced > 0 && total.priced < entries.count
+            let count = Wishlist.cardCount(entries)
+            let cards = "\(count) card\(count == 1 ? "" : "s")"
+            Text(total.priced > 0 && total.priced < count
                  ? "\(cards) · based on \(total.priced) with prices"
                  : cards)
                 .font(BindleFont.meta)

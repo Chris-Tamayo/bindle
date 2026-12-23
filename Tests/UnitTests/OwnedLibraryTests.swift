@@ -53,6 +53,7 @@ final class OwnedLibraryTests: XCTestCase {
 
     func testMarkingWantedIsEverywhereWithUndo() throws {
         let pages = try (0..<3).map { _ in try page([(card("a"), .owned)]) }
+        library.setCondition(.lightlyPlayed, for: card("a"))
         let move = moves.disown(card("a"))
         XCTAssertEqual(pages.map(states), Array(repeating: [.wanted], count: 3))
         XCTAssertEqual(OwnedMoveFeedback(card: card("a"), move: move).message, "Marked Card a wanted on 3 pages")
@@ -60,6 +61,7 @@ final class OwnedLibraryTests: XCTestCase {
         XCTAssertTrue(library.ownedCards().isEmpty)
         moves.undo(move)
         XCTAssertEqual(pages.map(states), Array(repeating: [.owned], count: 3))
+        XCTAssertEqual(library.entry(for: card("a"))?.condition, .lightlyPlayed, "with its condition")
     }
 
     func testMarkingOwnedSaysHowManyPagesAndUndoes() throws {

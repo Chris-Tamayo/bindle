@@ -204,6 +204,11 @@ final class WishlistTests: XCTestCase {
         let total = Wishlist.total(entries(), prices: prices)
         XCTAssertEqual(total.amount, 80)
         XCTAssertEqual(total.priced, 2)
+
+        let twice = entries() + entries()
+        XCTAssertEqual(Wishlist.cardCount(twice), 3, "a card wanted on two pages is one card")
+        XCTAssertEqual(Wishlist.total(twice, prices: prices).amount, 80)
+        XCTAssertEqual(Wishlist.total(twice, prices: prices).priced, 2)
     }
 
     func testFiltersBySetPriceBandAndLanguage() {

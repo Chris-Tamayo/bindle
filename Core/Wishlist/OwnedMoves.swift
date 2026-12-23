@@ -67,6 +67,8 @@ struct OwnedMove: Equatable {
     /// Cards this move made owned, or wanted again, everywhere.
     var newlyOwned: [CardRef] = []
     var disowned: [CardRef] = []
+    /// The conditions of the ones wanted again, by printing.
+    var conditions: [String: CardCondition] = [:]
     /// How many pages that changed.
     var pages = 0
 
@@ -118,7 +120,7 @@ struct OwnedMoves {
     func disown(_ card: CardRef) -> OwnedMove {
         let change = OwnedLibrary(context: context).disown(card)
         BinderStore(context: context).persist()
-        return OwnedMove(disowned: change.cards, pages: change.pages)
+        return OwnedMove(disowned: change.cards, conditions: change.conditions, pages: change.pages)
     }
 
     /// Marks a wanted pocket's card owned and takes it off the wishlist.
@@ -143,7 +145,7 @@ struct OwnedMoves {
         }
         let library = OwnedLibrary(context: context)
         library.disown(exactly: move.newlyOwned)
-        library.own(move.disowned)
+        library.own(move.disowned, conditions: move.conditions)
         BinderStore(context: context).persist()
     }
 
