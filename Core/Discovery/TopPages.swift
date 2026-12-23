@@ -115,13 +115,18 @@ struct FixtureTopPagesService: TopPagesService {
 
     func topPages(_ period: TopPeriod, limit: Int) async throws -> [PublicPage] {
         let scale = [TopPeriod.week: 1, .month: 4, .all: 12][period] ?? 1
-        let ordered = period == .week ? pages : pages.reversed()
+        // A quiet week: the rest of the sample pages show as picks.
+        let ordered = period == .week ? Array(pages.prefix(3)) : pages.reversed()
         return ordered.prefix(limit).enumerated().map { index, page in
             var page = page
             page.periodSaves = (ordered.count - index) * scale
             page.periodLikes = (ordered.count - index) * scale * 2
             return page
         }
+    }
+
+    func picks(limit: Int) async throws -> [PublicPage] {
+        Array(pages.dropFirst(3).prefix(limit))
     }
 
     /// Newest first. Sample pages aren't full; the real list only has full pages.
