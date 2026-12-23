@@ -31,7 +31,9 @@ enum ScanMatcher {
         } ?? []
         let named = name.flatMap { $0.isEmpty ? nil : $0 }
         if let named {
-            for number in numbers { queries.append("\(named) \(number)") }
+            // The start of a name finds it, so an "ex" that was misread doesn't matter.
+            let start = ScanText.hasJapanese(named) ? stem(named) : named
+            for number in numbers { queries.append("\(start) \(number)") }
         }
         // The set code printed on Japanese cards finds one whose name was
         // misread or isn't in the catalog: "sv2a 006".
@@ -85,22 +87,31 @@ enum ScanMatcher {
     }
 
     /// 3 exact, 2 the same but for an ending like "ex" or "VMAX" (often
-    /// printed as a logo), else similarity up to 1.5, or -1 for another name.
+    /// misread, as it's a logo), else similarity up to 1.5, or -1 for another name.
     static func japaneseNameScore(_ cardName: String, _ read: String) -> Double {
         let card = compact(cardName)
         let scanned = compact(read)
         guard !card.isEmpty, !scanned.isEmpty else { return 0 }
         if card == scanned { return 3 }
-        let (short, long) = card.count < scanned.count ? (card, scanned) : (scanned, card)
-        if long.hasPrefix(short), long.dropFirst(short.count).allSatisfy(\.isASCII) { return 2 }
+        if stem(card) == stem(scanned) { return 2 }
         let cardPairs = pairs(card)
         let readPairs = pairs(scanned)
         let similarity = Double(cardPairs.intersection(readPairs).count) / Double(max(1, cardPairs.union(readPairs).count))
         return similarity == 0 ? -1 : min(1.5, (similarity * 4).rounded(.down) / 2)
     }
 
+    /// Without spaces, and small kana as large ones, which look alike in print.
     private static func compact(_ text: String) -> String {
-        SearchNormalizer.normalize(text).replacingOccurrences(of: " ", with: "")
+        let small = Array("ァィゥェォッャュョぁぃぅぇぉっゃゅょ"), large = Array("アイウエオツヤユヨあいうえおつやゆよ")
+        return String(SearchNormalizer.normalize(text).filter { $0 != " " }.map { character in
+            small.firstIndex(of: character).map { large[$0] } ?? character
+        })
+    }
+
+    /// "リザードンex" -> "リザードン".
+    static func stem(_ name: String) -> String {
+        guard let last = name.lastIndex(where: { !$0.isASCII }) else { return name }
+        return String(name[...last])
     }
 
     private static func pairs(_ text: String) -> Set<String> {

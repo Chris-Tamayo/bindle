@@ -39,14 +39,17 @@ struct ScanReading: Equatable, Sendable {
 /// are tested on OCR strings without a camera.
 enum ScanTextParser {
     static func parse(_ lines: [OCRLine]) -> ScanReading {
-        let found = number(in: lines)
-        let name = name(in: lines)
-        let japanese = name.map(ScanText.hasJapanese) ?? false
-            || found?.total.map { $0.hasSuffix("-P") } ?? false
-            || lines.contains { ScanText.hasJapanese($0.text) && $0.box.minY < 0.3 }
-            || lines.filter { ScanText.hasJapanese($0.text) }.count > 1
-        return ScanReading(name: name, number: found?.number, total: found?.total,
+        let promo = number(in: lines, japanese: true)
+        let japanese = looksJapanese(lines) || promo?.total?.hasSuffix("-P") ?? false
+        let found = japanese ? promo : number(in: lines)
+        return ScanReading(name: japanese ? japaneseName(in: lines) : name(in: lines), number: found?.number, total: found?.total,
                            setCode: japanese ? setCode(in: lines) : nil, language: japanese ? .ja : .en)
+    }
+
+    /// Two lines with Japanese, or one long enough not to be a misread.
+    static func looksJapanese(_ lines: [OCRLine]) -> Bool {
+        let found = lines.filter { ScanText.hasJapanese($0.text) }
+        return found.count > 1 || found.contains { $0.text.filter { ScanText.hasJapanese(String($0)) }.count > 2 }
     }
 
     // MARK: Set code
@@ -54,9 +57,13 @@ enum ScanTextParser {
     /// "SV2a", "S12a", "SM8b" or "M1L", printed small at the bottom of
     /// Japanese cards since Sun & Moon.
     static func setCode(in lines: [OCRLine]) -> String? {
-        let pattern = #"(?<![A-Za-z0-9])((?:SV|SM|S|M|sv|sm|s|m)[0-9]{1,2}[A-Za-z+]?)(?![A-Za-z0-9])"#
+        // A stylised letter in front often runs into SV and SM: "GSV4a".
+        let pattern = #"((?:(?<![0-9])(?:SV|SM|sv|sm)|(?<![A-Za-z0-9])[SMsm])[0-9]{1,2}[A-Za-z+]?)(?![A-Za-z0-9])"#
         for line in lines.sorted(by: { $0.box.midY > $1.box.midY }) where line.box.midY > 0.75 {
-            if let found = ScanText.groups(pattern, in: line.text) { return found[0] }
+            let text = line.text.replacingOccurrences(of: "$", with: "S")
+            guard let found = ScanText.groups(pattern, in: text)?.first else { continue }
+            // No set code ends in "o": it's a misread "a".
+            return found.lowercased().hasSuffix("o") ? "\(found.dropLast())a" : found
         }
         return nil
     }
@@ -65,10 +72,10 @@ enum ScanTextParser {
 
     /// The collector number, looked for at the bottom of the card first,
     /// where every modern card prints it.
-    static func number(in lines: [OCRLine]) -> (number: String, total: String?)? {
+    static func number(in lines: [OCRLine], japanese: Bool = false) -> (number: String, total: String?)? {
         let bottomFirst = lines.sorted { $0.box.midY > $1.box.midY }
         for line in bottomFirst {
-            if let found = number(in: line.text) { return found }
+            if let found = number(in: line.text, japanese: japanese) { return found }
         }
         return nil
     }
@@ -77,7 +84,7 @@ enum ScanTextParser {
     /// "SWSH001", "SVP 045". Common misreads (O for 0, l for 1) are fixed in
     /// the digits. A bare number with no slash or promo prefix is not taken:
     /// it is usually HP or damage.
-    static func number(in rawText: String) -> (number: String, total: String?)? {
+    static func number(in rawText: String, japanese: Bool = false) -> (number: String, total: String?)? {
         let text = ScanText.cleanNumberText(rawText)
         // Japanese promo: 045/SV-P, 001/S-P, 123/SM-P.
         if let match = ScanText.groups(#"(?<![0-9])([0-9]{3})\s*/\s*([A-Z]{1,4}-?P)(?![A-Z])"#, in: text) {
@@ -92,6 +99,8 @@ enum ScanTextParser {
         if let match = ScanText.groups(#"(?<![A-Z0-9])([0-9]{1,3})\s*/\s*([0-9]{2,3})(?![0-9])"#, in: text) {
             return (match[0], match[1])
         }
+        // "SM8b" is a set code on a Japanese card, not promo number 8.
+        guard !japanese else { return nil }
         // English promos: SWSH001, SM01, XY01, BW01, DP01, HGSS01, SVP 045, SVP EN 045.
         if let match = ScanText.groups(#"(?<![A-Z])(SWSH|SVP|HGSS|SM|XY|BW|DP)(?: ?EN)? ?-? ?([0-9]{1,3})(?![0-9])"#, in: text) {
             return match[0] == "SVP" ? (match[1], "SVP") : (match[0] + match[1], nil)
@@ -116,6 +125,40 @@ enum ScanTextParser {
                 ? lhs.1.box.height < rhs.1.box.height
                 : lhs.1.box.minY > rhs.1.box.minY
         }?.0
+    }
+
+    /// A Japanese card's name: the biggest line near the top with Japanese
+    /// text that isn't a stage, a card type or an evolution line.
+    static func japaneseName(in lines: [OCRLine]) -> String? {
+        lines.filter { $0.box.minY < 0.3 }
+            .compactMap { line in cleanJapaneseName(line.text).map { (name: $0, box: line.box) } }
+            .max { lhs, rhs in
+                abs(lhs.box.height - rhs.box.height) > 0.004 ? lhs.box.height < rhs.box.height : lhs.box.minY > rhs.box.minY
+            }?.name
+    }
+
+    /// "たね ニャースCX" -> "ニャースex"; "リザードン¥.60" -> "リザードン";
+    /// "HP70円", "1進化", "ストライクから進化" -> nil.
+    static func cleanJapaneseName(_ raw: String) -> String? {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        text = ScanText.replacing(#"^(?:たね|[12]進化|[HN]P\s*[0-9OoIl]{2,3}.?$)\s*"#, in: text) { _ in "" }
+        guard !ScanText.matches("進化$|から.*[進化]|全国図|NO[.]", in: text.uppercased()) else { return nil }
+        // Up to the last Japanese letter, with an owner's or Mega letter in front ("N", "R", "M"), then the ending.
+        let japanese = "[ぁ-ヿ一-鿿々]"
+        guard let parts = ScanText.groups("^[^A-Za-zぁ-ヿ一-鿿]{0,2}([A-Z]{0,3}\(japanese)(?:.*\(japanese))?[♀♂]?)(.*)$", in: text) else {
+            return nil
+        }
+        let stem = parts[0].trimmingCharacters(in: .whitespaces)
+        guard stem.count > 1, !ScanText.nonNames.contains(stem) else { return nil }
+        return stem + ending(parts[1])
+    }
+
+    /// The ending after a Japanese name, from its logo's usual misreads.
+    private static func ending(_ raw: String) -> String {
+        let text = raw.trimmingCharacters(in: .whitespaces).uppercased()
+        let endings = [("^V.?AX", "VMAX"), ("^V.?STAR", "VSTAR"), ("^V(?![A-Z])", "V"), ("^GX", "GX"),
+                       ("^.{0,2}REAK", "BREAK"), ("^[EC]X?(?![A-Z])", "ex")]
+        return endings.first { ScanText.matches($0.0, in: text) }?.1 ?? ""
     }
 
     /// The name part of a header line, or nil when the line is not a name:
@@ -145,6 +188,8 @@ enum ScanText {
         "pokémon tool", "pokemon tool", "energy", "basic energy", "special energy", "tool", "pokémon", "pokemon",
         "ability", "poké-power", "poké-body", "tera", "ex", "v", "vmax", "vstar", "gx", "hp",
         "たね", "1進化", "2進化", "トレーナーズ", "サポート", "グッズ", "スタジアム", "ポケモンのどうぐ", "特性", "ワザ",
+        // The same words as they are often misread.
+        "たわ", "グッス", "タッズ",
     ]
     static let nonNamePrefixes = [
         "evolves from", "put ", "illus", "weakness", "resistance", "retreat", "©", "(c)", "pokémon tool",
@@ -180,6 +225,10 @@ enum ScanText {
                 }
             })
         }
+    }
+
+    static func matches(_ pattern: String, in text: String) -> Bool {
+        text.range(of: pattern, options: .regularExpression) != nil
     }
 
     /// The capture groups of the first match of `pattern`, or nil.

@@ -39,6 +39,30 @@ final class ScanVersionsTests: XCTestCase {
         XCTAssertNil(ScanTextParser.parse([line("Pikachu", 0.05), line("SM12 058/102", 0.94)]).setCode, "English cards print none")
     }
 
+    /// Lines Vision really read off card pictures (scripts/scan-check.sh).
+    func testJapaneseNamesFromRealMisreads() {
+        let read = ["ニャースCX": "ニャースex", "モルペコC": "モルペコex", "リザードン¥.60": "リザードン",
+                    "ゴリランダーViAX（m3.30（": "ゴリランダーVMAX", "オーロットEEREAK": "オーロットBREAK",
+                    "たねひかるセレビイ": "ひかるセレビイ", "R団のソーナンス": "R団のソーナンス", "Nのゾロアークex": "Nのゾロアークex"]
+        for (line, name) in read { XCTAssertEqual(ScanTextParser.cleanJapaneseName(line), name, line) }
+        for line in ["HP70円", "NP70G", "HP60C", "TRAINERS", "MM進化", "己進化、リサードから煮化", "サポート", "たわ", "=150*",
+                     "全国図産NO.052はけねポケモン高さ：0.4m"] {
+            XCTAssertNil(ScanTextParser.cleanJapaneseName(line), line)
+        }
+        XCTAssertGreaterThanOrEqual(ScanMatcher.japaneseNameScore("ひかるセレビィ", "ひかるセレビイ"), 3)
+    }
+
+    func testJapaneseBottomLineMisreads() {
+        func reading(_ bottom: String) -> ScanReading {
+            func line(_ text: String, _ y: CGFloat) -> OCRLine { OCRLine(text, box: CGRect(x: 0.1, y: y, width: 0.4, height: 0.03)) }
+            return ScanTextParser.parse([line("ディンルーCX", 0.05), line("じゅばくのだいち", 0.6), line(bottom, 0.94)])
+        }
+        XCTAssertEqual(reading("GPSV4o 113/190 RR").setCode, "SV4a")
+        XCTAssertEqual(reading("$2a D 068/070u").setCode, "S2a")
+        XCTAssertNil(reading("SM8b").number, "a set code, not promo number 8")
+        XCTAssertEqual(reading("PRONO D 229/S-P").printedSet, "S-P")
+    }
+
     // MARK: Versions
 
     func testSameArtInTwoSetsAsks() {

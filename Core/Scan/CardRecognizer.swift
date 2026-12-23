@@ -71,12 +71,22 @@ enum CardRecognizer {
 
     // MARK: Text
 
-    /// Every line of text, English and Japanese, top-left origin.
+    /// Every line of text, English and Japanese, top-left origin. Vision only
+    /// reads Japanese when it's asked for first, and reads English and small
+    /// numbers better the other way round, so a card can take both.
     static func recognizeText(_ image: UIImage) -> [OCRLine] {
+        let japanese = recognizeText(image, languages: ["ja-JP", "en-US"])
+        guard ScanTextParser.looksJapanese(japanese) else { return recognizeText(image, languages: ["en-US", "ja-JP"]) }
+        let reading = ScanTextParser.parse(japanese)
+        guard reading.number == nil || reading.printedSet == nil else { return japanese }
+        return japanese + recognizeText(image, languages: ["en-US", "ja-JP"])
+    }
+
+    private static func recognizeText(_ image: UIImage, languages: [String]) -> [OCRLine] {
         guard let cgImage = image.cgImage else { return [] }
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
-        request.recognitionLanguages = ["en-US", "ja-JP"]
+        request.recognitionLanguages = languages
         // Names are proper nouns: correction turns "Gengar" into "Gender".
         request.usesLanguageCorrection = false
         try? VNImageRequestHandler(cgImage: cgImage).perform([request])
