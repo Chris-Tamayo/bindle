@@ -100,7 +100,7 @@ itself; change `CFBundleShortVersionString` in `project.yml` for a new version.
 
 - [ ] CI green on `main` and `scripts/test.sh` passes
 - [ ] The latest `main` deploy to AWS finished (Actions > AWS)
-- [ ] Run `scripts/testflight.sh --check` (archive only), then `scripts/testflight.sh`
+- [ ] Run `scripts/testflight.sh --check` (archive only, though it may create signing files with Apple), then `scripts/testflight.sh`
 - [ ] What to Test: the discover → save → mark owned → publish loop (PRD Phase 8 acceptance)
 
 ## 7. Beta checklist (PRD Phase 8 acceptance)

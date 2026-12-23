@@ -5,6 +5,8 @@
 #   scripts/testflight.sh --check   # archive and check it, upload nothing
 #   scripts/testflight.sh           # archive, check, upload
 #
+# Either way it can register the app ID and make signing files with Apple.
+# To upload the same commit twice, set BUILD_NUMBER to a higher number.
 # Signs with the Apple account signed in to Xcode. To use an App Store Connect
 # API key instead, set ASC_KEY_PATH, ASC_KEY_ID and ASC_ISSUER_ID.
 source "$(dirname "$0")/lib.sh"
@@ -63,6 +65,7 @@ cat > "$OUT/ExportOptions.plist" <<PLIST
 <dict>
 	<key>method</key><string>app-store-connect</string>
 	<key>destination</key><string>upload</string>
+	<key>manageAppVersionAndBuildNumber</key><false/>
 	<key>signingStyle</key><string>automatic</string>
 	<key>teamID</key><string>$(/usr/libexec/PlistBuddy -c 'Print ApplicationProperties:Team' "$ARCHIVE/Info.plist")</string>
 </dict>
