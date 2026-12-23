@@ -12,7 +12,11 @@ final class RecommendationsTests: XCTestCase {
         XCTAssertEqual(Recommendations.pokemonName(of: card("3", "Entei V")), "Entei")
         XCTAssertEqual(Recommendations.pokemonName(of: card("4", "Eevee")), "Eevee")
         // Spellings from the live catalog.
-        for name in ["M Charizard EX", "Charizard-GX", "Charizard ☆ δ", "Charizard GX (SM Black Star Promo)", "Charizard Star (Delta Species)"] {
+        let spellings = [
+            "M Charizard EX", "Charizard-GX", "Charizard ☆ δ",
+            "Charizard GX (SM Black Star Promo)", "Charizard Star (Delta Species)",
+        ]
+        for name in spellings {
             XCTAssertEqual(Recommendations.pokemonName(of: card("5", name)), "Charizard", name)
         }
         XCTAssertEqual(Recommendations.pokemonName(of: card("6", "Mewtwo & Mew GX")), "Mewtwo & Mew")
