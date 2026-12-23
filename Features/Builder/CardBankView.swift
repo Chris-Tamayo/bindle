@@ -17,11 +17,15 @@ struct CardBankView: View {
     @AppStorage("bank.ownedOnly") private var ownedOnly = false
     @State private var isAdding = false
     @State private var leftOut = 0
+    /// Cards not added because they aren't in the master set.
+    @State private var outOfSet = 0
     @State private var bankNotice: ConfirmPrompt?
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 5)
 
     private var shown: [CardRef] { bank.shown(ownedOnly: ownedOnly, owned: owned) }
+    /// A master set's bank takes cards of that set only.
+    private var scope: BinderDashboard.SetScope? { page.binder?.bankScope }
     private var isTarget: Bool { drag.target == .bank }
 
     var body: some View {
@@ -67,19 +71,28 @@ struct CardBankView: View {
                 title: "Add to bank",
                 cardsOnPage: Set(grid.cards.map(\.id)).union(bank.cards.map(\.id)),
                 pageCards: grid.cards,
-                initialSource: .search
+                initialSource: .search,
+                scope: scope
             ) { picks, _ in
+                // A scanned card can be from any set.
+                let cards = picks.map(\.card).filter { scope?.contains($0) ?? true }
+                outOfSet = picks.count - cards.count
                 change { bank in
-                    leftOut = bank.addAll(picks.map(\.card))
+                    leftOut = bank.addAll(cards)
                 }
             }
         }
     }
 
     private func showLeftOut() {
-        guard leftOut > 0 else { return }
-        bankNotice = .bankFull("\(leftOut) card\(leftOut == 1 ? " wasn't" : "s weren't") added.")
+        if leftOut > 0 {
+            bankNotice = .bankFull("\(leftOut) card\(leftOut == 1 ? " wasn't" : "s weren't") added.")
+        } else if outOfSet > 0, let scope {
+            bankNotice = .notice("Not in this set", message: "\(outOfSet) card\(outOfSet == 1 ? " wasn't" : "s weren't") added. "
+                + "This card bank holds cards from \(scope.label).")
+        }
         leftOut = 0
+        outOfSet = 0
     }
 
     private func change(_ edit: (inout CardBank) -> Void) {
@@ -91,8 +104,9 @@ struct CardBankView: View {
 
     private var emptyText: String {
         if ownedOnly && !bank.isEmpty { return "None of the cards in your bank are owned yet." }
-        let scope = page.binder == nil ? "" : " They're ready for any page in this binder."
-        return "Keep cards you're considering here.\(scope) Tap one to put it in the next empty pocket, "
+        let kept = scope.map { "Keep cards from \($0.label) here." } ?? "Keep cards you're considering here."
+        let place = page.binder == nil ? "" : " They're ready for any page in this binder."
+        return "\(kept)\(place) Tap one to put it in the next empty pocket, "
             + "or hold and drag it onto a pocket. Drag a card here to set it aside."
     }
 

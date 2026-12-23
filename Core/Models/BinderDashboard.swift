@@ -42,6 +42,16 @@ struct BinderDashboard: Sendable {
         let tier: SetTier
         /// A custom master set's Pokémon (`CustomMasterSet`): it counts their cards, not a set's.
         var species: [String]?
+
+        /// Whether a card belongs to the set. Older master sets don't know
+        /// their set's name: every card counts.
+        func contains(_ card: CardRef) -> Bool {
+            if let species {
+                return card.language == language && CustomMasterSet.matches(card.name, species: species, language: language)
+            }
+            guard let name else { return true }
+            return card.setName == name && card.language == language
+        }
     }
 
     struct TierTally: Equatable, Sendable {
@@ -60,16 +70,7 @@ struct BinderDashboard: Sendable {
     ) {
         overall = Self.tally(pages.flatMap(\.grid.slots), prices: prices)
         if let completeSet {
-            // Older master sets don't know their set name: the whole binder is the set.
-            let slots = pages.flatMap(\.grid.slots).filter { slot in
-                if let species = completeSet.species {
-                    guard let card = slot.card else { return false }
-                    return card.language == completeSet.language
-                        && CustomMasterSet.matches(card.name, species: species, language: completeSet.language)
-                }
-                guard let name = completeSet.name, let card = slot.card else { return completeSet.name == nil }
-                return card.setName == name && card.language == completeSet.language
-            }
+            let slots = pages.flatMap(\.grid.slots).filter { $0.card.map(completeSet.contains) ?? false }
             let tallies = completeSet.tier.included.map { TierTally(tier: $0, tally: Self.tally(slots, at: $0, prices: prices)) }
             completeSetInfo = CompleteSet(
                 name: completeSet.name ?? "Master set", language: completeSet.language,
