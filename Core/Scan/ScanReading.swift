@@ -130,11 +130,15 @@ enum ScanTextParser {
     /// A Japanese card's name: the biggest line near the top with Japanese
     /// text that isn't a stage, a card type or an evolution line.
     static func japaneseName(in lines: [OCRLine]) -> String? {
-        lines.filter { $0.box.minY < 0.3 }
-            .compactMap { line in cleanJapaneseName(line.text).map { (name: $0, box: line.box) } }
-            .max { lhs, rhs in
-                abs(lhs.box.height - rhs.box.height) > 0.004 ? lhs.box.height < rhs.box.height : lhs.box.minY > rhs.box.minY
-            }?.name
+        let named = lines.compactMap { line -> (name: String, box: CGRect)? in
+            guard line.box.minY < 0.3, let name = cleanJapaneseName(line.text) else { return nil }
+            return (name, line.box)
+        }
+        return named.max { lhs, rhs in
+            abs(lhs.box.height - rhs.box.height) > 0.004
+                ? lhs.box.height < rhs.box.height
+                : lhs.box.minY > rhs.box.minY
+        }?.name
     }
 
     /// "たね ニャースCX" -> "ニャースex"; "リザードン¥.60" -> "リザードン";
