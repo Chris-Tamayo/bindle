@@ -47,8 +47,8 @@ final class RecommendationsTests: XCTestCase {
         func mixed(_ pokemon: Int, _ set: Int) -> [String] {
             Recommendations.mix(samePokemon: list("p", pokemon), sameSet: list("s", set), excluding: ["p0"], limit: 6).map(\.id)
         }
-        XCTAssertEqual(mixed(20, 20), ["p1", "p2", "p3", "p4", "s0", "s1"])
-        XCTAssertEqual(mixed(20, 1), ["p1", "p2", "p3", "p4", "p5", "s0"])
+        XCTAssertEqual(mixed(20, 20), ["p1", "p2", "s0", "p3", "p4", "s1"])
+        XCTAssertEqual(mixed(20, 1), ["p1", "p2", "s0", "p3", "p4", "p5"])
         XCTAssertEqual(mixed(2, 20), ["p1", "s0", "s1", "s2", "s3", "s4"])
         XCTAssertEqual(mixed(0, 0), [])
     }

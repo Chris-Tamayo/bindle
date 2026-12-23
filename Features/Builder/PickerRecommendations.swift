@@ -77,13 +77,22 @@ enum Recommendations {
     }
 
     /// Keeps a third of the places for the same set, so a Pokémon with many
-    /// printings (Pikachu) doesn't take them all. Unused places go back.
+    /// printings (Pikachu) doesn't take them all. Every third card is from the
+    /// set, so both show without scrolling. Unused places go back.
     static func mix(samePokemon: [Suggestion], sameSet: [Suggestion], excluding: Set<String>, limit: Int) -> [Suggestion] {
         let pokemon = rank([samePokemon], excluding: excluding, limit: limit)
         let taken = excluding.union(pokemon.map(\.id))
         let set = rank([sameSet], excluding: taken, limit: limit)
-        let kept = pokemon.prefix(max(limit - limit / 3, limit - set.count))
-        return Array(kept) + set.prefix(limit - kept.count)
+        var kept = pokemon.prefix(max(limit - limit / 3, limit - set.count))
+        var fromSet = set.prefix(limit - kept.count)
+        var result: [Suggestion] = []
+        while !kept.isEmpty || !fromSet.isEmpty {
+            result += kept.prefix(2)
+            kept = kept.dropFirst(2)
+            result += fromSet.prefix(1)
+            fromSet = fromSet.dropFirst()
+        }
+        return result
     }
 }
 
