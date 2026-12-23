@@ -1,0 +1,16 @@
+{
+  "id": "5b1de000-0000-4000-8000-000000000057",
+  "title": "Black light",
+  "description": "",
+  "tags": [
+    "dark",
+    "color"
+  ],
+  "layout": "pocket4",
+  "cards": [
+    { "language": "en", "tcgdexId": "swsh12.5gg-GG39", "name": "Lumineon V" },
+    { "language": "en", "tcgdexId": "me04-091", "name": "Xerneas" },
+    { "language": "en", "tcgdexId": "30th-155", "name": "Jirachi ex" },
+    { "language": "en", "tcgdexId": "sv02-203", "name": "Magikarp" }
+  ]
+}
