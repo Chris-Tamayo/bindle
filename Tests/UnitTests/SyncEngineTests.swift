@@ -12,6 +12,10 @@ final class FakeSyncRemote: SyncRemote, @unchecked Sendable {
     var pulls = 0
     /// Runs while a binder is uploading.
     var onPush: (@MainActor () -> Void)?
+    /// What the account has published. Nil is a server that doesn't say.
+    var publicPages: Set<UUID>?
+    /// Runs while an answer is on its way down.
+    var onPull: (@MainActor () -> Void)?
 
     func push(_ binder: BinderPayload) async throws -> SyncWriteResult {
         if offline { throw SupabaseError.offline }
@@ -40,7 +44,12 @@ final class FakeSyncRemote: SyncRemote, @unchecked Sendable {
     func changes(since: Date?) async throws -> ChangeSet {
         if offline { throw SupabaseError.offline }
         pulls += 1
-        return ChangeSet(binders: Array(binders.values), pages: Array(pages.values), serverTime: serverTime)
+        let answer = ChangeSet(
+            binders: Array(binders.values), pages: Array(pages.values),
+            publicPages: publicPages.map(Array.init), serverTime: serverTime
+        )
+        await onPull?()
+        return answer
     }
 }
 
@@ -234,6 +243,7 @@ final class SyncEngineTests: XCTestCase {
         """
         let changes = try SupabaseDate.decoder.decode(ChangeSet.self, from: Data(serverJSON.utf8))
         XCTAssertEqual(changes.pages.first?.grid, grid)
+        XCTAssertNil(changes.publicPages, "an older server doesn't send it")
     }
 }
 

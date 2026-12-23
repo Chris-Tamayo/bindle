@@ -452,6 +452,12 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Tapping a card on an opened page opens the card. 2x2 and 3x3 pages are centered in the feed.
 - Hashtags are hidden on pages (Chris): they couldn't be tapped, searched or added in the app. They stay saved with the page, so they can come back.
 
+## 2026-12-23: Every device shows which pages are public
+
+- Chris approved fixing a public page that looked private on a new phone, including the live database change.
+- `my_changes` (migration `20261231001700`) also returns `publicPages`, the ids of all your public pages, on every sync. The app marks its pages from that list. An older backend doesn't send it, and the app then leaves them alone.
+- Only Make public and Make private change what's public. Syncing just shows it.
+
 ## 2026-12-23: TestFlight uses the same AWS backend
 
 - The Release build now points at `api.mybinder.tamago.studio` and the existing Cognito pool, the same as Debug. Before this it pointed at nothing, so search, scanning and sign-in would have been empty on TestFlight.
