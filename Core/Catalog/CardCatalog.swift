@@ -68,6 +68,11 @@ extension CardCatalog {
     func cards(inSet set: CardSetSummary) async throws -> [CardRef] {
         CardRef.inSetOrder(try await search(CardSearchRequest(query: "", language: set.language, setID: set.id, limit: 1000)))
     }
+
+    /// The set a card was printed in, or nil when the catalog doesn't list it.
+    func set(of card: CardRef) async throws -> CardSetSummary? {
+        try await sets(language: card.language).first { $0.name == card.setName && $0.language == card.language }
+    }
 }
 
 extension CardRef {

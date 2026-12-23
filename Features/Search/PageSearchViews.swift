@@ -37,7 +37,7 @@ struct PageSearchResults: View {
             case .loaded(let pages):
                 ScrollView {
                     LazyVGrid(
-                        columns: [GridItem(.flexible(), spacing: BindleSpacing.sm), GridItem(.flexible())],
+                        columns: PublicPageTilePreview.columns,
                         spacing: BindleSpacing.md
                     ) {
                         ForEach(pages) { page in
@@ -54,8 +54,8 @@ struct PageSearchResults: View {
     }
 }
 
-/// "On public pages" on card detail: a row of small page previews, with
-/// "See all" for the full list and the exact-printing filter (redesign).
+/// "On public pages" on card detail: a row of small previews of pages with
+/// this exact card, then a link to pages with any card of the same name.
 struct PagesWithCardSection: View {
     let card: CardRef
 
@@ -65,6 +65,13 @@ struct PagesWithCardSection: View {
         let names = page.grid.cards.map(\.name)
         return "\(page.title), \(page.countsLabel)" + (names.isEmpty ? "" : ", with " + names.joined(separator: ", "))
     }
+
+    /// "See pages with any Charizard". The name alone, not "any Pokémon", so it
+    /// also reads right for Trainer and Energy cards.
+    static func anyLabel(_ card: CardRef) -> String {
+        "See pages with any \(SpeciesName.from(cardName: card.name))"
+    }
+
     @Environment(\.discovery) private var discovery
     @Environment(\.analytics) private var analytics
     @State private var model: PageSearchModel?
@@ -83,7 +90,8 @@ struct PagesWithCardSection: View {
             }
             NavigationLink { PagesWithCardList(card: card) } label: {
                 HStack {
-                    Text("See pages with this card")
+                    Text(Self.anyLabel(card))
+                        .multilineTextAlignment(.leading)
                     Spacer()
                     Image(systemName: "chevron.right").font(BindleIcon.chevron).accessibilityHidden(true)
                 }
@@ -97,7 +105,9 @@ struct PagesWithCardSection: View {
         }
         .onAppear {
             guard model == nil else { return }
-            self.model = PagesWithCardList.makeModel(for: card, discovery: discovery)
+            let model = PageSearchModel(discovery: discovery)
+            model.exactCardID = card.id
+            self.model = model
         }
         .task(id: model?.request) { await model?.run(debounce: .zero) }
         .onAppear { analytics.track(.cardPagesViewed, ["cardId": card.id]) }
@@ -113,13 +123,14 @@ struct PagesWithCardSection: View {
                         NavigationLink(value: page) {
                             VStack(alignment: .leading, spacing: 6) {
                                 PublicPagePreview(grid: page.grid)
+                                    .fitted(height: BindleMetrics.pagePreviewHeight)
                                 Text(page.title)
                                     .font(.inter(.caption2))
                                     .foregroundStyle(BindleColor.secondaryInk)
                                     // Wraps rather than clipping at larger text sizes.
                                     .fixedSize(horizontal: false, vertical: true)
                             }
-                            .frame(width: 108)
+                            .frame(width: page.grid.layout.previewWidth(forHeight: BindleMetrics.pagePreviewHeight))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Self.linkLabel(page))
