@@ -16,6 +16,8 @@ struct MultiCardPicker: View {
     var initialSource: PickerSource = .search
     /// Shows "put the rest on a new page" when the selection doesn't fit.
     var canAddPageForRest = false
+    /// Offers only this set's cards, for a master set's card bank.
+    var scope: BinderDashboard.SetScope?
     /// The picks in selection order, and whether overflow goes to a new page.
     let onAdd: ([CardSelection.Pick], Bool) -> Void
 
@@ -96,8 +98,9 @@ struct MultiCardPicker: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .onAppear {
-            if searchModel == nil { searchModel = CardSearchModel(catalog: catalog) }
+            if searchModel == nil { searchModel = CardSearchModel(catalog: catalog, scope: scope) }
         }
+        .task(id: searchModel == nil) { await searchModel?.loadScope() }
         .tracksKeyboard($isKeyboardUp)
         .onChange(of: text) { _, newValue in
             if current == .search { searchModel?.query = newValue }
@@ -128,12 +131,12 @@ struct MultiCardPicker: View {
             if let searchModel { catalogResults(searchModel) }
         case .owned:
             localGrid(
-                PickerLibrary.filter(ownedLibrary, text: text),
+                PickerLibrary.filter(inScope(ownedLibrary), text: text),
                 empty: ("No owned cards yet", "Cards you mark owned show up here.")
             )
         case .wishlist:
             localGrid(
-                PickerLibrary.filter(PickerLibrary.wishlist(pages: pages.compactMap(\.wishlistPage), items: items), text: text),
+                PickerLibrary.filter(inScope(PickerLibrary.wishlist(pages: pages.compactMap(\.wishlistPage), items: items)), text: text),
                 empty: ("Your wishlist is empty", "Wanted cards from your pages and cards you save show up here.")
             )
         }
@@ -141,8 +144,18 @@ struct MultiCardPicker: View {
 
     private func catalogResults(_ model: CardSearchModel) -> some View {
         VStack(spacing: 0) {
-            CardFilterBar(model: model)
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            if let scope {
+                Text("Cards from \(scope.label)")
+                    .font(BindleFont.meta(.semibold))
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, BindleSpacing.pageMargin)
+                    .padding(.vertical, BindleSpacing.sm)
+                    .accessibilityIdentifier("picker.scope")
+            } else {
+                CardFilterBar(model: model)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            }
             if showsRecommendedGrid {
                 recommendedGrid
             } else {
@@ -250,7 +263,7 @@ extension MultiCardPicker {
             // Blank Search shows the suggestions as its grid; the strip would repeat them.
             if !isKeyboardUp && !showsRecommendedGrid {
                 RecommendedStrip(
-                    suggestions: suggestions,
+                    suggestions: suggestions.filter { scope?.contains($0.card) ?? true },
                     number: { selection.number(of: $0) }, toggle: { toggle($0, from: .search) }
                 )
             }
@@ -318,6 +331,10 @@ extension MultiCardPicker {
 
     private var ownedIDs: Set<String> {
         OwnedSet(ownedCards).ids
+    }
+
+    private func inScope(_ cards: [CardRef]) -> [CardRef] {
+        scope.map { cards.filter($0.contains) } ?? cards
     }
 
     private var ownedLibrary: [CardRef] {

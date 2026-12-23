@@ -16,11 +16,13 @@ final class CardSearchModel {
     var query = "" {
         didSet {
             // A Japanese name is only on Japanese cards.
-            if query != oldValue, language == .en, ScanText.hasJapanese(query) { setLanguage(.ja) }
+            if query != oldValue, scope == nil, language == .en, ScanText.hasJapanese(query) { setLanguage(.ja) }
         }
     }
     var language: CardLanguage? = .en
     var selectedSet: CardSetSummary?
+    /// Only finds cards of this set, for a master set's card bank.
+    let scope: BinderDashboard.SetScope?
     private(set) var phase: Phase = .idle
 
     /// The current results, or none while loading or failed.
@@ -36,11 +38,13 @@ final class CardSearchModel {
     init(
         catalog: any CardCatalog,
         debounce: Duration = .milliseconds(250),
-        language: CardLanguage? = CollectingPreferences.languageFocus().searchLanguage
+        language: CardLanguage? = CollectingPreferences.languageFocus().searchLanguage,
+        scope: BinderDashboard.SetScope? = nil
     ) {
         self.catalog = catalog
         self.debounce = debounce
-        self.language = language
+        self.language = scope?.language ?? language
+        self.scope = scope
     }
 
     var request: CardSearchRequest {
@@ -49,7 +53,7 @@ final class CardSearchModel {
 
     /// Nothing typed and no set picked: the Search tab shows its hint, not cards.
     var isBlank: Bool {
-        query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedSet == nil
+        query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedSet == nil && scope == nil
     }
 
     var hasActiveFilters: Bool {
@@ -66,6 +70,7 @@ final class CardSearchModel {
 
     func clearFilters() {
         query = ""
+        guard scope == nil else { return }
         language = nil
         selectedSet = nil
     }
@@ -88,13 +93,35 @@ final class CardSearchModel {
         }
         if case .loaded = phase {} else { phase = .loading }
         do {
-            let results = try await catalog.search(request)
+            let results = try await self.results(for: request)
             guard !Task.isCancelled, request == self.request else { return }
             phase = .loaded(results)
         } catch {
             guard !Task.isCancelled else { return }
             phase = .failed(error as? CardCatalogError ?? .offline)
         }
+    }
+
+    private func results(for request: CardSearchRequest) async throws -> [CardRef] {
+        guard let scope else { return try await catalog.search(request) }
+        var request = request
+        request.limit = 100
+        guard let species = scope.species else { return try await catalog.search(request).filter(scope.contains) }
+        // A custom set isn't one of the catalog's: search for its Pokémon.
+        var found: [CardRef] = []
+        for name in species {
+            var named = request
+            named.query = "\(name) \(request.query)".trimmingCharacters(in: .whitespaces)
+            found += try await catalog.search(named)
+        }
+        var seen = Set<String>()
+        return found.filter { scope.contains($0) && seen.insert($0.id).inserted }
+    }
+
+    /// Finds the scope's set in the catalog, so its cards show before anything is typed.
+    func loadScope() async {
+        guard let scope, scope.species == nil, let name = scope.name else { return }
+        selectedSet = (try? await catalog.sets(language: scope.language))?.first { $0.name == name }
     }
 
     func loadSets() async {

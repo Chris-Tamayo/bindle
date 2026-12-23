@@ -583,3 +583,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - "I own these cards" is on by default, so scanned cards are marked owned; a card you own already changes nothing. Off, cards you don't own go in as wanted.
 - In a binder it scans at the binder's page size. A page outside a binder takes the size picked for the scan.
 - Nothing is saved until "Fill page", after checking the matches.
+
+## 2026-12-23: A master set's card bank holds that set's cards
+
+- "Add" in a master set's card bank offers only cards of the set: the set in its language, or for a custom set its Pokémon. A scanned card from another set isn't added, and it says so.
+- A binder that also has pages of your own takes any card, because all its pages share one bank.
+- Moving a pocket's card to the bank always works, so no card is lost.
+- Cards already in a bank stay.
