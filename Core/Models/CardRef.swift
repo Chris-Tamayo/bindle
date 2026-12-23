@@ -66,6 +66,10 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
         return URL(string: "\(imageBase)/\(quality).webp")
     }
 
+    /// True for a card photo from TCGplayer, which shows BREAK and LEGEND
+    /// cards lying on their side. TCGdex stands every card upright.
+    static func isTCGplayerPhoto(_ url: URL) -> Bool { url.absoluteString.hasPrefix(tcgplayerImagePrefix) }
+
     private static let tcgplayerImagePrefix = "https://tcgplayer-cdn.tcgplayer.com/product/"
 
     /// TCGdex ID whether or not this card came from the backend.
