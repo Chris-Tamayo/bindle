@@ -2,7 +2,8 @@ import Foundation
 import Observation
 
 /// Discover's tabs (owner, 2026-12-15: option A, "feed with tabs").
-/// Popular is the shuffle feed; This week ranks by saves in the last 7 days;
+/// Popular ranks by saves, copies and likes, recent ones counting most; This
+/// week ranks by saves in the last 7 days, with MyBinder picks when it's quiet;
 /// New is the newest full pages.
 enum DiscoverTab: String, CaseIterable, Identifiable, Sendable {
     case popular
@@ -37,10 +38,19 @@ final class RankedFeedModel: DiscoverFeedSource {
         self.load = load
     }
 
-    /// This week: the 50 most saved full pages of the last 7 days, in one load.
+    /// This week shows at least this many pages while there are picks to add.
+    static let weekMinimum = 10
+
+    /// This week: the 50 most saved full pages of the last 7 days, in one
+    /// load. A quiet week is filled up to `weekMinimum` with MyBinder picks,
+    /// which come last and have no rank. Without picks it's just the ranking.
     static func week(_ service: any TopPagesService) -> RankedFeedModel {
         RankedFeedModel(batch: 50) { offset, limit in
-            offset == 0 ? try await service.topPages(.week, limit: limit) : []
+            guard offset == 0 else { return [] }
+            let ranked = try await service.topPages(.week, limit: limit)
+            let missing = weekMinimum - ranked.count
+            guard missing > 0 else { return ranked }
+            return ranked + ((try? await service.picks(limit: missing)) ?? [])
         }
     }
 
@@ -69,6 +79,13 @@ final class RankedFeedModel: DiscoverFeedSource {
     /// 1-based rank of a page in this list.
     func rank(of page: PublicPage) -> Int? {
         pages.firstIndex(of: page).map { $0 + 1 }
+    }
+
+    /// This week's line above a page: "#1 · 12 saves this week · 3 likes", or
+    /// for a pick (no counts for the week) that it isn't ranked.
+    func weekCaption(for page: PublicPage) -> String? {
+        guard page.periodSaves != nil else { return "Picked by \(AppBrand.name), not ranked" }
+        return rank(of: page).map { "#\($0) · \(page.periodLabel(.week))" }
     }
 
     private func loadMore() async {

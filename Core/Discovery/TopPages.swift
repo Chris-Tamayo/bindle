@@ -31,6 +31,9 @@ enum TopPeriod: String, CaseIterable, Sendable {
 protocol TopPagesService: Sendable {
     func topPages(_ period: TopPeriod, limit: Int) async throws -> [PublicPage]
     func newPages(limit: Int, offset: Int) async throws -> [PublicPage]
+    /// MyBinder starter pages in this week's order, to fill a quiet This week
+    /// (migration 20261231001000_popular_and_picks).
+    func picks(limit: Int) async throws -> [PublicPage]
 }
 
 extension TopPagesService {
@@ -63,6 +66,11 @@ extension TopPagesService {
     func newPages(limit: Int, offset: Int) async throws -> [PublicPage] {
         throw SupabaseError.server(status: 404)
     }
+
+    /// No picks unless a service has them, as for a backend without them.
+    func picks(limit: Int) async throws -> [PublicPage] {
+        throw SupabaseError.server(status: 404)
+    }
 }
 
 extension PublicPage {
@@ -86,6 +94,10 @@ struct SupabaseTopPagesService: TopPagesService {
         try await call("new_pages", ["page_size": limit, "page_offset": offset])
     }
 
+    func picks(limit: Int) async throws -> [PublicPage] {
+        try await call("discover_picks", ["page_size": limit])
+    }
+
     private func call(_ function: String, _ params: [String: Any]) async throws -> [PublicPage] {
         let data = try await http.rpc(function, params, bearer: await accessToken())
         do {
@@ -103,13 +115,18 @@ struct FixtureTopPagesService: TopPagesService {
 
     func topPages(_ period: TopPeriod, limit: Int) async throws -> [PublicPage] {
         let scale = [TopPeriod.week: 1, .month: 4, .all: 12][period] ?? 1
-        let ordered = period == .week ? pages : pages.reversed()
+        // A quiet week: the rest of the sample pages show as picks.
+        let ordered = period == .week ? Array(pages.prefix(3)) : pages.reversed()
         return ordered.prefix(limit).enumerated().map { index, page in
             var page = page
             page.periodSaves = (ordered.count - index) * scale
             page.periodLikes = (ordered.count - index) * scale * 2
             return page
         }
+    }
+
+    func picks(limit: Int) async throws -> [PublicPage] {
+        Array(pages.dropFirst(3).prefix(limit))
     }
 
     /// Newest first. Sample pages aren't full; the real list only has full pages.
