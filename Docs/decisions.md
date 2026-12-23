@@ -420,6 +420,12 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Every username that was allowed before still is. Share links carry a token, not a username, so periods don't affect them.
 - The rules live in `username_problem` (migration `20261231000800`) and `Core/Auth/UsernameRules.swift`, which the username screens and Discover's creator search use. Change both together.
 
+## 2026-12-23: Japanese card names, and "Which version is it?" in scans
+
+- Owner: "can we put in the japanese text in database in addition to english so we can match on it?" Japanese cards carry their printed name (`cards.name_ja`) beside the English one, from `Backend/catalog/japanese-names.csv`. Search and scans match either. Scans also use the set code printed on Japanese cards ("SV2a").
+- Owner, on a card reprinted in another set or stamped as a promo: "it has correct card but has user choose b/w duplicates. should we add something like that?" (yes). When the card is clear but its version isn't, a "Which version is it?" bottom sheet lists each with picture, set, number and year, likeliest first. A clear match skips it; "Change version" opens it any time.
+- A page scan doesn't interrupt: it picks the likeliest version, marks the pocket "Which version?" and offers the versions when the pocket is tapped.
+
 ## 2026-12-23: Popular by likes and saves, MyBinder picks, better suggestions
 
 - Chris approved: Popular ranks by likes, saves and copies, older ones slowly counting less. A person who saved or copied a page is worth 3 points and a like 1, halving every 30 days. Zero-point pages follow, newest first. This replaces the 40/40/20 trending, personal and new mix (PRD Q17) and its spreading of creators; "For you" still labels pages with your cards but no longer moves them up. Reports still push a page down.

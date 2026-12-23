@@ -20,14 +20,17 @@ enum PageSplit {
     }
 
     /// Which pocket each card rectangle sits in, by its centre; the biggest
-    /// rectangle wins a pocket. Rects outside the page are dropped.
+    /// rectangle wins a pocket. Rects outside the page are dropped, and so
+    /// are ones bigger than a pocket: two cards side by side have the shape
+    /// of one card lying down.
     static func assign(_ cards: [CGRect], in size: CGSize, layout: PageLayout) -> [Int: CGRect] {
         var byPocket: [Int: CGRect] = [:]
-        for card in cards {
+        let pocket = CGSize(width: size.width / CGFloat(layout.columns), height: size.height / CGFloat(layout.rows))
+        for card in cards where card.width < pocket.width * 1.2 && card.height < pocket.height * 1.2 {
             let center = CGPoint(x: card.midX, y: card.midY)
             guard center.x >= 0, center.y >= 0, center.x < size.width, center.y < size.height else { continue }
-            let column = min(layout.columns - 1, Int(center.x / (size.width / CGFloat(layout.columns))))
-            let row = min(layout.rows - 1, Int(center.y / (size.height / CGFloat(layout.rows))))
+            let column = min(layout.columns - 1, Int(center.x / pocket.width))
+            let row = min(layout.rows - 1, Int(center.y / pocket.height))
             let index = row * layout.columns + column
             if let current = byPocket[index], current.width * current.height >= card.width * card.height { continue }
             byPocket[index] = card

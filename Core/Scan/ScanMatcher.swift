@@ -8,6 +8,8 @@ struct ScanCandidate: Identifiable, Equatable, Sendable {
     /// How different the photo looks from the card's catalog picture
     /// (Vision feature print distance). Lower is closer; nil when not compared.
     var imageDistance: Float?
+    /// The year its set came out, to tell reprints apart.
+    var year: String?
 
     var id: String { card.id }
 }
@@ -27,14 +29,19 @@ enum ScanMatcher {
             // As printed ("058", "TG05") and without zero padding ("58", "TG5"), since sets store either.
             Array(NSOrderedSet(array: [number.lowercased(), ScanText.numberKey(number).lowercased()])) as? [String] ?? []
         } ?? []
-        // Japanese cards are catalogued under English names, so a Japanese
-        // name can't be searched: the number (and the picture) find them.
-        let nameSearchable = name.map { !$0.isEmpty && !ScanText.hasJapanese($0) } ?? false
-        if nameSearchable, let name {
-            for number in numbers { queries.append("\(name) \(number)") }
-            queries.append(name)
+        let named = name.flatMap { $0.isEmpty ? nil : $0 }
+        if let named {
+            // The start of a name finds it, so an "ex" that was misread doesn't matter.
+            let start = ScanText.hasJapanese(named) ? stem(named) : named
+            for number in numbers { queries.append("\(start) \(number)") }
         }
-        if reading.language == .ja || !nameSearchable {
+        // The set code printed on Japanese cards finds one whose name was
+        // misread or isn't in the catalog: "sv2a 006".
+        if let code = reading.printedSet.map(setKey) {
+            for number in numbers { queries.append("\(code) \(number)") }
+        }
+        if let named { queries.append(named) }
+        if reading.language == .ja || named == nil {
             queries += numbers
         }
         var seen = Set<String>()
@@ -47,7 +54,7 @@ enum ScanMatcher {
     /// `setTotals` maps a set name to its card count, so a printed "/102"
     /// favours the set that size.
     static func rank(_ cards: [CardRef], for reading: ScanReading,
-                     setTotals: [String: Int] = [:], imageDistances: [String: Float] = [:]) -> [ScanCandidate] {
+                     setTotals: [String: Set<Int>] = [:], imageDistances: [String: Float] = [:]) -> [ScanCandidate] {
         var seen = Set<String>()
         let unique = cards.filter { seen.insert($0.id).inserted }
         let scored = unique.enumerated().map { offset, card in
@@ -65,10 +72,52 @@ enum ScanMatcher {
         }.map(\.1)
     }
 
-    /// Name 0-3, number -1-3, set size 0-1.
-    static func score(_ card: CardRef, for reading: ScanReading, setTotals: [String: Int] = [:]) -> Double {
-        nameScore(card.name, reading.name) + numberScore(card.number, reading)
-            + totalScore(setTotals[card.setName], reading.total)
+    /// Name -1-3, number -1-3, set size 0-1, set code 0-2. An oversize card
+    /// comes just after its normal twin, so it never makes the choice unclear.
+    static func score(_ card: CardRef, for reading: ScanReading, setTotals: [String: Set<Int>] = [:]) -> Double {
+        let oversize: Double = card.setName == "Jumbo cards" ? 0.5 : 0
+        return nameScore(card, reading.name) + numberScore(card.number, reading)
+            + totalScore(setTotals[card.setName], reading.total) + setCodeScore(card.setName, reading.printedSet) - oversize
+    }
+
+    /// The printed name against the card's: the Japanese one for a Japanese
+    /// reading. Notes like "(Mirror Holofoil)" aren't printed on the card.
+    static func nameScore(_ card: CardRef, _ read: String?) -> Double {
+        guard let read, ScanText.hasJapanese(read) else { return nameScore(ScanText.printedName(card.name), read) }
+        guard let name = card.nameJa ?? (ScanText.hasJapanese(card.name) ? card.name : nil) else { return 0 }
+        return japaneseNameScore(name, read)
+    }
+
+    /// 3 exact, 2 the same but for an ending like "ex" or "VMAX" (often
+    /// misread, as it's a logo), else similarity up to 1.5, or -1 for another name.
+    static func japaneseNameScore(_ cardName: String, _ read: String) -> Double {
+        let card = compact(cardName)
+        let scanned = compact(read)
+        guard !card.isEmpty, !scanned.isEmpty else { return 0 }
+        if card == scanned { return 3 }
+        if stem(card) == stem(scanned) { return 2 }
+        let cardPairs = pairs(card)
+        let readPairs = pairs(scanned)
+        let similarity = Double(cardPairs.intersection(readPairs).count) / Double(max(1, cardPairs.union(readPairs).count))
+        return similarity == 0 ? -1 : min(1.5, (similarity * 4).rounded(.down) / 2)
+    }
+
+    /// Without spaces, and small kana as large ones, which look alike in print.
+    private static func compact(_ text: String) -> String {
+        let small = Array("ァィゥェォッャュョぁぃぅぇぉっゃゅょ"), large = Array("アイウエオツヤユヨあいうえおつやゆよ")
+        return String(SearchNormalizer.normalize(text).filter { $0 != " " }.map { character in
+            small.firstIndex(of: character).map { large[$0] } ?? character
+        })
+    }
+
+    /// "リザードンex" -> "リザードン".
+    static func stem(_ name: String) -> String {
+        guard let last = name.lastIndex(where: { !$0.isASCII }) else { return name }
+        return String(name[...last])
+    }
+
+    private static func pairs(_ text: String) -> Set<String> {
+        Set(zip(text, text.dropFirst()).map { "\($0)\($1)" })
     }
 
     /// 3 exact, 2 one starts the other ("Pikachu" / "Pikachu ex"), else
@@ -99,13 +148,28 @@ enum ScanMatcher {
         return -1
     }
 
-    static func totalScore(_ setTotal: Int?, _ printed: String?) -> Double {
-        guard let setTotal, let printed, let value = Int(printed) else { return 0 }
-        return setTotal == value ? 1 : 0
+    static func totalScore(_ setTotals: Set<Int>?, _ printed: String?) -> Double {
+        guard let setTotals, let printed, let value = Int(printed) else { return 0 }
+        return setTotals.contains(value) ? 1 : 0
     }
 
-    /// The name as a search: letters, digits and spaces only.
+    /// Japanese sets are named after their code: "SV2a: Pokemon Card 151",
+    /// "SV-P Promotional Cards".
+    static func setCodeScore(_ setName: String, _ code: String?) -> Double {
+        guard let code, let prefix = setName.split(whereSeparator: { $0 == ":" || $0 == " " }).first else { return 0 }
+        return setKey(String(prefix)) == setKey(code) ? 2 : 0
+    }
+
+    /// "SV2a" and "SM8+" as the catalog's search writes them: "sv2a", "sm8".
+    static func setKey(_ code: String) -> String {
+        code.lowercased().filter { $0.isLetter || $0.isNumber }
+    }
+
+    /// The name as a search: letters, digits and spaces only. Japanese loses
+    /// its spaces too, since recognition adds and drops them.
     static func searchableName(_ name: String) -> String {
-        SearchNormalizer.normalize(name)
+        guard ScanText.hasJapanese(name) else { return SearchNormalizer.normalize(name) }
+        // Keeps voicing marks (ガ isn't カ), which the catalog's search needs.
+        return String(name.precomposedStringWithCompatibilityMapping.lowercased().filter { $0.isLetter || $0.isNumber || $0 == "ー" })
     }
 }

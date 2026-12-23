@@ -42,6 +42,9 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
     /// Every printing the catalog knows for this card. Only on catalog
     /// results, never stored in a slot.
     var variants: [String]?
+    /// The name printed on a Japanese card ("リザードンex"), for matching scans.
+    /// Only on catalog results, never stored in a slot.
+    var nameJa: String?
 
     /// 245x337 thumbnail for grids, lists and the builder (PRD Q30).
     var thumbnailURL: URL? { imageURL(quality: "low") }
