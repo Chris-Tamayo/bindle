@@ -69,7 +69,13 @@ enum ScanMatcher {
     static func isConfident(_ ranked: [ScanCandidate], for reading: ScanReading) -> Bool {
         guard let best = ranked.first else { return false }
         // A number read wrong can fit another card: the picture mustn't disagree.
-        if best.score >= confidentScore { return (best.imageDistance ?? 0) <= otherPicture }
+        if best.score >= confidentScore {
+            guard let distance = best.imageDistance else { return true }
+            let closer = ranked.contains { other in
+                nameScore(other.card, reading.name) >= 2 && distance - (other.imageDistance ?? .infinity) >= ScanVersions.pictureMargin
+            }
+            return distance <= otherPicture && !closer
+        }
         guard nameScore(best.card, reading.name) >= 2, let closest = best.imageDistance, closest <= samePicture else { return false }
         let alike = ranked.filter { $0.id != best.id && ($0.imageDistance ?? .infinity) - closest <= ScanVersions.pictureMargin }
         return alike.count <= 3
