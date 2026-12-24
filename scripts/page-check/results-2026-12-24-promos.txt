@@ -1,0 +1,682 @@
+Black Star promo checks on Chris's Mac. New code b01d411 (PR 186); old code = Core/Scan from origin/main cc45d56, same check tool. For reading only: don't merge this file.
+
+== Eevee photo, old code ==
+    no number in: Ir. SIE NANAMARA / 0 SXPL 167 % / retreat • / Inhaled air is carried to its flame sac, / heated, and exhaled as fice thit reaches / over 3,000 degrees Fahrenheit / PL /GAME FRLAK
+  1 right picked edges:false read Flareon -/- | Flareon 167 (SVP Black Star Promos) score 3.0 picture 0.36049902 | next Flareon 136 picture 0.42155403
+    no number in: * ×2 / • SXPA 168 C / resintance
+  2 right picked edges:false read Vaporeon -/- | Vaporeon 168 (SVP Black Star Promos) score 3.0 picture 0.35894912 | next Vaporeon 134 picture 0.490928
+    no number in: weakness / 0x2 / resistance / retreat / Rus. Niseto Niso / 3 5PD 169 * / It concererates the weak electri charges emitted / byits celh and launches wicked lightning bolts. / 021621 Pu
+  3 right picked edges:true read Jolteon -/- | Jolteon 169 (SVP Black Star Promos) score 3.0 picture 0.36528298 | next Jolteon 029 picture 0.45326278
+  4 right picked edges:true read Espeon 033/131 | Espeon 033 (Prismatic Evolutions) score 7.0 picture 0.31964254 | next Espeon 086 picture 0.4625129
+  5 right picked edges:true read Eevee 074/131 | Eevee 074 (Prismatic Evolutions) score 7.0 picture 0.34843868 | next Eevee 74 picture 0.7970034
+  6 right picked edges:true read Umbreon 059/131 | Umbreon 059 (Prismatic Evolutions) score 7.0 picture 0.4017063 | next Umbreon 130 picture 0.5336917
+    no number in: WEARnESS d × 2 / ive. Seri Suzuki / - EXPD 170 A / resintance / retreat • / The younger they are, the more they smell / lie fresh graas. Winh age, their fragrance / takes on the odor of fallen leaaves.
+  7 right picked edges:false read Leafeon -/- | Leafeon 170 (SVP Black Star Promos) score 3.0 picture 0.32505336 | next Leafeon 011 picture 0.45390522
+    no number in: Mness * x 2 / S7D 171 / vsistance / retreat / tsfor. The / e like needles it can fire. / GANE FRLAK
+  8 right picked edges:false read Glaceon -/- | Glaceon 171 (SVP Black Star Promos) score 3.0 picture 0.35469994 | next Glaceon 054 picture 0.47955918
+    no number in: weskness x2 / un. Sassmu Moryo / - 5VP= 172 / resintance / retreat y / Salvcon cuts an elegant Figure as it dances lighiily / around, feelers fluttering, but its piercing moves / aim whaight for its opponents' weak spots / ures /GAME FRLAK
+  9 right picked edges:false read Sylveon -/- | Sylveon 172 (SVP Black Star Promos) score 3.0 picture 0.37352437 | next Sylveon 022 picture 0.55249447
+photo: 9 cards: 9 right first, 9 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 4 framed by edges in 19.3 s
+
+== Eevee photo, new code ==
+  1 right picked edges:false read Flareon 167/SVP | Flareon 167 (SVP Black Star Promos) score 8.0 picture 0.36049902 | next Flareon 136 picture 0.42155403
+  2 right picked edges:false read Vaporeon 168/- | Vaporeon 168 (SVP Black Star Promos) score 6.0 picture 0.35894912 | next Vaporeon 134 picture 0.490928
+  3 right picked edges:true read Jolteon 169/SVP | Jolteon 169 (SVP Black Star Promos) score 8.0 picture 0.36528298 | next Jolteon 029 picture 0.45326278
+  4 right picked edges:true read Espeon 033/131 | Espeon 033 (Prismatic Evolutions) score 7.0 picture 0.31964254 | next Espeon 086 picture 0.4625129
+  5 right picked edges:true read Eevee 074/131 | Eevee 074 (Prismatic Evolutions) score 7.0 picture 0.34843868 | next Eevee 74 picture 0.7970034
+  6 right picked edges:true read Umbreon 059/131 | Umbreon 059 (Prismatic Evolutions) score 7.0 picture 0.4017063 | next Umbreon 130 picture 0.5336917
+  7 right picked edges:false read Leafeon 170/- | Leafeon 170 (SVP Black Star Promos) score 6.0 picture 0.32505336 | next Leafeon 011 picture 0.45390522
+  8 right picked edges:false read Glaceon 171/SVP | Glaceon 171 (SVP Black Star Promos) score 8.0 picture 0.35469994 | next Glaceon 054 picture 0.47955918
+  9 right picked edges:false read Sylveon 172/SVP | Sylveon 172 (SVP Black Star Promos) score 8.0 picture 0.37352437 | next Sylveon 022 picture 0.55249447
+photo: 9 cards: 9 right first, 9 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 4 framed by edges in 7.6 s
+
+== Promo pages, old code ==
+    no number in: 
+  1 right picked edges:true read Flareon -/- | Flareon 167 (SVP Black Star Promos) score 3.0 picture 0.5060036 | next Flareon 136 picture 0.58947295
+    no number in: LРROCAO
+  2 right picked edges:true read Vaporeon -/- | Vaporeon 168 (SVP Black Star Promos) score 3.0 picture 0.5808972 | next Vaporeon 134 picture 0.62681603
+    no number in: Man. Ppee Pla / Broncentars thraiue eernicchagm emtted / Brih celi andGuncher ascked Aghtning botts
+  3 right picked edges:false read Jolteon -/- | Jolteon 169 (SVP Black Star Promos) score 3.0 picture 0.54738635 | next Jolteon 135 picture 0.6039798
+    no number in: 
+  4 right picked edges:false read Espeon -/- | Espeon 033 (Prismatic Evolutions) score 3.0 picture 0.5715752 | next Espeon 086 picture 0.6227476
+  5 right asks edges:false read Eevee MEW074/T2 | Eevee 074 (Prismatic Evolutions) score 4.5 picture 0.6263222 | next Eevee 74 picture 0.8788197
+    no number in: 
+  6 right asks edges:true read Umbreon -/- | Umbreon 059 (Prismatic Evolutions) score 3.0 picture 0.6669037 | next Umbreon 130 picture 0.69003266
+    no number in: d x 2
+  7 right picked edges:true read Leafeon -/- | Leafeon 170 (SVP Black Star Promos) score 3.0 picture 0.54963154 | next Leafeon 011 picture 0.6643357
+    no number in: CETUML2 / Bn Tиtde / ERETERTRNETETE
+  8 right asks edges:false read Glaceon -/- | Glaceon 171 (SVP Black Star Promos) score 3.0 picture 0.65542644 | next Glaceon 054 picture 0.6702676
+    no number in: 
+  9 right picked edges:true read Sylveon -/- | Sylveon 172 (SVP Black Star Promos) score 3.0 picture 0.5938638 | next Sylveon 022 picture 0.69342995
+promos-1-screen: 9 cards: 9 right first, 6 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 5 framed by edges in 14.2 s
+    no number in: 
+  1 right picked edges:true read Flareon -/- | Flareon 167 (SVP Black Star Promos) score 3.0 picture 0.5325479 | next Flareon 136 picture 0.60298806
+  2 right asks edges:true read Vaporeon 04/18 | Vaporeon 168 (SVP Black Star Promos) score 2.0 picture 0.6086952 | next Vaporeon 134 picture 0.6484358
+    no number in: SEEVDENTRY / te anal electi chagre enmd / пerу пuts
+  3 right asks edges:false read Jolteon -/- | Jolteon 169 (SVP Black Star Promos) score 3.0 picture 0.6030854 | next Jolteon 135 picture 0.65543044
+    no number in: 
+  4 right picked edges:true read Espeon -/- | Espeon 033 (Prismatic Evolutions) score 3.0 picture 0.5815299 | next Espeon 086 picture 0.640566
+  5 WRONG asks edges:true read Eevee 04/130 | Eevee 4 (XY trainer Kit (Suicune)) score 6.0 picture 0.82042694 | next Eevee 117 picture 0.81833017 | true card https://assets.tcgdex.net/en/sv/sv08.5/074 score 2.0 picture -1.0
+    no number in: 
+  6 right asks edges:false read Umbreon -/- | Umbreon 059 (Prismatic Evolutions) score 3.0 picture 0.70781595 | next Umbreon 130 picture 0.7355282
+    no number in: tRH 2 / • SAPA OR -
+  7 right asks edges:false read Leafeon -/- | Leafeon 170 (SVP Black Star Promos) score 3.0 picture 0.6717465 | next Leafeon 011 picture 0.7242951
+    no number in: 
+  8 WRONG asks edges:false read Glaceon -/- | Glaceon 054 (Twilight Masquerade) score 3.0 picture 0.69047886 | next Glaceon 171 picture 0.71530956 | true card https://assets.tcgdex.net/en/sv/svp/171 score 3.0 picture 0.71530956
+    no number in: 
+  9 right picked edges:true read Sylveon -/- | Sylveon 172 (SVP Black Star Promos) score 3.0 picture 0.59473073 | next Sylveon 022 picture 0.6882034
+promos-1-post: 9 cards: 7 right first, 3 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 5 framed by edges in 8.4 s
+    no number in: weakness / x2 resistance / Illus. SIE NANAHARA / SVP EN / 167 / retreat / Inhaled air is carried to its flame sac, / heated, and exhaled as fire that reaches / over 3,000 degrees Fahrenheit. / ©2025 Pokémon / Nintendo / Creatures / GAME FREAK
+  1 right picked edges:true read Flareon -/- | Flareon 167 (SVP Black Star Promos) score 3.0 picture 0.5016932 | next Flareon 136 picture 0.58230025
+    no number in: weakness / + ×2 / Illus, Taira Akitsu / 168 / resistance / retreat / It kves dose to water. Its long tail is ridged with a / fin, which is often mistaken for a mermaid's / ©2025 Pokémon / Nintendo / Creatures / GAME FREAK
+  2 right picked edges:true read Vaporeon -/- | Vaporeon 168 (SVP Black Star Promos) score 3.0 picture 0.538728 | next Vaporeon 134 picture 0.5934674
+    no number in: weakness 0 / •× 2 / Illus. Niseta Niso / G / 169 / resistance / retreat / It concentrates the weak electric charges emitted / by its cells and launches wicked lightning bolts. / ©2025 Pokémon / Nintendo / Creatures / G4 / E FREAK
+  3 right picked edges:true read Jolteon -/- | Jolteon 169 (SVP Black Star Promos) score 3.0 picture 0.49595287 | next Jolteon 029 picture 0.5112332
+  4 right picked edges:true read Espeon 033/131 | Espeon 033 (Prismatic Evolutions) score 7.0 picture 0.32726535 | next Espeon 086 picture 0.416453
+  5 right picked edges:true read Eevee 074/131 | Eevee 074 (Prismatic Evolutions) score 7.0 picture 0.38783368 | next Eevee 74 picture 0.8325655
+  6 right picked edges:true read Umbreon 059/131 | Umbreon 059 (Prismatic Evolutions) score 7.0 picture 0.5708517 | next Umbreon 130 picture 0.71261716
+    no number in: weakness / × 2 / Illus. lori Suzuki / H SVPEN / 170 / resistance / ©2025 Pokémi / retreat / The younger they are, the more they smell / like fresh grass. With age, their fragrance / takes on the odor of fallen leaves. / do / Creatures / GAME FREAK
+  7 right asks edges:true read Leafeon -/- | Leafeon 170 (SVP Black Star Promos) score 3.0 picture 0.5071273 | next Leafeon SM237 picture 0.57500243
+    no number in: weakness / × 2 / 171 / resistance / retreat / It lowers its body heat to freeze its fur. The / hairs then become like needles it can fire. / ©2025 Pokémon / Nintendo / Creatures / GAME FREAK
+  8 right picked edges:true read Glaceon -/- | Glaceon 171 (SVP Black Star Promos) score 3.0 picture 0.5673254 | next Glaceon 054 picture 0.5823709
+    no number in: weakness 2 x2 / Illus. Susumu Moeya / H SVP / 172 / resistance / retreat / Sylveon cuts an elegant figure as it dances lightly / around, feelers fluttering, but its piercing moves / aim straight for its opponents' weak spots. / ©2025 Pokémon / Nintendo / Creatures / GAME FREAK
+  9 right picked edges:true read Sylveon -/- | Sylveon 172 (SVP Black Star Promos) score 3.0 picture 0.34594277 | next Sylveon 022 picture 0.48510632
+promos-1-binder: 9 cards: 9 right first, 8 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 9 framed by edges in 8.4 s
+    no number in: a SXPa
+  1 right picked edges:false read Eevee -/- | Eevee 043 (SVP Black Star Promos) score 3.0 picture 0.5724462 | next Eevee 113 picture 0.6847364
+    no number in: Be. Mi
+  2 right asks edges:false read Eevee -/- | Eevee 173 (SVP Black Star Promos) score 3.0 picture 0.75447595 | next Eevee 155 picture 0.9201363
+    no number in: x 2
+  3 right asks edges:true read Eevee -/- | Eevee ex 174 (SVP Black Star Promos) score 2.0 picture 0.7210392 | next Eevee 188 picture 0.90754914
+    no number in: Bo. Ne dle / SWSM02 / orano
+  4 right picked edges:true read Eevee -/- | Eevee SWSH042 (SWSH Black Star Promos) score 3.0 picture 0.53204757 | next Eevee SWSH118 picture 0.6308186
+    no number in: Q× 2 4 mine / Bon The Putado / D SWSHT18 / ararE / Brosty to x
+  5 right picked edges:true read Eevee -/- | Eevee SWSH118 (SWSH Black Star Promos) score 3.0 picture 0.58552283 | next Eevee SWSH042 picture 0.6419593
+    no number in: Sia Vag / V rote
+  6 right picked edges:true read Eevee V -/- | Eevee V SWSH065 (SWSH Black Star Promos) score 3.0 picture 0.55238336 | next Eevee V 108 picture 0.7399318
+    no number in: 
+  7 right asks edges:false read Eevee GX -/- | Eevee GX SM174 (SM Black Star Promos) score 3.0 picture 0.6374409 | next Eevee GX SM176 picture 0.6529752
+    no number in: x2 / Mande te ita anstable greto / malrge da grecial fotenre / conceala mary difervnd ponidrte
+  8 right asks edges:true read Eevee -/- | Eevee BW94 (BW Black Star Promos) score 3.0 picture 0.6549914 | next Eevee 89 picture 0.7345382
+    no number in: 
+  9 right asks edges:false read Flareon -/- | Flareon BW88 (BW Black Star Promos) score 3.0 picture 0.6057152 | next Flareon 12 picture 0.7241498
+promos-2-screen: 9 cards: 9 right first, 4 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 5 framed by edges in 11.0 s
+    no number in: NEN OE VE
+  1 right picked edges:false read Eevee -/- | Eevee 043 (SVP Black Star Promos) score 3.0 picture 0.57455075 | next Eevee 113 picture 0.6847801
+    no number in: 
+  2 right asks edges:false read Eevee -/- | Eevee 173 (SVP Black Star Promos) score 3.0 picture 0.77892846 | next Eevee 155 picture 0.9098534
+    no number in: 
+  3 WRONG asks edges:false read Eevee -/- | Eevee 188 (Twilight Masquerade) score 3.0 picture 0.8811375 | next Eevee 104 picture 0.9100828 | true card https://assets.tcgdex.net/en/sv/svp/174 score 2.0 picture 0.7575902
+    no number in: Aer. No iolo / SWS4042 / ASeY1r
+  4 right picked edges:true read Eevee -/- | Eevee SWSH042 (SWSH Black Star Promos) score 3.0 picture 0.5715509 | next Eevee SWSH118 picture 0.6554689
+    no number in: Be Ye Natate / А в Sизитя
+  5 right asks edges:true read Eevee -/- | Eevee SWSH118 (SWSH Black Star Promos) score 3.0 picture 0.65657294 | next Eevee SWSH042 picture 0.7012629
+    no number in: 
+  6 right asks edges:false read Eevee V -/- | Eevee V SWSH065 (SWSH Black Star Promos) score 3.0 picture 0.618295 | next Eevee V 108 picture 0.7563135
+    no number in: 
+  7 right asks edges:true read Eevee -/- | Eevee GX SM174 (SM Black Star Promos) score 2.0 picture 0.64245635 | next Eevee GX SM176 picture 0.66348505
+    no number in: x 2 / Manda dr de anutano geuro / Hadage mi geaal eteteoe / sal mary itena pesste / Bo. & Dese, Ba Pole / Aer Saaee
+  8 right asks edges:false read Eevee -/- | Eevee BW94 (BW Black Star Promos) score 3.0 picture 0.6740342 | next Eevee 89 picture 0.74419457
+    no number in: 
+  9 right picked edges:false read Flareon -/- | Flareon BW88 (BW Black Star Promos) score 3.0 picture 0.59140205 | next Flareon 12 picture 0.69683903
+promos-2-post: 9 cards: 8 right first, 3 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 3 framed by edges in 10.2 s
+    no number in: weakness / × 2 / lllus. saino misaki / O SIPD 043 A / resistance / retreat / Its ability to evolve into many forms allows it to / adapt smoothly and perfectly to any environment. / ©2023 Pokémon / Ni / lendo / Creatures / GAME FREAK
+  1 right picked edges:true read Eevee -/- | Eevee 043 (SVP Black Star Promos) score 3.0 picture 0.32016405 | next Eevee 113 picture 0.51728296
+    no number in: weakness / × 2 / Illus. Makura Tami / H SYP / 173 / 1 resistance / ©2025 Poke / retreat / uts genet / cuic is naxular Demay mutate mhs / paposedte / cadatine from cismcolstoe, / tendo / Creatures / GAME FREAK
+  2 right asks edges:true read Eevee -/- | Eevee 173 (SVP Black Star Promos) score 3.0 picture 0.6153722 | next Eevee SM235 picture 0.7327239
+    no number in: weakness / × 2 / Illus. Notsuko Shoji été / H) SVP cN / 174 A / resistance / retreat * / Pokémon EX rule / When your Pokémon eX / is Knocked Out, your opponent takes 2 Prize cards. / lo / Creatures / GAME FREAK
+  3 right picked edges:true read Eevee ex -/- | Eevee ex 174 (SVP Black Star Promos) score 3.0 picture 0.4596384 | next Eevee ex 167 picture 0.59955204
+  4 right picked edges:false read Eevee SWSH042/- | Eevee SWSH042 (SWSH Black Star Promos) score 6.0 picture 0.39527562 | next Eevee 074 picture 0.73208797
+  5 right picked edges:true read Eevee SWSH118/- | Eevee SWSH118 (SWSH Black Star Promos) score 6.0 picture 0.34777576 | next Eevee 118 picture 0.79101217
+  6 right picked edges:false read Eevee V SWSH065/- | Eevee V SWSH065 (SWSH Black Star Promos) score 6.0 picture 0.3937563 | next Eevee V 108 picture 0.69461584
+  7 right picked edges:true read Eevee GX SM174/- | Eevee GX SM174 (SM Black Star Promos) score 6.0 picture 0.38509127 | next Eevee GX (SM Black Star Promo) SM174 picture 0.7833522
+  8 right picked edges:true read Eevee BW94/- | Eevee BW94 (BW Black Star Promos) score 6.0 picture 0.41728663 | next Eevee 117 picture 0.76852834
+    no number in: weakness / ×2 / retreat / resistance / Inhaled air is heated in the flame / sac in its body to an intense fire / over 3,000 degrees Fahrenheit. / Illus. & Direc. The Pokémon Compony Art Teom BWB8
+  9 right picked edges:true read Flareon -/- | Flareon BW88 (BW Black Star Promos) score 3.0 picture 0.48736778 | next Flareon 12 picture 0.5875285
+promos-2-binder: 9 cards: 9 right first, 8 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 7 framed by edges in 8.2 s
+    no number in: Cal = 2
+  1 WRONG picked edges:true read Sylveon ex -/- | Sylveon ex 071 (30th Celebration) score 3.0 picture 0.57206666 | next Sylveon ex 153 picture 0.7164627 | true card https://tcgplayer-cdn.tcgplayer.com/product/713267 score 3.0 picture 0.77938485
+    no number in: moe me per vae / pao / dhe Actee, Seec, and do / en cnd denng your sae Phe i nee o
+  2 right asks edges:false read Celebratory Fanfare -/- | Celebratory Fanfare 028 (MEP Black Star Promos) score 3.0 picture 0.83657736 | next Celebratory Fanfare 120 picture -1.0
+    no number in: * 2
+  3 WRONG asks edges:true read Eevee -/- | Eevee 043 (SVP Black Star Promos) score 3.0 picture 0.7406432 | next Eevee 113 picture 0.7516284 | true card https://tcgplayer-cdn.tcgplayer.com/product/637077 score 3.0 picture 0.753124
+    no number in: 
+  4 WRONG asks edges:true read Pikachu -/- | Pikachu SWSH020 (SWSH Black Star Promos) score 3.0 picture 0.95508665 | next Pikachu 035 picture 0.95839673 | true card https://tcgplayer-cdn.tcgplayer.com/product/518861 not offered
+    no number in: EAEERACHHRY
+  5 right picked edges:true read Leafeon -/- | Leafeon SWSH191 (SWSH Black Star Promos) score 3.0 picture 0.59890586 | next Leafeon 013 picture 0.7377168
+    no number in: 
+  6 right asks edges:false read Sylveon -/- | Sylveon XY04 (XY Black Star Promos) score 3.0 picture 0.64852893 | next Sylveon 30 picture 0.68537974
+    no number in: 8912
+  7 right asks edges:true read Charizard ex -/- | Charizard EX XY121 (XY Black Star Promos) score 3.0 picture 0.66425115 | next Charizard ex 006 picture 0.78339946
+    no number in: dale getea / * ×2
+  8 right picked edges:false read Latios -/- | Latios HGSS11 (HGSS Black Star Promos) score 3.0 picture 0.58078015 | next Latios 10 picture 0.79024947
+    no number in: Its genetic code is irregular. It may mutate of it is exposed to / rodintion from elementol atones / LV7 0133 / Ba Bp / MEL NL NE revsaves. C
+  9 right asks edges:false read Eevee -/- | Eevee 11 (Wizards Black Star Promos) score 3.0 picture 0.7157867 | next Eevee 51 picture 0.8636835
+promos-3-screen: 9 cards: 6 right first, 2 picked by itself and right, 1 picked wrong but marked "Which version?", 0 picked wrong, 8 offered, 5 framed by edges in 15.4 s
+    no number in: 
+  1 WRONG picked edges:true read Sylveon EX -/- | Sylveon ex 071 (30th Celebration) score 3.0 picture 0.5714338 | next Sylveon ex 153 picture 0.7041459 | true card https://tcgplayer-cdn.tcgplayer.com/product/713267 score 3.0 picture 0.7743557
+    no number in: E VENY SO / a taee Plae Vaet
+  2 right asks edges:false read Celebratory Fanfare -/- | Celebratory Fanfare 028 (MEP Black Star Promos) score 3.0 picture 0.8200422 | next Celebratory Fanfare 120 picture -1.0
+    no number in: × 2
+  3 WRONG asks edges:true read Eevee -/- | Eevee 043 (SVP Black Star Promos) score 3.0 picture 0.7243451 | next Eevee 200 picture 0.73926264 | true card https://tcgplayer-cdn.tcgplayer.com/product/637077 score 3.0 picture 0.73926264
+    no number in: 
+  4 WRONG asks edges:true read Pikachu -/- | Pikachu SWSH020 (SWSH Black Star Promos) score 3.0 picture 0.93468624 | next Pikachu 032 picture 0.9557606 | true card https://tcgplayer-cdn.tcgplayer.com/product/518861 not offered
+    no number in: - C нннио
+  5 right asks edges:true read Leafeon -/- | Leafeon SWSH191 (SWSH Black Star Promos) score 3.0 picture 0.6075848 | next Leafeon 013 picture 0.7636666
+    no number in: 
+  6 right asks edges:false read Sylveon -/- | Sylveon XY04 (XY Black Star Promos) score 3.0 picture 0.6063928 | next Sylveon 30 picture 0.7171452
+    no number in: 
+  7 right asks edges:false read Charizard ex -/- | Charizard EX XY121 (XY Black Star Promos) score 3.0 picture 0.68099403 | next Charizard ex 006 picture 0.818134
+    no number in: 
+  8 right asks edges:false read Latios -/- | Latios HGSS11 (HGSS Black Star Promos) score 3.0 picture 0.64650095 | next Latios ◇ 108 picture 0.7826899
+    no number in: Ics genwtic code is irregulor. It may mutane of it is exposed to / rodatioo Pom aln / LK 7 8X32
+  9 right asks edges:false read Eevee -/- | Eevee 11 (Wizards Black Star Promos) score 3.0 picture 0.70185035 | next Eevee 51 picture 0.82427263
+promos-3-post: 9 cards: 6 right first, 0 picked by itself and right, 1 picked wrong but marked "Which version?", 0 picked wrong, 8 offered, 4 framed by edges in 10.0 s
+    no number in: weakness / × 2 / Illus.Sban Grophics / JI MEPN T00 A / resistance / retreat / Pokémon EX rule / When your Pokémon eX / is Knocked Out, your opponent takes 2 Prize cards. / tendo / Creatures / GAME FREAK
+  1 WRONG picked edges:true read Sylveon ex -/- | Sylveon ex 071 (30th Celebration) score 3.0 picture 0.47652778 | next Sylveon ex 153 picture 0.61520773 | true card https://tcgplayer-cdn.tcgplayer.com/product/713267 score 3.0 picture 0.6451835
+    no number in: Illus. Yuu Nishida / MЕР CN / 028 * / You may play only I Stadium card during your turn. Put it next to / the Active Spot, and discard it if anocher Stadium comes into play / A Stadium with the same name can't be played. / ©2025 Pokémon / Nintendo / Creatures / GAME FREAK
+  2 right picked edges:true read Celebratory Fanfare -/- | Celebratory Fanfare 028 (MEP Black Star Promos) score 3.0 picture 0.5927781 | next Celebratory Fanfare 120 picture -1.0
+    no number in: weakness / Illus. Koriyo / SVPEN / 200 / × 2 / resistance / retreat / It can evolve into a variety of forms. Eevee's genes are / the key to solving the mysteries of Pokémon evolution
+  3 WRONG asks edges:true read Eevee -/- | Eevee 113 (Stellar Crown) score 3.0 picture 0.6197702 | next Eevee 043 picture 0.6329651 | true card https://tcgplayer-cdn.tcgplayer.com/product/637077 score 3.0 picture 0.63956106
+    no number in: G SYPC / Kimuro / 085 / ©2023 Pokén / When it is angered, timmediately dischangss ths / energy storedin the pouches in its ahecks. / ntendo / Creatures / GAME FREAK
+  4 right asks edges:false read Pikachu with Grey Fele Hat m60k -/- | Pikachu with Grey Felt Hat 085 (SVP Black Star Promos) score 1.0 picture -1.0 | next -
+  5 right picked edges:true read Leafeon SWSH191/- | Leafeon SWSH191 (SWSH Black Star Promos) score 6.0 picture 0.46395195 | next Leafeon SM237 picture 0.6603716
+  6 right picked edges:false read Sylveon XY04/- | Sylveon XY04 (XY Black Star Promos) score 6.0 picture 0.4341039 | next Sylveon 035 picture 0.7234769
+  7 right picked edges:true read Charizard EX XY121/- | Charizard EX XY121 (XY Black Star Promos) score 6.0 picture 0.39794028 | next Charizard EX (XY Black Star Promos) XY121 picture 0.8648875
+    no number in: It understands human speech and is highly intelligent. It is a tender Pokémon that / dislikes fighting / weakness / * x2 / resistance / IVs. Wotaru Kawahara / retreat cost / ©2010 Pokémon/Nintendo / NGSS11
+  8 right picked edges:true read Latios -/- | Latios HGSS11 (HGSS Black Star Promos) score 3.0 picture 0.39425892 | next Latios 10 picture 0.7196336
+    no number in: -30 / Its genetic code is irregular. It may mutate if it is exposed to / radiation from elemental stones. LV. 7 #133 / Illus. Kagemaru Himeno / ©1995, %, 98 Nintendo, Creatures, GAMEFREAK. © 1999-2000 Wizards.
+  9 right picked edges:true read Eevee -/- | Eevee 11 (Wizards Black Star Promos) score 3.0 picture 0.41203478 | next Eevee 51 picture 0.73455876
+promos-3-binder: 9 cards: 7 right first, 6 picked by itself and right, 1 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 7 framed by edges in 8.3 s
+
+== Promo pages, new code ==
+    no number in: 
+  1 right picked edges:true read Flareon -/- | Flareon 167 (SVP Black Star Promos) score 3.0 picture 0.5060036 | next Flareon 136 picture 0.58947295
+    no number in: LРROCAO
+  2 right picked edges:true read Vaporeon -/- | Vaporeon 168 (SVP Black Star Promos) score 3.0 picture 0.5808972 | next Vaporeon 134 picture 0.62681603
+    no number in: Man. Ppee Pla / Broncentars thraiue eernicchagm emtted / Brih celi andGuncher ascked Aghtning botts
+  3 right picked edges:false read Jolteon -/- | Jolteon 169 (SVP Black Star Promos) score 3.0 picture 0.54738635 | next Jolteon 135 picture 0.6039798
+    no number in: 
+  4 right picked edges:false read Espeon -/- | Espeon 033 (Prismatic Evolutions) score 3.0 picture 0.5715752 | next Espeon 086 picture 0.6227476
+  5 right asks edges:false read Eevee MEW074/T2 | Eevee 074 (Prismatic Evolutions) score 4.5 picture 0.6263222 | next Eevee 74 picture 0.8788197
+    no number in: 
+  6 right asks edges:true read Umbreon -/- | Umbreon 059 (Prismatic Evolutions) score 3.0 picture 0.6669037 | next Umbreon 130 picture 0.69003266
+    no number in: d x 2
+  7 right picked edges:true read Leafeon -/- | Leafeon 170 (SVP Black Star Promos) score 3.0 picture 0.54963154 | next Leafeon 011 picture 0.6643357
+    no number in: CETUML2 / Bn Tиtde / ERETERTRNETETE
+  8 right asks edges:false read Glaceon -/- | Glaceon 171 (SVP Black Star Promos) score 3.0 picture 0.65542644 | next Glaceon 054 picture 0.6702676
+    no number in: 
+  9 right picked edges:true read Sylveon -/- | Sylveon 172 (SVP Black Star Promos) score 3.0 picture 0.5938638 | next Sylveon 022 picture 0.69342995
+promos-1-screen: 9 cards: 9 right first, 6 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 5 framed by edges in 13.8 s
+    no number in: 
+  1 right picked edges:true read Flareon -/- | Flareon 167 (SVP Black Star Promos) score 3.0 picture 0.5325479 | next Flareon 136 picture 0.60298806
+  2 right asks edges:true read Vaporeon 04/18 | Vaporeon 168 (SVP Black Star Promos) score 2.0 picture 0.6086952 | next Vaporeon 134 picture 0.6484358
+    no number in: SEEVDENTRY / te anal electi chagre enmd / пerу пuts
+  3 right asks edges:false read Jolteon -/- | Jolteon 169 (SVP Black Star Promos) score 3.0 picture 0.6030854 | next Jolteon 135 picture 0.65543044
+    no number in: 
+  4 right picked edges:true read Espeon -/- | Espeon 033 (Prismatic Evolutions) score 3.0 picture 0.5815299 | next Espeon 086 picture 0.640566
+  5 WRONG asks edges:true read Eevee 04/130 | Eevee 4 (XY trainer Kit (Suicune)) score 6.0 picture 0.82042694 | next Eevee 117 picture 0.81833017 | true card https://assets.tcgdex.net/en/sv/sv08.5/074 score 2.0 picture -1.0
+    no number in: 
+  6 right asks edges:false read Umbreon -/- | Umbreon 059 (Prismatic Evolutions) score 3.0 picture 0.70781595 | next Umbreon 130 picture 0.7355282
+    no number in: tRH 2 / • SAPA OR -
+  7 right asks edges:false read Leafeon -/- | Leafeon 170 (SVP Black Star Promos) score 3.0 picture 0.6717465 | next Leafeon 011 picture 0.7242951
+    no number in: 
+  8 WRONG asks edges:false read Glaceon -/- | Glaceon 054 (Twilight Masquerade) score 3.0 picture 0.69047886 | next Glaceon 171 picture 0.71530956 | true card https://assets.tcgdex.net/en/sv/svp/171 score 3.0 picture 0.71530956
+    no number in: 
+  9 right picked edges:true read Sylveon -/- | Sylveon 172 (SVP Black Star Promos) score 3.0 picture 0.59473073 | next Sylveon 022 picture 0.6882034
+promos-1-post: 9 cards: 7 right first, 3 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 5 framed by edges in 8.8 s
+  1 right picked edges:true read Flareon 167/SVP | Flareon 167 (SVP Black Star Promos) score 8.0 picture 0.5016932 | next Flareon 136 picture 0.58230025
+  2 right picked edges:true read Vaporeon 168/- | Vaporeon 168 (SVP Black Star Promos) score 6.0 picture 0.538728 | next Vaporeon 134 picture 0.5934674
+  3 right picked edges:true read Jolteon 169/- | Jolteon 169 (SVP Black Star Promos) score 6.0 picture 0.49595287 | next Jolteon 029 picture 0.5112332
+  4 right picked edges:true read Espeon 033/131 | Espeon 033 (Prismatic Evolutions) score 7.0 picture 0.32726535 | next Espeon 086 picture 0.416453
+  5 right picked edges:true read Eevee 074/131 | Eevee 074 (Prismatic Evolutions) score 7.0 picture 0.38783368 | next Eevee 74 picture 0.8325655
+  6 right picked edges:true read Umbreon 059/131 | Umbreon 059 (Prismatic Evolutions) score 7.0 picture 0.5708517 | next Umbreon 130 picture 0.71261716
+  7 right picked edges:true read Leafeon 170/SVP | Leafeon 170 (SVP Black Star Promos) score 8.0 picture 0.5071273 | next Leafeon SM237 picture 0.57500243
+  8 right picked edges:true read Glaceon 171/- | Glaceon 171 (SVP Black Star Promos) score 6.0 picture 0.5673254 | next Glaceon 054 picture 0.5823709
+  9 right picked edges:true read Sylveon 172/SVP | Sylveon 172 (SVP Black Star Promos) score 8.0 picture 0.34594277 | next Sylveon 022 picture 0.48510632
+promos-1-binder: 9 cards: 9 right first, 9 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 9 framed by edges in 5.7 s
+  1 right picked edges:false read Eevee 040/- | Eevee 043 (SVP Black Star Promos) score 2.0 picture 0.5724462 | next Eevee 113 picture 0.6847364
+    no number in: Be. Mi
+  2 right asks edges:false read Eevee -/- | Eevee 173 (SVP Black Star Promos) score 3.0 picture 0.75447595 | next Eevee 155 picture 0.9201363
+    no number in: x 2
+  3 right asks edges:true read Eevee -/- | Eevee ex 174 (SVP Black Star Promos) score 2.0 picture 0.7210392 | next Eevee 188 picture 0.90754914
+    no number in: Bo. Ne dle / SWSM02 / orano
+  4 right picked edges:true read Eevee -/- | Eevee SWSH042 (SWSH Black Star Promos) score 3.0 picture 0.53204757 | next Eevee SWSH118 picture 0.6308186
+    no number in: Q× 2 4 mine / Bon The Putado / D SWSHT18 / ararE / Brosty to x
+  5 right picked edges:true read Eevee -/- | Eevee SWSH118 (SWSH Black Star Promos) score 3.0 picture 0.58552283 | next Eevee SWSH042 picture 0.6419593
+    no number in: Sia Vag / V rote
+  6 right picked edges:true read Eevee V -/- | Eevee V SWSH065 (SWSH Black Star Promos) score 3.0 picture 0.55238336 | next Eevee V 108 picture 0.7399318
+    no number in: 
+  7 right asks edges:false read Eevee GX -/- | Eevee GX SM174 (SM Black Star Promos) score 3.0 picture 0.6374409 | next Eevee GX SM176 picture 0.6529752
+    no number in: x2 / Mande te ita anstable greto / malrge da grecial fotenre / conceala mary difervnd ponidrte
+  8 right asks edges:true read Eevee -/- | Eevee BW94 (BW Black Star Promos) score 3.0 picture 0.6549914 | next Eevee 89 picture 0.7345382
+    no number in: 
+  9 right asks edges:false read Flareon -/- | Flareon BW88 (BW Black Star Promos) score 3.0 picture 0.6057152 | next Flareon 12 picture 0.7241498
+promos-2-screen: 9 cards: 9 right first, 4 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 5 framed by edges in 14.3 s
+    no number in: NEN OE VE
+  1 right picked edges:false read Eevee -/- | Eevee 043 (SVP Black Star Promos) score 3.0 picture 0.57455075 | next Eevee 113 picture 0.6847801
+    no number in: 
+  2 right asks edges:false read Eevee -/- | Eevee 173 (SVP Black Star Promos) score 3.0 picture 0.77892846 | next Eevee 155 picture 0.9098534
+    no number in: 
+  3 WRONG asks edges:false read Eevee -/- | Eevee 188 (Twilight Masquerade) score 3.0 picture 0.8811375 | next Eevee 104 picture 0.9100828 | true card https://assets.tcgdex.net/en/sv/svp/174 score 2.0 picture 0.7575902
+    no number in: Aer. No iolo / SWS4042 / ASeY1r
+  4 right picked edges:true read Eevee -/- | Eevee SWSH042 (SWSH Black Star Promos) score 3.0 picture 0.5715509 | next Eevee SWSH118 picture 0.6554689
+    no number in: Be Ye Natate / А в Sизитя
+  5 right asks edges:true read Eevee -/- | Eevee SWSH118 (SWSH Black Star Promos) score 3.0 picture 0.65657294 | next Eevee SWSH042 picture 0.7012629
+    no number in: 
+  6 right asks edges:false read Eevee V -/- | Eevee V SWSH065 (SWSH Black Star Promos) score 3.0 picture 0.618295 | next Eevee V 108 picture 0.7563135
+    no number in: 
+  7 right asks edges:true read Eevee -/- | Eevee GX SM174 (SM Black Star Promos) score 2.0 picture 0.64245635 | next Eevee GX SM176 picture 0.66348505
+    no number in: x 2 / Manda dr de anutano geuro / Hadage mi geaal eteteoe / sal mary itena pesste / Bo. & Dese, Ba Pole / Aer Saaee
+  8 right asks edges:false read Eevee -/- | Eevee BW94 (BW Black Star Promos) score 3.0 picture 0.6740342 | next Eevee 89 picture 0.74419457
+    no number in: 
+  9 right picked edges:false read Flareon -/- | Flareon BW88 (BW Black Star Promos) score 3.0 picture 0.59140205 | next Flareon 12 picture 0.69683903
+promos-2-post: 9 cards: 8 right first, 3 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 3 framed by edges in 10.9 s
+  1 right picked edges:true read Eevee 043/- | Eevee 043 (SVP Black Star Promos) score 6.0 picture 0.32016405 | next Eevee 116 picture 0.6060802
+  2 right picked edges:true read Eevee 173/SVP | Eevee 173 (SVP Black Star Promos) score 8.0 picture 0.6153722 | next Eevee 200 picture 0.9193007
+  3 right picked edges:true read Eevee ex 174/SVP | Eevee ex 174 (SVP Black Star Promos) score 8.0 picture 0.4596384 | next Eevee ex 167 picture 0.59955204
+  4 right picked edges:false read Eevee SWSH042/- | Eevee SWSH042 (SWSH Black Star Promos) score 6.0 picture 0.39527562 | next Eevee 074 picture 0.73208797
+  5 right picked edges:true read Eevee SWSH118/- | Eevee SWSH118 (SWSH Black Star Promos) score 6.0 picture 0.34777576 | next Eevee 118 picture 0.79101217
+  6 right picked edges:false read Eevee V SWSH065/- | Eevee V SWSH065 (SWSH Black Star Promos) score 6.0 picture 0.3937563 | next Eevee V 108 picture 0.69461584
+  7 right picked edges:true read Eevee GX SM174/- | Eevee GX SM174 (SM Black Star Promos) score 6.0 picture 0.38509127 | next Eevee GX (SM Black Star Promo) SM174 picture 0.7833522
+  8 right picked edges:true read Eevee BW94/- | Eevee BW94 (BW Black Star Promos) score 6.0 picture 0.41728663 | next Eevee 117 picture 0.76852834
+  9 right picked edges:true read Flareon BW88/- | Flareon BW88 (BW Black Star Promos) score 6.0 picture 0.48736778 | next Flareon SWSH041 picture 0.7203513
+promos-2-binder: 9 cards: 9 right first, 9 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 7 framed by edges in 5.6 s
+    no number in: Cal = 2
+  1 WRONG picked edges:true read Sylveon ex -/- | Sylveon ex 071 (30th Celebration) score 3.0 picture 0.57206666 | next Sylveon ex 153 picture 0.7164627 | true card https://tcgplayer-cdn.tcgplayer.com/product/713267 score 3.0 picture 0.77938485
+    no number in: moe me per vae / pao / dhe Actee, Seec, and do / en cnd denng your sae Phe i nee o
+  2 right asks edges:false read Celebratory Fanfare -/- | Celebratory Fanfare 028 (MEP Black Star Promos) score 3.0 picture 0.83657736 | next Celebratory Fanfare 120 picture -1.0
+    no number in: * 2
+  3 WRONG asks edges:true read Eevee -/- | Eevee 043 (SVP Black Star Promos) score 3.0 picture 0.7406432 | next Eevee 113 picture 0.7516284 | true card https://tcgplayer-cdn.tcgplayer.com/product/637077 score 3.0 picture 0.753124
+    no number in: 
+  4 WRONG asks edges:true read Pikachu -/- | Pikachu SWSH020 (SWSH Black Star Promos) score 3.0 picture 0.95508665 | next Pikachu 035 picture 0.95839673 | true card https://tcgplayer-cdn.tcgplayer.com/product/518861 not offered
+    no number in: EAEERACHHRY
+  5 right picked edges:true read Leafeon -/- | Leafeon SWSH191 (SWSH Black Star Promos) score 3.0 picture 0.59890586 | next Leafeon 013 picture 0.7377168
+    no number in: 
+  6 right asks edges:false read Sylveon -/- | Sylveon XY04 (XY Black Star Promos) score 3.0 picture 0.64852893 | next Sylveon 30 picture 0.68537974
+    no number in: 8912
+  7 right asks edges:true read Charizard ex -/- | Charizard EX XY121 (XY Black Star Promos) score 3.0 picture 0.66425115 | next Charizard ex 006 picture 0.78339946
+    no number in: dale getea / * ×2
+  8 right picked edges:false read Latios -/- | Latios HGSS11 (HGSS Black Star Promos) score 3.0 picture 0.58078015 | next Latios 10 picture 0.79024947
+    no number in: Its genetic code is irregular. It may mutate of it is exposed to / rodintion from elementol atones / LV7 0133 / Ba Bp / MEL NL NE revsaves. C
+  9 right asks edges:false read Eevee -/- | Eevee 11 (Wizards Black Star Promos) score 3.0 picture 0.7157867 | next Eevee 51 picture 0.8636835
+promos-3-screen: 9 cards: 6 right first, 2 picked by itself and right, 1 picked wrong but marked "Which version?", 0 picked wrong, 8 offered, 5 framed by edges in 15.3 s
+    no number in: 
+  1 WRONG picked edges:true read Sylveon EX -/- | Sylveon ex 071 (30th Celebration) score 3.0 picture 0.5714338 | next Sylveon ex 153 picture 0.7041459 | true card https://tcgplayer-cdn.tcgplayer.com/product/713267 score 3.0 picture 0.7743557
+    no number in: E VENY SO / a taee Plae Vaet
+  2 right asks edges:false read Celebratory Fanfare -/- | Celebratory Fanfare 028 (MEP Black Star Promos) score 3.0 picture 0.8200422 | next Celebratory Fanfare 120 picture -1.0
+    no number in: × 2
+  3 WRONG asks edges:true read Eevee -/- | Eevee 043 (SVP Black Star Promos) score 3.0 picture 0.7243451 | next Eevee 200 picture 0.73926264 | true card https://tcgplayer-cdn.tcgplayer.com/product/637077 score 3.0 picture 0.73926264
+    no number in: 
+  4 WRONG asks edges:true read Pikachu -/- | Pikachu SWSH020 (SWSH Black Star Promos) score 3.0 picture 0.93468624 | next Pikachu 032 picture 0.9557606 | true card https://tcgplayer-cdn.tcgplayer.com/product/518861 not offered
+    no number in: - C нннио
+  5 right asks edges:true read Leafeon -/- | Leafeon SWSH191 (SWSH Black Star Promos) score 3.0 picture 0.6075848 | next Leafeon 013 picture 0.7636666
+    no number in: 
+  6 right asks edges:false read Sylveon -/- | Sylveon XY04 (XY Black Star Promos) score 3.0 picture 0.6063928 | next Sylveon 30 picture 0.7171452
+    no number in: 
+  7 right asks edges:false read Charizard ex -/- | Charizard EX XY121 (XY Black Star Promos) score 3.0 picture 0.68099403 | next Charizard ex 006 picture 0.818134
+    no number in: 
+  8 right asks edges:false read Latios -/- | Latios HGSS11 (HGSS Black Star Promos) score 3.0 picture 0.64650095 | next Latios ◇ 108 picture 0.7826899
+    no number in: Ics genwtic code is irregulor. It may mutane of it is exposed to / rodatioo Pom aln / LK 7 8X32
+  9 right asks edges:false read Eevee -/- | Eevee 11 (Wizards Black Star Promos) score 3.0 picture 0.70185035 | next Eevee 51 picture 0.82427263
+promos-3-post: 9 cards: 6 right first, 0 picked by itself and right, 1 picked wrong but marked "Which version?", 0 picked wrong, 8 offered, 4 framed by edges in 10.2 s
+    no number in: weakness / × 2 / Illus.Sban Grophics / JI MEPN T00 A / resistance / retreat / Pokémon EX rule / When your Pokémon eX / is Knocked Out, your opponent takes 2 Prize cards. / tendo / Creatures / GAME FREAK
+  1 WRONG picked edges:true read Sylveon ex -/- | Sylveon ex 071 (30th Celebration) score 3.0 picture 0.47652778 | next Sylveon ex 153 picture 0.61520773 | true card https://tcgplayer-cdn.tcgplayer.com/product/713267 score 3.0 picture 0.6451835
+  2 right picked edges:true read Celebratory Fanfare 028/- | Celebratory Fanfare 028 (MEP Black Star Promos) score 6.0 picture 0.5927781 | next Celebratory Fanfare 120 picture -1.0
+  3 right picked edges:true read Eevee 200/SVP | Eevee 200 (SVP Black Star Promos) score 8.0 picture 0.63956106 | next Eevee 043 picture 0.6329651
+  4 right picked edges:false read Pikachu with Grey Fele Hat m60k 085/SVP | Pikachu with Grey Felt Hat 085 (SVP Black Star Promos) score 6.0 picture -1.0 | next -
+  5 right picked edges:true read Leafeon SWSH191/- | Leafeon SWSH191 (SWSH Black Star Promos) score 6.0 picture 0.46395195 | next Leafeon SM237 picture 0.6603716
+  6 right picked edges:false read Sylveon XY04/- | Sylveon XY04 (XY Black Star Promos) score 6.0 picture 0.4341039 | next Sylveon 035 picture 0.7234769
+  7 right picked edges:true read Charizard EX XY121/- | Charizard EX XY121 (XY Black Star Promos) score 6.0 picture 0.39794028 | next Charizard EX (XY Black Star Promos) XY121 picture 0.8648875
+    no number in: It understands human speech and is highly intelligent. It is a tender Pokémon that / dislikes fighting / weakness / * x2 / resistance / IVs. Wotaru Kawahara / retreat cost / ©2010 Pokémon/Nintendo / NGSS11
+  8 right picked edges:true read Latios -/- | Latios HGSS11 (HGSS Black Star Promos) score 3.0 picture 0.39425892 | next Latios 10 picture 0.7196336
+    no number in: -30 / Its genetic code is irregular. It may mutate if it is exposed to / radiation from elemental stones. LV. 7 #133 / Illus. Kagemaru Himeno / ©1995, %, 98 Nintendo, Creatures, GAMEFREAK. © 1999-2000 Wizards.
+  9 right picked edges:true read Eevee -/- | Eevee 11 (Wizards Black Star Promos) score 3.0 picture 0.41203478 | next Eevee 51 picture 0.73455876
+promos-3-binder: 9 cards: 8 right first, 8 picked by itself and right, 1 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 7 framed by edges in 7.1 s
+
+== First page, new code ==
+    no number in: 0×2 / erpeategpatien
+  1 right asks edges:false read Vaporeon V -/- | Vaporeon V SWSH181 (SWSH Black Star Promos) score 3.0 picture 0.68104297 | next Vaporeon V 172 picture 0.82877344
+    no number in: 
+  2 right asks edges:false read Lumineon V -/- | Lumineon V 156 (Brilliant Stars) score 3.0 picture 0.704345 | next Lumineon V 040 picture 0.79610044
+    no number in: 
+  3 right asks edges:false read Velz -/- | Veluza 192 (Paradox Rift) score 0.5 picture 0.69130045 | next Veluza ex 043 picture 1.0100275
+    no number in: 
+  4 right asks edges:false read ハギギシリ -/- | Bruxish 068 (SV7a: Paradise Dragona) score 3.0 picture 0.7940332 | next Bruxish 004 picture 0.91663575
+    no number in: 
+  5 WRONG asks edges:true read Blastoise -/- | Blastoise 36 (Expedition Base Set) score 3.0 picture 0.8608565 | next Blastoise 2 picture 0.8625351 | true card https://assets.tcgdex.net/en/sv/sv03.5/200 score 2.0 picture 0.7776052
+    no number in: 
+  6 right asks edges:true read キングドラ -/- | Kingdra 053 (XY5-Bt: Tidal Storm) score 3.0 picture 0.68440306 | next Kingdra 019 picture 0.75303113
+    no number in: 
+  7 right asks edges:false read マナフィ -/- | Manaphy 012 (CP5: Mythical & Legendary Dream Shine Collection) score 3.0 picture 0.7908644 | next Manaphy 033 picture 0.8575487
+    no number in: 
+  8 right asks edges:false read Palafin -/- | Palafin 225 (Paldean Fates) score 3.0 picture 0.6910871 | next Palafin 200 picture 0.8811103
+    no number in: 
+  9 WRONG asks edges:true read Lamnineos Sign -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/478068 not offered
+first-screen: 9 cards: 7 right first, 0 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 8 offered, 3 framed by edges in 15.7 s
+    no number in: 0-2 /
+  1 right asks edges:true read Vaporeon V -/- | Vaporeon V SWSH181 (SWSH Black Star Promos) score 3.0 picture 0.6472754 | next Vaporeon V 172 picture 0.799175
+    no number in: 
+  2 right asks edges:false read Lumineon V -/- | Lumineon V 156 (Brilliant Stars) score 3.0 picture 0.73600286 | next Lumineon V 040 picture 0.8079195
+    no number in: 
+  3 WRONG asks edges:false read Hvёcооmp -/- | nothing | next - | true card https://assets.tcgdex.net/en/sv/sv04/192 not offered
+    no number in: 
+  4 right asks edges:false read ハギギシリ -/- | Bruxish 068 (SV7a: Paradise Dragona) score 3.0 picture 0.87904644 | next Bruxish 004 picture 0.94564897
+    no number in: 
+  5 WRONG asks edges:true read Blastoise EX -/- | Blastoise ex 030 (Stellar Crown) score 3.0 picture 0.83967316 | next Blastoise EX 29 picture 0.8956843 | true card https://assets.tcgdex.net/en/sv/sv03.5/200 score 3.0 picture 0.9017706
+    no number in: 
+  6 right asks edges:true read キングドラ -/- | Kingdra 053 (XY5-Bt: Tidal Storm) score 3.0 picture 0.7474544 | next Kingdra 019 picture 0.80237764
+    no number in: 
+  7 right asks edges:true read マナフィ -/- | Manaphy 012 (CP5: Mythical & Legendary Dream Shine Collection) score 3.0 picture 0.77791005 | next Manaphy 033 picture 0.8517708
+    no number in: 
+  8 right asks edges:false read Palafin -/- | Palafin 225 (Paldean Fates) score 3.0 picture 0.81084687 | next Palafin 200 picture 0.897814
+    no number in: 
+  9 WRONG asks edges:true read Lumineon -/- | Lumineon 11 (Mysterious Treasures) score 3.0 picture 0.9788694 | next Lumineon 041 picture 1.015764 | true card https://tcgplayer-cdn.tcgplayer.com/product/478068 score 2.0 picture 0.8937611
+first-post: 9 cards: 6 right first, 0 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 8 offered, 5 framed by edges in 7.4 s
+    no number in: retreat OO / Ios. Tko Mohuns / A 0 SMSNEO / Vrule / When your Pokémon V is Knocked / your opponent takes 2 Prize cards. / ©2021 Poke / on / Nintendo / Creatures / GAME FREAK
+  1 right picked edges:true read Vaporeon V -/- | Vaporeon V SWSH181 (SWSH Black Star Promos) score 3.0 picture 0.4291597 | next Vaporeon V 172 picture 0.6825555
+  2 WRONG asks edges:true read Lumineon V 155/122 | Lumineon V 155 (Brilliant Stars) score 6.0 picture 0.7135025 | next Lumineon V 156 picture 0.4348401 | true card https://assets.tcgdex.net/en/swsh/swsh9/156 score 2.0 picture 0.4348401
+    no number in: cakne 5! / 4632 / pryttnco / GI / PAR IN 0192/ 182 / nant doza disesfte uuns / reaomeé no / ed andits p / *apapars fuunasyd / / Crea / Te mi
+  3 right picked edges:true read Veluza -/- | Veluza 192 (Paradox Rift) score 3.0 picture 0.4740914 | next Veluza 054 picture 0.90438014
+  4 right picked edges:true read ハギギシリ 068/064 | Bruxish 068 (SV7a: Paradise Dragona) score 6.0 picture -1.0 | next -
+  5 right picked edges:true read Blastoise ex 200/165 | Blastoise ex 200 (151) score 7.0 picture 0.561344 | next Blastoise ex 184 picture 0.72565746
+  6 right picked edges:true read キングドラ 053/070 | Kingdra 053 (XY5-Bt: Tidal Storm) score 6.0 picture -1.0 | next -
+  7 right picked edges:true read マナフィ 012/036 | Manaphy 012 (CP5: Mythical & Legendary Dream Shine Collection) score 6.0 picture -1.0 | next -
+  8 right picked edges:true read Palafin 225/091 | Palafin 225 (Paldean Fates) score 7.0 picture 0.689679 | next Palafin 124 picture 0.945642
+    no number in: weakness / •x2 / ( resistance / retreat * / GG32GGZO, / ©2023 PJ / V rule / When your Pokémon & is Knocked Out, / your opponent takes 2 Prize cards. / tendo / Creatures / GAME FREAK
+  9 right asks edges:true read Lumineon V -/- | Lumineon V GG39 (Crown Zenith Galarian Gallery) score 3.0 picture 0.72473913 | next Lumineon V 155 picture 0.8003909
+first-binder: 9 cards: 8 right first, 7 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 9 framed by edges in 5.9 s
+
+== Mixed pages odd, new code ==
+    no number in: ×2 / -20 / acfeeriaecw
+  1 WRONG asks edges:false read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/605206 not offered
+    no number in: 株系用用く
+  2 WRONG asks edges:false read ドーミラー -/- | Bronzor 048 (S10P: Space Juggler) score 3.0 picture 0.76753217 | next Bronzor 053 picture 0.8003532 | true card https://tcgplayer-cdn.tcgplayer.com/product/570236 score 3.0 picture 0.8003532
+    no number in: 
+  3 WRONG asks edges:true read ニャース -/- | Meowth 044 (XY11-Br: Cruel Traitor) score 3.0 picture 0.89912474 | next Meowth ex 114 picture 0.7413658 | true card https://tcgplayer-cdn.tcgplayer.com/product/674433 score 2.0 picture 0.7413658
+    no number in: 
+  4 right asks edges:true read ダダリン -/- | Dhelmise 037 (M5: Abyss Eye) score 3.0 picture 0.73699284 | next Dhelmise 029 picture 0.8274906
+    no number in: 
+  5 right asks edges:true read ゼルネアス -/- | Xerneas 089 (M4: Ninja Spinner) score 3.0 picture 0.848508 | next Xerneas 042 picture 0.9819888
+    no number in: 時売料 / 1×2 / Eie dom Wrr sd / FamIrPRr KmcARt / A2N
+  6 right asks edges:false read デンチュラ -/- | Galvantula 023 (BW6: Cold Flare) score 3.0 picture 0.63217086 | next Galvantula 022 picture 0.72645444
+    no number in: 
+  7 WRONG asks edges:true read メガターボ -/- | Mega Turbo 120 (SM: The Best of XY) score 3.0 picture 0.81154627 | next Mega Turbo (Mirror Holofoil) 120 picture 0.81154627 | true card https://tcgplayer-cdn.tcgplayer.com/product/603846 score 3.0 picture 0.8127307
+    no number in: MCO
+  8 right asks edges:true read ブーバー -/- | Magmar 091 (MC: Start Deck 100 Battle Collection) score 3.0 picture 0.683004 | next Magmar 013 picture 0.6890023
+    no number in: BREAKN化
+  9 WRONG asks edges:false read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/604212 not offered
+page-1-screen: 9 cards: 4 right first, 0 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 7 offered, 5 framed by edges in 12.7 s
+  1 right picked edges:true read ゲコガシラ 207/742 | Frogadier 207 (MC: Start Deck 100 Battle Collection) score 6.0 picture -1.0 | next -
+    no number in: プッズは、各分の省に待段でも優える。 / CAME FREAK
+  2 right asks edges:true read ジャッジマンホイッスル -/- | Judge Whistle 117 (SM9: Tag Bolt) score 3.0 picture 0.7077689 | next Judge Whistle 078 picture 0.820418
+  3 right picked edges:false read レアコイル 074/092 | Magneton 074 (The Town on No Map) score 7.0 picture -1.0 | next -
+  4 right picked edges:true read チャデス 058/066 | Poltchageist 068 (SV5a: Crimson Haze) score 2.0 picture 0.5799975 | next Toy Catcher 058 picture 0.872506
+  5 right picked edges:true read アシマリ 012/059 | Popplio 012 (smA: Sun & Moon Starter Set) score 7.0 picture -1.0 | next -
+  6 right picked edges:true read ドンファン 059/100 | Donphan 059 (S11: Lost Abyss) score 6.0 picture -1.0 | next -
+  7 right picked edges:true read ラムパルド 036/067 | Rampardos 036 (S10D: Time Gazer) score 6.0 picture -1.0 | next -
+  8 right picked edges:true read モルペコex 100/087 | Morpeko ex 100 (M5: Abyss Eye) score 6.0 picture 0.6211507 | next Morpeko V 290 picture 0.8162064
+  9 right picked edges:true read リオル 181/150 | Riolu 181 (SM8b: GX Ultra Shiny) score 6.0 picture -1.0 | next -
+page-3-binder: 9 cards: 9 right first, 8 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 8 framed by edges in 8.0 s
+    no number in: 
+  1 WRONG asks edges:true read サメハダー -/- | Sharpedo 058 (World Champions Pack) score 3.0 picture 0.8087489 | next Sharpedo 002 picture 0.890292 | true card https://tcgplayer-cdn.tcgplayer.com/product/605312 score 0.5 picture -1.0
+    no number in: 
+  2 right asks edges:false read ビビヨン -/- | Vivillon 005 (SV1V: Violet ex) score 3.0 picture 0.7699079 | next Vivillon 006 picture 0.81364316
+    no number in: 
+  3 WRONG asks edges:true read ヒスイ ヌメイル -/- | Hisuian Sliggoo 113 (S12a: VSTAR Universe) score 3.0 picture 0.7838967 | next Hisuian Sliggoo (Mirror Holofoil) 113 picture 0.7623404 | true card https://tcgplayer-cdn.tcgplayer.com/product/577485 score 3.0 picture 0.7623404
+    no number in: 
+  4 WRONG asks edges:true read ポケモン回収サイクロン -/- | Scoop Up Cyclone 149 (SV8a: Terastal Fest ex) score 3.0 picture 0.68325585 | next Scoop Up Cyclone 093 picture 0.68561995 | true card https://tcgplayer-cdn.tcgplayer.com/product/568083 score 3.0 picture 0.68561995
+  5 right picked edges:false read ソウブレイズ 268/190 | Ceruledge 268 (SV4a: Shiny Treasure ex) score 6.0 picture -1.0 | next -
+    no number in: 
+  6 right asks edges:false read ヒトモシ -/- | Litwick 019 (SV6: Transformation Mask) score 3.0 picture 0.670128 | next Litwick 009 picture 0.7744254
+    no number in: きさい
+  7 WRONG asks edges:false read ゼニガメ -/- | Squirtle 40 (Intro Pack (Squirtle)) score 3.0 picture 0.74510247 | next Squirtle 18 picture 0.77247113 | true card https://tcgplayer-cdn.tcgplayer.com/product/614665 score 3.0 picture 0.77247113
+    no number in: 4×2
+  8 right asks edges:false read クルミル -/- | Sewaddle 006 (BW3: Psycho Drive) score 3.0 picture 0.71806234 | next Sewaddle 005 picture 0.7836255
+    no number in: 0。0
+  9 right asks edges:true read リザードン -/- | Charizard 017 (Pt4: Advent of Arceus) score 3.0 picture 0.6739187 | next Charizard 092 picture 0.75583297
+page-5-post: 9 cards: 5 right first, 1 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 4 framed by edges in 10.2 s
+  1 right picked edges:true read むしとりセット 022/045 | Bug Catching Set 022 (SVN: Battle Partners Deck Build Box) score 7.0 picture -1.0 | next -
+    no number in: 
+  2 WRONG asks edges:false read バイバニラ -/- | Vanilluxe 026 (SV11W: White Flare) score 3.0 picture 0.74707216 | next Vanilluxe (Master Ball Pattern) 026 picture 0.74707216 | true card https://tcgplayer-cdn.tcgplayer.com/product/565979 score 3.0 picture 0.77074105
+    no number in: 
+  3 WRONG asks edges:false read ポケモンいれかえ -/- | Switch 023 (Pokemon TCG Classic: Venusaur) score 3.0 picture 0.7633729 | next Switch 016 picture 0.76468813 | true card https://tcgplayer-cdn.tcgplayer.com/product/596467 score 3.0 picture 0.7755594
+    no number in: K2
+  4 right asks edges:true read ウパー -/- | Wooper 034 (S3a: Legendary Heartbeat) score 3.0 picture 0.7592327 | next Wooper 038 picture 0.7743778
+  5 WRONG asks edges:false read カウンターゲイン 873/742 | Counter Gain 059 (SV7a: Paradise Dragona) score 2.0 picture 0.7731516 | next Counter Gain 027 picture 0.7765883 | true card https://tcgplayer-cdn.tcgplayer.com/product/670384 score 2.0 picture 0.8180644
+    no number in: ※×2
+  6 right asks edges:true read ウッウ -/- | Cramorant 010 (sA: Water Starter Set V) score 3.0 picture 0.76697814 | next Cramorant (Mirror Holofoil) 010 picture 0.76697814
+    no number in: 0×2
+  7 right asks edges:true read ニドラン♀ -/- | Nidoran M 034 (L3: Clash at the Summit) score 3.0 picture 0.6965642 | next Nidoran M (Mirror Holofoil) 034 picture 0.6965642
+    no number in: 
+  8 WRONG asks edges:true read レックウザ -/- | Rayquaza 272 (XY-P: XY Promos) score 3.0 picture 1.1146276 | next Rayquaza 011 picture 1.2156824 | true card https://tcgplayer-cdn.tcgplayer.com/product/603965 score 1.0 picture -1.0
+    no number in: 
+  9 right asks edges:false read ミュウツー -/- | Mewtwo 183 (SV2a: Pokemon Card 151) score 3.0 picture 0.6763058 | next Mewtwo  picture 0.8434167
+page-7-screen: 9 cards: 5 right first, 1 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 5 framed by edges in 11.4 s
+  1 WRONG picked edges:true read ワンパチ 054/190 | Yamper 054 (S4a: Shiny Star V) score 6.0 picture 0.5406562 | next Yamper (Mirror Holofoil) 054 picture 0.5055151 | true card https://tcgplayer-cdn.tcgplayer.com/product/577940 score 6.0 picture 0.5055151
+    no number in: © Pokemon
+  2 right asks edges:true read コイル -/- | Magnemite 072 (The Town on No Map) score 3.0 picture 0.68872994 | next Magnemite 025 picture 0.761534
+  3 right picked edges:true read ラティオス 033/036 | Latios EX 033 (CP5: Mythical & Legendary Dream Shine Collection) score 5.0 picture -1.0 | next -
+  4 right asks edges:true read 活力剤 168/04 | Revitalizer 013 (smG: Ultra Sun & Ultra Moon Deck Build Boxes) score 2.0 picture 0.63379896 | next Revitalizer 198 picture 0.67104965
+  5 right picked edges:true read ザルード 054/081 | Zarude 054 (M5: Abyss Eye) score 6.0 picture -1.0 | next -
+  6 right picked edges:true read ダイノーズ 079/108 | Probopass 079 (SV3: Ruler of the Black Flame) score 6.0 picture -1.0 | next -
+  7 right picked edges:true read メノクラゲ 020/086 | Tentacool 020 (Mirage Forest) score 7.0 picture 0.62181437 | next Tentacool 020 picture 0.7293201
+  8 WRONG picked edges:true read モココ 037/172 | Flaaffy 037 (S12a: VSTAR Universe) score 6.0 picture 0.45509395 | next Flaaffy (Mirror Holofoil) 037 picture 0.47513574 | true card https://tcgplayer-cdn.tcgplayer.com/product/577454 score 6.0 picture 0.47513574
+  9 right picked edges:true read セビエ 025/071 | Frigibax 025 (SV2P: Snow Hazard) score 6.0 picture -1.0 | next -
+page-9-binder: 9 cards: 7 right first, 5 picked by itself and right, 2 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 9 framed by edges in 7.0 s
+    no number in: 
+  1 WRONG asks edges:true read ウルガモス -/- | Volcarona 019 (SV11B: Black Bolt) score 3.0 picture 0.72208685 | next Volcarona (Poke Ball Pattern) 019 picture 0.72208685 | true card https://tcgplayer-cdn.tcgplayer.com/product/669858 score 3.0 picture 0.74277097
+    no number in: *8x2 / 青料料
+  2 right asks edges:false read カミッチュ -/- | Dipplin 009 (SV8a: Terastal Fest ex) score 3.0 picture 0.7258897 | next Dipplin (Mirror Foil) 009 picture 0.71947163
+    no number in: #×2
+  3 right asks edges:true read リオル -/- | Riolu 027 (SM9b: Full Metal Wall) score 3.0 picture 0.75150245 | next Riolu 026 picture 0.79591006
+    no number in: $×2
+  4 right asks edges:true read イワンコ -/- | Rockruff 021 (SM-P: Sun & Moon Promos) score 3.0 picture 0.7955322 | next Rockruff 047 picture 0.82422894
+    no number in: 
+  5 WRONG asks edges:false read ウルガモス -/- | Volcarona 013 (SV1a: Triplet Beat) score 3.0 picture 0.7103366 | next Volcarona 019 picture 0.7131477 | true card https://tcgplayer-cdn.tcgplayer.com/product/588864 score 3.0 picture 0.7131477
+    no number in: ×2 / 森-30円
+  6 right asks edges:false read ボスゴドラ -/- | Aggron 053 (S2a: Explosive Walker) score 3.0 picture 0.8064268 | next Aggron 067 picture 0.8170543
+    no number in: 
+  7 right asks edges:true read マグマッグ -/- | Slugma 011 (SM7a: Thunderclap Spark) score 3.0 picture 0.77535087 | next Slugma 014 picture 0.7949257
+    no number in: 
+  8 right asks edges:true read インテレオンV -/- | Inteleon 069 (m1S: Mega Symphonia) score 2.0 picture 0.78964376 | next Inteleon V 073 picture 0.9747386
+    no number in: 
+  9 WRONG asks edges:false read ホップ -/- | Hop (Cinderace Stamped) 052 (sH: Sword & Shield Family Pokemon Card Game) score 3.0 picture 0.79096204 | next Hop (Tyranitar Stamped) 052 picture 0.7997738 | true card https://tcgplayer-cdn.tcgplayer.com/product/595510 score 3.0 picture 0.82925516
+page-11-post: 9 cards: 6 right first, 0 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 5 framed by edges in 10.0 s
+    no number in: 新剤内
+  1 WRONG asks edges:true read シャリタツ -/- | Tatsugiri 009 (MBD: MEGA Starter Set Mega Diancie ex) score 3.0 picture 0.65433276 | next Tatsugiri 009 picture 0.65767545 | true card https://tcgplayer-cdn.tcgplayer.com/product/632757 score 3.0 picture 0.7033938
+    no number in: 
+  2 right asks edges:true read デリバード -/- | Delibird 018 (M4: Ninja Spinner) score 3.0 picture 0.70741934 | next Delibird  picture 0.78730845
+  3 right asks edges:true read キャンプファイヤー 022/030 | Kindler 023 (s0: Charizard VSTAR vs Rayquaza VMAX Special Deck Set) score 3.0 picture 0.75709164 | next Raihan 022 picture 0.86730665
+    no number in: 
+  4 right asks edges:true read ハカドッグ -/- | Houndstone 048 (SV1V: Violet ex) score 3.0 picture 0.71210253 | next Houndstone 098 picture 0.7122386
+    no number in: 
+  5 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/594221 not offered
+    no number in: *×2
+  6 WRONG asks edges:true read メッソン -/- | Sobble 039 (S4a: Shiny Star V) score 3.0 picture 0.83413136 | next Sobble (Mirror Holofoil) 039 picture 0.75377 | true card https://tcgplayer-cdn.tcgplayer.com/product/597332 score 3.0 picture 0.83131295
+    no number in: 
+  7 right asks edges:true read ナッシー -/- | Exeggutor 005 (m1L: Mega Brave) score 3.0 picture 0.744223 | next Exeggutor 031 picture 0.8791714
+    no number in: 
+  8 WRONG asks edges:true read ヘイガニ -/- | Corphish 004 (DPt Gift Box (Piplup)) score 3.0 picture 0.76857835 | next Corphish 018 picture 0.79821897 | true card https://tcgplayer-cdn.tcgplayer.com/product/612971 score 3.0 picture 0.79821897
+    no number in: 
+  9 right asks edges:true read タケシのガッツ -/- | Brock's Grit 086 (CP6: Expansion Pack 20th Anniversary) score 3.0 picture 0.789094 | next Brock's Grit 087 picture 0.93979704
+page-13-screen: 9 cards: 5 right first, 0 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 8 offered, 9 framed by edges in 10.3 s
+  1 right picked edges:false read ナマケロ 344/414 | Slakoth 344 (SI: Start Deck 100) score 6.0 picture 0.66233516 | next Slakoth (Mirror Holofoil) 344 picture 0.66233516
+  2 right picked edges:true read ビブラーバ 046/080 | Vibrava 046 (M2: Inferno X) score 6.0 picture -1.0 | next -
+  3 right picked edges:true read ヒトカゲ 010/059 | Charmander 010 (BW6: Freeze Bolt) score 6.0 picture 0.565259 | next Charmander 010 picture 0.70459324
+  4 right picked edges:true read ガラル ニャース 001/007 | Galarian Meowth 001 (sp1: Zacian + Zamazenta Box) score 7.0 picture -1.0 | next -
+  5 right picked edges:true read ひかるセレビィ 004/072 | Shining Celebi 004 (SM3+: Shining Legends) score 6.0 picture -1.0 | next -
+  6 right picked edges:true read ポワルン あまみずのすがた 013/070 | Castform Rainy Form 013 (S6K: Jet-Black Spirit) score 6.0 picture -1.0 | next -
+  7 right picked edges:true read モンジャラ 008/087 | Tangela 008 (CP6: Expansion Pack 20th Anniversary) score 6.0 picture 0.4205649 | next Tangela 008 picture 0.6862875
+  8 right picked edges:true read メガオーダイルex 003/038 | Mega Feraligatr ex 003 (mG: Mega Feraligatr ex, Mega Dragonite ex, and Mega Gengar ex Special Deck Set) score 6.0 picture -1.0 | next -
+  9 right picked edges:true read ゴリランダーVMAX 079/070 | Rillaboom VMAX 079 (S1a: VMAX Rising) score 6.0 picture -1.0 | next -
+page-15-binder: 9 cards: 9 right first, 9 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 8 framed by edges in 4.9 s
+  1 WRONG asks edges:false read ヨルノズク 072/102 | Noctowl 128 (SV8a: Terastal Fest ex) score 2.0 picture 0.70415854 | next Noctowl (Master Ball Pattern) 128 picture 0.70415854 | true card https://tcgplayer-cdn.tcgplayer.com/product/567932 score 2.0 picture 0.7192346
+    no number in: C0 marmr
+  2 right asks edges:false read テラスタルオーブ -/- | Tera Orb 152 (M2a: High Class Pack: MEGA Dream ex) score 3.0 picture 0.79573834 | next Tera Orb 145 picture 0.7981682
+    no number in: キR
+  3 right asks edges:true read ディンルーex -/- | Ting-Lu ex 113 (SV4a: Shiny Treasure ex) score 3.0 picture 0.8205883 | next Ting-Lu ex 049 picture 0.82484055
+    no number in: 
+  4 right asks edges:false read レパルダス -/- | Liepard 056 (XY4: Phantom Gate) score 3.0 picture 0.71410173 | next Liepard 200 picture 0.79016095
+    no number in: 
+  5 WRONG asks edges:false read リーリエの決心 -/- | Lillie's Determination 023 (MP1: Start Deck 100 Battle Collection CoroCiao Version) score 3.0 picture 0.6426862 | next Lillie's Determination (GYM) 145 picture 0.6787317 | true card https://tcgplayer-cdn.tcgplayer.com/product/649581 score 3.0 picture 0.68666404
+    no number in: 
+  6 right asks edges:true read ハクリュー -/- | Dragonair (Delta Species) 003 (Offense and Defense of the Furthest Ends) score 3.0 picture 0.7266096 | next Dragonair 132 picture 0.78890425
+    no number in: 0。
+  7 right asks edges:true read ハッサム -/- | Scizor 037 (P Promotional cards) score 3.0 picture 0.8401963 | next Scizor 077 picture 0.8467996
+  8 right asks edges:true read モンメン 108/209 | Cottonee 004 (BW1: Black Collection) score 2.0 picture 0.6982271 | next Ditto 108 picture 0.91335183
+    no number in: *A4x2
+  9 right asks edges:true read イワパレス -/- | Crustle 055 (SV11B: Black Bolt) score 3.0 picture 0.7293231 | next Crustle (Poke Ball Pattern) 055 picture 0.7293231
+page-17-post: 9 cards: 7 right first, 0 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 5 framed by edges in 12.4 s
+
+Mixed pages
+screen 27 cards: 14 right first, 1 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 24 offered, 19 framed by edges
+post 27 cards: 18 right first, 1 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 27 offered, 14 framed by edges
+binder 27 cards: 25 right first, 22 picked by itself and right, 2 picked wrong but marked "Which version?", 0 picked wrong, 27 offered, 25 framed by edges
+
+== Mixed pages even, new code ==
+    no number in: 
+  1 WRONG asks edges:true read エンニュート -/- | Salazzle 021 (S11a: Incandescent Arcana) score 3.0 picture 0.90797526 | next Salazzle (Poke Ball Pattern) 021 picture 0.8378897 | true card https://tcgplayer-cdn.tcgplayer.com/product/570874 score 3.0 picture 0.8378897
+    no number in: Kaewere / We K Reate Ke Ee
+  2 right asks edges:false read ツツケラ -/- | Pikipek 064 (M5: Abyss Eye) score 3.0 picture 0.69885445 | next Pikipek 073 picture 0.75353414
+    no number in: 
+  3 WRONG asks edges:false read モグリュー -/- | Drilbur 044 (M5: Abyss Eye) score 3.0 picture 0.77546453 | next Drilbur 048 picture 0.78013045 | true card https://tcgplayer-cdn.tcgplayer.com/product/636402 score 3.0 picture 0.78013045
+    no number in: * / RA DОADHRE / 08G20/ 3000 • / wa.te
+  4 right asks edges:true read Pikachu -/- | Pikachu 062 (Paldea Evolved) score 3.0 picture 0.64626986 | next Pikachu 018 picture 0.6507369
+  5 right picked edges:false read Energy Retrieval 082/000 | Energy Retrieval 082 (White Flare) score 6.0 picture 0.6967694 | next Energy Removal 2 82 picture 0.9155261
+    no number in: -20
+  6 right asks edges:true read Excadrill -/- | Excadrill 56 (Emerging Powers) score 3.0 picture 0.6843497 | next Excadrill 122 picture 0.81821734
+    no number in: You may play only I Supporter cand during / yowr nam / 20P0082 *
+  7 right asks edges:false read Team Rocket's Archer -/- | Team Rocket's Archer 170 (Destined Rivals) score 3.0 picture 0.6592436 | next Team Rocket's Archer 201 picture 0.66026294
+    no number in: NRMO2 / С даСи Ан ои • / mw aao / Wte hampr alaver i dot
+  8 right asks edges:false read Seismitoad -/- | Seismitoad 084 (30th Celebration) score 3.0 picture 0.6439259 | next Seismitoad 052 picture 0.8743494
+    no number in: 
+  9 WRONG asks edges:false read Mimikyu -/- | Mimikyu 58 (Guardians Rising) score 3.0 picture 0.9713042 | next Mimikyu 112 picture 0.98605144 | true card https://assets.tcgdex.net/en/me/me02.5/238 score 0.5 picture -1.0
+page-2-post: 9 cards: 6 right first, 1 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 3 framed by edges in 14.7 s
+    no number in: 
+  1 WRONG asks edges:true read ポケモンいれかえ -/- | Switch (Cinderace Stamped) 043 (sH: Sword & Shield Family Pokemon Card Game) score 3.0 picture 0.620438 | next Switch (Pikachu Stamped) 043 picture 0.6288823 | true card https://tcgplayer-cdn.tcgplayer.com/product/596168 score 3.0 picture 0.6288823
+    no number in: 
+  2 right asks edges:true read ヌメルゴン -/- | Goodra 078 (S8: Fusion Arts) score 3.0 picture 0.7478025 | next Goodra 060 picture 0.80638283
+  3 right picked edges:true read ポケモンブリーダーの育成 068/020 | Pokemon Breeder's Nurturing 068 (S2a: Explosive Walker) score 6.0 picture -1.0 | next -
+  4 WRONG asks edges:false read Pikachu 19/30 | Pikachu 19 (Hidden Fates) score 6.0 picture 0.91838557 | next Purugly 19 picture 1.0718172 | true card https://assets.tcgdex.net/en/me/30th/041 score 2.0 picture -1.0
+    no number in: 
+  5 right asks edges:true read Energy Restore -/- | Energy Restore 106 (Diamond & Pearl) score 3.0 picture 0.6731561 | next Energy Restore 81 picture 0.68374425
+    no number in: LART*
+  6 right asks edges:false read Vivillon -/- | Vivillon 193 (Surging Sparks) score 3.0 picture 0.7312989 | next Vivillon 007 picture 0.8336038
+    no number in: You may play only I Supporter card during / nur ans
+  7 WRONG asks edges:false read Team Rocket's Ariana -/- | Team Rocket's Ariana 202 (Ascended Heroes) score 3.0 picture 0.7445428 | next Team Rocket's Ariana 171 picture 0.75341487 | true card https://assets.tcgdex.net/en/sv/sv10/171 score 3.0 picture 0.75341487
+    no number in: • VASC.M / wmnsint •
+  8 WRONG asks edges:false read Salazzle -/- | Salazzle 024 (Stellar Crown) score 3.0 picture 0.64383465 | next Salazzle 035 picture 0.66256106 | true card https://assets.tcgdex.net/en/me/me02.5/035 score 3.0 picture 0.66256106
+    no number in: ..
+  9 right asks edges:false read Arboliva -/- | Arboliva ex 023 (Destined Rivals) score 2.0 picture 0.6660111 | next Arboliva 023 picture 0.8829953
+page-4-screen: 9 cards: 5 right first, 1 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 4 framed by edges in 10.1 s
+  1 right picked edges:true read パッチール 086/100 | Spinda 086 (S11: Lost Abyss) score 6.0 picture -1.0 | next -
+  2 right picked edges:true read 基本エネルギー 044/SV-P | Basic Metal Energy 044 (SV-P Promotional Cards) score 6.0 picture -1.0 | next -
+  3 right picked edges:true read ジェットエネルギー 185/187 | Jet Energy 185 (SV8a: Terastal Fest ex) score 6.0 picture 0.54305 | next Jet Energy (Master Ball Pattern) 185 picture 0.54305
+  4 right picked edges:true read Pikachu 049/195 | Pikachu 049 (Silver Tempest) score 7.0 picture 0.31918693 | next Pikachu 49 picture 0.7419243
+    no number in: 
+  5 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/90514 not offered
+  6 right picked edges:true read Vullaby 049/084 | Vullaby 049 (Pitch Black) score 7.0 picture 0.4795482 | next Vullaby 138 picture 0.70048904
+  7 right picked edges:true read Team Rocket's Arbok 113/182 | Team Rocket's Arbok 113 (Destined Rivals) score 7.0 picture 0.57752156 | next Team Rocket's Articuno 051 picture 0.8395715
+  8 right picked edges:true read Beldum 059/086 | Beldum 059 (Chaos Rising) score 7.0 picture 0.33923233 | next Beldum δ 59 picture 0.89814293
+  9 right picked edges:true read Armarouge 086/084 | Armarouge 086 (Pitch Black) score 7.0 picture 0.4396312 | next Armarouge 012 picture 0.73369646
+page-6-binder: 9 cards: 8 right first, 8 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 8 offered, 9 framed by edges in 7.1 s
+    no number in: #×2
+  1 WRONG asks edges:false read ルカリオ -/- | Lucario 214 (XY-P: XY Promos) score 3.0 picture 0.7318265 | next Lucario 028 picture 0.7380568 | true card https://tcgplayer-cdn.tcgplayer.com/product/572424 score 3.0 picture 0.7380568
+    no number in: 
+  2 right asks edges:true read ファイアロー -/- | Talonflame 014 (XY6: Emerald Break) score 3.0 picture 0.74341524 | next Talonflame 046 picture 0.7634467
+    no number in: 
+  3 right asks edges:true read メラルバ -/- | Larvesta 011 (BW9: Megalo Cannon) score 3.0 picture 0.75758624 | next Larvesta 011 picture 0.7959955
+    no number in: 
+  4 right asks edges:true read Charmander -/- | Charmander SWSH232 (SWSH Black Star Promos) score 3.0 picture 0.6464798 | next Charmander 008 picture 0.6759176
+  5 right asks edges:false read Gym Trainer 756/79 | Gym Trainer 158 (Silver Tempest) score 2.0 picture 0.6960954 | next Gym Trainer 59 picture 0.81522197
+    no number in: PEDE A
+  6 right picked edges:false read Volcanion -/- | Volcanion 022 (Paradox Rift) score 3.0 picture 0.5871774 | next Volcanion 026 picture 0.78905547
+    no number in: 
+  7 WRONG asks edges:false read Basic & Energy -/- | Basic Darkness Energy 015 (Mega Evolution Energy) score 1.0 picture 0.7198606 | next Basic Darkness Energy 098 picture 0.7234702 | true card https://tcgplayer-cdn.tcgplayer.com/product/599460 score 0.5 picture 0.6943269
+    no number in: 
+  8 right asks edges:true read Blitzle -/- | Blitzle 114 (White Flare) score 3.0 picture 0.87962914 | next Blitzle 35 picture 0.9930068
+    no number in: 
+  9 right asks edges:false read Absol -/- | Absol 063 (Phantasmal Flames) score 3.0 picture 0.62949425 | next Absol 030 picture 0.80089384
+page-8-post: 9 cards: 7 right first, 1 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 4 framed by edges in 15.2 s
+    no number in: 
+  1 WRONG asks edges:false read ニューラ -/- | Sneasel 037 (SM2+: Facing a New Trial) score 3.0 picture 0.75329477 | next Sneasel 069 picture 0.75860673 | true card https://tcgplayer-cdn.tcgplayer.com/product/598196 score 3.0 picture 0.7586493
+    no number in: 
+  2 WRONG asks edges:false read 基本イエネルギー -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/598261 not offered
+    no number in: 
+  3 right asks edges:false read モロバレル -/- | Amoonguss 011 (SV11B: Black Bolt) score 3.0 picture 0.7660465 | next Amoonguss (Poke Ball Pattern) 011 picture 0.7660465
+    no number in: CAPENE AE
+  4 right asks edges:true read Charmander -/- | Charmander 011 (Phantasmal Flames) score 3.0 picture 0.64448625 | next Charmander 020 picture 0.74286085
+    no number in: - 20 / pncaton regertase of the / www.Aamade mwro / de Eaoll Sate
+  5 WRONG picked edges:true read Tranquill -/- | Tranquill 85 (Black & White) score 3.0 picture 0.59527415 | next Tranquill 81 picture 0.75526327 | true card https://tcgplayer-cdn.tcgplayer.com/product/98714 score 3.0 picture 0.82742923
+    no number in: 2
+  6 right asks edges:true read Eevee GX -/- | Eevee GX SM175 (SM Black Star Promos) score 3.0 picture 0.6207401 | next Eevee GX SM176 picture 0.67019933
+    no number in: -20
+  7 right asks edges:true read Darkrai GX -/- | Darkrai GX 88 (Burning Shadows) score 3.0 picture 0.66923004 | next Darkrai GX 139 picture 0.75538397
+    no number in: www.O.pe / ROAIVA CHAA / PUNENI
+  8 right asks edges:false read Battle Cage -/- | Battle Cage 085 (Phantasmal Flames) score 3.0 picture 0.75727487 | next Battle Cage 116 picture 0.82470876
+  9 right picked edges:false read Pikachu 024/120 | Pikachu 024 (30th Celebration) score 6.0 picture 0.6372111 | next Pikachu 026 picture 0.8577404
+page-10-screen: 9 cards: 6 right first, 1 picked by itself and right, 0 picked wrong but marked "Which version?", 1 picked wrong, 8 offered, 4 framed by edges in 14.3 s
+  1 WRONG asks edges:true read ルザミーネ 053/050 | Bronzor 053 (S1a: VMAX Rising) score 4.0 picture -1.0 | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/572051 not offered
+  2 right picked edges:true read フシギダネ 001/069 | Bulbasaur 001 (BW4: Dark Rush) score 6.0 picture 0.5269023 | next Bulbasaur 001 picture 0.6377564
+  3 right picked edges:true read バルビート 005/040 | Volbeat 005 (LL: Lost Link) score 7.0 picture -1.0 | next -
+  4 right picked edges:true read Charcadet 022/- | Charcadet 022 (MEP Black Star Promos) score 6.0 picture 0.5739032 | next Charcadet 029 picture 0.75980806
+  5 right picked edges:true read Rocket's Minefield Gym 119/132 | Rocket's Minefield Gym 119 (Gym Challenge) score 7.0 picture 0.47453606 | next The Rocket's Training Gym 104 picture 0.72488916
+  6 right picked edges:true read Keldeo GX 819/236 | Keldeo GX 219 (Unified Minds) score 3.0 picture 0.5500923 | next Keldeo GX 240 picture 0.63874227
+  7 right picked edges:true read Dark Bell 103/083 | Dark Bell 106 (Pitch Black) score 2.0 picture 0.5393953 | next Dark Bell 075 picture 0.7225782
+  8 right picked edges:true read Grookey 052/MEP | Grookey 052 (MEP Black Star Promos) score 8.0 picture 0.541538 | next Grookey 8 picture 0.78853536
+  9 right picked edges:true read Pikachu 055/217 | Pikachu 055 (Ascended Heroes) score 7.0 picture 0.62077636 | next Pikachu (Blue Border)  picture 0.6594036
+page-12-binder: 9 cards: 8 right first, 8 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 8 offered, 9 framed by edges in 8.6 s
+    no number in: 
+  1 right asks edges:false read R団のソーナンス -/- | Rocket's Wobbuffet 093 (Pokemon VS) score 3.0 picture 0.6963165 | next Rocket's Wobbuffet 065 picture 0.9392961
+    no number in: 
+  2 WRONG asks edges:false read ニドキング -/- | Nidoking 034 (SV2a: Pokemon Card 151) score 3.0 picture 0.7875349 | next Nidoking (Master Ball Pattern) 034 picture 0.7875349 | true card https://tcgplayer-cdn.tcgplayer.com/product/566582 score 3.0 picture 0.7990113
+    no number in: 
+  3 right asks edges:true read フォッコ -/- | Fennekin 085 (M4: Ninja Spinner) score 3.0 picture 0.72480595 | next Fennekin 003 picture 0.762491
+    no number in: 
+  4 WRONG asks edges:false read - -/- | nothing | next - | true card https://assets.tcgdex.net/en/swsh/swshp/SWSH160 not offered
+    no number in: erteser tese
+  5 right asks edges:true read Rocket's Mewtwo -/- | Rocket's Mewtwo 14 (Gym Challenge) score 3.0 picture 0.73427856 | next Rocket’s Mewtwo 8 picture 0.9774093
+    no number in: 
+  6 right asks edges:false read Tauros GX -/- | Tauros GX 156 (Sun & Moon) score 3.0 picture 0.6095344 | next Tauros GX 144 picture 0.6802559
+    no number in: fou may play only I Supporter card during
+  7 right asks edges:true read Misty's Vitality -/- | Misty's Vitality 111 (Pitch Black) score 3.0 picture 0.6282229 | next Misty's Vitality 080 picture 0.9045589
+    no number in: 
+  8 right asks edges:true read Gothita -/- | Gothita 124 (White Flare) score 3.0 picture 0.6520717 | next Gothita 70 picture 0.9512587
+    no number in: 
+  9 right asks edges:true read Piplup -/- | Piplup 098 (Phantasmal Flames) score 3.0 picture 0.72945434 | next Piplup 121 picture 0.82519525
+page-14-post: 9 cards: 7 right first, 0 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 8 offered, 5 framed by edges in 10.5 s
+    no number in: 
+  1 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/613379 not offered
+    no number in: 0×2
+  2 right asks edges:true read ヒスイ ハリーセン -/- | Hisuian Qwilfish 004 (sLD: Darkrai Starter Set VSTAR) score 3.0 picture 0.7389101 | next Hisuian Qwilfish (Poke Ball Pattern) 047 picture 0.85080403
+    no number in: AANE
+  3 WRONG asks edges:true read ズバット -/- | Zubat 041 (SV2a: Pokemon Card 151) score 3.0 picture 0.81736314 | next Zubat (Poke Ball Pattern) 041 picture 0.76240295 | true card https://tcgplayer-cdn.tcgplayer.com/product/566587 score 3.0 picture 0.76240295
+    no number in: ДРж 2
+  4 right asks edges:true read Mew -/- | Mew 29 (Fates Collide) score 3.0 picture 0.6461542 | next Mew BW98 picture 0.8870679
+    no number in: 
+  5 WRONG asks edges:false read Rockruff -/- | Rockruff 116 (Obsidian Flames) score 3.0 picture 0.872235 | next Rockruff 116 picture 0.88494116 | true card https://tcgplayer-cdn.tcgplayer.com/product/452021 score 3.0 picture 0.9091405
+    no number in: 
+  6 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/88387 not offered
+    no number in: 
+  7 right asks edges:false read Mega Golisopod ex -/- | Mega Golisopod ex 135 (Delta Reign) score 3.0 picture 0.76567966 | next Mega Golisopod ex 118 picture 0.8334336
+  8 right asks edges:false read Gladion's Final Battle 027/084 | Gladion's Final Battle 077 (Pitch Black) score 3.0 picture 0.6946901 | next Gladion's Final Battle 108 picture 0.7848993
+    no number in: 
+  9 WRONG asks edges:false read Moon's Invite -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/716200 not offered
+page-16-screen: 9 cards: 4 right first, 0 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 6 offered, 5 framed by edges in 11.7 s
+  1 right picked edges:true read クワッス 041/190 | Quaxly 041 (SV4a: Shiny Treasure ex) score 6.0 picture 0.50317353 | next Quaxly (Mirror Holofoil) 041 picture 0.6627584
+  2 right picked edges:true read ニョロゾ 010/060 | Poliwhirl 010 (SM1M: Collection Moon) score 6.0 picture -1.0 | next -
+  3 right picked edges:true read リザード 005/016 | Charmeleon (Delta Species) 005 (Earth's Groudon ex Constructed Starter Deck) score 7.0 picture 0.6325385 | next Charmeleon 005 picture 0.82841104
+    no number in: weakness • x2 / * resistance / • -30 / retreat / VSTAR rule / When your Pokémon VSTAR / M 0 COCAGGZO* / is Knocked Out, your opponent takes 2 Prize cards. / ©2023 Pokémon / Nintendo / Creatures / GAME FREAK
+  4 right picked edges:true read Mewtwo VSTAR -/- | Mewtwo VSTAR GG44 (Crown Zenith Galarian Gallery) score 3.0 picture 0.55577546 | next Mewtwo VSTAR 031 picture 0.7137046
+  5 right picked edges:true read Exeggcute 001/172 | Exeggcute 001 (Brilliant Stars) score 7.0 picture 0.3759214 | next Exeggcute 001 picture 0.6987266
+  6 right picked edges:true read Professor Cozmo's Discovery 89/110 | Professor Cozmo's Discovery 89 (Holon Phantoms) score 7.0 picture 0.43421507 | next Professor Cozmo's Discovery 90 picture 0.44549587
+  7 right picked edges:true read Maushold 125/128 | Maushold 125 (30th Celebration) score 7.0 picture 0.31698433 | next Maushold 161 picture 0.7542859
+  8 right picked edges:true read Toxtricity 030/12 | Toxtricity 134 (30th Celebration) score 2.0 picture 0.4798653 | next Toxtricity 103 picture 0.7630161
+  9 right picked edges:true read Dewott 022/086 | Dewott 022 (White Flare) score 7.0 picture 0.3850777 | next Dewott 106 picture 0.74009955
+page-18-binder: 9 cards: 9 right first, 9 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 9 framed by edges in 10.2 s
+
+Mixed pages
+screen 27 cards: 15 right first, 2 picked by itself and right, 0 picked wrong but marked "Which version?", 1 picked wrong, 23 offered, 13 framed by edges
+post 27 cards: 20 right first, 2 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 26 offered, 12 framed by edges
+binder 27 cards: 25 right first, 25 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 25 offered, 27 framed by edges
