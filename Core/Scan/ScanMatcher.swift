@@ -40,7 +40,11 @@ enum ScanMatcher {
         if let code = reading.printedSet.map(setKey) {
             for number in numbers { queries.append("\(code) \(number)") }
         }
-        if let named { queries.append(named) }
+        if let named {
+            queries.append(named)
+            // "blastoise v" also finds the ex and the plain card, in case the ending was misread.
+            queries.append(ScanText.hasJapanese(named) ? stem(named) : withoutEnding(named))
+        }
         if reading.language == .ja || named == nil {
             queries += numbers
         }
@@ -50,7 +54,42 @@ enum ScanMatcher {
         }
     }
 
-    /// Candidates best first: text fit, then (for ties) the closest picture.
+    /// True once a search found the card itself, so the broader ones can be
+    /// skipped: its number, with its name or its set code.
+    static func isSettled(_ found: [CardRef], for reading: ScanReading) -> Bool {
+        found.contains { card in
+            numberScore(card.number, reading) == 3
+                && (nameScore(card, reading.name) >= 2 || setCodeScore(card.setName, reading.printedSet) > 0)
+        }
+    }
+
+    /// Sure enough to pick without asking: name and number fit, or the name
+    /// fits and the picture is clearly this card's (page photos are often too
+    /// small for the number). Reprints with the same art stay together.
+    static func isConfident(_ ranked: [ScanCandidate], for reading: ScanReading) -> Bool {
+        guard let best = ranked.first else { return false }
+        // A number read wrong can fit another card: the picture mustn't disagree.
+        if best.score >= confidentScore {
+            guard let distance = best.imageDistance else { return true }
+            let closer = ranked.contains { other in
+                nameScore(other.card, reading.name) >= 2 && distance - (other.imageDistance ?? .infinity) >= ScanVersions.pictureMargin
+            }
+            return distance <= otherPicture && !closer
+        }
+        guard nameScore(best.card, reading.name) >= 2, let closest = best.imageDistance, closest <= samePicture else { return false }
+        let alike = ranked.filter { $0.id != best.id && ($0.imageDistance ?? .infinity) - closest <= ScanVersions.pictureMargin }
+        return alike.count <= 3
+    }
+
+    /// A photo of a card is about this close to its own catalog picture.
+    static let samePicture: Float = 0.6
+    /// From here on the picture is probably another card's.
+    static let otherPicture: Float = 0.8
+    /// How much text fit a closer picture makes up for: enough for a missed
+    /// "ex" or set size, never for a wrong number.
+    static let pictureWeight = 6.0
+
+    /// Candidates best first: text fit and the closest picture together.
     /// `setTotals` maps a set name to its card count, so a printed "/102"
     /// favours the set that size.
     static func rank(_ cards: [CardRef], for reading: ScanReading,
@@ -61,8 +100,14 @@ enum ScanMatcher {
             (offset, ScanCandidate(card: card, score: score(card, for: reading, setTotals: setTotals),
                                    imageDistance: imageDistances[card.id]))
         }
+        // One without a picture to compare counts as the least alike.
+        let farthest = (imageDistances.values.max() ?? 0) + 0.05
+        func fit(_ candidate: ScanCandidate) -> Double {
+            imageDistances.isEmpty ? candidate.score : candidate.score - pictureWeight * Double(candidate.imageDistance ?? farthest)
+        }
         return scored.sorted { lhs, rhs in
-            if lhs.1.score != rhs.1.score { return lhs.1.score > rhs.1.score }
+            let left = fit(lhs.1), right = fit(rhs.1)
+            if abs(left - right) > 0.0001 { return left > right }
             switch (lhs.1.imageDistance, rhs.1.imageDistance) {
             case let (left?, right?) where left != right: return left < right
             case (.some, nil): return true
@@ -108,6 +153,11 @@ enum ScanMatcher {
         return String(SearchNormalizer.normalize(text).filter { $0 != " " }.map { character in
             small.firstIndex(of: character).map { large[$0] } ?? character
         })
+    }
+
+    /// "blastoise ex" -> "blastoise".
+    static func withoutEnding(_ name: String) -> String {
+        ScanText.replacing(#" (ex|v|gx|vmax|vstar)$"#, in: name) { _ in "" }
     }
 
     /// "リザードンex" -> "リザードン".

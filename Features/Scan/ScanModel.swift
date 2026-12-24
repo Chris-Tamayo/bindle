@@ -15,8 +15,8 @@ struct ScanResult: Equatable {
     var versions: [ScanCandidate] { ScanVersions.all(in: candidates, for: reading) }
     /// The versions to ask about: the card is known, its version isn't.
     var unsureVersions: [ScanCandidate] { versionChosen ? [] : ScanVersions.unsure(in: candidates, for: reading) }
-    /// Name and number both matched: worth saying "Looks like".
-    var isConfident: Bool { (best?.score ?? 0) >= ScanMatcher.confidentScore }
+    /// Name and number both matched, or the picture did: worth saying "Match".
+    var isConfident: Bool { ScanMatcher.isConfident(candidates, for: reading) }
 }
 
 /// One scanning session: photo in, ranked catalog matches out, and a count

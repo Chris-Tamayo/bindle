@@ -19,7 +19,7 @@ final class PageScanReadingTests: XCTestCase {
             tracker.enter(onMain: Thread.isMainThread)
             Thread.sleep(forTimeInterval: 0.02)
             tracker.leave()
-            return []
+            return ScanReading()
         }, progress: { progress.append($0) })
 
         XCTAssertEqual(readings.map(\.index), Array(0..<9), "back in pocket order")

@@ -22,7 +22,7 @@ enum ScanVersions {
     /// one is a clear match or the card itself isn't certain.
     static func unsure(in ranked: [ScanCandidate], for reading: ScanReading) -> [ScanCandidate] {
         guard let best = ranked.first, knowsCard(best, reading) else { return [] }
-        let tied = all(in: ranked, for: reading).filter { $0.score == best.score && !looksDifferent($0, best) }
+        let tied = all(in: ranked, for: reading).filter { $0.score >= best.score && !looksDifferent($0, best) }
         return tied.count > 1 ? tied : []
     }
 

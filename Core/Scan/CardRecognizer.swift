@@ -7,7 +7,6 @@ import UIKit
 struct CardPhotoReading: Sendable {
     /// The card, straightened and cropped when its edges were found, else the whole photo.
     let card: UIImage
-    let lines: [OCRLine]
     let reading: ScanReading
     let foundEdges: Bool
 }
@@ -23,8 +22,7 @@ enum CardRecognizer {
         await Task.detached(priority: .userInitiated) {
             let upright = normalized(image)
             let (card, foundEdges) = cropCard(upright)
-            let lines = recognizeText(card)
-            return CardPhotoReading(card: card, lines: lines, reading: ScanTextParser.parse(lines), foundEdges: foundEdges)
+            return CardPhotoReading(card: card, reading: readCard(card), foundEdges: foundEdges)
         }.value
     }
 
@@ -71,6 +69,31 @@ enum CardRecognizer {
 
     // MARK: Text
 
+    /// The name and number on a straightened card. When the name isn't one
+    /// that's on a card, a softened copy gets a second try: photos of a screen
+    /// have fine stripes that break up the letters.
+    static func readCard(_ card: UIImage) -> ScanReading {
+        let reading = ScanTextParser.parse(recognizeText(card))
+        guard !CardNames.shared.knows(reading.name ?? ""), let soft = softened(card) else { return reading }
+        var second = ScanTextParser.parse(recognizeText(soft))
+        guard let name = second.name, reading.name == nil || CardNames.shared.knows(name) else { return reading }
+        if let number = reading.number, reading.language == second.language || second.number == nil {
+            second.number = number
+            second.total = reading.total
+        }
+        second.setCode = second.language == .ja ? reading.setCode ?? second.setCode : nil
+        return second
+    }
+
+    /// Blurred just enough to lose a screen's stripes, not the letters: about
+    /// 2 pixels on a card 700 wide.
+    static func softened(_ image: UIImage) -> UIImage? {
+        guard let cgImage = image.cgImage else { return nil }
+        let input = CIImage(cgImage: cgImage)
+        let blurred = input.clampedToExtent().applyingGaussianBlur(sigma: Double(cgImage.width) * 0.0028).cropped(to: input.extent)
+        return CIContext().createCGImage(blurred, from: input.extent).map { UIImage(cgImage: $0) }
+    }
+
     /// Every line of text, English and Japanese, top-left origin. Vision only
     /// reads Japanese when it's asked for first, and reads English and small
     /// numbers better the other way round, so a card can take both.
@@ -108,7 +131,8 @@ enum CardRecognizer {
         return request.results?.first
     }
 
-    /// Distance from the scanned card to each candidate's catalog picture.
+    /// Distance from the scanned card to each candidate's catalog picture, as
+    /// photographed or softened, whichever is closer.
     /// Candidates whose picture can't be loaded are left out.
     static func imageDistances(from scan: UIImage, to cards: [CardRef],
                                load: @escaping @Sendable (URL) async -> UIImage?) async -> [String: Float] {
@@ -124,12 +148,15 @@ enum CardRecognizer {
         guard !thumbnails.isEmpty else { return [:] }
         let pictures = thumbnails
         return await Task.detached(priority: .userInitiated) { () -> [String: Float] in
-            guard let scanPrint = featurePrint(normalized(scan)) else { return [:] }
+            let photo = normalized(scan)
+            let scanPrints = [photo, softened(photo)].compactMap { $0.flatMap(featurePrint) }
             var distances: [String: Float] = [:]
             for (id, thumbnail) in pictures {
                 guard let print = featurePrint(normalized(thumbnail)) else { continue }
-                var value: Float = 0
-                if (try? scanPrint.computeDistance(&value, to: print)) != nil { distances[id] = value }
+                distances[id] = scanPrints.compactMap { scanPrint in
+                    var value: Float = 0
+                    return (try? scanPrint.computeDistance(&value, to: print)) == nil ? nil : value
+                }.min()
             }
             return distances
         }.value
@@ -138,13 +165,13 @@ enum CardRecognizer {
     // MARK: Image helpers
 
     /// Redrawn upright, so Vision and Core Image see the pixels the way they show.
-    static func normalized(_ image: UIImage) -> UIImage {
+    static func normalized(_ image: UIImage, longest limit: CGFloat = 2000) -> UIImage {
         let longest = max(image.size.width, image.size.height)
-        guard image.imageOrientation != .up || longest > 2000 || image.cgImage == nil else { return image }
+        guard image.imageOrientation != .up || longest > limit || image.cgImage == nil else { return image }
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         // Big enough to read the small collector number, small enough to be quick.
-        let scale = min(1, 2000 / max(longest, 1))
+        let scale = min(1, limit / max(longest, 1))
         let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
         return UIGraphicsImageRenderer(size: size, format: format).image { _ in
             image.draw(in: CGRect(origin: .zero, size: size))
