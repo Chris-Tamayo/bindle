@@ -594,6 +594,7 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 ## 2026-12-23: The welcome tour
 
 - Chris: a login tour of the most important features, inspired by the Highlights welcome pages. Three screens (design your pages by searching or scanning, track master sets, copy other people's pages), then sign in, with "Continue as guest" as the smaller option. Chris picked the quiet look that shows pieces of the real app over a wall of cards.
-- Buttons only, no swiping, with a back arrow. Skip goes to the sign-in screen, which nobody has to use. Someone still signed in after a reinstall skips it.
+- Swipe either way or tap Continue, with dots and no back arrow (Chris, 2026-12-24; it first had buttons only). VoiceOver goes back by swiping down on the dots, or with the escape gesture. Skip goes to the sign-in screen, which nobody has to use. Someone still signed in after a reinstall skips it.
 - "What do you collect?" is gone (Chris), and so is "Where do you want to start?": the tour ends on Discover. Card search starts on English cards and switches when a Japanese name is typed. Discover's personal picks come only from cards you want, like, open or put in binders.
+- The picture fills all the room above the words, starting right under Skip (Chris, 2026-12-24).
 - It shows on first launch only; anyone who finished the old onboarding doesn't see it.

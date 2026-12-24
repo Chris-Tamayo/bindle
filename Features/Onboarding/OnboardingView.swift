@@ -27,39 +27,48 @@ enum WelcomeStep: Int, CaseIterable {
 }
 
 /// First launch (Chris, 2026-12-23): what the app does in three screens, then
-/// sign in or continue as a guest. Moved by its buttons, like the Highlights
-/// welcome pages. Skip goes to the sign-in screen.
+/// sign in or continue as a guest. Swipe either way or tap Continue; the dots
+/// show the place. Skip goes to the sign-in screen.
 struct OnboardingView: View {
     /// Called with the tab to open; onboarding is done either way.
     let finish: (AppTab) -> Void
 
-    @State private var step: WelcomeStep = .design
-    /// Skip jumps ahead, so Back returns to the screen it was tapped on.
-    @State private var skippedFrom: WelcomeStep?
+    /// The screen in view, moved by swiping or by the buttons.
+    @State private var position: WelcomeStep? = .design
     @Environment(AuthService.self) private var auth
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var step: WelcomeStep { position ?? .design }
     private var isSignedIn: Bool { !auth.isSigningIn }
+    /// Keeps the sign-in screen in place while the tour fades out after signing in.
+    private var steps: [WelcomeStep] { WelcomeStep.shown(isSignedIn: isSignedIn && step != .signIn) }
 
     var body: some View {
         VStack(spacing: 0) {
             header
             GeometryReader { space in
-                ScrollView {
-                    content(in: space.size)
-                        .padding(.horizontal, BindleSpacing.pageMargin)
-                        .frame(maxWidth: 560)
-                        .frame(maxWidth: .infinity, minHeight: space.size.height, alignment: contentAlignment)
+                ScrollView(.horizontal) {
+                    HStack(spacing: 0) {
+                        ForEach(steps, id: \.self) { item in
+                            screen(item, in: space.size)
+                                .frame(width: space.size.width, height: space.size.height)
+                                // Only the screen in view is read out.
+                                .accessibilityHidden(item != step)
+                        }
+                    }
+                    .scrollTargetLayout()
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .scrollDismissesKeyboard(.interactively)
+                .scrollTargetBehavior(.paging)
+                .scrollPosition(id: $position)
+                .scrollIndicators(.hidden)
+                // The username step has to be finished first.
+                .scrollDisabled(auth.isChoosingUsername)
             }
-            .id(step)
-            .transition(.opacity)
             if !auth.isChoosingUsername { footer }
         }
         .background(BindleColor.background.ignoresSafeArea())
+        .accessibilityAction(.escape, back)
         .task { await ImagePrefetcher.prefetch(WelcomeTourSample.imageURLs) }
         .onChange(of: auth.isSigningIn) { _, isSigningIn in
             if !isSigningIn, step == .signIn { finish(.discover) }
@@ -70,18 +79,10 @@ struct OnboardingView: View {
 
     private var header: some View {
         HStack {
-            if step.previous != nil, !auth.isChoosingUsername {
-                HeaderIconButton("Back", systemImage: "chevron.left", action: back)
-                    .padding(.leading, -BindleSpacing.row) // optical: the chevron sits on the page margin
-                    .accessibilityIdentifier("onboarding.back")
-            }
             Spacer()
             if step != .signIn {
-                HeaderTextButton(title: "Skip") {
-                    skippedFrom = step
-                    go(to: WelcomeStep.afterSkip(isSignedIn: isSignedIn))
-                }
-                .accessibilityIdentifier("onboarding.skip")
+                HeaderTextButton(title: "Skip") { go(to: WelcomeStep.afterSkip(isSignedIn: isSignedIn)) }
+                    .accessibilityIdentifier("onboarding.skip")
             }
         }
         .frame(minHeight: BindleMetrics.minTapTarget)
@@ -91,23 +92,13 @@ struct OnboardingView: View {
     private var footer: some View {
         VStack(spacing: BindleSpacing.sm) {
             dots
-            if step == .signIn {
-                VStack(spacing: 0) {
-                    Button("Continue as guest") { finish(.discover) }
-                        .buttonStyle(PlainTextButtonStyle())
-                        .accessibilityIdentifier("onboarding.guest")
-                    Text("Your binders stay on this iPhone. You can sign in later.")
-                        .font(BindleFont.meta)
-                        .foregroundStyle(BindleColor.secondaryInk)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+            ZStack(alignment: .top) {
+                // The taller of the two sets the height, so nothing jumps
+                // between screens. Large text needs the room instead.
+                if step == .signIn || !typeSize.isAccessibilitySize {
+                    guestButton.shown(step == .signIn)
                 }
-            } else {
-                Button(action: next) {
-                    Text("Continue").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(PillButtonStyle())
-                .accessibilityIdentifier("onboarding.next")
+                if step != .signIn { continueButton }
             }
         }
         .frame(maxWidth: 560)
@@ -115,9 +106,30 @@ struct OnboardingView: View {
         .padding(.vertical, BindleSpacing.sm)
     }
 
+    private var continueButton: some View {
+        Button(action: next) {
+            Text("Continue").frame(maxWidth: .infinity)
+        }
+        .buttonStyle(PillButtonStyle())
+        .accessibilityIdentifier("onboarding.next")
+    }
+
+    private var guestButton: some View {
+        VStack(spacing: 0) {
+            Button("Continue as guest") { finish(.discover) }
+                .buttonStyle(PlainTextButtonStyle())
+                .accessibilityIdentifier("onboarding.guest")
+            Text("Your binders stay on this iPhone. You can sign in later.")
+                .font(BindleFont.meta)
+                .foregroundStyle(BindleColor.secondaryInk)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Progress, and VoiceOver's way back and forth: swipe up or down on it.
     private var dots: some View {
-        let steps = WelcomeStep.shown(isSignedIn: isSignedIn)
-        return HStack(spacing: BindleSpacing.xs) {
+        HStack(spacing: BindleSpacing.xs) {
             ForEach(steps, id: \.self) { item in
                 Circle()
                     .fill(item == step ? BindleColor.ink : BindleColor.fieldBorder)
@@ -125,7 +137,16 @@ struct OnboardingView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Screen \(step.rawValue + 1) of \(steps.count)")
+        .accessibilityLabel("Tour screen")
+        .accessibilityValue("\(step.rawValue + 1) of \(steps.count)")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: if step != steps.last { next() }
+            case .decrement: back()
+            @unknown default: break
+            }
+        }
+        .accessibilityIdentifier("onboarding.dots")
     }
 
     // MARK: Moving
@@ -133,26 +154,20 @@ struct OnboardingView: View {
     private func next() { go(to: step.next(isSignedIn: isSignedIn)) }
 
     private func back() {
-        let target = step == .signIn ? skippedFrom ?? step.previous : step.previous
-        skippedFrom = nil
-        if let target { go(to: target) }
+        if let previous = step.previous, !auth.isChoosingUsername { go(to: previous) }
     }
 
     /// Nil ends the tour.
     private func go(to target: WelcomeStep?) {
         guard let target else { return finish(.discover) }
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { step = target }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { position = target }
     }
 
     // MARK: Screens
 
-    /// The tour's words sit just above the button, so they don't move
-    /// between screens; the sign-in screen starts at the top.
-    private var contentAlignment: Alignment { step == .signIn ? .top : .bottom }
-
     @ViewBuilder
-    private func content(in size: CGSize) -> some View {
-        switch step {
+    private func screen(_ item: WelcomeStep, in size: CGSize) -> some View {
+        switch item {
         case .design:
             feature("Design your pages", "Search for any card or scan the ones you have, then place them pocket by pocket.",
                     in: size) { DesignPageArt() }
@@ -162,19 +177,36 @@ struct OnboardingView: View {
         case .discover:
             feature("Copy pages you love", "Browse pages other collectors made and add any of them to your own binder.",
                     in: size) { DiscoverPagesArt() }
-        case .signIn: signIn
+        case .signIn:
+            ScrollView { signIn.modifier(TourColumn()) }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollDismissesKeyboard(.interactively)
         }
     }
 
+    /// The art fills all the room above the words, starting under Skip, and
+    /// the words sit just above the dots so they don't move between screens.
+    @ViewBuilder
     private func feature(
         _ title: String, _ line: String, in size: CGSize, @ViewBuilder art: () -> some View
     ) -> some View {
-        VStack(alignment: .leading, spacing: BindleSpacing.md) {
-            art()
-                // Its words are part of the picture, so they don't grow.
-                .dynamicTypeSize(...DynamicTypeSize.large)
-                .frame(height: size.height * (typeSize.isAccessibilitySize ? 0.4 : 0.7))
-            heading(title, line)
+        // Its words are part of the picture, so they don't grow.
+        let picture = art().dynamicTypeSize(...DynamicTypeSize.large)
+        if typeSize.isAccessibilitySize {
+            ScrollView {
+                VStack(alignment: .leading, spacing: BindleSpacing.md) {
+                    picture.frame(height: size.height * 0.4)
+                    heading(title, line)
+                }
+                .modifier(TourColumn())
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        } else {
+            VStack(alignment: .leading, spacing: BindleSpacing.md) {
+                picture.frame(maxHeight: .infinity)
+                heading(title, line)
+            }
+            .modifier(TourColumn())
         }
     }
 
@@ -207,5 +239,22 @@ struct OnboardingView: View {
             )
         }
         .padding(.vertical, BindleSpacing.sm)
+    }
+}
+
+/// The tour's page margins and widest column.
+private struct TourColumn: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, BindleSpacing.pageMargin)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
+    }
+}
+
+private extension View {
+    /// Keeps its room while hidden, out of reach of taps and VoiceOver.
+    func shown(_ isShown: Bool) -> some View {
+        opacity(isShown ? 1 : 0).disabled(!isShown).accessibilityHidden(!isShown)
     }
 }
