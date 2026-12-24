@@ -118,9 +118,9 @@ func photo(of cards: [UIImage], _ scene: Scene) -> UIImage {
 }
 
 struct Tally: CustomStringConvertible {
-    var cards = 0, found = 0, right = 0, picked = 0, wrong = 0, offered = 0
+    var cards = 0, found = 0, right = 0, picked = 0, marked = 0, wrong = 0, offered = 0
     var description: String {
-        "\(cards) cards: \(right) right first, \(picked) picked by itself and right, \(wrong) picked wrong, \(offered) offered, \(found) framed by edges"
+        "\(cards) cards: \(right) right first, \(picked) picked by itself and right, \(marked) picked wrong but marked \"Which version?\", \(wrong) picked wrong, \(offered) offered, \(found) framed by edges"
     }
 }
 
@@ -144,7 +144,11 @@ func check(_ page: UIImage, _ bases: [String], _ label: String, saving: Bool) as
         if saving {
             try? pocket.image.jpegData(compressionQuality: 0.85)?.write(to: URL(fileURLWithPath: "build/page-check/\(label)-\(pocket.index + 1).jpg"))
         }
+        #if EVEN_GRID
         let reading = ScanTextParser.parse(CardRecognizer.recognizeText(pocket.image))
+        #else
+        let reading = CardRecognizer.readCard(pocket.image)
+        #endif
         let candidates = (try? await lookup.candidates(for: reading, photo: pocket.image)) ?? []
         let truth = bases[pocket.index]
         let sure = confident(candidates, reading)
@@ -152,7 +156,8 @@ func check(_ page: UIImage, _ bases: [String], _ label: String, saving: Bool) as
         tally.cards += 1
         if pocket.foundCard { tally.found += 1 }
         if isRight { tally.right += 1 }
-        if sure { if isRight { tally.picked += 1 } else { tally.wrong += 1 } }
+        let unsure = !ScanVersions.unsure(in: candidates, for: reading).isEmpty
+        if sure { if isRight { tally.picked += 1 } else if unsure { tally.marked += 1 } else { tally.wrong += 1 } }
         if candidates.contains(where: { $0.card.imageBase == truth }) { tally.offered += 1 }
         let best = candidates.first.map { "\($0.card.name) \($0.card.number) (\($0.card.setName)) score \($0.score) picture \($0.imageDistance ?? -1)" } ?? "nothing"
         let own = candidates.first { $0.card.imageBase == truth }.map { "score \($0.score) picture \($0.imageDistance ?? -1)" } ?? "not offered"
@@ -177,7 +182,9 @@ if let path = arguments.first(where: { !$0.hasPrefix("--") }) {
 }
 var first: [UIImage] = []
 for base in firstPage { first.append(await picture(base)) }
-for scene in Scene.allCases { _ = await check(photo(of: first, scene), firstPage, "first-\(scene.rawValue)", saving: true) }
+if !arguments.contains("--odd"), !arguments.contains("--even") {
+    for scene in Scene.allCases { _ = await check(photo(of: first, scene), firstPage, "first-\(scene.rawValue)", saving: true) }
+}
 if arguments.contains("--first") { exit(0) }
 
 let rows = try String(contentsOfFile: "scripts/scan-check/cards.csv", encoding: .utf8).split(separator: "\n")
@@ -185,7 +192,9 @@ let rows = try String(contentsOfFile: "scripts/scan-check/cards.csv", encoding: 
 // Every tenth card, so each page mixes eras and languages.
 let mixed = (0..<10).flatMap { start in stride(from: start, to: rows.count, by: 10).map { rows[$0][1] } }
 var totals: [Scene: Tally] = [:]
-for page in 0..<min(18, mixed.count / 9) {
+// "--odd" and "--even" check half the mixed pages each, to run side by side.
+let half = arguments.contains("--odd") ? 0 : arguments.contains("--even") ? 1 : nil
+for page in 0..<min(18, mixed.count / 9) where half == nil || page % 2 == half {
     let bases = Array(mixed[(page * 9)..<(page * 9 + 9)])
     var cards: [UIImage] = []
     for base in bases { cards.append(await picture(base)) }
@@ -193,7 +202,7 @@ for page in 0..<min(18, mixed.count / 9) {
     let tally = await check(photo(of: cards, scene), bases, "page-\(page + 1)-\(scene.rawValue)", saving: false)
     var total = totals[scene] ?? Tally()
     total.cards += tally.cards; total.found += tally.found; total.right += tally.right
-    total.picked += tally.picked; total.wrong += tally.wrong; total.offered += tally.offered
+    total.picked += tally.picked; total.wrong += tally.wrong; total.marked += tally.marked; total.offered += tally.offered
     totals[scene] = total
 }
 print("\nMixed pages")

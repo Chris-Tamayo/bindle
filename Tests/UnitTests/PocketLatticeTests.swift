@@ -81,6 +81,13 @@ final class PictureMatchTests: XCTestCase {
         XCTAssertFalse(ScanMatcher.isConfident(ScanMatcher.rank(blastoises, for: reading), for: reading), "no pictures")
     }
 
+    func testAFarPictureOutweighsAFittingNumber() {
+        // Litwick with its number misread as 2/12, a number another Litwick has.
+        let reading = ScanReading(name: "Blastoise", number: "2")
+        XCTAssertFalse(ScanMatcher.isConfident(ScanMatcher.rank(blastoises, for: reading, imageDistances: ["base": 0.95]), for: reading))
+        XCTAssertTrue(ScanMatcher.isConfident(ScanMatcher.rank(blastoises, for: reading, imageDistances: ["base": 0.7]), for: reading))
+    }
+
     func testABroaderSearchFollowsUnlessTheCardWasFound() {
         let reading = ScanReading(name: "Blastoise ex", number: "200")
         XCTAssertEqual(ScanMatcher.requests(for: reading).map(\.query), ["blastoise ex 200", "blastoise ex", "blastoise"])

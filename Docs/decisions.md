@@ -604,3 +604,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Chris: with this few people, a 30-day wait between changes isn't worth it. Migration `20261231002400` removes it from `claim_username`; the app only showed the server's message, so it didn't change.
 - The wait came from the PRD's rate-limited changes, to slow impersonation and name swapping. Nothing depends on it: pages, likes and credits point at the account, not the name. A name someone gives up is free for anyone at once, as before.
 - `username_changed_at` is still recorded, so a wait can come back later.
+
+## 2026-12-24: Page scans find the cards first, and match by picture
+
+- Chris's first page scan on a phone matched 0 of 9: with anything around the page, the photo was cut into nine even parts. The page's rows and columns now come from the cards seen on it (`Core/Scan/PocketLattice.swift`), and pockets are cut from the full size photo.
+- A page photo is often too small for the collector number. Then every card with the name is compared by picture, and one is picked only when it's clearly the same picture; otherwise the pocket asks.
+- Names read a letter or two wrong are corrected from a list in the app (`Resources/Names/card-names.txt`). Rebuild it with `scripts/card-names.py` after big catalog imports.
+- `scripts/page-check.sh` measures all of this on the Mac: Chris's first page and 18 mixed pages, on a screen and in a binder.
