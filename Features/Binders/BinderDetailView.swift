@@ -44,7 +44,7 @@ struct BinderDetailView: View {
                     if isDesignView {
                         // Design view: just the binder's name and its pages.
                         titleText
-                        pagesSection(pages)
+                        pagesSection(pages).id("pages")
                     } else {
                         header(
                             dashboard.headline, note: dashboard.wholeBinderNote,
@@ -52,7 +52,7 @@ struct BinderDetailView: View {
                         ) {
                             withAnimation { proxy.scrollTo("missing", anchor: .top) }
                         }
-                        pagesSection(pages)
+                        pagesSection(pages).id("pages")
                         completeSetSection(dashboard.completeSetInfo)
                         missingSection(dashboard.missing, pages: pages)
                             .id("missing")
@@ -60,6 +60,11 @@ struct BinderDetailView: View {
                 }
                 .padding(.horizontal, BindleSpacing.md)
                 .padding(.bottom, BindleSpacing.xl)
+            }
+            .onChange(of: isDesignView) {
+                // Large text makes the progress above so tall that hiding it
+                // would carry the switch off the screen.
+                if typeSize.isAccessibilitySize { proxy.scrollTo("pages", anchor: .top) }
             }
         }
         .background(BindleColor.background)
@@ -123,9 +128,13 @@ struct BinderDetailView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(tally.missing) missing. Show missing cards")
-            // One left-aligned line under the bar, like every other meta line.
-            HStack(spacing: BindleSpacing.xxs) {
-                if tally.value.hasPrices { Text("Owned \(Money.format(tally.value.ownedValue)) ·") }
+            // One left-aligned line under the bar, like every other meta line;
+            // two at accessibility sizes, where the halves would wrap side by side.
+            let isStacked = typeSize.isAccessibilitySize
+            let line = isStacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: BindleSpacing.xxs))
+                : AnyLayout(HStackLayout(spacing: BindleSpacing.xxs))
+            line {
+                if tally.value.hasPrices { Text("Owned \(Money.format(tally.value.ownedValue))\(isStacked ? "" : " ·")") }
                 if pricesLoading, !tally.value.hasPrices, tally.missing > 0 {
                     SkeletonBlock(width: 96, height: 12).skeleton(label: "Loading prices")
                 } else {
