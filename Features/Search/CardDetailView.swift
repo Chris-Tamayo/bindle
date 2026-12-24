@@ -27,9 +27,10 @@ struct CardDetailView: View {
                 VStack(alignment: .leading, spacing: BindleSpacing.md) {
                     titleBlock
                     CardStandingButtons(card: card, feedback: $feedback)
+                    // Above the price, so a card opened from Wishlist shows its pages.
+                    YourPagesWithCardSection(card: card)
                     priceRow
                     BuyButtons(card: card)
-                    YourPagesWithCardSection(card: card)
                     PagesWithCardSection(card: card)
                 }
                 .padding(.horizontal, BindleSpacing.md)
@@ -103,7 +104,7 @@ struct CardDetailView: View {
                     .accessibilityIdentifier("cardDetail.binders")
             }
             if let addedTo {
-                Text("Added to \(addedTo) as wanted")
+                Text("Added to \(addedTo)")
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityIdentifier("cardDetail.added")

@@ -628,5 +628,5 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Owned applies to every page, takes the card off the wishlist, and has Undo when it changed anything you can't see here. The wishlist button goes away for a card you own.
 - A card can be on the wishlist without being on a page. Those cards are kept on the device only; they don't sync yet.
 - When one of your own pages wants the card, it's already on the wishlist, so a line says that instead of a button. A master set wants its whole set, so there you can still single a card out.
-- Tapping a card in Wishlist opens the card page, where "In your binders" links to each page it's on. It used to open the page. Holding the row still offers "Open page".
+- Tapping a card in Wishlist opens the card page, where "In your binders", now above the price, links to each page it's on. It used to open the page. Holding the row still offers "Open page".
 - The button has the Wishlist tab's icon. Chris noticed the bookmark also meant Save: now it only means saving someone's page or binder.

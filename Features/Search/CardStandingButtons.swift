@@ -20,8 +20,8 @@ struct CardStandingButtons: View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
             // One above the other when large text doesn't fit side by side.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: BindleSpacing.xs) { buttons(standing) }
-                VStack(spacing: BindleSpacing.xs) { buttons(standing) }
+                HStack(spacing: BindleSpacing.xs) { buttons(standing, wraps: false) }
+                VStack(spacing: BindleSpacing.xs) { buttons(standing, wraps: true) }
             }
             if let reason = standing.wishlistReason {
                 Text(reason)
@@ -34,8 +34,8 @@ struct CardStandingButtons: View {
     }
 
     @ViewBuilder
-    private func buttons(_ standing: CardStanding) -> some View {
-        button(standing.isOwned ? "Owned" : "Mark as owned", icon: "checkmark", isOn: standing.isOwned) {
+    private func buttons(_ standing: CardStanding, wraps: Bool) -> some View {
+        button(standing.isOwned ? "Owned" : "Mark as owned", icon: "checkmark", isOn: standing.isOwned, wraps: wraps) {
             toggleOwned(standing)
         }
         .accessibilityHint(standing.isOwned ? "Marks it as not owned" : "Marks it owned on every page")
@@ -43,7 +43,7 @@ struct CardStandingButtons: View {
         // Wanted on a page: that page decides, and the line below says so.
         if standing.offersWishlist, standing.wishlistReason == nil {
             button(standing.isAdded ? "On wishlist" : "Add to wishlist",
-                   icon: AppTab.wishlist.systemImage, isOn: standing.isAdded) {
+                   icon: AppTab.wishlist.systemImage, isOn: standing.isAdded, wraps: wraps) {
                 toggleWishlist(standing)
             }
             .accessibilityHint(standing.isAdded ? "Takes it off your wishlist" : "")
@@ -51,10 +51,11 @@ struct CardStandingButtons: View {
         }
     }
 
-    private func button(_ title: String, icon: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+    private func button(_ title: String, icon: String, isOn: Bool, wraps: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: icon)
-                .lineLimit(1)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: !wraps, vertical: true)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(PillButtonStyle(kind: isOn ? .selected : .secondary, compact: true))
