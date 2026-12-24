@@ -23,6 +23,8 @@ struct BinderDetailView: View {
     /// `@AppStorage` made in `init` with a per-binder key didn't redraw this
     /// screen on iOS 17 when the button was tapped (iOS 18 and later did).
     @State private var isDesignView: Bool
+    /// Scrolled far enough that the binder's name is under the bar.
+    @State private var isTitleHidden = false
 
     init(binder: Binder) {
         self.binder = binder
@@ -44,7 +46,7 @@ struct BinderDetailView: View {
                     if isDesignView {
                         // Design view: just the binder's name and its pages.
                         titleText
-                        pagesSection(pages)
+                        pagesSection(pages).id("pages")
                     } else {
                         header(
                             dashboard.headline, note: dashboard.wholeBinderNote,
@@ -52,7 +54,7 @@ struct BinderDetailView: View {
                         ) {
                             withAnimation { proxy.scrollTo("missing", anchor: .top) }
                         }
-                        pagesSection(pages)
+                        pagesSection(pages).id("pages")
                         completeSetSection(dashboard.completeSetInfo)
                         missingSection(dashboard.missing, pages: pages)
                             .id("missing")
@@ -60,6 +62,14 @@ struct BinderDetailView: View {
                 }
                 .padding(.horizontal, BindleSpacing.md)
                 .padding(.bottom, BindleSpacing.xl)
+                .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY < -44 } action: { isTitleHidden = $0 }
+            }
+            .onChange(of: isDesignView) {
+                // Hiding the progress above would carry the switch off the
+                // screen when scrolled down, or with large text.
+                if typeSize.isAccessibilitySize || (isDesignView && isTitleHidden) {
+                    proxy.scrollTo("pages", anchor: .top)
+                }
             }
         }
         .background(BindleColor.background)
@@ -69,10 +79,6 @@ struct BinderDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
-            ToolbarItem(placement: .primaryAction) {
-                DesignViewButton(isOn: $isDesignView, identifier: "binder.designView")
-            }
-            .plainToolbarItem()
             ShareToolbarItem(title: "Share binder", identifier: "binder.share", target: .binder(binder))
             ToolbarItem(placement: .primaryAction) {
                 HeaderIconButton("Add page", systemImage: "plus") { addPage() }
@@ -127,9 +133,13 @@ struct BinderDetailView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(tally.missing) missing. Show missing cards")
-            // One left-aligned line under the bar, like every other meta line.
-            HStack(spacing: BindleSpacing.xxs) {
-                if tally.value.hasPrices { Text("Owned \(Money.format(tally.value.ownedValue)) ·") }
+            // One left-aligned line under the bar, like every other meta line;
+            // two at accessibility sizes, where the halves would wrap side by side.
+            let isStacked = typeSize.isAccessibilitySize
+            let line = isStacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: BindleSpacing.xxs))
+                : AnyLayout(HStackLayout(spacing: BindleSpacing.xxs))
+            line {
+                if tally.value.hasPrices { Text("Owned \(Money.format(tally.value.ownedValue))\(isStacked ? "" : " ·")") }
                 if pricesLoading, !tally.value.hasPrices, tally.missing > 0 {
                     SkeletonBlock(width: 96, height: 12).skeleton(label: "Loading prices")
                 } else {
@@ -159,7 +169,18 @@ struct BinderDetailView: View {
     /// row, where half the width cuts names and "7/9" to a few letters.
     private func pagesSection(_ pages: [Page]) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.sm) {
-            SectionTitle(title: "Pages", detail: "\(pages.count)")
+            // Side by side, or stacked when large text doesn't fit.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: BindleSpacing.xs) {
+                    SectionTitle(title: "Pages", detail: "\(pages.count)").fixedSize()
+                    Spacer(minLength: 0)
+                    fadeSwitch.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    SectionTitle(title: "Pages", detail: "\(pages.count)")
+                    fadeSwitch
+                }
+            }
             let layout = pages.first?.grid.layout ?? .default
             LazyVStack(alignment: .leading, spacing: BindleSpacing.md) {
                 if typeSize.isAccessibilitySize {
@@ -183,6 +204,10 @@ struct BinderDetailView: View {
                 }
             }
         }
+    }
+
+    private var fadeSwitch: some View {
+        FadeWantedSwitch(isDesignView: $isDesignView, identifier: "binder.fadeWanted")
     }
 
     @ViewBuilder

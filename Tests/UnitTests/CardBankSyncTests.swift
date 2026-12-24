@@ -173,12 +173,35 @@ final class CardBankSyncTests: XCTestCase {
         page.grid = grid
         change(binder) { $0.add(card("a")) }
         await run(mine)
-        let cleared = mine.store.clear(page)
+        let history = PageHistory(page)
+        mine.store.clear(page)
+        history.record(page)
         change(binder) { $0.add(card("b")) }
-        mine.store.undo(cleared, on: page)
+        history.undo(on: page, store: mine.store)
         XCTAssertEqual(binder.bank.cards.map(\.id), ["a", "b"])
         XCTAssertTrue(binder.bank.ownedCards.isEmpty)
         XCTAssertEqual(page.grid, grid)
+    }
+
+    func testUndoSkipsBankCardsFromAnotherDevice() async throws {
+        let binder = mine.store.createBinder(title: "Pulls")
+        let page = mine.store.addPage(to: binder)
+        await run(mine)
+        let other = try Phone()
+        await run(other)
+        let theirs = try XCTUnwrap(try other.binders().first)
+        change(theirs) { $0.add(card("theirs")) }
+        await run(other)
+
+        let history = PageHistory(page)
+        await run(mine)
+        history.record(page)
+        XCTAssertEqual(binder.bank.cards.map(\.id), ["theirs"])
+        XCTAssertFalse(history.canUndo, "it wasn't changed here")
+        change(binder) { $0.add(card("mine")) }
+        history.record(page)
+        history.undoAll(on: page, store: mine.store)
+        XCTAssertEqual(binder.bank.cards.map(\.id), ["theirs"])
     }
 
     func testAServerWithoutBanksAndAFailedBankDontStopSync() async throws {

@@ -611,3 +611,13 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - A page photo is often too small for the collector number. Then every card with the name is compared by picture, and one is picked only when it's clearly the same picture; otherwise the pocket asks.
 - Names read a letter or two wrong are corrected from a list in the app (`Resources/Names/card-names.txt`). Rebuild it with `scripts/card-names.py` after big catalog imports.
 - `scripts/page-check.sh` measures all of this on the Mac: Chris's first page and 18 mixed pages, on a screen and in a binder.
+
+## 2026-12-24: Page screen: name above the pockets, "Fade wanted", and Undo
+
+- Chris: a dropdown arrow beside the name doesn't say "edit name", the top is cramped, and the check circle looks like Save. The name is now centered above the pockets with a pencil. The check circle on this screen is a "Fade wanted" switch in the bottom bar, beside Add cards. It does the same thing as before. A blank page doesn't show it.
+- Changes still save by themselves, rather than with Save and Cancel, so nobody loses a page by leaving it. Undo in the header takes back one change at a time. "Undo all changes" in the ••• menu puts the page back to how it was when it was opened, and can itself be undone.
+- Undo covers the pockets, the name, a standalone page's size, and what those changes did to the card bank (`PageHistory`). It lasts while the page's screen is open, also when swiping to other pages and back.
+- What you own isn't undone: it's about your collection and shows on every page. "Mark owned" and "Mark wanted" keep their own Undo.
+- Undo starts over when the binder's page size changes, when a page joins a binder, or when another device's copy of the page arrives. Pages made for cards that didn't fit stay.
+- A public page follows Undo like any other edit.
+- The binder screen has the same "Fade wanted" switch, beside "Pages", in place of its check circle, so the two screens match.
