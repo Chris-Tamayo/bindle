@@ -45,9 +45,9 @@ struct BrowseBar: View {
                 .confirmSheet(isPresented: $isSorting) { sortPrompt }
 
                 // Early in the row, so it stays on screen beside a long sort name.
-                chip("My cards", isOn: model.ownedOnly) { model.setOwnedOnly(!model.ownedOnly) }
-                    .accessibilityHint("Shows only pages with cards you own")
-                    .accessibilityIdentifier("discover.myCards")
+                chip("Owned", isOn: model.ownedOnly) { model.setOwnedOnly(!model.ownedOnly) }
+                    .accessibilityLabel("Owned: pages with cards you own")
+                    .accessibilityIdentifier("discover.owned")
                 chip("EN", isOn: model.language == .en) { model.language = model.language == .en ? nil : .en }
                 chip("JP", isOn: model.language == .ja) { model.language = model.language == .ja ? nil : .ja }
                 chip(model.layout?.title ?? "Size", isOn: model.layout != nil) { isSizing = true }

@@ -130,11 +130,11 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   touch-and-hold menu open the same sheet. Nothing changes until Done; Cancel keeps
   the binder as it was.
 - **Page background**: black for new binders, white, or matching light or dark mode.
-- **Discover**: search field, one row of chips (sort, My cards, EN, JP, Size), then
+- **Discover**: search field, one row of chips (sort, Owned, EN, JP, Size), then
   pages in two columns. A chip with more than two choices opens a bottom sheet
   with a checkmark on the current one. A page opens large, one a screen, and
   swiping up moves through the same results.
-- **Public pages** (Discover, profiles, saved): full color by default. "My cards" on
+- **Public pages** (Discover, profiles, saved): full color by default. "Owned" on
   Discover is one tap: only pages with a card the viewer owns, the most complete first. It greys out the
   cards they don't own and shows "You own 3 of 9" and the cost to complete. The check circle on an
   opened page opens a sheet that does the same greying for any public page. The creator's own owned marks are never shown.

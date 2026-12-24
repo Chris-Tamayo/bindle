@@ -56,7 +56,7 @@ struct BrowsePager: View {
         .navigationBarTitleDisplayMode(.inline)
         .plainBackButton()
         .toolbar {
-            // My cards already highlights them.
+            // The Owned filter already highlights them.
             if !model.ownedOnly {
                 ToolbarItem(placement: .primaryAction) { HighlightOwnedButton() }
                     .plainToolbarItem()

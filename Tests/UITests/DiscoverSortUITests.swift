@@ -42,21 +42,21 @@ final class DiscoverSortUITests: XCTestCase {
         }
     }
 
-    /// My cards is one tap: only pages with cards you own (Chris, 2026-12-24).
+    /// Owned is one tap: only pages with cards you own (Chris, 2026-12-24).
     @MainActor
-    func testMyCardsWithNoOwnedCardsSaysHow() throws {
+    func testOwnedFilterWithNoOwnedCardsSaysHow() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()
         app.tabBars.buttons["Discover"].tap()
         XCTAssertTrue(app.buttons["pageResult.Legendary beasts"].appears(timeout: 5))
-        let myCards = app.buttons["discover.myCards"]
-        myCards.tap()
+        let owned = app.buttons["discover.owned"]
+        owned.tap()
         XCTAssertTrue(app.staticTexts["No owned cards yet"].appears(timeout: 5))
-        XCTAssertTrue(myCards.isSelected)
-        app.buttons["Turn off My cards"].tap()
+        XCTAssertTrue(owned.isSelected)
+        app.buttons["Turn off Owned"].tap()
         XCTAssertTrue(app.buttons["pageResult.Legendary beasts"].appears(timeout: 5))
-        XCTAssertFalse(myCards.isSelected)
+        XCTAssertFalse(owned.isSelected)
     }
 
     @MainActor

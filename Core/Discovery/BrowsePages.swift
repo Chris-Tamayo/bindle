@@ -2,7 +2,7 @@ import Foundation
 
 /// How Discover orders its pages (owner, 2026-12-23): Popular, most saved in a
 /// period, or newest. Week and month are the last 7 and 30 days. "Most owned"
-/// is only for My cards.
+/// is only for the Owned filter.
 enum BrowseSort: String, CaseIterable, Identifiable, Sendable {
     case owned, popular, week, month, all, newest
 
