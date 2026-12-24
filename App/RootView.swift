@@ -40,6 +40,7 @@ struct RootView: View {
     @State private var sharedLink: SharedLinkToken?
     @Environment(\.analytics) private var analytics
     @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// First launch only. UI tests skip it unless launched with `-onboarding`.
     private static var needsOnboarding: Bool {
@@ -57,12 +58,18 @@ struct RootView: View {
                     .accessibilityIdentifier("tab.\(tab.rawValue)")
             }
         }
-        .fullScreenCover(isPresented: $showsOnboarding) {
-            OnboardingView { tab in
-                UserDefaults.standard.set(true, forKey: WelcomeStep.doneKey)
-                selection = tab
-                showsOnboarding = false
-                analytics.track(.onboardingCompleted, ["start": tab.rawValue])
+        .accessibilityHidden(showsOnboarding)
+        // An overlay, not a full-screen cover: a cover slides up after the
+        // first frame, so Discover flashed before the welcome tour.
+        .overlay {
+            if showsOnboarding {
+                OnboardingView { tab in
+                    UserDefaults.standard.set(true, forKey: WelcomeStep.doneKey)
+                    selection = tab
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { showsOnboarding = false }
+                    analytics.track(.onboardingCompleted, ["start": tab.rawValue])
+                }
+                .transition(.opacity)
             }
         }
         .celebratesCompletions()
