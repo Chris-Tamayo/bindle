@@ -32,7 +32,7 @@ Everything needed to submit MyBinder, in the order you'll need it. Items marked
 > MyBinder is a binder-page planner for trading card collectors.
 >
 > PLAN PAGES
-> Lay out 4, 9 or 12-pocket pages with real card art. Mark each pocket owned or wanted, and watch the page fill in.
+> Lay out 4, 9, 12 or 16-pocket pages with real card art. Mark each pocket owned or wanted, and watch the page fill in.
 >
 > DISCOVER
 > Swipe through pages other collectors have published. Search by a card to see every page that uses it. Save a page to your binder and every card starts as wanted.

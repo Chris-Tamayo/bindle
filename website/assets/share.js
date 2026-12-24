@@ -51,8 +51,13 @@
       img.decoding = "async";
       img.referrerPolicy = "no-referrer";
       // BREAK and LEGEND photos lie on their side: stand them up, as in the app.
-      img.onload = () => { if (img.naturalWidth > img.naturalHeight) img.classList.add("sideways"); };
-      img.onerror = () => { img.replaceWith(el("span", "name", card.name || "Card")); };
+      // TCGplayer's "Image Coming Soon" picture is wider than any card: show the name.
+      const showName = () => { img.replaceWith(el("span", "name", card.name || "Card")); };
+      img.onload = () => {
+        if (img.naturalWidth > img.naturalHeight * 1.6) showName();
+        else if (img.naturalWidth > img.naturalHeight) img.classList.add("sideways");
+      };
+      img.onerror = showName;
       cell.append(img);
     } else {
       cell.append(el("span", "name", card.name || "Card"));

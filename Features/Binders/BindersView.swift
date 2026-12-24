@@ -168,7 +168,7 @@ struct BindersView: View {
     private var emptyState: some View {
         EmptyStateView(
             title: "Start your first binder",
-            message: "Plan a 4, 9 or 12-pocket page, or start from a whole set in order. No account needed.",
+            message: "Plan a 4, 9, 12 or 16-pocket page, or start from a whole set in order. No account needed.",
             actionTitle: "Blank binder",
             secondaryTitle: "Master set binder",
             secondaryAction: { startMasterSet() },
