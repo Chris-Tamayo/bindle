@@ -109,7 +109,7 @@ applied in code plus anything decided during implementation.
 
 | Decision | Choice | Why |
 |---|---|---|
-| Pro product | One auto-renewing subscription, `com.tamagostudio.bindle.pro.monthly`, $4.99/month, group "Bindle Pro", no trial, no annual plan | PRD Q13/Q21. Create the same product in App Store Connect before TestFlight. |
+| Pro product | One auto-renewing subscription, `com.tamagostudio.bindle.pro.monthly`, $4.99/month, group "Bindle Pro", no trial, no annual plan (yearly added 2026-12-24, below) | PRD Q13/Q21. Create the same product in App Store Connect before TestFlight. |
 | Entitlement check | On device with StoreKit 2 `Transaction.currentEntitlements` (verified transactions only), refreshed on launch and on every transaction update. No server receipt validation yet | Pro only unlocks local binder creation, so there's nothing on the server to protect. Revisit if Pro gates server features. |
 | Server-granted Pro | `profiles.is_pro` also unlocks Pro (for leaderboard rewards) | PRD Q23. |
 | Free tier | 3 live (non-archived) binders. The 4th opens the paywall from New binder, New master set, and Create in Save to binder | PRD: Paywall rules. |
@@ -655,3 +655,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - The check circle on an opened page still highlights your cards on any public page. It starts off again, because "My cards" used to share its setting.
 - The server does the filtering (`browse_pages`, migration `20261231002600`), a batch at a time with no limit: Chris wants it to scale past 500 pages and scroll without end. The phone sends the IDs of the cards you own with each request, so it works signed out and counts a card as soon as it's marked. They aren't stored.
 - The same migration ranks pages before building their grids. With 10,000 test pages that made Popular about 3 times faster.
+
+## 2026-12-24: Pro has a yearly plan
+
+- $4.99 a month or $29.99 a year (Chris), which is about $2.50 a month. Chris first considered $1.99 or $2.99 a month. Most similar apps charge $3.99 to $4.99 (PRD v1.4 addendum, section G), and a price is easier to lower than raise. If many people see the Pro screen and few subscribe, revisit it.
+- The Pro screen starts on Monthly, the smaller charge. Yearly is one tap away, and the button always names the full amount charged.
+- The price shown always comes from the App Store, because the launch covers five countries. If it can't load, the screen says so and offers "Try again" instead of assuming $4.99.
+- Both plans are at the same level of one subscription group, so nobody can hold both, and switching starts at the next renewal.

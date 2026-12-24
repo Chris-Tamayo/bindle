@@ -2,24 +2,49 @@ import Foundation
 import Observation
 import StoreKit
 
-/// MyBinder Pro: $4.99/month, no trial at launch (PRD: Monetization, Q13/Q21).
-enum ProProductID {
-    static let monthly = "com.tamagostudio.bindle.pro.monthly"
+/// How MyBinder Pro is billed: $4.99 a month or $29.99 a year, no trial at launch
+/// (PRD: Monetization, Q13/Q21; yearly added by the owner, 2026-12-24).
+enum ProPlan: String, CaseIterable, Sendable {
+    case monthly, yearly
+
+    /// Must match App Store Connect exactly.
+    var productID: String { "com.tamagostudio.bindle.pro.\(rawValue)" }
+
+    var title: String {
+        switch self {
+        case .monthly: "Monthly"
+        case .yearly: "Yearly"
+        }
+    }
+
+    /// "$4.99/month"
+    var unit: String {
+        switch self {
+        case .monthly: "month"
+        case .yearly: "year"
+        }
+    }
 }
 
 struct ProProduct: Equatable, Sendable {
-    let id: String
+    let plan: ProPlan
     /// Localized price from the App Store, e.g. "$4.99".
     let displayPrice: String
+    /// What a yearly plan comes to each month, e.g. "$2.50". Nil for monthly.
+    var perMonth: String?
+
+    /// "$4.99/month"
+    var priceLabel: String { "\(displayPrice)/\(plan.unit)" }
 }
 
 /// StoreKit behind a protocol so the rules are testable and UI tests can
 /// run without the App Store.
 protocol PurchaseBackend: Sendable {
-    func loadProduct() async throws -> ProProduct?
+    /// The plans on sale, in `ProPlan` order. Empty when the App Store has none.
+    func loadProducts() async throws -> [ProProduct]
     /// Buys Pro. Returns true when the subscription is active afterwards,
     /// false when the user cancelled or it is pending (Ask to Buy).
-    func purchase() async throws -> Bool
+    func purchase(_ plan: ProPlan) async throws -> Bool
     /// Syncs with the App Store (Restore purchases).
     func restore() async throws
     func isEntitled() async -> Bool
@@ -55,7 +80,8 @@ final class ProStore {
     private(set) var isSubscribed = false
     /// Free Pro given on the server, for good or until a date.
     var grant: ProGrant?
-    private(set) var product: ProProduct?
+    private(set) var products: [ProProduct] = []
+    private(set) var isLoadingProducts = false
     private(set) var isWorking = false
     var errorText: String?
 
@@ -68,15 +94,23 @@ final class ProStore {
 
     var isPro: Bool { isSubscribed || grant?.isActive() == true }
 
-    /// Loads the product and current entitlement, then follows changes.
+    /// Loads the plans and current entitlement, then follows changes.
     func start() async {
         await refresh()
-        if product == nil { product = try? await backend.loadProduct() }
+        await loadProducts()
         guard updatesTask == nil else { return }
         let updates = backend.transactionUpdates()
         updatesTask = Task { [weak self] in
             for await _ in updates { await self?.refresh() }
         }
+    }
+
+    /// Asks the App Store for the plans, unless they're already here.
+    func loadProducts() async {
+        guard products.isEmpty, !isLoadingProducts else { return }
+        isLoadingProducts = true
+        defer { isLoadingProducts = false }
+        products = (try? await backend.loadProducts()) ?? []
     }
 
     func refresh() async {
@@ -85,11 +119,11 @@ final class ProStore {
 
     /// Returns true when Pro is active afterwards.
     @discardableResult
-    func purchase() async -> Bool {
+    func purchase(_ plan: ProPlan) async -> Bool {
         isWorking = true
         defer { isWorking = false }
         do {
-            let active = try await backend.purchase()
+            let active = try await backend.purchase(plan)
             await refresh()
             errorText = nil
             return active && isPro
@@ -114,13 +148,17 @@ final class ProStore {
 
 /// The real App Store.
 struct StoreKitBackend: PurchaseBackend {
-    func loadProduct() async throws -> ProProduct? {
-        guard let product = try await Product.products(for: [ProProductID.monthly]).first else { return nil }
-        return ProProduct(id: product.id, displayPrice: product.displayPrice)
+    func loadProducts() async throws -> [ProProduct] {
+        let found = try await Product.products(for: ProPlan.allCases.map(\.productID))
+        return ProPlan.allCases.compactMap { plan in
+            guard let product = found.first(where: { $0.id == plan.productID }) else { return nil }
+            let perMonth = plan == .yearly ? (product.price / 12).formatted(product.priceFormatStyle) : nil
+            return ProProduct(plan: plan, displayPrice: product.displayPrice, perMonth: perMonth)
+        }
     }
 
-    func purchase() async throws -> Bool {
-        guard let product = try await Product.products(for: [ProProductID.monthly]).first else { return false }
+    func purchase(_ plan: ProPlan) async throws -> Bool {
+        guard let product = try await Product.products(for: [plan.productID]).first else { return false }
         switch try await product.purchase() {
         case .success(let verification):
             guard case .verified(let transaction) = verification else { return false }
@@ -138,9 +176,10 @@ struct StoreKitBackend: PurchaseBackend {
     }
 
     func isEntitled() async -> Bool {
+        let productIDs = Set(ProPlan.allCases.map(\.productID))
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result else { continue }
-            if transaction.productID == ProProductID.monthly, transaction.revocationDate == nil,
+            if productIDs.contains(transaction.productID), transaction.revocationDate == nil,
                (transaction.expirationDate ?? .distantFuture) > .now {
                 return true
             }
@@ -169,8 +208,18 @@ actor FakePurchaseBackend: PurchaseBackend {
         self.subscribed = subscribed
     }
 
-    func loadProduct() async throws -> ProProduct? { ProProduct(id: ProProductID.monthly, displayPrice: "$4.99") }
-    func purchase() async throws -> Bool {
+    /// The last plan bought, for tests.
+    private(set) var purchased: ProPlan?
+
+    func loadProducts() async throws -> [ProProduct] {
+        [
+            ProProduct(plan: .monthly, displayPrice: "$4.99"),
+            ProProduct(plan: .yearly, displayPrice: "$29.99", perMonth: "$2.50"),
+        ]
+    }
+
+    func purchase(_ plan: ProPlan) async throws -> Bool {
+        purchased = plan
         subscribed = true
         return true
     }

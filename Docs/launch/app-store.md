@@ -6,10 +6,11 @@ Everything needed to submit MyBinder, in the order you'll need it. Items marked
 ## 1. App Store Connect setup (Owner)
 
 - [ ] App record: rename to "MyBinder: TCG Binder Pages" (was "Bindle: TCG Binder Pages"), bundle ID `com.tamagostudio.bindle`.
-- [ ] Subscription group "MyBinder Pro" with one auto-renewable subscription:
-  - Product ID `com.tamagostudio.bindle.pro.monthly` (must match exactly)
-  - Duration 1 month, price $4.99 (Tier for USD 4.99), no introductory offer
-  - Display name "MyBinder Pro", description "Unlimited pages and master sets."
+- [ ] Subscription group "MyBinder Pro" with two auto-renewable subscriptions, both at level 1, no introductory offers, Family Sharing off:
+  - Monthly: reference name "MyBinder Pro Monthly", product ID `com.tamagostudio.bindle.pro.monthly`, 1 month, USD 4.99, display name "MyBinder Pro Monthly"
+  - Yearly: reference name "MyBinder Pro Yearly", product ID `com.tamagostudio.bindle.pro.yearly`, 1 year, USD 29.99, display name "MyBinder Pro Yearly"
+  - The product IDs must match exactly, and can't be changed or reused later
+  - Description for both: "Unlimited pages and master sets."
   - Review screenshot: the paywall sheet (see section 4)
 - [ ] Paid Applications agreement, tax and banking signed (subscriptions don't load without it).
 - [ ] Pricing and Availability: only the US, Canada, UK, Australia and New Zealand (Chris, 2026-12-24). Set the same five on the subscription's own availability.
@@ -44,7 +45,7 @@ Everything needed to submit MyBinder, in the order you'll need it. Items marked
 > Generate a binder for a whole set in set order, English or Japanese.
 >
 > FREE AND PRO
-> Make 20 pages in as many binders as you like, plus one master set of any size, free, forever. MyBinder Pro ($4.99/month) unlocks unlimited pages and master sets. Discover, search, likes and saves are always free.
+> Make 20 pages in as many binders as you like, plus one master set of any size, free, forever. MyBinder Pro ($4.99/month or $29.99/year) unlocks unlimited pages and master sets. Discover, search, likes and saves are always free.
 >
 > MyBinder is an unofficial fan app. It is not affiliated with, endorsed by, or sponsored by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.
 
@@ -87,7 +88,7 @@ Capture from the simulator with sample data after signing in to a seeded account
 >
 > Sign in: use Sign in with Apple with any Apple ID, or the demo account below (Owner: create one and fill in).
 >
-> Subscription: MyBinder Pro ($4.99/month) is offered when the user adds a 21st page (Binders › + for a binder, then + to add pages) or starts a second master set. It can also be opened any time from Profile › Settings › Get MyBinder Pro. The paywall shows price, renewal terms, Restore and Close, and links to Terms and Privacy.
+> Subscription: MyBinder Pro ($4.99/month or $29.99/year) is offered when the user adds a 21st page (Binders › + for a binder, then + to add pages) or starts a second master set. It can also be opened any time from Profile › Settings › Get MyBinder Pro. The paywall shows price, renewal terms, Restore and Close, and links to Terms and Privacy.
 >
 > User-generated content: published pages can be reported (… menu on any page or profile), users can be blocked, pages with 3 reports are hidden automatically, and moderators review a queue within 24 hours. Community rules are in Profile › Community rules. Publishing rejects profanity in titles, descriptions and tags.
 >

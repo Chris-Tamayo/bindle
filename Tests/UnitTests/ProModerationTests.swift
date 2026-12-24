@@ -150,10 +150,32 @@ final class ProStoreTests: XCTestCase {
         let store = ProStore(backend: FakePurchaseBackend())
         await store.start()
         XCTAssertFalse(store.isPro)
-        XCTAssertEqual(store.product?.displayPrice, "$4.99")
-        let active = await store.purchase()
+        XCTAssertEqual(store.products.map(\.priceLabel), ["$4.99/month", "$29.99/year"])
+        let active = await store.purchase(.monthly)
         XCTAssertTrue(active)
         XCTAssertTrue(store.isPro)
+    }
+
+    func testPurchaseBuysTheChosenPlan() async {
+        let backend = FakePurchaseBackend()
+        let store = ProStore(backend: backend)
+        await store.purchase(.yearly)
+        let purchased = await backend.purchased
+        XCTAssertEqual(purchased, .yearly)
+        XCTAssertTrue(store.isPro)
+    }
+
+    /// These are typed into App Store Connect, so they can't drift.
+    func testProductIDsMatchAppStoreConnect() {
+        XCTAssertEqual(ProPlan.monthly.productID, "com.tamagostudio.bindle.pro.monthly")
+        XCTAssertEqual(ProPlan.yearly.productID, "com.tamagostudio.bindle.pro.yearly")
+    }
+
+    func testRenewalTermsNameThePeriod() {
+        XCTAssertTrue(PaywallView.renewalTerms(.monthly).contains("Billed monthly"))
+        XCTAssertTrue(PaywallView.renewalTerms(.monthly).contains("each month"))
+        XCTAssertTrue(PaywallView.renewalTerms(.yearly).contains("Billed yearly"))
+        XCTAssertTrue(PaywallView.renewalTerms(.yearly).contains("each year"))
     }
 
     func testLapseAndServerGrant() async {
@@ -178,7 +200,7 @@ final class ProStoreTests: XCTestCase {
         XCTAssertEqual(store.grant?.isActive(at: until), false)
         store.grant = ProGrant(userID: UUID(), until: .now.addingTimeInterval(-1))
         XCTAssertFalse(store.isPro)
-        await store.purchase()
+        await store.purchase(.monthly)
         XCTAssertTrue(store.isPro, "a subscription counts after the grant ends")
     }
 

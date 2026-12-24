@@ -26,6 +26,8 @@ final class PaywallUITests: XCTestCase {
         XCTAssertTrue(headline.appears(timeout: 5), "the 21st page opens the paywall")
         XCTAssertEqual(headline.label, "You've used your 20 free pages")
         XCTAssertTrue(app.staticTexts["$4.99/month"].exists)
+        app.buttons["paywall.plan.Yearly"].tap()
+        XCTAssertTrue(app.staticTexts["$29.99/year"].appears(timeout: 2))
         app.buttons["paywall.close"].tap()
         XCTAssertFalse(headline.appears(timeout: 2))
 
