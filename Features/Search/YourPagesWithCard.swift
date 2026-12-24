@@ -35,7 +35,7 @@ struct YourPagesWithCardSection: View {
                     .accessibilityAddTraits(.isHeader)
                 if let entry { ownedRow(entry) }
                 ForEach(pockets) { pocket in
-                    NavigationLink { PageBuilderView(page: pocket.page) } label: { row(pocket) }
+                    NavigationLink(value: pocket.page) { row(pocket) }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("cardDetail.yourPage.\(pocket.page.title)")
                 }

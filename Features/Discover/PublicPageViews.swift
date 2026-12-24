@@ -172,7 +172,7 @@ struct CreatorProfileView: View {
     let username: String
     @Environment(\.discovery) private var discovery
     @State private var profile: CreatorProfile?
-    @State private var pages: [PublicPage] = []
+    @State private var pages: CreatorPagesModel?
     @State private var binders: [PublicBinder] = []
     @State private var segment: CreatorSegment = .pages
     @State private var failed = false
@@ -200,9 +200,10 @@ struct CreatorProfileView: View {
                     case .pages:
                         LazyVGrid(columns: PublicPageTilePreview.columns,
                                   spacing: BindleSpacing.md) {
-                            ForEach(pages) { page in
+                            ForEach(pages?.list.pages ?? []) { page in
                                 NavigationLink(value: page) { PublicPageCell(page: page) }
                                     .buttonStyle(.plain)
+                                    .task { await pages?.loadMoreIfNeeded(current: page) }
                             }
                         }
                     case .binders:
@@ -245,7 +246,9 @@ struct CreatorProfileView: View {
             do {
                 profile = try await discovery.creator(username: username)
                 if let profile {
-                    pages = try await discovery.pages(byCreator: profile.id)
+                    let model = pages ?? CreatorPagesModel(discovery: discovery, creator: profile.id)
+                    pages = model
+                    try await model.start()
                     binders = (try? await discovery.binders(byCreator: profile.id)) ?? []
                 } else {
                     failed = true

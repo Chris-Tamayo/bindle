@@ -39,7 +39,7 @@ struct MultiCardPicker: View {
     /// For blank Search: fit the page alone, so the grid holds still while
     /// you tap through it. From the picks when the page is empty.
     @State private var pageSuggestions: [Recommendations.Suggestion] = []
-    @State private var detailCard: CardRef?
+    @State private var path = NavigationPath()
     @State private var scanning = false
     /// Suggestions step aside while typing (see `tracksKeyboard`).
     @State private var isKeyboardUp = false
@@ -47,7 +47,7 @@ struct MultiCardPicker: View {
     private var current: PickerSource { source ?? initialSource }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 BindleSearchField(text: $text, prompt: current.searchPrompt)
                     .padding(.horizontal, BindleSpacing.pageMargin)
@@ -72,7 +72,7 @@ struct MultiCardPicker: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) { bottomArea }
-            .navigationDestination(item: $detailCard) { CardDetailView(card: $0) }
+            .cardDestinations()
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     HeaderIconButton("Scan a card", systemImage: "camera.viewfinder") { scanning = true }
@@ -255,7 +255,7 @@ struct MultiCardPicker: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            Button("View details", systemImage: "info.circle") { detailCard = card }
+            Button("View details", systemImage: "info.circle") { path.append(card) }
         }
         .modifier(PickAccessibility(card: card, number: number, identifier: identifier))
     }

@@ -43,10 +43,7 @@ struct DiscoverView: View {
                         .providesPublicPageLook(highlightsOwned: model.ownedOnly ? true : nil)
                 }
             }
-            .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
-            .navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
-            .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
-            .navigationDestination(for: PublicBinderRoute.self) { PublicBinderView(id: $0.id) }
+            .cardDestinations()
         }
         .onAppear {
             if model == nil {
