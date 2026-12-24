@@ -666,3 +666,7 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 ## 2026-12-24: "Image Coming Soon" counts as no picture
 
 - TCGplayer has a stand-in picture for cards it hasn't photographed (Pikachu 14 in the Alolan Raichu trainer kit, the only one among the 29,943 that loaded). The app and the share page now show the card's name there, as for any card without a picture. It's told apart by shape: it is 1.75 times as wide as tall, a card on its side 1.4. No database change, and a real photo shows by itself once TCGplayer adds one.
+
+## 2026-12-24: "Fade wanted" is now "Highlight owned"
+
+- Chris asked for better wording. The new name says what you get, your cards standing out, rather than what gets greyed out, and matches "Owned" elsewhere. Only the words changed, on the page and binder screens: the switch works as before and keeps each binder's setting.
