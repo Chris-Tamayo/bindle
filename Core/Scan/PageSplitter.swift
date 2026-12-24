@@ -87,7 +87,8 @@ enum PageSplitter {
         let input = CIImage(cgImage: full)
         let context = CIContext()
         return (0..<layout.capacity).map { index in
-            let card = found.filter { lattice.fits($0.box, pocket: index) }
+            // A rectangle that lost an edge would cut the card: then the page's own spacing is better.
+            let card = found.filter { lattice.offset(of: $0.box, pocket: index) < lattice.card.width * 0.1 }
                 .min { lattice.offset(of: $0.box, pocket: index) < lattice.offset(of: $1.box, pocket: index) }
             let image = cut(card?.corners ?? lattice.corners(of: index), from: input, context: context)
             return PocketImage(index: index, image: image ?? UIImage(), foundCard: card != nil)

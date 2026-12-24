@@ -98,6 +98,14 @@ final class PictureMatchTests: XCTestCase {
         XCTAssertTrue(ScanMatcher.isConfident(ScanMatcher.rank(blastoises, for: reading, imageDistances: ["base": 0.7]), for: reading))
     }
 
+    func testAnotherVersionWithACloserPictureAsks() {
+        // Lumineon V 156 read as 155, which is a Lumineon V too.
+        let reading = ScanReading(name: "Blastoise ex", number: "184")
+        let cards = [card("184", "Blastoise ex", "184"), card("200", "Blastoise ex", "200")]
+        let ranked = ScanMatcher.rank(cards, for: reading, imageDistances: ["184": 0.71, "200": 0.43])
+        XCTAssertFalse(ScanMatcher.isConfident(ranked, for: reading))
+    }
+
     func testABroaderSearchFollowsUnlessTheCardWasFound() {
         let reading = ScanReading(name: "Blastoise ex", number: "200")
         XCTAssertEqual(ScanMatcher.requests(for: reading).map(\.query), ["blastoise ex 200", "blastoise ex", "blastoise"])
