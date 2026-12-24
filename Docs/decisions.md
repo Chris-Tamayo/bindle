@@ -699,3 +699,7 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - They were see-through, so they took on the page behind them: pale in Discover, dark on a black binder page. The fade (60% greyscale, 60% opacity) is unchanged but now sits on one fixed mid gray, `missingCard`, so a card looks the same in Discover, on your pages and in exported pictures, in light and dark mode.
 - Always pale was too bright on a black page, brighter than the owned cards, and always dark was too heavy on a light one. Full greyscale without the fade made pale cards compete with owned ones.
 - The outline on a picked card in Add cards goes around the art only. It used to wrap the name and price too, and cut through the "Same set" line.
+
+## 2026-12-24: No blank "inside cover" beside a binder's first page
+
+- It copied a real binder but looked like empty space (Chris approved removing it). Page 1 now sits on its own in the middle of its row, the same size as before. Pages 2 and 3, 4 and 5 still face each other as in a real binder. A binder with no pages shows Add page there.

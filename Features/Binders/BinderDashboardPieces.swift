@@ -85,18 +85,22 @@ private struct PageSizedBox<Content: View>: View {
     }
 }
 
-/// The blank inside of the front cover, on the left of page 1, so the
-/// binder opens like a real one.
-struct InsideCoverTile: View {
-    let layout: PageLayout
+/// One page centered in its row, as wide as a page in a two-page spread.
+/// `gutter` is the space a spread leaves between its pages.
+struct SinglePageRow: Layout {
+    let gutter: CGFloat
 
-    var body: some View {
-        PageSizedBox(layout: layout) {
-            Rectangle().fill(BindleColor.well)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Inside cover")
-        .accessibilityIdentifier("binder.insideCover")
+    private func page(in width: CGFloat?) -> ProposedViewSize {
+        ProposedViewSize(width: width.map { max(0, ($0 - gutter) / 2) }, height: nil)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = subviews.first?.sizeThatFits(page(in: proposal.width)) ?? .zero
+        return CGSize(width: proposal.width ?? size.width, height: size.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: CGPoint(x: bounds.midX, y: bounds.minY), anchor: .top, proposal: page(in: bounds.width))
     }
 }
 

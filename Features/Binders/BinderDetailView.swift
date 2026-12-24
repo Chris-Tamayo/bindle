@@ -164,8 +164,8 @@ struct BinderDetailView: View {
 
     // MARK: Pages
 
-    /// Pages open like a real binder: two-page spreads, the inside cover
-    /// beside page 1, then 2|3, 4|5. At accessibility text sizes one page a
+    /// Pages open like a real binder: page 1 on its own in the middle,
+    /// then the spreads 2|3, 4|5. At accessibility text sizes one page a
     /// row, where half the width cuts names and "7/9" to a few letters.
     private func pagesSection(_ pages: [Page]) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.sm) {
@@ -190,16 +190,22 @@ struct BinderDetailView: View {
                     side(.addPage, pages: pages, layout: layout)
                 } else {
                     ForEach(BinderSpreads.spreads(pageCount: pages.count, canAdd: true)) { spread in
-                        HStack(alignment: .top, spacing: BindleSpacing.xs) {
-                            side(spread.left, pages: pages, layout: layout)
-                            // The spine between the two pages.
-                            Rectangle()
-                                .fill(BindleColor.hairline)
-                                .frame(width: BindleMetrics.hairlineWidth)
-                                .accessibilityHidden(true)
-                            side(spread.right, pages: pages, layout: layout)
+                        if let right = spread.right {
+                            HStack(alignment: .top, spacing: BindleSpacing.xs) {
+                                side(spread.left, pages: pages, layout: layout)
+                                // The spine between the two pages.
+                                Rectangle()
+                                    .fill(BindleColor.hairline)
+                                    .frame(width: BindleMetrics.hairlineWidth)
+                                    .accessibilityHidden(true)
+                                side(right, pages: pages, layout: layout)
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                        } else {
+                            SinglePageRow(gutter: BindleSpacing.xs * 2 + BindleMetrics.hairlineWidth) {
+                                side(spread.left, pages: pages, layout: layout)
+                            }
                         }
-                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -214,8 +220,6 @@ struct BinderDetailView: View {
     private func side(_ side: BinderSpreads.Side, pages: [Page], layout: PageLayout) -> some View {
         Group {
             switch side {
-            case .insideCover:
-                InsideCoverTile(layout: layout)
             case .page(let index):
                 let page = pages[index]
                 NavigationLink(value: page) { BinderPageTile(page: page).environment(\.isDesignView, isDesignView) }
