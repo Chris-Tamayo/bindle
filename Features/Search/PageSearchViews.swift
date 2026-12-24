@@ -44,6 +44,7 @@ struct PageSearchResults: View {
                             NavigationLink(value: page) { PublicPageCell(page: page) }
                                 .buttonStyle(.plain)
                                 .accessibilityIdentifier("pageResult.\(page.title)")
+                                .task { await model.loadMoreIfNeeded(current: page) }
                         }
                     }
                     .padding(BindleSpacing.sm)
