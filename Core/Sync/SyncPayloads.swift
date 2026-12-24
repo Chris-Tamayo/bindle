@@ -63,6 +63,10 @@ protocol SyncRemote: Sendable {
     func push(_ cards: OwnedUpload) async throws -> Bool
     /// Nil from a server that doesn't keep owned cards yet.
     func ownedChanges(since: Date?) async throws -> OwnedChanges?
+    /// False when the server didn't take them.
+    func push(_ cards: WishlistUpload) async throws -> Bool
+    /// Nil from a server that doesn't keep wishlist cards yet.
+    func wishlistChanges(since: Date?) async throws -> WishlistChanges?
 }
 
 extension Binder {
