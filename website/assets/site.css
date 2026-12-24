@@ -187,17 +187,39 @@ section { padding: clamp(88px, 12vw, 160px) 0; }
 .pocket .tag { position: absolute; left: 6px; bottom: 6px; font-size: 11px; font-weight: 600; letter-spacing: .02em;
   background: var(--ink); color: #FFF; padding: 2px 6px; }
 
-/* ── Tour: three screens, one line each (matches the app's welcome tour) ── */
-.hero { padding-bottom: clamp(72px, 9vw, 120px); }
-.hero-band { background: none; }
-.tour { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px);
-  max-width: 1040px; margin: clamp(56px, 8vw, 96px) auto 0; padding: 0 var(--gutter); }
-.tour-item { margin: 0; display: flex; flex-direction: column; align-items: center; }
-.tour-item .phone { width: min(260px, 100%); }
-.tour-item figcaption { margin-top: 28px; max-width: 18em; }
-.tour-item h3 { font-size: 22px; }
-.tour-item p { margin: 8px 0 0; font-size: 15px; color: var(--muted); line-height: 1.55; }
-@media (max-width: 720px) {
-  .tour { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 20px; padding-bottom: 8px; }
-  .tour-item { flex: none; width: 74vw; scroll-snap-align: center; }
+/* ── Steps: the welcome tour's three points, one per row, with simplified app pictures ── */
+.hero { padding-bottom: clamp(80px, 10vw, 128px); }
+.steps { background: var(--well); padding: clamp(64px, 8vw, 104px) 0; scroll-margin-top: 72px; }
+.step { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(40px, 8vw, 112px); max-width: 920px; margin: 0 auto; }
+.step + .step { margin-top: clamp(56px, 7vw, 88px); }
+.step:nth-child(even) .mock { order: -1; }
+.step .num { font-size: 13px; font-weight: 600; letter-spacing: .14em; color: var(--muted); margin: 0 0 16px; }
+.step h3 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.035em; line-height: 1.08; }
+.step-copy p:last-child { color: var(--muted); font-size: 18px; margin: 16px 0 0; max-width: 24em; }
+
+.mock { justify-self: center; width: min(300px, 100%); background: #FFF; border: 1px solid var(--line); padding: 24px; }
+.mock img { width: 100%; height: auto; }
+.mock-title { margin: 0 0 16px; text-align: center; font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+.mock-title.big { text-align: left; font-size: 26px; letter-spacing: -.03em; margin-bottom: 6px; }
+.mock-stat { margin: 0; font-weight: 700; font-size: 16px; }
+.mock .bar { height: 4px; background: var(--line); margin: 14px 0 10px; }
+.mock .bar i { display: block; height: 100%; background: var(--ink); }
+.mock-meta { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+.mock-row { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; font-size: 14px; }
+.switch { width: 40px; height: 24px; border-radius: 12px; background: #D6D6D0; position: relative; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #FFF; }
+.switch.on { background: var(--ink); }
+.switch.on::after { left: 19px; }
+.mock-search { border: 1px solid var(--ink); padding: 10px 12px; font-size: 14px; color: var(--muted); }
+.mock-chips { display: flex; gap: 6px; margin: 10px 0 16px; }
+.mock-chips span { border: 1px solid var(--ink); padding: 6px 10px; font-size: 12px; font-weight: 600; }
+.mock-pages { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mock-pages figure { margin: 0; }
+.mock-pages figcaption { margin-top: 8px; font-size: 12px; font-weight: 600; }
+.mock img.mock-set { width: 64%; margin: 0 auto; }
+@media (max-width: 760px) {
+  .step { grid-template-columns: 1fr; gap: 32px; text-align: center; }
+  .step:nth-child(even) .mock { order: 0; }
+  .step-copy p:last-child { margin-inline: auto; }
+  .mock { text-align: left; }
 }
