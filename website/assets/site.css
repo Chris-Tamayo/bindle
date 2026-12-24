@@ -78,6 +78,8 @@ section { padding: clamp(88px, 12vw, 160px) 0; }
 
 /* Phone: a screenshot in a hairline frame. */
 .phone { position: relative; aspect-ratio: 804 / 1748; border: 1px solid var(--ink); border-radius: 40px; padding: 7px; background: #FFF; flex: none; }
+.phone::after { content: ""; position: absolute; top: 3.2%; left: 50%; transform: translateX(-50%);
+  width: 31%; height: 3.6%; border-radius: 999px; background: #111; }
 .phone > img, .phone > .ph { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 33px; }
 
 /* Placeholder screen (shown until real screenshots are in place). */
@@ -110,7 +112,9 @@ section { padding: clamp(88px, 12vw, 160px) 0; }
 .strip figure { margin: 0; flex: none; width: 240px; scroll-snap-align: center; }
 .strip .phone { width: 100%; }
 .strip figcaption { margin-top: 18px; font-size: 14px; color: var(--muted); text-align: center; }
-@media (min-width: 1200px) { .strip { justify-content: center; } .strip figure { width: 180px; } }
+.strip figure:first-child { margin-left: auto; }
+.strip figure:last-child { margin-right: auto; }
+@media (min-width: 1200px) { .strip figure { width: 180px; } }
 
 /* ── Closing CTA ──────────────────────────────────────── */
 .cta { border-top: 1px solid var(--line); }
