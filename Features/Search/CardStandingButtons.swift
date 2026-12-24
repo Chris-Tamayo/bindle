@@ -4,6 +4,7 @@ import SwiftUI
 /// Card page › "Mark as owned" and "Add to wishlist" (Chris, 2026-12-24).
 /// Owning applies to every page, like everywhere else. Each button shows what
 /// is true now, solid when on, and tapping it again takes it back.
+/// The wishlist one has the Wishlist tab's icon: a bookmark means Save.
 struct CardStandingButtons: View {
     let card: CardRef
     @Binding var feedback: OwnedMoveFeedback?
@@ -42,7 +43,7 @@ struct CardStandingButtons: View {
         // Wanted on a page: that page decides, and the line below says so.
         if standing.offersWishlist, standing.wishlistReason == nil {
             button(standing.isAdded ? "On wishlist" : "Add to wishlist",
-                   icon: standing.isAdded ? "bookmark.fill" : "bookmark", isOn: standing.isAdded) {
+                   icon: AppTab.wishlist.systemImage, isOn: standing.isAdded) {
                 toggleWishlist(standing)
             }
             .accessibilityHint(standing.isAdded ? "Takes it off your wishlist" : "")
