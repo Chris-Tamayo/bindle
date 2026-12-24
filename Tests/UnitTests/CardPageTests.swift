@@ -54,6 +54,63 @@ final class CardPageTests: XCTestCase {
         XCTAssertEqual(AddToPageRules.masterSetSlots(for: card("6"), in: pages).map(\.id), [slots[1].id])
     }
 
+    // MARK: Owned and wishlist
+
+    private func standing(_ card: CardRef) throws -> CardStanding {
+        let context = container.mainContext
+        return CardStanding(card: card, owned: OwnedLibrary(context: context).owned,
+                            items: try context.fetch(FetchDescriptor<WishlistItem>()),
+                            pages: try context.fetch(FetchDescriptor<Page>()))
+    }
+
+    func testACardCanBeWantedWithoutAPageAndOwningItTakesItOff() throws {
+        XCTAssertFalse(try standing(card("6")).isOnWishlist)
+        WishlistActions(context: container.mainContext).add(card("6"))
+        XCTAssertTrue(try standing(card("6")).isAdded)
+        XCTAssertFalse(try standing(card("7")).isOnWishlist)
+
+        let moves = OwnedMoves(context: container.mainContext)
+        let move = moves.cardsBecameOwned([card("6")])
+        XCTAssertTrue(try standing(card("6")).isOwned)
+        XCTAssertFalse(try standing(card("6")).offersWishlist, "a card you own isn't one you want")
+        moves.undo(move)
+        XCTAssertFalse(try standing(card("6")).isOwned)
+        XCTAssertTrue(try standing(card("6")).isAdded, "Undo puts it back")
+    }
+
+    func testAPageThatWantsTheCardPutsItOnTheWishlist() throws {
+        let binder = store.createBinder(title: "Beasts")
+        for _ in 0..<2 {
+            let page = store.addPage(to: binder)
+            var grid = page.grid
+            grid.setCard(card("6"), at: 0)
+            page.grid = grid
+            store.persist()
+            XCTAssertTrue(try standing(card("6")).isOnWishlist)
+            XCTAssertFalse(try standing(card("6")).isAdded)
+        }
+        XCTAssertEqual(try standing(card("6")).wishlistReason, "On your wishlist because it's wanted on 2 of your pages")
+        OwnedMoves(context: container.mainContext).cardsBecameOwned([card("6")])
+        XCTAssertNil(try standing(card("6")).wishlistReason)
+    }
+
+    func testAMasterSetDoesntStopYouAddingACardToTheWishlist() throws {
+        _ = store.createCompleteSet(neo, cards: [card("6", variants: ["holo", "reverse"])], tier: .master)
+        XCTAssertFalse(try standing(card("6")).isOnWishlist)
+
+        let actions = WishlistActions(context: container.mainContext)
+        actions.add(card("6").printing("holo"))
+        XCTAssertTrue(try standing(card("6")).isAdded, "a card with no printing named stands for all of them")
+        XCTAssertFalse(try standing(card("6").printing("reverse")).isAdded)
+    }
+
+    func testNotOwningACardOnNoPageSaysSo() {
+        let moves = OwnedMoves(context: container.mainContext)
+        moves.cardsBecameOwned([card("6")])
+        let move = moves.disown(card("6"))
+        XCTAssertEqual(OwnedMoveFeedback(card: card("6"), move: move).message, "Took Entei out of Owned")
+    }
+
     func testFindsTheSetOfACard() async throws {
         let catalog = FixtureCardCatalog(cards: [card("6"), card("7")])
         let found = try await catalog.set(of: card("6"))

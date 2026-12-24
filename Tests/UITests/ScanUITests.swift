@@ -58,11 +58,11 @@ final class ScanUITests: XCTestCase {
         let result = app.buttons["search.card.base1-58"]
         XCTAssertTrue(result.appears(timeout: 5))
         result.tap()
+        app.buttons["cardDetail.wishlist"].tap()
         app.buttons["cardDetail.add"].tap()
         let page = app.buttons["addToPage.Page 1"]
         XCTAssertTrue(page.appears(timeout: 5))
         page.tap()
-        app.buttons["cardDetail.wishlist"].tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         openScan(app)

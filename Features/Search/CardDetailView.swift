@@ -2,8 +2,8 @@ import SwiftData
 import SwiftUI
 
 /// Card detail, redesigned (minimalist mocks, 2026-12): art on a quiet band,
-/// name and printing, market price, pages that use the card, and a sticky
-/// "Add to page" bar. The only screen that loads the high-res image (PRD Q30).
+/// name and printing, owned and wishlist, market price, pages that use the card,
+/// and a sticky "Add to page" bar. The only screen that loads the high-res image (PRD Q30).
 struct CardDetailView: View {
     let card: CardRef
     /// Set when opened from the card picker: "Add to page" adds to that pocket.
@@ -12,13 +12,12 @@ struct CardDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(PriceStore.self) private var prices
     @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }) private var binders: [Binder]
-    @Query private var wishlistItems: [WishlistItem]
 
     @State private var isAddingToPage = false
     @State private var addedTo: String?
     @State private var showPriceDetails = false
     @State private var isEnlarged = false
-    /// Marking the card collected in a master set, with Undo.
+    /// Owning the card, or not any more, with Undo.
     @State private var feedback: OwnedMoveFeedback?
 
     var body: some View {
@@ -27,9 +26,11 @@ struct CardDetailView: View {
                 hero
                 VStack(alignment: .leading, spacing: BindleSpacing.md) {
                     titleBlock
+                    CardStandingButtons(card: card, feedback: $feedback)
+                    // Above the price, so a card opened from Wishlist shows its pages.
+                    YourPagesWithCardSection(card: card)
                     priceRow
                     BuyButtons(card: card)
-                    YourPagesWithCardSection(card: card)
                     PagesWithCardSection(card: card)
                 }
                 .padding(.horizontal, BindleSpacing.md)
@@ -103,7 +104,7 @@ struct CardDetailView: View {
                     .accessibilityIdentifier("cardDetail.binders")
             }
             if let addedTo {
-                Text("Added to \(addedTo) as wanted")
+                Text("Added to \(addedTo)")
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityIdentifier("cardDetail.added")
@@ -183,37 +184,23 @@ struct CardDetailView: View {
     }
 
     private var actionBar: some View {
-        HStack(spacing: 10) {
-            Button {
-                if let onAdd { onAdd() } else { isAddingToPage = true }
-            } label: {
-                Label("Add to page", systemImage: "plus")
-                    .font(.inter(.body, .semibold))
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundStyle(BindleColor.onAccent)
-                    .background(Rectangle().fill(BindleColor.accentFill))
-                    .overlay(Rectangle().strokeBorder(BindleColor.actionBorder, lineWidth: BindleMetrics.hairlineWidth))
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("cardDetail.add")
-
-            Button(action: toggleWishlist) {
-                Image(systemName: isWishlisted ? "bookmark.fill" : "bookmark")
-                    .font(BindleIcon.row)
-                    .foregroundStyle(BindleColor.ink)
-                    .frame(width: 50, height: 50)
-                    .background(Rectangle().fill(BindleColor.surface))
-                    .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isWishlisted ? "Remove from wishlist" : "Add to wishlist")
-            .accessibilityIdentifier("cardDetail.wishlist")
+        Button {
+            if let onAdd { onAdd() } else { isAddingToPage = true }
+        } label: {
+            Label("Add to page", systemImage: "plus")
+                .font(.inter(.body, .semibold))
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .foregroundStyle(BindleColor.onAccent)
+                .background(Rectangle().fill(BindleColor.accentFill))
+                .overlay(Rectangle().strokeBorder(BindleColor.actionBorder, lineWidth: BindleMetrics.hairlineWidth))
         }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("cardDetail.add")
         .padding(.horizontal, BindleSpacing.md)
         .padding(.top, BindleSpacing.sm)
         .padding(.bottom, BindleSpacing.xs)
         // A sticky bar, like the tab bar under it: capped so it stays one
-        // compact row and the bookmark fits its circle at accessibility sizes.
+        // compact row at accessibility sizes.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(.bar)
         .overlay(alignment: .top) { Rectangle().fill(BindleColor.hairline).frame(height: BindleMetrics.hairlineWidth) }
@@ -228,10 +215,6 @@ struct CardDetailView: View {
         binders.filter { binder in binder.pages.contains { $0.grid.cards.contains { $0.id == card.id } } }.count
     }
 
-    private var isWishlisted: Bool {
-        wishlistItems.contains { $0.card?.id == card.id }
-    }
-
     private func enlarge() {
         guard card.detailImageURL != nil else { return }
         withoutPresentationSlide { isEnlarged = true }
@@ -239,14 +222,5 @@ struct CardDetailView: View {
 
     private func collect(_ slot: WantedSlot) {
         feedback = OwnedMoveFeedback(card: card, move: OwnedMoves(context: context).markOwned(slot))
-    }
-
-    private func toggleWishlist() {
-        if isWishlisted {
-            for item in wishlistItems where item.card?.id == card.id { context.delete(item) }
-            BinderStore(context: context).persist()
-        } else {
-            WishlistActions(context: context).add(card)
-        }
     }
 }

@@ -16,6 +16,8 @@ struct OwnedMoveFeedback: Identifiable, Equatable {
     /// looking at became owned.
     var message: String? {
         if !move.disowned.isEmpty {
+            // On no page, nothing wants it either.
+            if move.pages == 0 { return "Took \(displayName) out of Owned" }
             return "Marked \(displayName) wanted" + (move.pages > 1 ? " on \(move.pages) pages" : "")
         }
         if !move.removed.isEmpty { return "Moved \(displayName) to Owned" }
