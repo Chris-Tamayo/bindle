@@ -50,7 +50,8 @@ struct PocketLattice: Equatable {
 
     /// The lattice most of `rects` agree on; nil when too few do. Art boxes,
     /// two cards taken for one and things around the page don't fit it.
-    static func fit(_ rects: [CGRect], in size: CGSize, layout: PageLayout) -> PocketLattice? {
+    static func fit(_ found: [CGRect], in size: CGSize, layout: PageLayout) -> PocketLattice? {
+        let rects = merged(found)
         var best: (cells: [Cell: CGRect], score: Double)?
         for seed in rects where seed.height > seed.width {
             let alike = rects.filter {
@@ -66,7 +67,38 @@ struct PocketLattice: Equatable {
             }
         }
         guard let cells = best?.cells, isEnough(Set(cells.keys), layout: layout) else { return nil }
-        return lattice(through: cells, in: size, layout: layout)
+        let first = lattice(through: cells.map { ($0.key, $0.value) }, layout: layout).placed(over: Set(cells.keys), in: size)
+        // Again with everything that sits on a pocket, so one loose edge doesn't shift the page.
+        let onPockets = rects.compactMap { rect in
+            (0..<layout.capacity).first { first.fits(rect, pocket: $0) }
+                .map { (cell: Cell(column: $0 % layout.columns, row: $0 / layout.columns), rect: rect) }
+        }
+        return isEnough(Set(onPockets.map(\.cell)), layout: layout) ? lattice(through: onPockets, layout: layout) : first
+    }
+
+    /// The same card found several times, at different sizes of the photo, as
+    /// one: the middle of what was found.
+    static func merged(_ rects: [CGRect]) -> [CGRect] {
+        var groups: [[CGRect]] = []
+        for rect in rects {
+            let same = groups.firstIndex { group in
+                let other = group[0]
+                return abs(rect.midX - other.midX) < other.width * 0.05 && abs(rect.midY - other.midY) < other.width * 0.05
+                    && abs(rect.width / other.width - 1) < 0.06 && abs(rect.height / other.height - 1) < 0.06
+            }
+            if let same { groups[same].append(rect) } else { groups.append([rect]) }
+        }
+        return groups.map { group in
+            let size = CGSize(width: median(group.map(\.width)), height: median(group.map(\.height)))
+            return CGRect(x: median(group.map(\.midX)) - size.width / 2, y: median(group.map(\.midY)) - size.height / 2,
+                          width: size.width, height: size.height)
+        }
+    }
+
+    /// How far a rectangle is from a pocket's place and size; less is better.
+    func offset(of rect: CGRect, pocket index: Int) -> CGFloat {
+        let middle = center(of: index)
+        return hypot(rect.midX - middle.x, rect.midY - middle.y) + abs(rect.width - card.width) + abs(rect.height - card.height)
     }
 
     /// The rectangles that fall on even steps from `seed`, and how well: each
@@ -96,14 +128,13 @@ struct PocketLattice: Equatable {
         return cells.count >= (spread ? 2 : 3)
     }
 
-    private static func lattice(through cells: [Cell: CGRect], in size: CGSize, layout: PageLayout) -> PocketLattice {
-        let card = CGSize(width: median(cells.values.map(\.width)), height: median(cells.values.map(\.height)))
-        let columns = Line(through: cells.map { ($0.key, $0.value.midX) }, usualAcross: Double(card.width) * 1.06, usualDown: 0)
-        let rows = Line(through: cells.map { ($0.key, $0.value.midY) }, usualAcross: 0, usualDown: Double(card.height) * 1.04)
+    private static func lattice(through cells: [(cell: Cell, rect: CGRect)], layout: PageLayout) -> PocketLattice {
+        let card = CGSize(width: median(cells.map(\.rect.width)), height: median(cells.map(\.rect.height)))
+        let columns = Line(through: cells.map { ($0.cell, $0.rect.midX) }, usualAcross: Double(card.width) * 1.06, usualDown: 0)
+        let rows = Line(through: cells.map { ($0.cell, $0.rect.midY) }, usualAcross: 0, usualDown: Double(card.height) * 1.04)
         let across = CGVector(dx: columns.across, dy: rows.across)
         let down = CGVector(dx: columns.down, dy: rows.down)
-        let first = PocketLattice(origin: CGPoint(x: columns.start, y: rows.start), across: across, down: down, card: card, layout: layout)
-        return first.placed(over: Set(cells.keys), in: size)
+        return PocketLattice(origin: CGPoint(x: columns.start, y: rows.start), across: across, down: down, card: card, layout: layout)
     }
 
     /// The cards found may be only part of the page: of the places the page

@@ -136,7 +136,9 @@ func confident(_ candidates: [ScanCandidate], _ reading: ScanReading) -> Bool {
 }
 
 @MainActor
-func check(_ page: UIImage, _ bases: [String], _ label: String, saving: Bool) async -> Tally {
+func check(_ sharp: UIImage, _ bases: [String], _ label: String, saving: Bool) async -> Tally {
+    // Through a file, as a phone's photos are: compression changes which edges Vision finds.
+    let page = sharp.jpegData(compressionQuality: 0.8).flatMap(UIImage.init(data:)) ?? sharp
     var tally = Tally()
     let started = Date()
     if saving { try? page.jpegData(compressionQuality: 0.85)?.write(to: URL(fileURLWithPath: "build/page-check/\(label).jpg")) }

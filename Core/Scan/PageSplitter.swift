@@ -64,9 +64,11 @@ struct FoundCard: Equatable, Sendable {
 /// found, straighten the page by its edges and use an even grid.
 enum PageSplitter {
     /// Pockets are cut from the full photo, so the small print stays
-    /// readable; Vision looks for them in a smaller copy.
+    /// readable.
     static let cutSize: CGFloat = 4032
-    static let searchSize: CGFloat = 2000
+    /// Vision finds different cards at different sizes, so it looks at several:
+    /// at one size, a photo of a screen may show too few to place the page.
+    static let searchSizes: [CGFloat] = [1000, 1400, 2000, 2800, 4032]
 
     static func split(_ photo: UIImage, layout: PageLayout) async -> [PocketImage] {
         await Task.detached(priority: .utility) {
@@ -77,18 +79,18 @@ enum PageSplitter {
 
     /// Each pocket by the lattice the found cards make; nil without one.
     static func byCards(_ photo: UIImage, layout: PageLayout) -> [PocketImage]? {
-        guard let full = photo.cgImage, let small = CardRecognizer.normalized(photo, longest: searchSize).cgImage else { return nil }
-        let found = cards(in: small)
-        let size = CGSize(width: small.width, height: small.height)
+        guard let full = photo.cgImage else { return nil }
+        let size = CGSize(width: full.width, height: full.height)
+        let longest = max(size.width, size.height)
+        let found = searchSizes.filter { $0 <= max(longest, searchSizes[0]) }.flatMap { cards(in: photo, longest: $0, size: size) }
         guard let lattice = PocketLattice.fit(found.map(\.box), in: size, layout: layout) else { return nil }
-        let scale = CGFloat(full.width) / size.width
         let input = CIImage(cgImage: full)
         let context = CIContext()
         return (0..<layout.capacity).map { index in
             let card = found.filter { lattice.fits($0.box, pocket: index) }
-                .max { $0.box.width * $0.box.height < $1.box.width * $1.box.height }
-            let corners = (card?.corners ?? lattice.corners(of: index)).map { CGPoint(x: $0.x * scale, y: $0.y * scale) }
-            return PocketImage(index: index, image: cut(corners, from: input, context: context) ?? UIImage(), foundCard: card != nil)
+                .min { lattice.offset(of: $0.box, pocket: index) < lattice.offset(of: $1.box, pocket: index) }
+            let image = cut(card?.corners ?? lattice.corners(of: index), from: input, context: context)
+            return PocketImage(index: index, image: image ?? UIImage(), foundCard: card != nil)
         }
     }
 
@@ -112,7 +114,7 @@ enum PageSplitter {
         if let pockets = byCards(page, layout: layout) { return pockets }
         guard let cgImage = page.cgImage else { return [] }
         let size = CGSize(width: cgImage.width, height: cgImage.height)
-        let cards = PageSplit.assign(cards(in: cgImage).map(\.box), in: size, layout: layout)
+        let cards = PageSplit.assign(cards(in: page, longest: 2000, size: size).map(\.box), in: size, layout: layout)
         let cells = PageSplit.cells(in: size, layout: layout)
         return cells.enumerated().map { index, cell in
             let rect = cards[index] ?? cell
@@ -151,9 +153,11 @@ enum PageSplitter {
         return UIImage(cgImage: straight)
     }
 
-    /// Card-shaped rectangles in the photo. Generous, since the lattice
+    /// Card-shaped rectangles in the photo, looked for in a copy `longest`
+    /// pixels long and given in pixels of `size`. Generous, since the lattice
     /// throws out what isn't a card.
-    static func cards(in cgImage: CGImage) -> [FoundCard] {
+    static func cards(in photo: UIImage, longest: CGFloat, size: CGSize) -> [FoundCard] {
+        guard let cgImage = CardRecognizer.normalized(photo, longest: longest).cgImage else { return [] }
         let request = VNDetectRectanglesRequest()
         request.minimumAspectRatio = 0.6
         request.maximumAspectRatio = 0.82
@@ -162,8 +166,7 @@ enum PageSplitter {
         request.quadratureTolerance = 15
         request.maximumObservations = 60
         try? VNImageRequestHandler(cgImage: cgImage).perform([request])
-        let width = CGFloat(cgImage.width)
-        let height = CGFloat(cgImage.height)
+        let width = size.width, height = size.height
         return (request.results ?? []).map { found in
             let box = found.boundingBox
             return FoundCard(
