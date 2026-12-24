@@ -43,7 +43,7 @@ Check: `dig +short mybinder.tamago.studio CNAME` prints `chris-tamayo.github.io.
 
 ## Updating
 
-- The three steps use simplified app pictures drawn in HTML and CSS in `website/index.html` with made-up cards (no real card names or art)
+- The three steps show the top of real app screens in `website/assets/img/steps/` (720 px wide WebP cropped from 1206×2622 simulator shots, status bar removed, tab bar left below the cut). Take them as a guest on a temporary simulator, never from MyBinder Fresh
   . Update the text in the HTML when the app's wording changes.
 - When the app is live, change the "Join the TestFlight beta" buttons in `website/index.html`
   to the App Store link.
