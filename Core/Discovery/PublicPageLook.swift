@@ -3,7 +3,7 @@ import SwiftUI
 
 /// How other people's pages look on Discover, search and profiles: full color
 /// for everyone by default, or with the cards the viewer owns highlighted
-/// (Chris, 2026-12-23), as Discover's "My cards" does. A public page's own owned marks are its creator's, so
+/// (Chris, 2026-12-23), as Discover's "Owned" does. A public page's own owned marks are its creator's, so
 /// they are never shown as the viewer's.
 struct PublicPageLook: Equatable, Sendable {
     /// The switch on an opened page. Remembered on this device.

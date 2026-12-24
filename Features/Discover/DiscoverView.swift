@@ -105,13 +105,13 @@ struct DiscoverView: View {
     private func noOwnedPages(_ model: BrowseModel) -> some View {
         let isNarrowed = model.hasFilters || !model.request.species.isEmpty
         return EmptyStateView(
-            title: model.ownsNothing ? "No owned cards yet" : "No pages with your cards",
+            title: model.ownsNothing ? "No owned cards yet" : "No pages with cards you own",
             message: model.ownsNothing
                 ? "Mark cards you own in Search or on your pages, and pages that use them show up here."
                 : isNarrowed
                     ? "No pages with a card you own match this search and these filters."
                     : "No public pages use a card you own yet.",
-            actionTitle: "Turn off My cards",
+            actionTitle: "Turn off Owned",
             actionKind: .selected
         ) {
             model.setOwnedOnly(false)

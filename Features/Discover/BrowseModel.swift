@@ -18,7 +18,7 @@ final class BrowseModel {
     /// Pages with at least one card in this language; nil shows all.
     var language: CardLanguage?
     var layout: PageLayout?
-    /// "My cards": only pages with a card the viewer owns, the most complete first.
+    /// The "Owned" filter: only pages with a card the viewer owns, the most complete first.
     private(set) var ownedOnly = false
     private(set) var pages: [PublicPage] = []
     private(set) var phase: Phase = .loading
@@ -27,7 +27,7 @@ final class BrowseModel {
     private let interests: @MainActor () -> [String]
     /// Catalog IDs of the cards the viewer owns.
     private let owned: @MainActor () -> Set<String>
-    /// The cards My cards goes by, taken when the list starts, so marking one
+    /// The cards the Owned filter goes by, taken when the list starts, so marking one
     /// owned can't reorder it halfway down.
     private var ownedIDs: [String] = []
     private var sortBeforeOwned = BrowseSort.popular
@@ -60,7 +60,7 @@ final class BrowseModel {
     }
 
     var hasFilters: Bool { language != nil || layout != nil }
-    /// My cards has nothing to look for.
+    /// The Owned filter has nothing to look for.
     var ownsNothing: Bool { ownedOnly && owned().isEmpty }
 
     func clearFilters() {
@@ -84,7 +84,7 @@ final class BrowseModel {
     /// Loads what is asked for now. Does nothing when it is already showing,
     /// so coming back to Discover keeps the pages and the place in them.
     func run(debounce: Duration = .milliseconds(300)) async {
-        // An empty My cards looks again: cards may have been marked owned since.
+        // An empty Owned list looks again: cards may have been marked owned since.
         let looksAgain = ownedOnly && pages.isEmpty
         guard request != shown || looksAgain, request != loading else { return }
         if request.species != lastSpecies {

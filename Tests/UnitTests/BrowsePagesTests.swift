@@ -44,7 +44,7 @@ final class BrowsePagesServiceTests: XCTestCase {
         XCTAssertNil(body["layout_filter"])
     }
 
-    func testSendsOwnedCardsOnlyForMyCards() async throws {
+    func testSendsOwnedCardsOnlyForTheOwnedFilter() async throws {
         _ = try await service { _ in (200, "[]") }
             .browse(BrowseRequest(sort: .owned, ownedOnly: true), interests: [], owned: ["a", "b"])
         XCTAssertEqual(try lastBody()["sort"] as? String, "owned")
@@ -53,7 +53,7 @@ final class BrowsePagesServiceTests: XCTestCase {
         XCTAssertNil(try lastBody()["owned_ids"])
     }
 
-    func testMyCardsNeverFallsBackToEveryPage() async {
+    func testOwnedFilterNeverFallsBackToEveryPage() async {
         let old = service { $0 == "browse_pages" ? (404, #"{"code":"PGRST202"}"#) : (200, "[]") }
         do {
             _ = try await old.browse(BrowseRequest(sort: .owned, ownedOnly: true), interests: [], owned: ["a"])
@@ -90,7 +90,7 @@ final class BrowsePagesServiceTests: XCTestCase {
 }
 
 final class BrowseSortTests: XCTestCase {
-    func testMostOwnedIsOnlyOfferedForMyCards() {
+    func testMostOwnedIsOnlyOfferedForTheOwnedFilter() {
         XCTAssertFalse(BrowseSort.options(ownedOnly: false).contains(.owned))
         XCTAssertEqual(BrowseSort.options(ownedOnly: true).first, .owned)
     }
@@ -228,7 +228,7 @@ final class BrowseModelTests: XCTestCase {
         XCTAssertEqual(model.pages.map(\.id), discovery.base.pages.map(\.id))
     }
 
-    // MARK: My cards
+    // MARK: Owned filter
 
     /// The card IDs of the first `count` cards on a sample page.
     private func cards(_ count: Int, of title: String) -> [String] {
@@ -236,7 +236,7 @@ final class BrowseModelTests: XCTestCase {
         return (page?.grid.cards ?? []).prefix(count).map(\.id)
     }
 
-    func testMyCardsShowsOnlyPagesWithOwnedCardsMostOwnedFirst() async {
+    func testOwnedFilterShowsOnlyPagesWithOwnedCardsMostOwnedFirst() async {
         // 1 of 6 on Kanto starters, 4 of 8 on Eeveelutions.
         let mine = Set(cards(1, of: "Kanto starters") + cards(4, of: "Eeveelutions"))
         let discovery = RecordingDiscovery()
@@ -258,7 +258,7 @@ final class BrowseModelTests: XCTestCase {
         XCTAssertEqual(model.pages.count, 2, "back to batches of every page")
     }
 
-    func testMyCardsKeepsLoadingWithTheCardsItStartedWith() async {
+    func testOwnedFilterKeepsLoadingWithTheCardsItStartedWith() async {
         let sample = FixtureDiscoveryService().pages[0]
         let many = PagedDiscovery(total: 1003, sample: sample)
         var mine: Set<String> = ["b", "a"]
@@ -285,7 +285,7 @@ final class BrowseModelTests: XCTestCase {
         XCTAssertEqual(model.pages.count, 4, "skips the repeats and loads the batch after")
     }
 
-    func testMyCardsWithNothingOwnedAsksForNothingAndLooksAgain() async {
+    func testOwnedFilterWithNothingOwnedAsksForNothingAndLooksAgain() async {
         var mine: Set<String> = []
         let discovery = RecordingDiscovery()
         let model = BrowseModel(discovery: discovery, owned: { mine })

@@ -648,8 +648,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Until the database has the table, the cards stay on the phone and upload later.
 - A phone with only wishlist cards from one account now asks before adding them to another, like binders and owned cards.
 
-## 2026-12-24: "My cards" on Discover is a filter
+## 2026-12-24: "Owned" on Discover is a filter
 
+- Chris renamed it from "My cards" to "Owned" the same day, to match the Owned tab in Binders.
 - Chris: should it only show pages with cards I own? Yes. It sat with the filters but only highlighted.
 - One tap on or off, no sheet. On, Discover lists only pages with at least one card you own (any printing), highlights those cards, and sorts by "Most owned": the largest share of the page first. Other sorts can still be picked. Off, the grid is in full color and the earlier sort returns, unless another was picked meanwhile.
 - The check circle on an opened page still highlights your cards on any public page. It starts off again, because "My cards" used to share its setting.
