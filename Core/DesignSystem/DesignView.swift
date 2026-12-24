@@ -29,21 +29,27 @@ enum DesignViewSetting {
     }
 }
 
-/// The check circle in the header, the same symbol and words as "Highlight
-/// cards I own" on Discover. Filled: cards you don't own are greyed out.
-/// Outline: the design alone, every card in full color.
-struct DesignViewButton: View {
-    /// Whether design view is on, which is the highlight being off.
-    @Binding var isOn: Bool
-    var identifier: String
+/// "Fade wanted" on a page and on a binder. On: cards you don't own are greyed
+/// out. Off: design view, every card in full color.
+struct FadeWantedSwitch: View {
+    /// The switch reads the other way round from design view, which is no fading.
+    @Binding var isDesignView: Bool
+    let identifier: String
 
     var body: some View {
-        HeaderIconButton("Highlight cards I own", systemImage: isOn ? "checkmark.circle" : "checkmark.circle.fill") {
-            withAnimation(.easeInOut(duration: 0.2)) { isOn.toggle() }
+        let isOn = Binding { !isDesignView } set: { isDesignView = !$0 }
+        HStack(spacing: BindleSpacing.xs) {
+            Text("Fade wanted")
+                .font(BindleFont.body(.medium))
+                .foregroundStyle(BindleColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
+            Toggle("Fade wanted", isOn: isOn.animation(.easeInOut(duration: 0.2)))
+                .labelsHidden()
+                .tint(BindleColor.switchOn)
+                .accessibilityHint("Greys out the cards you don't own yet")
+                .accessibilityIdentifier(identifier)
         }
-        // The check symbol reads as selected by itself; On or Off says it instead.
-        .accessibilityRemoveTraits(.isSelected)
-        .accessibilityValue(isOn ? "Off" : "On")
-        .accessibilityIdentifier(identifier)
+        .frame(minHeight: BindleMetrics.minTapTarget)
     }
 }

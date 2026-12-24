@@ -120,7 +120,7 @@ private struct PageEditor: View {
         .toolbar { toolbar }
         .safeAreaInset(edge: .bottom) {
             // One row at every text size, like the tab bar.
-            BuilderBar(fadesWanted: grid.cards.isEmpty ? nil : fadesWanted, canAdd: grid.openPocketCount > 0) {
+            BuilderBar(isDesignView: grid.cards.isEmpty ? nil : $isDesignView, canAdd: grid.openPocketCount > 0) {
                 if let index = grid.slots.firstIndex(where: \.isEmpty) { pickerTarget = .add(start: index) }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -175,11 +175,6 @@ extension PageEditor {
     }
 
     private var heading: BuilderTitle { BuilderTitle(pageTitle: page.title, index: pageIndex, count: pages.count) }
-
-    /// The switch reads the other way round from design view, which is no fading.
-    private var fadesWanted: Binding<Bool> {
-        Binding { !isDesignView } set: { isDesignView = !$0 }
-    }
 
     private func gridView(_ grid: PageGrid) -> some View {
         PocketGrid(

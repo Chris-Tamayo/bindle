@@ -613,3 +613,4 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - What you own isn't undone: it's about your collection and shows on every page. "Mark owned" and "Mark wanted" keep their own Undo.
 - Undo starts over when the binder's page size changes, when a page joins a binder, or when another device's copy of the page arrives. Pages made for cards that didn't fit stay.
 - A public page follows Undo like any other edit.
+- The binder screen has the same "Fade wanted" switch, beside "Pages", in place of its check circle, so the two screens match.
