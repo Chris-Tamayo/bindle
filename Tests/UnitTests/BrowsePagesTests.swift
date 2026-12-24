@@ -71,6 +71,13 @@ final class BrowsePagesServiceTests: XCTestCase {
 }
 
 final class BrowseSortTests: XCTestCase {
+    func testMostOwnedIsOnlyOfferedForMyCardsAndNeverSent() {
+        XCTAssertFalse(BrowseSort.options(ownedOnly: false).contains(.owned))
+        XCTAssertEqual(BrowseSort.options(ownedOnly: true).first, .owned)
+        XCTAssertEqual(BrowseSort.owned.onServer, .popular)
+        XCTAssertEqual(BrowseSort.newest.onServer, .newest)
+    }
+
     func testAQuietPeriodSaysSo() {
         var page = FixtureDiscoveryService().pages[0]
         XCTAssertEqual(BrowseSort.week.quietNote(for: [page]),
@@ -203,4 +210,87 @@ final class BrowseModelTests: XCTestCase {
         XCTAssertEqual(model.pages.filter(\.isPersonalized).map(\.title), ["Eeveelutions"])
         XCTAssertEqual(model.pages.map(\.id), discovery.base.pages.map(\.id))
     }
+
+    // MARK: My cards
+
+    /// The card IDs of the first `count` cards on a sample page.
+    private func cards(_ count: Int, of title: String) -> [String] {
+        let page = FixtureDiscoveryService().pages.first { $0.title == title }
+        return (page?.grid.cards ?? []).prefix(count).map(\.id)
+    }
+
+    func testMyCardsShowsOnlyPagesWithOwnedCardsMostOwnedFirst() async {
+        // 1 of 6 on Kanto starters, 4 of 8 on Eeveelutions.
+        let mine = Set(cards(1, of: "Kanto starters") + cards(4, of: "Eeveelutions"))
+        let discovery = RecordingDiscovery()
+        let model = BrowseModel(discovery: discovery, batch: 2, owned: { mine })
+        model.sort = .newest
+        model.setOwnedOnly(true)
+        XCTAssertEqual(model.sort, .owned)
+        await model.run()
+        XCTAssertEqual(model.pages.map(\.title), ["Eeveelutions", "Kanto starters"], "every page is checked, not just a batch")
+
+        model.sort = .popular
+        await model.run()
+        XCTAssertEqual(model.pages.map(\.title), ["Kanto starters", "Eeveelutions"], "another sort keeps its own order")
+
+        model.sort = .owned
+        model.setOwnedOnly(false)
+        XCTAssertEqual(model.sort, .newest, "the sort from before comes back")
+        await model.run()
+        XCTAssertEqual(model.pages.count, 2, "back to batches of every page")
+    }
+
+    func testMyCardsLoadsPastTheFirstBatch() async {
+        let pages = FixtureDiscoveryService().pages
+        let page = pages[0]
+        let many = PagedDiscovery(total: BrowseModel.ownedBatch + 3, sample: page)
+        let id = page.grid.cards[0].id
+        let model = BrowseModel(discovery: many, owned: { [id] })
+        model.setOwnedOnly(true)
+        await model.run()
+        XCTAssertEqual(model.pages.count, BrowseModel.ownedBatch + 3)
+        XCTAssertEqual(many.offsets, [0, BrowseModel.ownedBatch])
+    }
+
+    func testMyCardsWithNothingOwnedAsksForNothingAndLooksAgain() async {
+        var mine: Set<String> = []
+        let discovery = RecordingDiscovery()
+        let model = BrowseModel(discovery: discovery, owned: { mine })
+        model.setOwnedOnly(true)
+        await model.run()
+        XCTAssertEqual(model.phase, .ready)
+        XCTAssertTrue(model.pages.isEmpty)
+        XCTAssertTrue(model.ownsNothing)
+        XCTAssertTrue(discovery.requests.isEmpty)
+
+        mine = Set(cards(1, of: "Eeveelutions"))
+        await model.run()
+        XCTAssertEqual(model.pages.map(\.title), ["Eeveelutions"], "cards marked owned since then count")
+    }
+}
+
+/// `total` copies of a page, a batch at a time.
+private final class PagedDiscovery: DiscoveryService, @unchecked Sendable {
+    let pages: [PublicPage]
+    var offsets: [Int] = []
+
+    init(total: Int, sample: PublicPage) {
+        pages = (0..<total).map { _ in
+            PublicPage(
+                id: UUID(), creatorId: sample.creatorId, creatorUsername: nil, title: sample.title, tags: [],
+                layout: sample.layout, publishedAt: nil, saveCount: 0, likeCount: 0, isSeed: true,
+                sourceCreatorUsername: nil, filled: sample.filled, owned: 0, languages: ["en"],
+                capacity: sample.capacity, grid: sample.grid
+            )
+        }
+    }
+
+    func browse(_ request: BrowseRequest, interests: [String]) async throws -> [PublicPage] {
+        offsets.append(request.offset)
+        return Array(pages.dropFirst(request.offset).prefix(request.limit))
+    }
+    func pages(_ request: PageSearchRequest) async throws -> [PublicPage] { [] }
+    func creator(username: String) async throws -> CreatorProfile? { nil }
+    func pages(byCreator id: UUID) async throws -> [PublicPage] { [] }
 }

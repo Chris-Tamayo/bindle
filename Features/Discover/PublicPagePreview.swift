@@ -135,8 +135,8 @@ private struct HighlightOwnedSheet: ViewModifier {
             ConfirmPrompt(
                 title: "Highlight cards I own",
                 message: highlightsOwned
-                    ? "On. Cards you don't own are greyed out on every public page."
-                    : "Greys out the cards you don't own on every public page, so yours stand out.",
+                    ? "On. Cards you don't own are greyed out on pages you open."
+                    : "Greys out the cards you don't own on pages you open, so yours stand out.",
                 actions: [ConfirmAction(highlightsOwned ? "Show all in full color" : "Highlight my cards") {
                     highlightsOwned.toggle()
                 }]
@@ -146,7 +146,7 @@ private struct HighlightOwnedSheet: ViewModifier {
 }
 
 extension View {
-    /// Asks to turn the highlight on or off, for the header button and Discover's "My cards".
+    /// Asks to turn the highlight on or off, for the header button on an opened page.
     func highlightOwnedSheet(isPresented: Binding<Bool>) -> some View {
         modifier(HighlightOwnedSheet(isPresented: isPresented))
     }
