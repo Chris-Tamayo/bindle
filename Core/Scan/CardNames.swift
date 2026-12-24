@@ -10,47 +10,63 @@ struct CardNames: Sendable {
         return CardNames(text.split(separator: "\n").map(String.init))
     }()
 
-    /// The names, without endings like "ex", by how they compare.
-    private var byKey: [String: [String]] = [:]
-    /// The same keys by length, so only names of about the right length are compared.
-    private var byLength: [Int: [[Character]]] = [:]
+    /// Names to compare with, by their `key` and by length, so only ones of
+    /// about the right length are gone through.
+    private struct Index: Sendable {
+        private(set) var names: [String: [String]] = [:]
+        private(set) var keys: [Int: [[Character]]] = [:]
+
+        mutating func add(_ name: String) {
+            let key = CardNames.key(name)
+            guard key.count > 1, names[key]?.contains(name) != true else { return }
+            if names[key] == nil { keys[key.count, default: []].append(Array(key)) }
+            names[key, default: []].append(name)
+        }
+    }
+
+    /// Names without endings like "ex".
+    private var plain = Index()
+    /// Those and the full names, for a line whose ending wasn't made out.
+    private var whole = Index()
 
     init(_ names: [String]) {
-        var seen = Set<String>()
         for name in names {
-            let plain = Self.split(name).name
-            guard seen.insert(plain).inserted else { continue }
-            let key = Self.key(plain)
-            guard key.count > 1 else { continue }
-            if byKey[key] == nil { byLength[key.count, default: []].append(Array(key)) }
-            byKey[key, default: []].append(plain)
+            let start = Self.split(name).name
+            plain.add(start)
+            whole.add(start)
+            whole.add(name)
         }
     }
 
     /// Whether the name, whatever its ending, is on a card.
     func knows(_ name: String) -> Bool {
-        let plain = Self.split(name).name
-        return byKey[Self.key(plain)]?.contains { $0.lowercased() == plain.lowercased() } ?? false
+        let start = Self.split(name).name
+        return plain.names[Self.key(start)]?.contains { $0.lowercased() == start.lowercased() } ?? false
     }
 
     /// The card name this was meant to be, keeping its ending: itself when it's
     /// one, else the one a letter or two away. Nil when none is close, or two are.
     func closest(to read: String) -> String? {
-        let (plain, ending) = Self.split(read)
-        if knows(plain) { return read }
-        let key = Array(Self.key(plain))
-        if let same = byKey[String(key)] {
+        let (start, ending) = Self.split(read)
+        if knows(start) { return read }
+        // "LumineonVA" is Lumineon V, not Lumineon.
+        return (ending.isEmpty ? Self.closest(to: start, in: whole) : Self.closest(to: start, in: plain)).map { $0 + ending }
+    }
+
+    private static func closest(to read: String, in index: Index) -> String? {
+        let key = Array(Self.key(read))
+        if let same = index.names[String(key)] {
             // Only marks or small letters differ: ウバー and ウパー.
-            let letters = Array(plain)
-            return same.min { Self.edits(Array($0), letters, most: 9) < Self.edits(Array($1), letters, most: 9) }.map { $0 + ending }
+            let letters = Array(read)
+            return same.min { edits(Array($0), letters, most: 9) < edits(Array($1), letters, most: 9) }
         }
-        let most = Self.editsAllowed(key.count)
+        let most = editsAllowed(key.count)
         guard most > 0 else { return nil }
         var best = most + 1
         var found: [[Character]] = []
         for length in (key.count - most)...(key.count + most) {
-            for name in byLength[length] ?? [] {
-                let edits = Self.edits(name, key, most: best)
+            for name in index.keys[length] ?? [] {
+                let edits = edits(name, key, most: best)
                 if edits < best {
                     best = edits
                     found = [name]
@@ -59,8 +75,13 @@ struct CardNames: Sendable {
                 }
             }
         }
-        guard found.count == 1, let names = byKey[String(found[0])], names.count == 1 else { return nil }
-        return names[0] + ending
+        // "Vaporeon" rather than "Vaporeon ★", which compares the same.
+        let names = found.compactMap { index.names[String($0)]?.min { $0.count < $1.count } }
+        // "Vaporeony" is as close to Vaporeon as to Vaporeon V: the one as long as what was read.
+        if found.count > 1, Set(names.map { Self.key(split($0).name) }).count == 1 {
+            return zip(found, names).first { $0.0.count == key.count }?.1 ?? names.first
+        }
+        return names.count == 1 ? names[0] : nil
     }
 
     /// The longest card name inside a line that ran together with something
@@ -72,7 +93,7 @@ struct CardNames: Sendable {
         guard key.count > shortest else { return nil }
         for length in stride(from: key.count - 1, through: shortest, by: -1) {
             for start in 0...(key.count - length) {
-                if let names = byKey[String(key[start..<(start + length)])] { return names[0] + ending }
+                if let names = self.plain.names[String(key[start..<(start + length)])] { return names[0] + ending }
             }
         }
         return nil

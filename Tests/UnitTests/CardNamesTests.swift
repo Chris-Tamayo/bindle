@@ -5,12 +5,15 @@ import XCTest
 /// scripts/page-check.sh.
 final class CardNamesTests: XCTestCase {
     private let names = CardNames([
-        "Palafin", "Palafin ex", "Vaporeon V", "Lumineon V", "Blastoise ex", "Dark Blastoise", "Mew", "Mewtwo", "Mimikyu", "Eevee",
+        "Palafin", "Palafin ex", "Vaporeon", "Vaporeon ★", "Vaporeon V",
+        "Lumineon V", "Blastoise ex", "Dark Blastoise", "Mew", "Mewtwo VSTAR", "Mewtwo", "Mimikyu", "Eevee",
         "Pikachu", "Raichu", "ハギギシリ", "ウパー", "ズバット", "ソウブレイズ", "リザードンex", "リザード", "サメハダー", "ポケモンブリーダーの育成",
     ])
 
     func testNearlyRightNamesAreCorrected() {
-        for (read, name) in ["Palatin": "Palafin", "Palatin ex": "Palafin ex", "Vaporcon V": "Vaporeon V", "Manikyu": "Mimikyu",
+        for (read, name) in ["Palatin": "Palafin", "Palatin ex": "Palafin ex",
+                             "Vaporcon V": "Vaporeon V", "Vaporeony": "Vaporeon V", "LumineonVA": "Lumineon V",
+                             "MewtwOVSTAR": "Mewtwo VSTAR", "Manikyu": "Mimikyu",
                              "Fevee": "Eevee", "ハキキシリ": "ハギギシリ", "ウバー": "ウパー", "ズパット": "ズバット", "ソウプレイズ": "ソウブレイズ",
                              "ポケモンプリーダーの育成": "ポケモンブリーダーの育成"] {
             XCTAssertEqual(names.closest(to: read), name, read)

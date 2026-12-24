@@ -78,10 +78,10 @@ enum ScanMatcher {
     /// A photo of a card is about this close to its own catalog picture.
     static let samePicture: Float = 0.6
     /// From here on the picture is probably another card's.
-    static let otherPicture: Float = 0.85
+    static let otherPicture: Float = 0.8
     /// How much text fit a closer picture makes up for: enough for a missed
     /// "ex" or set size, never for a wrong number.
-    static let pictureWeight = 4.0
+    static let pictureWeight = 6.0
 
     /// Candidates best first: text fit and the closest picture together.
     /// `setTotals` maps a set name to its card count, so a printed "/102"
