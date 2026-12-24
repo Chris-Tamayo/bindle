@@ -7,15 +7,14 @@ struct UsernameView: View {
     @State private var username = ""
     @State private var errorText: String?
     @State private var isSaving = false
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("username", text: $username)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .accessibilityIdentifier("username.field")
+                    UsernameField(prompt: "username", text: $username, isFocused: $isFocused, identifier: "username.field")
+                        .listRowInsets(EdgeInsets())
                 } footer: {
                     Text(errorText ?? "\(UsernameRules.hint) Shown on pages you publish.")
                 }
@@ -36,6 +35,8 @@ struct UsernameView: View {
                 .plainToolbarItem()
             }
             .onAppear { username = auth.profile?.username ?? "" }
+            // A blank field starts over: back to the rules, not the last error.
+            .onChange(of: username) { _, name in if name.isEmpty { errorText = nil } }
         }
     }
 
