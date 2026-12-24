@@ -14,7 +14,8 @@ struct UsernameView: View {
             Form {
                 Section {
                     UsernameField(prompt: "username", text: $username, isFocused: $isFocused, identifier: "username.field")
-                        .listRowInsets(EdgeInsets())
+                        // With the field's own padding, lines up with the rules below.
+                        .listRowInsets(EdgeInsets(top: 0, leading: BindleSpacing.xxs, bottom: 0, trailing: 0))
                 } footer: {
                     Text(errorText ?? "\(UsernameRules.hint) Shown on pages you publish.")
                 }
