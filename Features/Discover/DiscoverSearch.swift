@@ -25,8 +25,8 @@ struct DiscoverQuery: Equatable {
     }
 }
 
-/// Discover's chips: the sort, EN / JP, page size, and only pages with the
-/// viewer's own cards. Sort and Size open a sheet from the bottom edge.
+/// Discover's chips: the sort, only pages with the viewer's own cards, EN / JP
+/// and page size. Sort and Size open a sheet from the bottom edge.
 struct BrowseBar: View {
     @Bindable var model: BrowseModel
     @State private var isSorting = false
@@ -44,14 +44,15 @@ struct BrowseBar: View {
                 .accessibilityIdentifier("discover.sort")
                 .confirmSheet(isPresented: $isSorting) { sortPrompt }
 
+                // Early in the row, so it stays on screen beside a long sort name.
+                chip("My cards", isOn: model.ownedOnly) { model.setOwnedOnly(!model.ownedOnly) }
+                    .accessibilityHint("Shows only pages with cards you own")
+                    .accessibilityIdentifier("discover.myCards")
                 chip("EN", isOn: model.language == .en) { model.language = model.language == .en ? nil : .en }
                 chip("JP", isOn: model.language == .ja) { model.language = model.language == .ja ? nil : .ja }
                 chip(model.layout?.title ?? "Size", isOn: model.layout != nil) { isSizing = true }
                     .accessibilityIdentifier("discover.size")
                     .confirmSheet(isPresented: $isSizing) { sizePrompt }
-                chip("My cards", isOn: model.ownedOnly) { model.setOwnedOnly(!model.ownedOnly) }
-                    .accessibilityHint("Shows only pages with cards you own")
-                    .accessibilityIdentifier("discover.myCards")
             }
             .padding(.horizontal, BindleSpacing.pageMargin)
             .padding(.vertical, BindleSpacing.xs)

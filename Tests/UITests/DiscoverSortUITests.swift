@@ -54,7 +54,7 @@ final class DiscoverSortUITests: XCTestCase {
         myCards.tap()
         XCTAssertTrue(app.staticTexts["No owned cards yet"].appears(timeout: 5))
         XCTAssertTrue(myCards.isSelected)
-        app.buttons["Show all pages"].tap()
+        app.buttons["Turn off My cards"].tap()
         XCTAssertTrue(app.buttons["pageResult.Legendary beasts"].appears(timeout: 5))
         XCTAssertFalse(myCards.isSelected)
     }

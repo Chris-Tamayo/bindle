@@ -130,7 +130,7 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   touch-and-hold menu open the same sheet. Nothing changes until Done; Cancel keeps
   the binder as it was.
 - **Page background**: black for new binders, white, or matching light or dark mode.
-- **Discover**: search field, one row of chips (sort, EN, JP, Size, My cards), then
+- **Discover**: search field, one row of chips (sort, My cards, EN, JP, Size), then
   pages in two columns. A chip with more than two choices opens a bottom sheet
   with a checkmark on the current one. A page opens large, one a screen, and
   swiping up moves through the same results.

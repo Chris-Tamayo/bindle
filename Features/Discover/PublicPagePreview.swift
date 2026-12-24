@@ -135,8 +135,8 @@ private struct HighlightOwnedSheet: ViewModifier {
             ConfirmPrompt(
                 title: "Highlight cards I own",
                 message: highlightsOwned
-                    ? "On. Cards you don't own are greyed out on every public page."
-                    : "Greys out the cards you don't own on every public page, so yours stand out.",
+                    ? "On. Cards you don't own are greyed out on pages you open."
+                    : "Greys out the cards you don't own on pages you open, so yours stand out.",
                 actions: [ConfirmAction(highlightsOwned ? "Show all in full color" : "Highlight my cards") {
                     highlightsOwned.toggle()
                 }]

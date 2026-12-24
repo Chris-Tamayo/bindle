@@ -651,6 +651,6 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 ## 2026-12-24: "My cards" on Discover is a filter
 
 - Chris: should it only show pages with cards I own? Yes. It sat with the filters but only highlighted.
-- One tap on or off, no sheet. On, Discover lists only pages with at least one card you own (any printing), highlights those cards, and sorts by "Most owned": the largest share of the page first. Other sorts can still be picked. Off, the grid is in full color and the earlier sort returns.
+- One tap on or off, no sheet. On, Discover lists only pages with at least one card you own (any printing), highlights those cards, and sorts by "Most owned": the largest share of the page first. Other sorts can still be picked. Off, the grid is in full color and the earlier sort returns, unless another was picked meanwhile.
 - The check circle on an opened page still highlights your cards on any public page. It starts off again, because "My cards" used to share its setting.
 - The app does the filtering: it loads up to 500 pages and compares them with the cards on the device, so it needs no database change and works signed out. Move it into `browse_pages` before there are 500 public pages (a live database change, so it needs Chris's yes).

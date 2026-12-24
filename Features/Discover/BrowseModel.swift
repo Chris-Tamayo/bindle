@@ -70,7 +70,8 @@ final class BrowseModel {
         layout = nil
     }
 
-    /// Turning it on sorts by Most owned; off goes back to the sort before it.
+    /// Turning it on sorts by Most owned; off goes back to the sort before it,
+    /// unless another was picked meanwhile.
     func setOwnedOnly(_ isOn: Bool) {
         guard isOn != ownedOnly else { return }
         ownedOnly = isOn

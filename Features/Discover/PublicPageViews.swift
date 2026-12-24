@@ -5,6 +5,7 @@ struct PublicPageCell: View {
     let page: PublicPage
     /// "12 saves this week", where the list ranks by it; else the page's total.
     var savesLabel: String?
+    @Environment(\.publicPageLook) private var look
 
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
@@ -27,10 +28,16 @@ struct PublicPageCell: View {
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
             }
-            PublicPageMoneyLabel(grid: page.grid)
+            // Two lines with the highlight on: "You own 3 of 9", "$19.18 to complete".
+            if let owned = look.ownedLabel(page.grid) {
+                Text(owned)
+                    .font(BindleFont.meta.monospacedDigit())
+                    .foregroundStyle(BindleColor.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            PublicPageMoneyLabel(grid: page.grid, showsOwned: false)
                 .font(BindleFont.meta.monospacedDigit())
                 .foregroundStyle(BindleColor.secondaryInk)
-                // Wraps with the highlight on: "$19.18 to complete · You own 3 of 9".
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)

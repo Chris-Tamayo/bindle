@@ -114,7 +114,7 @@ struct DiscoverView: View {
                 : isNarrowed
                     ? "No pages with a card you own match this search and these filters."
                     : "No public pages use a card you own yet.",
-            actionTitle: "Show all pages",
+            actionTitle: "Turn off My cards",
             actionKind: .selected
         ) {
             model.setOwnedOnly(false)
