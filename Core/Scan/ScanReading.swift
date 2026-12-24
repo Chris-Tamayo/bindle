@@ -26,8 +26,8 @@ struct ScanReading: Equatable, Sendable {
     var setCode: String?
     var language: CardLanguage = .en
 
-    /// The set as the card prints it: its code, or the promo code after the number.
-    var printedSet: String? { setCode ?? total.flatMap { $0.hasSuffix("-P") ? $0 : nil } }
+    /// The set as the card prints it: its code, or the promo code by the number.
+    var printedSet: String? { setCode ?? total.flatMap { $0.hasSuffix("P") ? $0 : nil } }
 
     var isEmpty: Bool { name == nil && number == nil }
 
@@ -107,8 +107,25 @@ enum ScanTextParser {
         for line in bottomFirst {
             if let found = number(in: line.text, japanese: japanese) { return found }
         }
-        return nil
+        return japanese ? nil : promoNumber(in: bottomFirst)
     }
+
+    /// "167" alone in the bottom left corner: a promo from Scarlet & Violet on
+    /// ("SVP EN 167 ★"), whose tiny code was read apart from it or not at all.
+    private static func promoNumber(in lines: [OCRLine]) -> (number: String, total: String?)? {
+        let corner = lines.filter { $0.box.midY > 0.88 && $0.box.minX < 0.4 }.map { ScanText.cleanNumberText($0.text) }
+        let numbers = corner.compactMap { text in
+            ScanText.groups(#"^[^0-9/©]*(?<![0-9A-Z])([0-9]{3})(?![0-9A-Z])[^0-9/]*$"#, in: text)?.first
+        }
+        guard let number = numbers.first else { return nil }
+        let code = corner.lazy.compactMap { ScanText.groups(promoCode, in: $0)?.first }.first
+        return (number, code.map(promoSet))
+    }
+
+    /// SVP or MEP, with a regulation mark that ran into it and the usual misreads.
+    private static let promoCode = "(?<![A-Z])[A-Z]?([S5$][VY][PF]|ME[PF])"
+
+    private static func promoSet(_ code: String) -> String { code.hasPrefix("M") ? "MEP" : "SVP" }
 
     /// The number in one line of text: "058/102", "TG05/TG30", "045/SV-P",
     /// "SWSH001", "SVP 045". Common misreads (O for 0, l for 1) are fixed in
@@ -131,9 +148,13 @@ enum ScanTextParser {
         }
         // "SM8b" is a set code on a Japanese card, not promo number 8.
         guard !japanese else { return nil }
-        // English promos: SWSH001, SM01, XY01, BW01, DP01, HGSS01, SVP 045, SVP EN 045.
-        if let match = ScanText.groups(#"(?<![A-Z])(SWSH|SVP|HGSS|SM|XY|BW|DP)(?: ?EN)? ?-? ?([0-9]{1,3})(?![0-9])"#, in: text) {
-            return match[0] == "SVP" ? (match[1], "SVP") : (match[0] + match[1], nil)
+        // English promos: SVP 045, "GSVPEN 045", MEP EN 100.
+        if let match = ScanText.groups(promoCode + #"(?: ?[A-Z]{1,2})?[^A-Z0-9/]{0,3}([0-9]{1,3})(?![0-9])"#, in: text) {
+            return (match[1], promoSet(match[0]))
+        }
+        // SWSH001, SM01, XY01, BW01, DP01, HGSS01.
+        if let match = ScanText.groups(#"(?<![A-Z])(SWSH|HGSS|SM|XY|BW|DP) ?-? ?([0-9]{1,3})(?![0-9])"#, in: text) {
+            return (match[0] + match[1], nil)
         }
         return nil
     }
