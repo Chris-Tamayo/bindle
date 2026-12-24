@@ -25,8 +25,7 @@ struct SlotView: View {
                 // so the page still reads as a design. Design view shows it
                 // in full color like an owned card.
                 CardThumbnail(card: slot.card, cornerRadius: radius)
-                    .grayscale(isDesignView ? 0 : 0.6)
-                    .opacity(isDesignView ? 1 : 0.6)
+                    .missingCardFade(!isDesignView, cornerRadius: radius)
             case .owned:
                 CardThumbnail(card: slot.card, cornerRadius: radius)
             }

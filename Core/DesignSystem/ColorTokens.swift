@@ -43,6 +43,9 @@ enum BindleColor {
     static let cameraGuide = Color(BindleHex.cameraGuide)
     /// Behind the live camera, so the letterbox matches the feed.
     static let cameraBackground = Color(BindleHex.cameraBackground)
+    /// Behind the faded art of a card you don't own. One mid gray in both modes,
+    /// so the card looks the same on a black page, a white page and in Discover.
+    static let missingCard = Color(BindleHex.missingCard)
     /// Dims the page behind a card shown large. Dark in both modes.
     static let scrim = Color(BindleHex.scrim).opacity(0.8)
 }
@@ -76,6 +79,7 @@ enum BindleHex {
     static let success = HexPair(light: 0x1E7A3C, dark: 0x6CCB8A)
     static let cameraGuide = HexPair(light: 0xFFFFFF, dark: 0xFFFFFF)
     static let cameraBackground = HexPair(light: 0x000000, dark: 0x000000)
+    static let missingCard = HexPair(light: 0x808080, dark: 0x808080)
     static let scrim = HexPair(light: 0x000000, dark: 0x000000)
 }
 

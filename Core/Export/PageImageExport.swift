@@ -122,8 +122,7 @@ struct ExportedPageView: View {
                 }
                 .clipShape(shape)
                 // Wanted: greyed out a little, as in the app.
-                .grayscale(slot.state == .wanted ? 0.6 : 0)
-                .opacity(slot.state == .wanted ? 0.6 : 1)
+                .missingCardFade(slot.state == .wanted, cornerRadius: 5)
             } else {
                 shape.strokeBorder(BindleColor.secondaryInk.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
             }

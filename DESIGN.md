@@ -58,6 +58,7 @@ Tokens live in `Core/DesignSystem/` (`ColorTokens.swift`, `Typography.swift`,
 | `switchOn` | #111111 | #747474 | Track of a switch that is on (its knob is always white) |
 | `error` | #C2261F | #FF8A80 | Error text, invalid field outline |
 | `scrim` | #000000 80% | #000000 80% | Dims the page behind a card shown large |
+| `missingCard` | #808080 | #808080 | Behind the faded art of a card you don't own |
 | `success` | #1E7A3C | #6CCB8A | Saved / synced confirmations |
 
 Color (owner, 2026-12-12): the app is all black and white, and the card art is
@@ -114,8 +115,12 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
 - **MyBinder picks**: `PicksBadge`, a background-colored star on a solid ink
   circle, 18pt before the label and 32pt in the creator row. Only for MyBinder's
   own pages and account; never a check mark, which would read as "verified".
-- **Missing card on a page**: the art 60% greyscale at 60% opacity, no tag or
-  check, so the page still reads as a design.
+- **Missing card on a page**: the art 60% greyscale at 60% opacity over
+  `missingCard`, so it looks the same on every page background, in Discover and
+  in both modes (`missingCardFade`). No tag or check, so the page still reads
+  as a design.
+- **Selected card in a picker**: a 2pt ink outline around the art only, never
+  around the text under it, plus its number.
 - **Page screen**: the bar holds back and •••. The page's name is centered under
   it with a pencil (tap to rename), then its place in the binder, then the pockets.
   Changes save by themselves; in •••, "Undo last change" takes back the last one and

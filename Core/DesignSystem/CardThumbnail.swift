@@ -112,6 +112,17 @@ struct NoPhotoCardFace: View {
     }
 }
 
+extension View {
+    /// The art of a card you don't own (DESIGN.md, "Missing card on a page"):
+    /// greyed and faded over a fixed gray. Without the gray the fade took on
+    /// the page behind it, pale in Discover and dark on a black binder page.
+    func missingCardFade(_ isMissing: Bool, cornerRadius: CGFloat? = nil) -> some View {
+        grayscale(isMissing ? 0.6 : 0)
+            .opacity(isMissing ? 0.6 : 1)
+            .background { if isMissing { CardShape(cornerRadius: cornerRadius).fill(BindleColor.missingCard) } }
+    }
+}
+
 /// A card's outline: corners about 4.5% of its width (a printed card's 3mm on
 /// 63mm), so a 44pt row thumbnail and a 190pt hero look like the same object.
 /// Use this for anything card-shaped instead of a fixed corner radius.
