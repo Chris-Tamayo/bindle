@@ -80,6 +80,23 @@ insert into checks values ('paging continues the order',
   pg_temp.titles('month', size => 2) || pg_temp.titles('month', size => 4, skip => 2) = pg_temp.titles('month'));
 insert into checks values ('interests label pages without moving them',
   (select array_agg(title order by title) from public.browse_pages(interests => array['Mew']) where bucket = 'personalized') = array['Mew']);
+-- Card IDs here are the title plus the pocket: 'Entei0' is on page 'Entei'.
+create function pg_temp.mine(sort text, ids text[], species text default null, size integer default 20, skip integer default 0)
+returns text[] language sql as $$
+  select array_agg(title order by ord) from (
+    select title, row_number() over () ord
+    from public.browse_pages(sort, species, page_size => size, page_offset => skip, owned_ids => ids)) x $$;
+insert into checks values ('my cards: only pages with one, most owned first, ties in popular order',
+  pg_temp.mine('owned', array['Entei0', 'Mew0', 'Mew1', 'Mew2', 'Lugia0', 'Lugia1', 'Lugia2', 'nothing'])
+  = array['Lugia', 'Mew', 'Entei']);
+insert into checks values ('my cards: any sort and search',
+  pg_temp.mine('newest', array['Entei0', 'Mew0', 'Lugia0']) = array['Lugia', 'Entei', 'Mew']
+  and pg_temp.mine('owned', array['Entei0', 'Mew0'], 'entei') = array['Entei']);
+insert into checks values ('my cards: paging continues the order',
+  pg_temp.mine('owned', array['Entei0', 'Mew0', 'Lugia0', 'Lugia1'], size => 1)
+  || pg_temp.mine('owned', array['Entei0', 'Mew0', 'Lugia0', 'Lugia1'], size => 5, skip => 1)
+  = pg_temp.mine('owned', array['Entei0', 'Mew0', 'Lugia0', 'Lugia1']));
+insert into checks values ('my cards: none owned lists nothing', pg_temp.mine('owned', '{}') is null);
 insert into public.blocks (blocker_id, blocked_id) values (auth.uid(), pg_temp.u(2));
 insert into checks values ('blocked creators are left out', not pg_temp.titles('newest') @> array['Lugia']);
 reset role;
