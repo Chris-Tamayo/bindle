@@ -125,3 +125,9 @@ A tester with no help from us can:
 4. Build and publish a page of their own.
 
 Track it with `select public.product_metrics();` as an admin: `saveRate` is the 90-day gate metric (PRD Q5).
+
+## 9. After launch: saved ideas
+
+Ideas Chris wants to keep for after launch, not built yet.
+
+- [ ] **Favorite card as profile picture** (Chris, Dec 2026). Let people pick a card they like, cropped to its artwork, as their profile picture. No photo uploads: that means storing pictures and moderating them, and photos aren't the point of the app. Card images are already in the catalog, so there is nothing to moderate, and it makes creators easier to recognize in Discover.
