@@ -20,8 +20,7 @@ struct WishlistView: View {
     @State private var buying: CardRef?
     @State private var isAdding = false
     @State private var filter = WishlistFilter()
-    @State private var openCard: CardRef?
-    @State private var openPage: Page?
+    @State private var path = NavigationPath()
 
     var body: some View {
         let all = Wishlist.entries(pages: pages.compactMap(\.wishlistPage), items: items.compactMap(\.standalone))
@@ -29,7 +28,7 @@ struct WishlistView: View {
         let entries = inKind.filter { filter.matches($0, prices: prices.prices) }
         let hidden = Wishlist.hiddenCount(showing: entries, of: all.filter { filter.matches($0, prices: prices.prices) })
         let sorted = Wishlist.sorted(entries, by: sort, prices: prices.prices)
-        NavigationStack {
+        NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 // Actions on the title's row, never above it (owner, 2026-12-10).
                 ScreenHeader("Wishlist") { headerActions(sorted, setNames: Array(Set(inKind.map(\.card.setName))).sorted()) }
@@ -48,8 +47,6 @@ struct WishlistView: View {
             .background(BindleColor.background)
             .rootScreen(title: "Wishlist")
             .cardDestinations()
-            .navigationDestination(item: $openCard) { CardDetailView(card: $0) }
-            .navigationDestination(item: $openPage) { PageBuilderView(page: $0) }
             .sheet(isPresented: $isAdding) {
                 MultiCardPicker(title: "Add to wishlist", cardsOnPage: Set(items.compactMap(\.card?.id))) { picks, _ in
                     let actions = WishlistActions(context: context)
@@ -150,10 +147,10 @@ struct WishlistView: View {
             }
         }
         .contentShape(Rectangle())
-        .onTapGesture { openCard = entry.card }
+        .onTapGesture { path.append(entry.card) }
         .contextMenu {
             if let page = page(of: entry) {
-                Button("Open page", systemImage: "square.grid.3x3") { openPage = page }
+                Button("Open page", systemImage: "square.grid.3x3") { path.append(page) }
             }
             Button("Got it", systemImage: "checkmark") { obtaining = entry }
             Button("Buy", systemImage: "cart") { buying = entry.card }
@@ -163,7 +160,7 @@ struct WishlistView: View {
             Button("Buy") { buying = entry.card }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityAction { openCard = entry.card }
+        .accessibilityAction { path.append(entry.card) }
         .accessibilityAction(named: "Mark obtained") { obtaining = entry }
         .accessibilityAction(named: "Buy") { buying = entry.card }
         .accessibilityIdentifier("wishlist.entry.\(entry.card.name)")

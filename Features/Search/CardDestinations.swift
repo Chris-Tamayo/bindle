@@ -15,6 +15,7 @@ extension View {
     /// that shows card detail, and open these screens with
     /// `NavigationLink(value:)` only: a stack with a bound path puts a value
     /// pushed from a `NavigationLink { destination }` screen underneath it.
+    /// `navigationDestination(item:)` does the same, so push onto the path instead.
     func cardDestinations() -> some View {
         navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
             .navigationDestination(for: CardPagesRoute.self) { PagesWithCardList(card: $0.card) }

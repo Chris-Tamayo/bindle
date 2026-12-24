@@ -16,13 +16,13 @@ struct CardPickerSheet: View {
     @Environment(PriceStore.self) private var prices
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var model: CardSearchModel?
-    /// Card whose details are shown. A Button, not a NavigationLink, opens it:
+    /// The screens open over the results. A Button, not a NavigationLink, opens a card:
     /// in a List row a NavigationLink adds a chevron and takes half the row.
-    @State private var detailCard: CardRef?
+    @State private var path = NavigationPath()
     @State private var scanning = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if let model {
                     content(model)
@@ -53,9 +53,9 @@ struct CardPickerSheet: View {
                 })
             }
             .cardDestinations()
-            .navigationDestination(item: $detailCard) { card in
-                CardDetailView(card: card) {
-                    onPick(card)
+            .navigationDestination(for: PickableCardRoute.self) { route in
+                CardDetailView(card: route.card) {
+                    onPick(route.card)
                     dismiss()
                 }
             }
@@ -95,7 +95,7 @@ struct CardPickerSheet: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("card.\(card.providerId)")
                     Button {
-                        detailCard = card
+                        path.append(PickableCardRoute(card: card))
                     } label: {
                         Image(systemName: "info.circle")
                             .foregroundStyle(BindleColor.secondaryInk)
@@ -116,13 +116,18 @@ struct CardPickerSheet: View {
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
-                    Button("Details", systemImage: "info.circle") { detailCard = card }
+                    Button("Details", systemImage: "info.circle") { path.append(PickableCardRoute(card: card)) }
                 }
                 .accessibilityIdentifier("card.\(card.providerId)")
             }
         }
         .task(id: model.loadedCards.map(\.id)) { await prices.load(model.loadedCards) }
     }
+}
+
+/// A card opened from the picker's own results, whose details can pick it.
+private struct PickableCardRoute: Hashable {
+    let card: CardRef
 }
 
 /// "On this page" on a grid cell, so a duplicate is a choice.
