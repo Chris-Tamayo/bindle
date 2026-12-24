@@ -39,7 +39,7 @@ final class OnboardingUITests: XCTestCase {
     }
 
     @MainActor
-    func testSkipGoesToSignInAndBackReturns() throws {
+    func testSkipGoesToSignInAndSwipingGoesBack() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing", "-onboarding"]
         app.launch()
@@ -48,8 +48,12 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(skip.appears(timeout: 5))
         skip.tap()
         XCTAssertTrue(app.buttons["onboarding.guest"].appears(timeout: 5))
-        app.buttons["onboarding.back"].tap()
-        XCTAssertTrue(app.staticTexts["Design your pages"].appears(timeout: 5))
+        for title in ["Copy pages you love", "Track master sets", "Design your pages"] {
+            app.swipeRight()
+            XCTAssertTrue(app.staticTexts[title].appears(timeout: 5), title)
+        }
+        app.swipeLeft()
+        XCTAssertTrue(app.staticTexts["Track master sets"].appears(timeout: 5))
         skip.tap()
         XCTAssertTrue(app.buttons["onboarding.guest"].appears(timeout: 5))
         app.buttons["onboarding.guest"].tap()

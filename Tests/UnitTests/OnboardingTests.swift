@@ -18,7 +18,7 @@ final class OnboardingTests: XCTestCase {
 
     func testTourSamplesFillTheirPages() {
         XCTAssertEqual(WelcomeTourSample.underTheSea.count, 9)
-        XCTAssertEqual(WelcomeTourSample.masterSet.progress.pageLabel, "8 of 12 owned")
+        XCTAssertEqual(WelcomeTourSample.masterSet.progress.pageLabel, "6 of 9 owned")
         XCTAssertEqual(WelcomeTourSample.masterSet.cards.first?.name, "Bulbasaur")
         for page in WelcomeTourSample.publicPages {
             XCTAssertEqual(page.grid.cards.count, page.grid.layout.capacity, page.title)

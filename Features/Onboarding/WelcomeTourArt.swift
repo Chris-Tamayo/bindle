@@ -21,11 +21,10 @@ enum WelcomeTourSample {
     static let masterSet: PageGrid = {
         let names = [
             "001": "Bulbasaur", "002": "Ivysaur", "003": "Venusaur ex", "004": "Charmander", "005": "Charmeleon",
-            "006": "Charizard ex", "007": "Squirtle", "008": "Wartortle", "009": "Blastoise ex", "025": "Pikachu",
-            "039": "Jigglypuff", "054": "Psyduck",
+            "006": "Charizard ex", "007": "Squirtle", "008": "Wartortle", "009": "Blastoise ex",
         ]
-        let missing: Set = ["003", "005", "009", "039"]
-        return PageGrid(layout: .pocket12, slots: names.sorted { $0.key < $1.key }.map { number, name in
+        let missing: Set = ["003", "005", "009"]
+        return PageGrid(layout: .pocket9, slots: names.sorted { $0.key < $1.key }.map { number, name in
             Slot(card: card(name, "151", number, "sv/sv03.5/\(number)"), state: missing.contains(number) ? .wanted : .owned)
         })
     }()
@@ -90,8 +89,9 @@ struct DesignPageArt: View {
 
     var body: some View {
         GeometryReader { space in
-            // Room under and beside the page for the loose card.
-            let room = CGSize(width: space.size.width * 0.8 - Self.padding * 2,
+            // As wide as the text, with room under the page for the loose card,
+            // which leans out into the page margin.
+            let room = CGSize(width: space.size.width - Self.padding * 2,
                               height: space.size.height * 0.9 - Self.padding * 2)
             let width = WelcomeTourLayout.cardWidth(in: room, columns: 3, rows: 3, gap: Self.gap)
             let height = width / CardThumbnail.aspectRatio
@@ -100,10 +100,10 @@ struct DesignPageArt: View {
                     CardThumbnail(card: WelcomeTourSample.underTheSea.last)
                         .frame(width: width, height: height)
                         .rotationEffect(.degrees(isPlaced ? 0 : 7))
-                        .offset(x: isPlaced ? 0 : width * 0.35, y: isPlaced ? 0 : height * 0.3)
+                        .offset(x: isPlaced ? 0 : width * 0.2, y: isPlaced ? 0 : height * 0.3)
                         .padding(Self.padding)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isImage)
@@ -158,15 +158,15 @@ struct DesignPageArt: View {
 struct MasterSetArt: View {
     private let grid = WelcomeTourSample.masterSet
     private static let gap = BindleSpacing.xs
+    private static let headerHeight: CGFloat = 32
 
     var body: some View {
-        VStack(spacing: BindleSpacing.sm) {
-            header
-            GeometryReader { space in
-                let columns = grid.layout.columns
-                let width = WelcomeTourLayout.cardWidth(
-                    in: space.size, columns: columns, rows: grid.layout.rows, gap: Self.gap
-                )
+        GeometryReader { space in
+            let columns = grid.layout.columns
+            let room = CGSize(width: space.size.width, height: space.size.height - Self.headerHeight - BindleSpacing.sm)
+            let width = WelcomeTourLayout.cardWidth(in: room, columns: columns, rows: grid.layout.rows, gap: Self.gap)
+            VStack(spacing: BindleSpacing.sm) {
+                header.frame(height: Self.headerHeight)
                 Grid(horizontalSpacing: Self.gap, verticalSpacing: Self.gap) {
                     ForEach(0..<grid.layout.rows, id: \.self) { row in
                         GridRow {
@@ -178,8 +178,10 @@ struct MasterSetArt: View {
                         }
                     }
                 }
-                .frame(maxWidth: .infinity)
             }
+            // The progress bar is as wide as the cards.
+            .frame(width: width * CGFloat(columns) + Self.gap * CGFloat(columns - 1))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .environment(\.isDesignView, false)
         .accessibilityElement(children: .ignore)
@@ -223,7 +225,7 @@ struct DiscoverPagesArt: View {
                     }
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isImage)
