@@ -255,6 +255,11 @@ enum Wishlist {
     /// How many different cards the list asks for.
     static func cardCount(_ entries: [WishlistEntry]) -> Int { Set(entries.map(\.card.printingKey)).count }
 
+    /// How many different cards `all` asks for that the shown entries don't.
+    static func hiddenCount(showing shown: [WishlistEntry], of all: [WishlistEntry]) -> Int {
+        Set(all.map(\.card.printingKey)).subtracting(shown.map(\.card.printingKey)).count
+    }
+
     /// Plain-text checklist for the share sheet (PRD: MVP may share plain text),
     /// one line per card in the list's order, with where it's wanted.
     static func checklist(_ entries: [WishlistEntry], prices: [String: CardPrice]) -> String {

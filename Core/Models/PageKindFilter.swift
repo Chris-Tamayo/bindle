@@ -1,7 +1,7 @@
 import Foundation
 
-/// Which pages the Pages tab and the Wishlist show (Chris, 2026-12-24): the
-/// ones you designed, the ones a master set laid out, or both. A page of your
+/// Which wanted cards the Wishlist shows (Chris, 2026-12-24): those on pages
+/// you designed, on pages a master set laid out, or both. A page of your
 /// own beside a master set is still one you created.
 enum PageKindFilter: String, CaseIterable, Identifiable, Sendable {
     case created, masterSets, all

@@ -140,8 +140,9 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   complete. The creator's own owned marks are never shown.
 - **Progress**: 4pt square bar, hairline track, ink fill,
   always beside a text value.
-- **Pages and Wishlist**: option boxes "My designs" (default), "Master sets" and "All" above
-  the list, shown only when there are both kinds. The choice is remembered per screen.
+- **Pages**: only pages you designed; master set pages stay in their binders.
+- **Wishlist**: the Sort menu also picks "My designs" (default), "Master sets" or "All" when
+  there are both kinds. Its label names the choice, and a line under the cost counts what's hidden.
 - **Binder list**: folders, then "My designs" and "Master sets" under section labels.
   With only one kind there are no labels.
 - **Saved and Liked**: what you saved (pages and binders) is a segment of the

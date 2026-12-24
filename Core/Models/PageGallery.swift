@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Binders tab's Pages view (PRD v1.4 N): every page the user has,
+/// The Binders tab's Pages view (PRD v1.4 N): every page the user designed,
 /// across binders plus drafts, as one flat gallery. Pure rules for tests.
 enum PageGallery {
     /// A page as the gallery needs it.
@@ -13,8 +13,6 @@ enum PageGallery {
         let pageOrder: Int
         let grid: PageGrid
         let updatedAt: Date
-        /// Laid out by a master set, not by you.
-        var isSetPage = false
 
         var isDraft: Bool { binderTitle == nil }
         /// "Draft", or the binder's name.
@@ -44,9 +42,8 @@ enum PageGallery {
         /// Pages with at least one card in this language; nil shows all.
         var language: CardLanguage?
         var setName: String?
-        var kind: PageKindFilter = .all
 
-        var isActive: Bool { !text.isEmpty || language != nil || setName != nil || kind != .all }
+        var isActive: Bool { !text.isEmpty || language != nil || setName != nil }
     }
 
     static func apply(_ items: [Item], filter: Filter, sort: Sort) -> [Item] {
@@ -55,7 +52,6 @@ enum PageGallery {
 
     /// Text matches the page title or any card name on it.
     static func matches(_ item: Item, _ filter: Filter) -> Bool {
-        guard filter.kind.includes(isSetPage: item.isSetPage) else { return false }
         let cards = item.grid.cards
         if let language = filter.language, !cards.contains(where: { $0.language == language }) { return false }
         if let setName = filter.setName, !cards.contains(where: { $0.setName == setName }) { return false }

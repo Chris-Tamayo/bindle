@@ -1,25 +1,12 @@
 import XCTest
 @testable import Bindle
 
-/// My designs / Master sets / All on Pages and Wishlist (Chris, 2026-12-24).
+/// My designs / Master sets / All on Wishlist (Chris, 2026-12-24).
 final class PageKindFilterTests: XCTestCase {
     private func grid(_ id: String) -> PageGrid {
         var grid = PageGrid(layout: .pocket4)
         grid.setCard(CardRef(id: id, name: id, setName: "Jungle", number: "1", language: .en), at: 0)
         return grid
-    }
-
-    func testPagesShowOnlyTheChosenKind() {
-        let items = [false, true].map { isSet in
-            PageGallery.Item(id: UUID(), title: isSet ? "Set" : "Mine", binderTitle: "B", binderOrder: 0, pageOrder: 0,
-                             grid: grid("a"), updatedAt: .now, isSetPage: isSet)
-        }
-        func titles(_ kind: PageKindFilter) -> [String] {
-            PageGallery.apply(items, filter: .init(kind: kind), sort: .binder).map(\.title).sorted()
-        }
-        XCTAssertEqual(titles(.created), ["Mine"])
-        XCTAssertEqual(titles(.masterSets), ["Set"])
-        XCTAssertEqual(titles(.all), ["Mine", "Set"])
     }
 
     func testAWishlistCardOnNoPageCountsAsCreated() {
@@ -36,6 +23,10 @@ final class PageKindFilterTests: XCTestCase {
         XCTAssertEqual(ids(.created), ["loose", "mine"])
         XCTAssertEqual(ids(.masterSets), ["set"])
         XCTAssertEqual(ids(.all), ["loose", "mine", "set"])
+
+        let shown = entries.filter { !$0.isSetPage }
+        XCTAssertEqual(Wishlist.hiddenCount(showing: shown, of: entries), 1)
+        XCTAssertEqual(Wishlist.hiddenCount(showing: entries, of: entries), 0)
     }
 
     func testNoFilterWithOnlyOneKind() {

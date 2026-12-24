@@ -27,6 +27,7 @@ struct WishlistView: View {
         let all = Wishlist.entries(pages: pages.compactMap(\.wishlistPage), items: items.compactMap(\.standalone))
         let inKind = all.filter { shownKind.includes(isSetPage: $0.isSetPage) }
         let entries = inKind.filter { filter.matches($0, prices: prices.prices) }
+        let hidden = Wishlist.hiddenCount(showing: entries, of: all.filter { filter.matches($0, prices: prices.prices) })
         let sorted = Wishlist.sorted(entries, by: sort, prices: prices.prices)
         NavigationStack {
             VStack(spacing: 0) {
@@ -40,7 +41,7 @@ struct WishlistView: View {
                         actionTitle: "Add a card"
                     ) { isAdding = true }
                 } else {
-                    list(entries: sorted)
+                    list(entries: sorted, hidden: hidden)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -63,15 +64,10 @@ struct WishlistView: View {
         }
     }
 
-    private func list(entries: [WishlistEntry]) -> some View {
+    private func list(entries: [WishlistEntry], hidden: Int) -> some View {
         let total = Wishlist.total(entries, prices: prices.prices)
         return List {
-            if showsKinds {
-                OptionBoxes(options: PageKindFilter.allCases, selection: $kind, title: \.title, identifier: "wishlist.kind")
-                    .bindleRow(vertical: BindleSpacing.xs)
-                    .listRowSeparator(.hidden)
-            }
-            costToComplete(entries: entries, total: total)
+            costToComplete(entries: entries, total: total, hidden: hidden)
             .bindleRow(vertical: BindleSpacing.sm)
             .listRowSeparator(.hidden)
             sortMenu
@@ -249,7 +245,7 @@ extension WishlistView {
     private var shownKind: PageKindFilter { showsKinds ? kind : .all }
 
     /// A big light figure, like Squarespace's money screens; no card around it.
-    private func costToComplete(entries: [WishlistEntry], total: (amount: Decimal, priced: Int)) -> some View {
+    private func costToComplete(entries: [WishlistEntry], total: (amount: Decimal, priced: Int), hidden: Int) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
             EyebrowLabel("Cost to complete")
             if total.priced == 0, entries.contains(where: { prices.isLoading($0.card) }) {
@@ -270,24 +266,40 @@ extension WishlistView {
                  : cards)
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
+            if hidden > 0 {
+                Text("\(hidden) more \(shownKind == .masterSets ? "on your own designs" : "in your master sets")")
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .accessibilityIdentifier("wishlist.hidden")
+            }
         }
     }
 
     /// One list, so the sort sits in plain sight above it rather than in the
-    /// options menu: price, set, binder, page or recently added.
+    /// options menu: price, set, binder, page or recently added. With master
+    /// sets, it also picks which wanted cards show (Chris, 2026-12-24).
     private var sortMenu: some View {
         Menu {
-            Picker("Sort", selection: $sort) {
-                ForEach(WishlistSort.allCases) { Text($0.title).tag($0) }
+            if showsKinds {
+                Section("Show") {
+                    Picker("Show", selection: $kind) {
+                        ForEach(PageKindFilter.allCases) { Text($0.title).tag($0) }
+                    }
+                }
+            }
+            Section("Sort") {
+                Picker("Sort", selection: $sort) {
+                    ForEach(WishlistSort.allCases) { Text($0.title).tag($0) }
+                }
             }
         } label: {
-            Label("Sort: \(sort.title)", systemImage: "arrow.up.arrow.down")
+            Label(showsKinds ? "\(kind.title) · \(sort.title)" : "Sort: \(sort.title)", systemImage: "arrow.up.arrow.down")
                 .font(BindleFont.meta(.semibold))
                 .foregroundStyle(BindleColor.ink)
                 .frame(minHeight: BindleMetrics.minTapTarget)
         }
         .buttonStyle(.borderless)
-        .accessibilityLabel("Sort by \(sort.title)")
+        .accessibilityLabel((showsKinds ? "Showing \(kind.title), " : "") + "Sort by \(sort.title)")
         .accessibilityIdentifier("wishlist.sort")
     }
 
