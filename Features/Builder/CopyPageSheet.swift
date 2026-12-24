@@ -21,7 +21,7 @@ enum PageDesign: Hashable {
     }
 }
 
-/// "Copy a page" on a blank page (Chris, 2026-12-23): choose from your pages,
+/// "Copy a page" on a blank page (Chris, 2026-12-23): choose from pages you made,
 /// the ones you saved, or Discover. Tapping one previews it; "Use this page"
 /// fills the blank page.
 struct CopyPageSheet: View {
@@ -47,7 +47,7 @@ struct CopyPageSheet: View {
     @Environment(\.modelContext) private var context
 
     var body: some View {
-        let mine = pages.filter { $0.id != page.id && !$0.grid.cards.isEmpty }
+        let mine = pages.filter { $0.id != page.id && !$0.isSetPage && !$0.grid.cards.isEmpty }
         // Nothing of your own to copy yet: start where the designs are.
         let source = chosen ?? (mine.isEmpty ? .discover : .mine)
         NavigationStack {

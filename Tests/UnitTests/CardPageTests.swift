@@ -31,8 +31,24 @@ final class CardPageTests: XCTestCase {
         XCTAssertEqual(AddToPageRules.binders([mine, set, empty]).map(\.title), ["Beasts", "Empty"])
 
         let own = store.addPage(to: set, title: "Extras")
-        XCTAssertEqual(AddToPageRules.binders([mine, set]).count, 2, "a page of your own beside the set is offered")
-        XCTAssertEqual(AddToPageRules.pages(in: set).map(\.id), [own.id])
+        XCTAssertEqual(AddToPageRules.binders([mine, set]).map(\.title), ["Beasts"], "still a master set with a page of your own")
+
+        own.sortOrder = -1
+        XCTAssertEqual(AddToPageRules.binders([mine, set]).count, 2, "your own page first makes it your binder")
+        XCTAssertEqual(AddToPageRules.pages(in: set).map(\.id), [own.id], "its set pages stay out")
+    }
+
+    func testAPageScanFindsTheSetPagesMissingItsCards() {
+        let set = store.createCompleteSet(neo, cards: (1...12).map { card("\($0)") })
+        let mine = store.createBinder(title: "Beasts")
+        store.addPage(to: mine)
+        let scanned = [card("1"), card("2"), card("99")]
+        let found = AddToPageRules.setPages(wanting: scanned, in: [mine, set])
+        XCTAssertEqual(found.map(\.page.id), [set.orderedPages[0].id])
+        XCTAssertEqual(found.first?.count, 2)
+
+        OwnedMoves(context: container.mainContext).cardsBecameOwned(scanned)
+        XCTAssertTrue(AddToPageRules.setPages(wanting: scanned, in: [mine, set]).isEmpty, "nothing left to collect")
     }
 
     func testMasterSetSlotsAreOnlyThoseStillMissingTheCard() throws {

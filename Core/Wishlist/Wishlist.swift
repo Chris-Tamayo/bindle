@@ -33,6 +33,8 @@ struct WishlistEntry: Identifiable, Hashable, Sendable {
     let pageTitle: String?
     let binderTitle: String?
     let addedAt: Date
+    /// Wanted by a master set's page. False for a card added on its own.
+    var isSetPage = false
 
     /// Where the card is wanted, "Pulls · Page 3"; nil for a card added on its own.
     var location: String? {
@@ -61,6 +63,8 @@ struct WishlistPage: Sendable {
     let binderTitle: String
     let grid: PageGrid
     let updatedAt: Date
+    /// Laid out by a master set, not by you.
+    var isSetPage = false
 }
 
 enum WishlistSort: String, CaseIterable, Identifiable, Sendable {
@@ -155,7 +159,8 @@ enum Wishlist {
                 guard slot.state == .wanted, let card = slot.card else { return nil }
                 return WishlistEntry(
                     source: .slot(pageID: page.id, index: index), card: card,
-                    pageTitle: page.title, binderTitle: page.binderTitle, addedAt: page.updatedAt
+                    pageTitle: page.title, binderTitle: page.binderTitle, addedAt: page.updatedAt,
+                    isSetPage: page.isSetPage
                 )
             }
         }

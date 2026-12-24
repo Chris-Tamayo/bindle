@@ -144,7 +144,7 @@ private struct SharedItemContent: View {
             .padding(BindleSpacing.pageMargin)
         }
         .sheet(isPresented: $choosingBinder) {
-            SharedPageBinderPicker(binders: binders) { binder in
+            SharedPageBinderPicker(binders: AddToPageRules.binders(binders)) { binder in
                 choosingBinder = false
                 guard let page = item.pages.first else { return }
                 if access.canAddPages() {

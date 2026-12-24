@@ -16,6 +16,7 @@ struct AllPagesView: View {
     private var binders: [Binder]
 
     @AppStorage("pages.sort") private var sort: PageGallery.Sort = .recent
+    @AppStorage("pages.kind") private var kind: PageKindFilter = .created
     @State private var filter = PageGallery.Filter()
     @State private var deleting: Page?
     @State private var showPaywall = false
@@ -32,9 +33,15 @@ struct AllPagesView: View {
         )
     }
 
+    /// Only when you have pages of both kinds; otherwise every page shows.
+    private var showsKinds: Bool {
+        PageKindFilter.isNeeded(hasCreated: pages.contains { !$0.isSetPage }, hasSetPages: pages.contains(where: \.isSetPage))
+    }
+
     /// The chips' filter plus the shared search text.
     private var activeFilter: PageGallery.Filter {
         var active = filter
+        active.kind = showsKinds ? kind : .all
         active.text = searchText
         return active
     }
@@ -57,7 +64,12 @@ struct AllPagesView: View {
                             .padding(.horizontal, BindleSpacing.pageMargin)
                             .padding(.top, BindleSpacing.sm)
                     }
-                    filterBar(items)
+                    if showsKinds {
+                        OptionBoxes(options: PageKindFilter.allCases, selection: $kind, title: \.title, identifier: "pages.kind")
+                            .padding(.horizontal, BindleSpacing.pageMargin)
+                            .padding(.top, BindleSpacing.sm)
+                    }
+                    filterBar(items.filter { activeFilter.kind.includes(isSetPage: $0.isSetPage) })
                     if shown.isEmpty {
                         Text("No pages match.")
                             .font(BindleFont.body)
@@ -179,7 +191,7 @@ struct AllPagesView: View {
             guard allowed(access.canAddPages()) else { return }
             store.duplicate(page)
         }
-        let others = binders.filter { $0.id != page.binder?.id }
+        let others = AddToPageRules.binders(binders).filter { $0.id != page.binder?.id }
         if !others.isEmpty {
             Menu(page.binder == nil ? "Add to binder" : "Move to binder", systemImage: "folder") {
                 ForEach(others) { binder in
@@ -204,7 +216,7 @@ extension Page {
         PageGallery.Item(
             id: id, title: title, binderTitle: binder?.title,
             binderOrder: binder?.sortOrder ?? 0, pageOrder: sortOrder,
-            grid: grid, updatedAt: updatedAt
+            grid: grid, updatedAt: updatedAt, isSetPage: isSetPage
         )
     }
 }

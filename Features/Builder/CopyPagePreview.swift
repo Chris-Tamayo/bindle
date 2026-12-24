@@ -106,7 +106,7 @@ struct CopyPagePreview: View {
             title: "Which binder?",
             message: "Pages copied from other collectors go in a binder. This one takes the binder's page size, "
                 + "and cards that don't fit go to its card bank.",
-            actions: binders.map { binder in ConfirmAction(binder.title) { copy(into: binder) } }
+            actions: AddToPageRules.binders(binders).map { binder in ConfirmAction(binder.title) { copy(into: binder) } }
                 + [ConfirmAction("New binder") { copyIntoNewBinder() }],
             style: .list
         )

@@ -2,10 +2,13 @@ import SwiftData
 import SwiftUI
 
 /// Where a page scan's cards go: a new page in one of your binders (the
-/// usual case: you scanned a page you have), or an existing page. The
+/// usual case: you scanned a page you have), or an existing page. Master sets
+/// aren't listed, except a set page still missing a card you scanned. The
 /// free plan holds 20 pages; past that, the paywall opens.
 struct PageScanDestinationSheet: View {
     let layout: PageLayout
+    /// The cards about to be added.
+    let cards: [CardRef]
     let onPick: (Page) -> Void
 
     @Environment(\.modelContext) private var context
@@ -21,15 +24,16 @@ struct PageScanDestinationSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                if binders.isEmpty {
+                if !setPages.isEmpty { masterSetSection }
+                if choices.isEmpty {
                     Button("New page in a new binder", systemImage: "plus") { newBinder() }
                         .accessibilityIdentifier("pageScanTo.newBinder")
                 }
-                ForEach(binders) { binder in
+                ForEach(choices) { binder in
                     Section(binder.title) {
                         Button("New \(binder.pageLayout.title) page in \(binder.title)", systemImage: "plus") { newPage(in: binder) }
                             .accessibilityIdentifier("pageScanTo.new.\(binder.title)")
-                        ForEach(binder.orderedPages) { page in
+                        ForEach(AddToPageRules.pages(in: binder)) { page in
                             Button { pick(page) } label: { row(page) }
                                 .disabled(page.grid.slots.allSatisfy { !$0.isEmpty }
                                           && !page.grid.slots.contains { $0.state == .wanted })
@@ -49,6 +53,29 @@ struct PageScanDestinationSheet: View {
             .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         }
         .presentationBackground(BindleColor.background)
+    }
+
+    private var choices: [Binder] { AddToPageRules.binders(binders) }
+    private var setPages: [(page: Page, count: Int)] { AddToPageRules.setPages(wanting: cards, in: binders) }
+
+    /// Set pages still missing a scanned card, to mark those collected.
+    private var masterSetSection: some View {
+        Section("Your master sets") {
+            ForEach(setPages, id: \.page.id) { entry in
+                Button { pick(entry.page) } label: {
+                    HStack(spacing: BindleSpacing.sm) {
+                        PagePreview(grid: entry.page.grid).frame(width: 56)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Mark \(entry.count) collected").foregroundStyle(BindleColor.ink)
+                            Text([entry.page.binder?.title, entry.page.title].compactMap { $0 }.joined(separator: " · "))
+                                .font(BindleFont.meta)
+                                .foregroundStyle(BindleColor.secondaryInk)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("pageScanTo.set.\(entry.page.title)")
+            }
+        }
     }
 
     private func row(_ page: Page) -> some View {

@@ -74,7 +74,7 @@ struct SaveToBinderSheet: View {
                 }
             }
             Section("Choose a binder") {
-                ForEach(binders) { binder in
+                ForEach(AddToPageRules.binders(binders)) { binder in
                     Button {
                         // The free plan holds 20 pages; past that, the paywall opens.
                         if access.canAddPages() { save(into: binder) } else { showPaywall = true }
