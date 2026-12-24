@@ -43,7 +43,7 @@ struct DiscoverView: View {
                         .providesPublicPageLook(highlightsOwned: model.ownedOnly ? true : nil)
                 }
             }
-            .cardDestinations()
+            .cardDestinations(path: $path)
         }
         .onAppear {
             if model == nil {
