@@ -628,8 +628,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Every list that asks which binder or page something goes in leaves out the binders under "Master sets": Add to page, adding or copying a page from Discover or a shared link, moving a page, and page scans. Copy a page > My pages leaves out set pages. Only Add to page did this before, and it still offered a master set holding one page of your own. That page is now added to from its own binder.
 - A binder listed under "Binders" that also has a set inside is offered, with only your own pages.
 - Page scans still offer a set page that is missing a scanned card, as "Mark 3 collected", like Add to page does for one card.
-- Pages and Wishlist have a filter: Created (the default), Master sets, All. It goes by page, so your own page inside a master set binder is Created. A wishlist card that isn't on a page is Created too. The cost to complete follows the filter.
+- Pages and Wishlist have a filter: My designs (the default), Master sets, All. It goes by page, so your own page inside a master set binder is one of My designs. A wishlist card that isn't on a page is too. The cost to complete follows the filter.
 - With only one kind, there is no filter and everything shows, so someone who only collects master sets doesn't open on an empty list. Each screen remembers the last choice.
+- Chris asked for another name than "Created". "My designs" is used there and as the header over your own binders in the Binders list, which used to repeat the tab's name. Not "Custom": custom master sets already exist.
 
 ## 2026-12-24: Card page: "Mark as owned" and "Add to wishlist", and Wishlist opens the card
 

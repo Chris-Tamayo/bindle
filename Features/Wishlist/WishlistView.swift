@@ -95,7 +95,7 @@ struct WishlistView: View {
                 .listRowSeparator(.hidden)
             }
             if entries.isEmpty, !filter.isActive {
-                Text(shownKind == .masterSets ? "No cards left to get for your master sets." : "No wanted cards on the pages you created.")
+                Text(shownKind == .masterSets ? "No cards left to get for your master sets." : "No wanted cards on your own pages.")
                     .font(BindleFont.body)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .bindleRow()

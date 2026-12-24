@@ -1,7 +1,7 @@
 import XCTest
 @testable import Bindle
 
-/// Created / Master sets / All on Pages and Wishlist (Chris, 2026-12-24).
+/// My designs / Master sets / All on Pages and Wishlist (Chris, 2026-12-24).
 final class PageKindFilterTests: XCTestCase {
     private func grid(_ id: String) -> PageGrid {
         var grid = PageGrid(layout: .pocket4)

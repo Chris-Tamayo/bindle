@@ -9,7 +9,7 @@ enum PageKindFilter: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .created: "Created"
+        case .created: "My designs"
         case .masterSets: "Master sets"
         case .all: "All"
         }
