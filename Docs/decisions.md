@@ -662,3 +662,7 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Chris asked why Saved had bigger headers and two columns while Pages had three. Saved's "Binders" and "Pages" headers are now the same small labels as "Collection value" and "My designs", with the count at the right.
 - Binders > Pages shows two pages across, like Saved and Discover, with the same text sizes. One across at accessibility text sizes.
 - Owned stays a list of rows, since each row says the set, condition, where the card is and its price.
+
+## 2026-12-24: "Image Coming Soon" counts as no picture
+
+- TCGplayer has a stand-in picture for cards it hasn't photographed (Pikachu 14 in the Alolan Raichu trainer kit, the only one among the 29,943 that loaded). The app and the share page now show the card's name there, as for any card without a picture. It's told apart by shape: it is 1.75 times as wide as tall, a card on its side 1.4. No database change, and a real photo shows by itself once TCGplayer adds one.
