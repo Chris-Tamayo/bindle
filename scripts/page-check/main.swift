@@ -151,6 +151,10 @@ func check(_ sharp: UIImage, _ bases: [String], _ label: String, saving: Bool) a
         #else
         let reading = CardRecognizer.readCard(pocket.image)
         #endif
+        if reading.number == nil {
+            let texts = CardRecognizer.recognizeText(pocket.image).filter { $0.box.midY > 0.85 }.map(\.text)
+            print("    no number in: \(texts.joined(separator: " / "))")
+        }
         let candidates = (try? await lookup.candidates(for: reading, photo: pocket.image)) ?? []
         let truth = bases[pocket.index]
         let sure = confident(candidates, reading)
@@ -176,10 +180,28 @@ func picture(_ base: String) async -> UIImage {
     return await CardImageLoader.shared.image(for: url) ?? UIImage()
 }
 
+/// Black Star promos: MyBinder's "Eevee evolutions" page, then each era's.
+let promoPages = [
+    ["svp/167", "svp/168", "svp/169", "sv08.5/033", "sv08.5/074", "sv08.5/059", "svp/170", "svp/171", "svp/172"].map { "https://assets.tcgdex.net/en/sv/" + $0 },
+    ["sv/svp/043", "sv/svp/173", "sv/svp/174", "swsh/swshp/SWSH042", "swsh/swshp/SWSH118", "swsh/swshp/SWSH065",
+     "sm/smp/SM174", "bw/bwp/BW94", "bw/bwp/BW88"].map { "https://assets.tcgdex.net/en/" + $0 },
+    ["https://tcgplayer-cdn.tcgplayer.com/product/713267", "https://tcgplayer-cdn.tcgplayer.com/product/680449",
+     "https://tcgplayer-cdn.tcgplayer.com/product/637077", "https://tcgplayer-cdn.tcgplayer.com/product/518861"]
+        + ["swsh/swshp/SWSH191", "xy/xyp/XY04", "xy/xyp/XY121", "hgss/hgssp/HGSS11", "base/basep/11"].map { "https://assets.tcgdex.net/en/" + $0 },
+]
+
 let arguments = CommandLine.arguments.dropFirst()
 if let path = arguments.first(where: { !$0.hasPrefix("--") }) {
     guard let image = UIImage(contentsOfFile: path) else { fatalError("can't open \(path)") }
-    _ = await check(image, firstPage, "photo", saving: true)
+    _ = await check(image, arguments.contains("--eevee") ? promoPages[0] : firstPage, "photo", saving: true)
+    exit(0)
+}
+if arguments.contains("--promos") {
+    for (index, bases) in promoPages.enumerated() {
+        var cards: [UIImage] = []
+        for base in bases { cards.append(await picture(base)) }
+        for scene in Scene.allCases { _ = await check(photo(of: cards, scene), bases, "promos-\(index + 1)-\(scene.rawValue)", saving: false) }
+    }
     exit(0)
 }
 var first: [UIImage] = []
