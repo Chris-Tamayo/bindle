@@ -1,51 +1,74 @@
 import SwiftUI
 
-/// The page's title at the top of the builder: the page's name, with its
-/// place in the binder under it. Tap it to rename the page.
-struct PageTitleButton: View {
+/// The page's name, centered above the pockets with a pencil, and its place in
+/// the binder under it. Tap it to rename the page. A copied page's credit
+/// comes last.
+struct PageTitle: View {
     let heading: BuilderTitle
+    let creator: String?
     let rename: () -> Void
 
     var body: some View {
-        Button(action: rename) {
-            VStack(spacing: 0) {
-                HStack(spacing: BindleSpacing.xxs) {
-                    Text(heading.title)
-                        .font(.inter(.headline))
-                        .foregroundStyle(BindleColor.ink)
-                        .lineLimit(1)
-                    Image(systemName: "chevron.down")
-                        .font(.inter(.caption2, .semibold))
-                        .foregroundStyle(BindleColor.secondaryInk)
-                        .accessibilityHidden(true)
+        VStack(spacing: 0) {
+            Button(action: rename) {
+                VStack(spacing: BindleSpacing.tight) {
+                    HStack(alignment: .firstTextBaseline, spacing: BindleSpacing.xs) {
+                        // Balances the pencil, so the name itself is centered.
+                        pencil.hidden()
+                        Text(heading.title)
+                            .font(BindleFont.title)
+                            .tracking(BindleTracking.title)
+                            .foregroundStyle(BindleColor.ink)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                        pencil
+                    }
+                    if let subtitle = heading.subtitle {
+                        Text(subtitle)
+                            .font(BindleFont.meta)
+                            .foregroundStyle(BindleColor.secondaryInk)
+                    }
                 }
-                if let subtitle = heading.subtitle {
-                    Text(subtitle)
-                        .font(.inter(.caption))
-                        .foregroundStyle(BindleColor.secondaryInk)
-                        .lineLimit(1)
-                }
+                .frame(minWidth: BindleMetrics.minTapTarget, minHeight: BindleMetrics.minTapTarget)
+                .contentShape(Rectangle())
             }
-            .frame(minHeight: BindleMetrics.minTapTarget)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityHint("Renames the page")
+            .accessibilityIdentifier("builder.title")
+            if let creator {
+                // Attribution stays while the page is derived from the source (PRD: Copy flow).
+                Text("Inspired by @\(creator)")
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("builder.credit")
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityHint("Renames the page")
-        .accessibilityIdentifier("builder.title")
+        .frame(maxWidth: .infinity)
+    }
+
+    private var pencil: some View {
+        Image(systemName: "pencil")
+            .font(BindleIcon.row)
+            .foregroundStyle(BindleColor.secondaryInk)
+            .accessibilityHidden(true)
     }
 }
 
 /// The page's ••• menu: share a link, make the page public or private,
 /// export a picture, edit the binder (or, for a page outside a binder, its
-/// own size), and clear the page. Each opens its own sheet.
+/// own size), undo every change made since the page was opened, and clear the
+/// page.
 struct PageOptionsMenu: View {
     let page: Page
+    let history: PageHistory
     /// A size picked for a standalone page; the builder confirms and applies it.
     @Binding var requestedLayout: PageLayout?
     let clear: () -> Void
 
+    @Environment(\.modelContext) private var context
     @State private var sheet: Sheet?
     @State private var isExporting = false
 
@@ -81,6 +104,13 @@ struct PageOptionsMenu: View {
                 .pickerStyle(.menu)
                 .accessibilityIdentifier("builder.pageSize")
             }
+            Button("Undo all changes", systemImage: "arrow.uturn.backward") {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    history.undoAll(on: page, store: BinderStore(context: context))
+                }
+            }
+            .disabled(!history.canUndoAll)
+            .accessibilityIdentifier("builder.undoAll")
             // A master set's pages are the set, in order.
             if !page.isSetPage {
                 Button("Clear page", systemImage: "eraser", role: .destructive, action: clear)
