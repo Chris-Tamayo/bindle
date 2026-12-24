@@ -15,6 +15,7 @@ struct WishlistView: View {
     @Query(sort: \WishlistItem.createdAt, order: .reverse) private var items: [WishlistItem]
 
     @AppStorage("wishlist.sort") private var sort: WishlistSort = .priceHigh
+    @AppStorage("wishlist.kind") private var kind: PageKindFilter = .created
     @State private var obtaining: WishlistEntry?
     @State private var buying: CardRef?
     @State private var isAdding = false
@@ -24,12 +25,14 @@ struct WishlistView: View {
 
     var body: some View {
         let all = Wishlist.entries(pages: pages.compactMap(\.wishlistPage), items: items.compactMap(\.standalone))
-        let entries = all.filter { filter.matches($0, prices: prices.prices) }
+        let inKind = all.filter { shownKind.includes(isSetPage: $0.isSetPage) }
+        let entries = inKind.filter { filter.matches($0, prices: prices.prices) }
+        let hidden = Wishlist.hiddenCount(showing: entries, of: all.filter { filter.matches($0, prices: prices.prices) })
         let sorted = Wishlist.sorted(entries, by: sort, prices: prices.prices)
         NavigationStack {
             VStack(spacing: 0) {
                 // Actions on the title's row, never above it (owner, 2026-12-10).
-                ScreenHeader("Wishlist") { headerActions(sorted, setNames: Array(Set(all.map(\.card.setName))).sorted()) }
+                ScreenHeader("Wishlist") { headerActions(sorted, setNames: Array(Set(inKind.map(\.card.setName))).sorted()) }
                 if all.isEmpty {
                     EmptyStateView(
                         title: "Your wishlist is empty",
@@ -38,7 +41,7 @@ struct WishlistView: View {
                         actionTitle: "Add a card"
                     ) { isAdding = true }
                 } else {
-                    list(entries: sorted)
+                    list(entries: sorted, hidden: hidden)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -61,10 +64,10 @@ struct WishlistView: View {
         }
     }
 
-    private func list(entries: [WishlistEntry]) -> some View {
+    private func list(entries: [WishlistEntry], hidden: Int) -> some View {
         let total = Wishlist.total(entries, prices: prices.prices)
         return List {
-            costToComplete(entries: entries, total: total)
+            costToComplete(entries: entries, total: total, hidden: hidden)
             .bindleRow(vertical: BindleSpacing.sm)
             .listRowSeparator(.hidden)
             sortMenu
@@ -86,6 +89,14 @@ struct WishlistView: View {
                 }
                 .bindleRow(vertical: 0)
                 .listRowSeparator(.hidden)
+            }
+            if entries.isEmpty, !filter.isActive {
+                Text(shownKind == .masterSets ? "No cards left to get for your master sets." : "No wanted cards on your own pages.")
+                    .font(BindleFont.body)
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .bindleRow()
+                    .listRowSeparator(.hidden)
+                    .accessibilityIdentifier("wishlist.noneOfKind")
             }
             ForEach(entries) { entry in
                 row(entry).bindleRow()
@@ -211,7 +222,8 @@ struct WishlistView: View {
 extension Page {
     /// Draft pages count too, under "Drafts" (PRD v1.4 N).
     var wishlistPage: WishlistPage? {
-        WishlistPage(id: id, title: title, binderTitle: binder?.title ?? "Drafts", grid: grid, updatedAt: updatedAt)
+        WishlistPage(id: id, title: title, binderTitle: binder?.title ?? "Drafts", grid: grid, updatedAt: updatedAt,
+                     isSetPage: isSetPage)
     }
 }
 
@@ -223,8 +235,17 @@ extension WishlistItem {
 
 /// Price pieces, kept out of the main body to stay within the type length limit.
 extension WishlistView {
+    /// Only when you have both kinds; a card added on its own counts as yours.
+    private var showsKinds: Bool {
+        PageKindFilter.isNeeded(
+            hasCreated: !items.isEmpty || pages.contains { !$0.isSetPage }, hasSetPages: pages.contains(where: \.isSetPage)
+        )
+    }
+
+    private var shownKind: PageKindFilter { showsKinds ? kind : .all }
+
     /// A big light figure, like Squarespace's money screens; no card around it.
-    private func costToComplete(entries: [WishlistEntry], total: (amount: Decimal, priced: Int)) -> some View {
+    private func costToComplete(entries: [WishlistEntry], total: (amount: Decimal, priced: Int), hidden: Int) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
             EyebrowLabel("Cost to complete")
             if total.priced == 0, entries.contains(where: { prices.isLoading($0.card) }) {
@@ -245,24 +266,40 @@ extension WishlistView {
                  : cards)
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
+            if hidden > 0 {
+                Text("\(hidden) more \(shownKind == .masterSets ? "on your own designs" : "in your master sets")")
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .accessibilityIdentifier("wishlist.hidden")
+            }
         }
     }
 
     /// One list, so the sort sits in plain sight above it rather than in the
-    /// options menu: price, set, binder, page or recently added.
+    /// options menu: price, set, binder, page or recently added. With master
+    /// sets, it also picks which wanted cards show (Chris, 2026-12-24).
     private var sortMenu: some View {
         Menu {
-            Picker("Sort", selection: $sort) {
-                ForEach(WishlistSort.allCases) { Text($0.title).tag($0) }
+            if showsKinds {
+                Section("Show") {
+                    Picker("Show", selection: $kind) {
+                        ForEach(PageKindFilter.allCases) { Text($0.title).tag($0) }
+                    }
+                }
+            }
+            Section("Sort") {
+                Picker("Sort", selection: $sort) {
+                    ForEach(WishlistSort.allCases) { Text($0.title).tag($0) }
+                }
             }
         } label: {
-            Label("Sort: \(sort.title)", systemImage: "arrow.up.arrow.down")
+            Label(showsKinds ? "\(kind.title) · \(sort.title)" : "Sort: \(sort.title)", systemImage: "arrow.up.arrow.down")
                 .font(BindleFont.meta(.semibold))
                 .foregroundStyle(BindleColor.ink)
                 .frame(minHeight: BindleMetrics.minTapTarget)
         }
         .buttonStyle(.borderless)
-        .accessibilityLabel("Sort by \(sort.title)")
+        .accessibilityLabel((showsKinds ? "Showing \(kind.title), " : "") + "Sort by \(sort.title)")
         .accessibilityIdentifier("wishlist.sort")
     }
 

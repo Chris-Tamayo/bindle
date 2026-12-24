@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Binders tab's Pages view (PRD v1.4 N): every page the user has,
+/// The Binders tab's Pages view (PRD v1.4 N): every page the user designed,
 /// across binders plus drafts, as one flat gallery. Pure rules for tests.
 enum PageGallery {
     /// A page as the gallery needs it.

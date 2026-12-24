@@ -1,8 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// Binders tab › Pages (PRD v1.4 N): every page you have, across all
-/// binders plus drafts, in one grid. Tap to open in the builder; the menu
+/// Binders tab › Pages (PRD v1.4 N): every page you designed, across all
+/// binders plus drafts, in one grid. Master set pages stay in their binders
+/// (Chris, 2026-12-24). Tap to open in the builder; the menu
 /// duplicates, adds to or moves between binders, and deletes.
 struct AllPagesView: View {
     /// From the Binders tab's search bar, shared with the Binders segment.
@@ -40,14 +41,16 @@ struct AllPagesView: View {
     }
 
     var body: some View {
-        let items = pages.map(\.galleryItem)
+        let own = pages.filter { !$0.isSetPage }
+        let items = own.map(\.galleryItem)
         let shown = PageGallery.apply(items, filter: activeFilter, sort: sort)
-        let byID = Dictionary(uniqueKeysWithValues: pages.map { ($0.id, $0) })
+        let byID = Dictionary(uniqueKeysWithValues: own.map { ($0.id, $0) })
         Group {
-            if pages.isEmpty {
+            if own.isEmpty {
                 EmptyStateView(
-                    title: "No pages yet",
-                    message: "Pages from all your binders show up here, plus drafts that aren't in a binder yet.",
+                    title: pages.isEmpty ? "No pages yet" : "No designs of your own yet",
+                    message: "Pages you design show up here, from all your binders. "
+                        + (pages.isEmpty ? "Drafts that aren't in a binder yet do too." : "Master set pages are in their own binders."),
                     actionTitle: "New blank page"
                 ) { newDraft() }
             } else {
@@ -179,7 +182,7 @@ struct AllPagesView: View {
             guard allowed(access.canAddPages()) else { return }
             store.duplicate(page)
         }
-        let others = binders.filter { $0.id != page.binder?.id }
+        let others = AddToPageRules.binders(binders).filter { $0.id != page.binder?.id }
         if !others.isEmpty {
             Menu(page.binder == nil ? "Add to binder" : "Move to binder", systemImage: "folder") {
                 ForEach(others) { binder in

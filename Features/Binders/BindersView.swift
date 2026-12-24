@@ -256,8 +256,8 @@ extension BindersView {
         if own.isEmpty || sets.isEmpty {
             movableRows(rows, isSearching: isSearching)
         } else {
-            Section { movableRows(own, isSearching: isSearching) } header: { ListSectionLabel("Binders") }
-            Section { movableRows(sets, isSearching: isSearching) } header: { ListSectionLabel("Master sets") }
+            Section { movableRows(own, isSearching: isSearching) } header: { ListSectionLabel(PageKindFilter.created.title) }
+            Section { movableRows(sets, isSearching: isSearching) } header: { ListSectionLabel(PageKindFilter.masterSets.title) }
         }
     }
 

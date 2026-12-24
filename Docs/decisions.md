@@ -622,6 +622,16 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - A public page follows Undo like any other edit.
 - The binder screen has the same "Fade wanted" switch, beside "Pages", in place of its check circle, so the two screens match.
 
+## 2026-12-24: Master sets stay out of designing
+
+- Chris: master set binders are more or less set in stone, so a designer doesn't want to see them when adding a card or page, or mixed into Pages.
+- Every list that asks which binder or page something goes in leaves out the binders under "Master sets": Add to page, adding or copying a page from Discover or a shared link, moving a page, and page scans. Copy a page > My pages leaves out set pages. Only Add to page did this before, and it still offered a master set holding one page of your own. That page is now added to from its own binder.
+- A binder listed under "Binders" that also has a set inside is offered, with only your own pages.
+- Page scans still offer a set page that is missing a scanned card, as "Mark 3 collected", like Add to page does for one card.
+- Pages shows only pages you designed, also those inside a master set binder. A first version had My designs / Master sets / All boxes on both screens; Chris felt there were getting to be too many buttons, and set pages are one tap away in their binder.
+- Wishlist keeps the choice, in the Sort menu: My designs (the default), Master sets or All. A wishlist card that isn't on a page is one of My designs. The cost to complete follows the choice, so the menu's label names it and a line under the cost says how many more cards are hidden. With only one kind there is no choice and everything shows. The choice is remembered.
+- "My designs" replaced "Created" (Chris), and is the header over your own binders in the Binders list, where "Binders" repeated the tab's name. Not "Custom": custom master sets already exist.
+
 ## 2026-12-24: Card page: "Mark as owned" and "Add to wishlist", and Wishlist opens the card
 
 - Chris asked whether the card page should mark a card owned or add it to the wishlist. Yes to both: two labeled buttons under the card's name, in place of the small bookmark beside Add to page. Solid means on, and tapping again takes it back.
