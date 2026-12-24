@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Binders › Saved: pages and binders you saved from other collectors. They
+/// Collection › Saved: pages and binders you saved from other collectors. They
 /// still belong to whoever made them; Add to my binder makes a copy you can
 /// change (owner, 2026-12-23). Saving needs an account, so signed out it
 /// offers sign-in.
 struct SavedItemsView: View {
-    /// From the Binders tab's search bar.
+    /// From the Collection tab's search bar.
     var searchText = ""
 
     @Environment(AuthService.self) private var auth

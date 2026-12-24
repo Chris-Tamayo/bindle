@@ -13,7 +13,7 @@ final class BinderDashboardUITests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Johto")
 
@@ -66,7 +66,7 @@ final class BinderDashboardUITests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         let new = app.buttons["binders.new"]
         XCTAssertTrue(new.appears(timeout: 5))
         new.tapInPlace()

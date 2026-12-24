@@ -70,7 +70,7 @@ final class Binder {
     @Relationship(deleteRule: .cascade, inverse: \Page.binder)
     var pages: [Page] = []
 
-    /// The folder it sits in on the Binders tab, if any. Device-only.
+    /// The folder it sits in on the Collection tab, if any. Device-only.
     var folder: BinderFolder?
 
     init(

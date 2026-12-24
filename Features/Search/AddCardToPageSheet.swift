@@ -28,9 +28,9 @@ struct AddCardToPageSheet: View {
                 if onCollect != nil, !masterSetSlots.isEmpty { masterSetSection }
                 if choices.isEmpty {
                     Text(binders.isEmpty
-                         ? "Make a binder first, in the Binders tab."
+                         ? "Make a binder first, in the Collection tab."
                          : "Your binders are all master sets, where each pocket is for one card. "
-                           + "Make another binder in the Binders tab to add this card.")
+                           + "Make another binder in the Collection tab to add this card.")
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
                 ForEach(choices) { binder in

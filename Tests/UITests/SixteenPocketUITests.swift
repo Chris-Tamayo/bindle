@@ -12,7 +12,7 @@ final class SixteenPocketUITests: XCTestCase {
             let app = XCUIApplication()
             app.launchArguments = ["-ui-testing", "-scan-fixture"] + (dark ? ["-dark"] : [])
             app.launch()
-            app.tabBars.buttons["Binders"].tap()
+            app.tabBars.buttons["Collection"].tap()
             app.tapNewBlankBinder()
             // A fourth size beside 4, 9 and 12, chosen for the whole binder.
             app.fillNewBinder("Big pages", pockets: 16)

@@ -1,6 +1,6 @@
 import XCTest
 
-/// PRD v1.4 K6: folders on the Binders tab, for Pro. Make one, move a binder
+/// PRD v1.4 K6: folders on the Collection tab, for Pro. Make one, move a binder
 /// in, close and open it, find a binder inside by search, delete the folder.
 final class BinderFolderUITests: XCTestCase {
     override func setUpWithError() throws {
@@ -14,7 +14,7 @@ final class BinderFolderUITests: XCTestCase {
             let app = XCUIApplication()
             app.launchArguments = ["-ui-testing", "-pro"] + (dark ? ["-dark"] : [])
             app.launch()
-            app.tabBars.buttons["Binders"].tap()
+            app.tabBars.buttons["Collection"].tap()
             makeBinder("Jungle", app)
             makeBinder("Pulls", app)
 
@@ -85,7 +85,7 @@ final class BinderFolderUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.openNewBinderMenu()
         XCTAssertTrue(app.buttons["binders.new.blank"].appears(timeout: 5))
         XCTAssertFalse(app.buttons["binders.new.folder"].exists, "folders are for Pro (PRD v1.4 K6)")

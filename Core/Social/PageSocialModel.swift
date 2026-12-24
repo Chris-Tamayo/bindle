@@ -3,7 +3,7 @@ import Observation
 import SwiftData
 
 /// Like, Save and copy state for one public page, with optimistic likes and
-/// saves. `bookmarked` is Save (undoable, Binders › Saved); `saved` means the
+/// saves. `bookmarked` is Save (undoable, Collection › Saved); `saved` means the
 /// user copied it into one of their binders.
 @MainActor
 @Observable

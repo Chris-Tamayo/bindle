@@ -15,7 +15,7 @@ final class CardDetailUITests: XCTestCase {
         app.launch()
 
         // A binder with an empty page to add into.
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Beasts")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))

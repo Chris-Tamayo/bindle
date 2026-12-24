@@ -76,7 +76,7 @@ final class PageScanUITests: XCTestCase {
     func testScanFillsTheBlankPage() throws {
         let app = launch()
         makeBinder(app, title: "Pulls")
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         let scan = app.buttons["blank.scan"]
         XCTAssertTrue(scan.appears(timeout: 5))
         scan.tap()
@@ -123,7 +123,7 @@ final class PageScanUITests: XCTestCase {
 
     @MainActor
     private func makeBinder(_ app: XCUIApplication, title: String) {
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder(title)
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))

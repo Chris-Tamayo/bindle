@@ -130,7 +130,7 @@ struct PaywallView: View {
         + "You just can't add pages past \(BinderLimits.freePages) or start another master set."
 }
 
-/// Free pages used, always visible on the Binders tab (PRD: Free tier).
+/// Free pages used, always visible on the Collection tab (PRD: Free tier).
 struct PageUsageView: View {
     let count: Int
 
