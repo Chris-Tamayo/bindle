@@ -27,6 +27,9 @@ final class BrowseModel {
     private let interests: @MainActor () -> [String]
     /// Catalog IDs of the cards the viewer owns.
     private let owned: @MainActor () -> Set<String>
+    /// The cards My cards goes by, taken when the list starts, so marking one
+    /// owned can't reorder it halfway down.
+    private var ownedIDs: [String] = []
     private var sortBeforeOwned = BrowseSort.popular
     private let batch: Int
     /// What `pages` answers; nil until a load succeeds.
@@ -37,11 +40,6 @@ final class BrowseModel {
     private var lastSpecies = ""
     private var offset = 0
     private var reachedEnd = false
-
-    /// My cards looks through this many pages, `ownedBatch` at a time (the
-    /// server's most). Past this it belongs on the server.
-    nonisolated static let ownedPagesChecked = 500
-    nonisolated static let ownedBatch = 50
 
     init(
         discovery: any DiscoveryService, batch: Int = 20,
@@ -128,10 +126,11 @@ final class BrowseModel {
         // when the view re-renders at launch doesn't abort the request and
         // leave Discover showing an error.
         let discovery = discovery, interests = interests()
-        let ownedIDs = asked.ownedOnly ? owned() : []
+        if start == 0 { ownedIDs = asked.ownedOnly ? owned().sorted() : [] }
+        let ownedIDs = ownedIDs
         let fetch = Task { [next] in
-            guard next.ownedOnly else { return try await discovery.browse(next, interests: interests) }
-            return try await Self.ownedPages(next, owned: ownedIDs, interests: interests, from: discovery)
+            if next.ownedOnly, ownedIDs.isEmpty { return [PublicPage]() }
+            return try await discovery.browse(next, interests: interests, owned: ownedIDs)
         }
         let result = await fetch.result
         guard turn == latest else { return }
@@ -139,31 +138,18 @@ final class BrowseModel {
         switch result {
         case .success(let found):
             if start == 0 { pages = [] }
-            let known = Set(pages.map(\.id))
+            let before = pages.count, known = Set(pages.map(\.id))
             pages += found.filter { !known.contains($0.id) }
             offset = start + found.count
-            reachedEnd = asked.ownedOnly || found.count < batch
+            reachedEnd = found.count < batch
             shown = asked
             phase = .ready
+            // The order moved and this batch was all repeats: nothing new appears
+            // on screen to ask for the next one, so go on.
+            if start > 0, pages.count == before, !reachedEnd { await load(from: offset) }
         case .failure(let error):
             // A failed refresh or next batch leaves the pages already there.
             if pages.isEmpty { phase = .failed(offline: error as? SupabaseError == .offline) }
         }
-    }
-
-    /// Every page with an owned card, in one go, so the most complete can come first.
-    private nonisolated static func ownedPages(
-        _ request: BrowseRequest, owned: Set<String>, interests: [String], from discovery: any DiscoveryService
-    ) async throws -> [PublicPage] {
-        guard !owned.isEmpty else { return [] }
-        var next = request, all: [PublicPage] = []
-        next.limit = ownedBatch
-        for offset in stride(from: 0, to: ownedPagesChecked, by: ownedBatch) {
-            next.offset = offset
-            let found = try await discovery.browse(next, interests: interests)
-            all += found
-            if found.count < ownedBatch { break }
-        }
-        return OwnedPages.filter(all, owned: owned, mostOwnedFirst: request.sort == .owned)
     }
 }

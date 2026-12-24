@@ -3,7 +3,8 @@ import Foundation
 /// Public page discovery: Discover's list, search by card, creator profiles.
 protocol DiscoveryService: Sendable {
     /// Discover's pages. `interests` only label pages "For you"; they never change the order.
-    func browse(_ request: BrowseRequest, interests: [String]) async throws -> [PublicPage]
+    /// `owned` is the catalog IDs of the viewer's cards, for `ownedOnly`.
+    func browse(_ request: BrowseRequest, interests: [String], owned: [String]) async throws -> [PublicPage]
     func pages(_ request: PageSearchRequest) async throws -> [PublicPage]
     func creator(username: String) async throws -> CreatorProfile?
     /// A creator's public pages, newest first. The server returns up to 50 at a time.
@@ -25,17 +26,18 @@ struct SupabaseDiscoveryService: DiscoveryService {
     let http: SupabaseHTTP
     var accessToken: @Sendable () async -> String?
 
-    func browse(_ request: BrowseRequest, interests: [String]) async throws -> [PublicPage] {
+    func browse(_ request: BrowseRequest, interests: [String], owned: [String]) async throws -> [PublicPage] {
         var params: [String: Any] = [
-            "sort": request.sort.onServer.rawValue, "interests": interests,
+            "sort": request.sort.rawValue, "interests": interests,
             "page_size": request.limit, "page_offset": request.offset,
         ]
         if !request.species.isEmpty { params["species"] = request.species }
         if let language = request.language { params["lang"] = language.rawValue }
         if let layout = request.layout { params["layout_filter"] = layout.rawValue }
+        if request.ownedOnly { params["owned_ids"] = owned }
         do {
             return try await call("browse_pages", params)
-        } catch SupabaseError.server(status: 404) {
+        } catch SupabaseError.server(status: 404) where !request.ownedOnly {
             return try await browseWithoutBrowsePages(request, interests: interests)
         }
     }
@@ -167,12 +169,24 @@ struct FixtureDiscoveryService: DiscoveryService {
 
     /// The samples in their own order (Newest too: they are dated that way).
     /// All are starter pages, so no sort ranks them by saves, as on the server.
-    func browse(_ request: BrowseRequest, interests: [String]) async throws -> [PublicPage] {
+    func browse(_ request: BrowseRequest, interests: [String], owned: [String]) async throws -> [PublicPage] {
+        let mine = Set(owned)
+        func share(_ page: PublicPage) -> Double {
+            let cards = page.grid.cards
+            return cards.isEmpty ? 0 : Double(cards.filter { mine.contains($0.id) }.count) / Double(cards.count)
+        }
         let wanted = Set(interests.map { $0.lowercased() })
-        let matches = pages.filter { page in
+        var matches = pages.filter { page in
             (request.species.isEmpty || Self.hasSpecies(request.species, on: page))
                 && (request.language == nil || page.languages.contains(request.language!.rawValue))
                 && (request.layout == nil || page.capacity == request.layout!.capacity)
+                && (!request.ownedOnly || share(page) > 0)
+        }
+        if request.sort == .owned {
+            // Ties keep their order.
+            matches = matches.enumerated()
+                .sorted { (share($1.element), $0.offset) < (share($0.element), $1.offset) }
+                .map(\.element)
         }
         return matches.dropFirst(request.offset).prefix(request.limit).map { page in
             var page = page
