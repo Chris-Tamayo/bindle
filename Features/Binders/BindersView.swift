@@ -90,8 +90,7 @@ struct BindersView: View {
             .background(BindleColor.background)
             .environment(\.editMode, $editMode)
             .rootScreen(title: "Binders")
-            .navigationDestination(for: Binder.self) { BinderDetailView(binder: $0) }
-            .cardDestinations()
+            .cardDestinations(path: $path)
             .onChange(of: segment) { _, _ in editMode = .inactive }
             .sheet(item: $paywall) { PaywallView(reason: $0) }
             .sheet(isPresented: $isCreatingCustomSet) {
