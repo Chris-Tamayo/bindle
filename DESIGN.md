@@ -120,10 +120,9 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   it with a pencil (tap to rename), then its place in the binder, then the pockets.
   Changes save by themselves; Undo takes back the last one, and "Undo all changes" in •••
   puts the page back to how it was when opened.
-- **Design view**: on a page, the "Fade wanted" switch in the bottom bar, off. On a binder,
-  the check circle in the header, the same symbol and words as Discover's "Highlight cards I own". Filled, the default, greys out cards
-  you don't own; outline shows every card in
-  full color with no owned or missing marks, and hides progress, cost,
+- **Design view**: the "Fade wanted" switch (`FadeWantedSwitch`), in a page's bottom bar and
+  beside "Pages" on a binder. On, the default, greys out cards you don't own; off shows
+  every card in full color with no owned or missing marks, and hides progress, cost,
   master set and the Missing list, leaving just the title and pages. The choice is remembered
   per binder and carries into its pages.
 - **Edit binder**: one text "Edit" beside a binder's title opens a sheet with its name,

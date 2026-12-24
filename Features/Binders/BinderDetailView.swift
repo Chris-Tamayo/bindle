@@ -69,10 +69,6 @@ struct BinderDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
-            ToolbarItem(placement: .primaryAction) {
-                DesignViewButton(isOn: $isDesignView, identifier: "binder.designView")
-            }
-            .plainToolbarItem()
             ShareToolbarItem(title: "Share binder", identifier: "binder.share", target: .binder(binder))
             ToolbarItem(placement: .primaryAction) {
                 HeaderIconButton("Add page", systemImage: "plus") { addPage() }
@@ -159,7 +155,18 @@ struct BinderDetailView: View {
     /// row, where half the width cuts names and "7/9" to a few letters.
     private func pagesSection(_ pages: [Page]) -> some View {
         VStack(alignment: .leading, spacing: BindleSpacing.sm) {
-            SectionTitle(title: "Pages", detail: "\(pages.count)")
+            // Side by side, or stacked when large text doesn't fit.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: BindleSpacing.xs) {
+                    SectionTitle(title: "Pages", detail: "\(pages.count)").fixedSize()
+                    Spacer(minLength: 0)
+                    fadeSwitch.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    SectionTitle(title: "Pages", detail: "\(pages.count)")
+                    fadeSwitch
+                }
+            }
             let layout = pages.first?.grid.layout ?? .default
             LazyVStack(alignment: .leading, spacing: BindleSpacing.md) {
                 if typeSize.isAccessibilitySize {
@@ -183,6 +190,10 @@ struct BinderDetailView: View {
                 }
             }
         }
+    }
+
+    private var fadeSwitch: some View {
+        FadeWantedSwitch(isDesignView: $isDesignView, identifier: "binder.fadeWanted")
     }
 
     @ViewBuilder

@@ -42,11 +42,11 @@ final class BinderDashboardUITests: XCTestCase {
 
         Self.assertSpreads(in: app)
 
-        // The binder's check circle shows the design alone and carries into its pages.
-        let binderHighlight = app.buttons["binder.designView"]
-        XCTAssertEqual(binderHighlight.value as? String, "On")
-        binderHighlight.tap()
-        XCTAssertEqual(binderHighlight.value as? String, "Off")
+        // Turning off "Fade wanted" shows the design alone and carries into its pages.
+        let binderFade = app.switches["binder.fadeWanted"]
+        XCTAssertEqual(binderFade.value as? String, "1")
+        binderFade.tap()
+        XCTAssertEqual(binderFade.value as? String, "0")
         XCTAssertFalse(app.staticTexts["binder.progress"].exists, "design view hides progress and missing")
         app.buttons["page.Page 1"].tap()
         let fadeWanted = app.switches["builder.fadeWanted"]

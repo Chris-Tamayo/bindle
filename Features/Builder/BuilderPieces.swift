@@ -99,27 +99,15 @@ struct BlankPageStart: View {
 /// Docked bar: the fade switch and Add cards. Page size is the binder's setting (or, for a
 /// standalone page, in the page's menu), so it isn't here (owner, 2026-12-15).
 struct BuilderBar: View {
-    /// Whether cards you don't own are greyed out. Nil hides the switch, as on a blank page.
-    let fadesWanted: Binding<Bool>?
+    /// For the fade switch. Nil hides it, as on a blank page.
+    let isDesignView: Binding<Bool>?
     let canAdd: Bool
     let addCard: () -> Void
 
     var body: some View {
         HStack(spacing: BindleSpacing.sm) {
-            if let fadesWanted {
-                HStack(spacing: BindleSpacing.xs) {
-                    Text("Fade wanted")
-                        .font(BindleFont.body(.medium))
-                        .foregroundStyle(BindleColor.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityHidden(true)
-                    Toggle("Fade wanted", isOn: fadesWanted.animation(.easeInOut(duration: 0.2)))
-                        .labelsHidden()
-                        .tint(BindleColor.switchOn)
-                        .accessibilityHint("Greys out the cards you don't own yet")
-                        .accessibilityIdentifier("builder.fadeWanted")
-                }
-                .frame(minHeight: BindleMetrics.minTapTarget)
+            if let isDesignView {
+                FadeWantedSwitch(isDesignView: isDesignView, identifier: "builder.fadeWanted")
             }
             Spacer(minLength: 0)
             Button(action: addCard) {
