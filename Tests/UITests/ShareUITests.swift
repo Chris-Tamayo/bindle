@@ -21,7 +21,7 @@ final class ShareUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["shared.saved"].appears(timeout: 5))
         app.navigationBars.buttons["Close"].tap()
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         XCTAssertTrue(app.staticTexts["Sample binder"].firstMatch.appears(timeout: 5), "the copy is in Binders")
     }
 
@@ -57,7 +57,7 @@ final class ShareUITests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Johto")
 

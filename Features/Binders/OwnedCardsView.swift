@@ -1,10 +1,10 @@
 import SwiftData
 import SwiftUI
 
-/// Binders tab › Owned: every card you own, one row per printing, like the
+/// Collection tab › Owned: every card you own, one row per printing, like the
 /// Wishlist's all-cards list. Tap a card to open it and see where it lives.
 struct OwnedCardsView: View {
-    /// From the Binders tab's search bar, shared with the other segments.
+    /// From the Collection tab's search bar, shared with the other segments.
     var searchText = ""
 
     @Environment(PriceStore.self) private var prices

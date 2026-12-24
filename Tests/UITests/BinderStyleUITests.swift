@@ -15,7 +15,7 @@ final class BinderStyleUITests: XCTestCase {
             app.launch()
             let mode = dark ? "dark" : "light"
 
-            app.tabBars.buttons["Binders"].tap()
+            app.tabBars.buttons["Collection"].tap()
             app.tapNewBlankBinder()
             app.fillNewBinder("Pulls")
             XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
@@ -45,7 +45,7 @@ final class BinderStyleUITests: XCTestCase {
             snapshot(app, "page-white-\(mode)")
             app.navigationBars.buttons.element(boundBy: 0).tap()
 
-            // The Binders screen lists it.
+            // The Collection screen lists it.
             XCTAssertTrue(app.navigationBars.buttons["nav.back"].appears(timeout: 5))
             app.navigationBars.buttons["nav.back"].tap()
             let row = app.buttons["binders.row.Pulls"]

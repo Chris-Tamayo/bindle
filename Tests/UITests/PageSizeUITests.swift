@@ -14,7 +14,7 @@ final class PageSizeUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         XCTAssertTrue(app.textFields["newBinder.title"].appears(timeout: 5))
         XCTAssertTrue(app.buttons["newBinder.size.9"].isSelected, "9 pockets unless you pick another")
@@ -64,7 +64,7 @@ final class PageSizeUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.buttons["binders.segment.Pages"].tap()
         let new = app.buttons["pages.new"]
         XCTAssertTrue(new.appears(timeout: 5))

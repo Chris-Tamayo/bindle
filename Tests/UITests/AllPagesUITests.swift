@@ -1,6 +1,6 @@
 import XCTest
 
-/// PRD v1.4 N: Binders tab › Pages shows every page across binders plus
+/// PRD v1.4 N: Collection tab › Pages shows every page across binders plus
 /// drafts, and New blank page makes a draft without a binder.
 final class AllPagesUITests: XCTestCase {
     override func setUpWithError() throws {
@@ -13,11 +13,11 @@ final class AllPagesUITests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Kanto")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
-        // Back from the builder to the binder, then to the Binders tab.
+        // Back from the builder to the binder, then to the Collection tab.
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars.buttons["nav.back"].appears(timeout: 5))
         app.navigationBars.buttons["nav.back"].tap()
@@ -47,7 +47,7 @@ final class AllPagesUITests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Kanto")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))

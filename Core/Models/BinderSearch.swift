@@ -1,6 +1,6 @@
 import Foundation
 
-/// Binders tab search (owner, 2026-12-10: "can we search cards by binder
+/// Collection tab search (owner, 2026-12-10: "can we search cards by binder
 /// too"): a binder matches its own title or any card on its pages, the same
 /// rule as the Pages view. Pure rules for tests.
 enum BinderSearch {

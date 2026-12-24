@@ -23,7 +23,7 @@ final class OnboardingUITests: XCTestCase {
         let guest = app.buttons["onboarding.guest"]
         XCTAssertEqual(guest.label, "Continue as guest")
         guest.tap()
-        let binders = app.tabBars.buttons["Binders"]
+        let binders = app.tabBars.buttons["Collection"]
         XCTAssertTrue(binders.appears(timeout: 5))
         binders.tap()
 

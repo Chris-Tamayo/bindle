@@ -12,7 +12,7 @@ final class BuilderUITests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Legendary beasts")
 
@@ -72,7 +72,7 @@ final class BuilderUITests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Eeveelutions")
 
@@ -114,7 +114,7 @@ final class BuilderUITests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Grass")
 

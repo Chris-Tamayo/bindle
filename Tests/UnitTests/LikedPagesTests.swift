@@ -1,7 +1,7 @@
 import XCTest
 @testable import Bindle
 
-/// Profile › Liked and search in Binders › Saved (owner, 2026-12-23).
+/// Profile › Liked and search in Collection › Saved (owner, 2026-12-23).
 @MainActor
 final class LikedPagesModelTests: XCTestCase {
     private let discovery = FixtureDiscoveryService()

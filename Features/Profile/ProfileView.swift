@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Profile tabs: what others see of you, then the pages you liked, which only
 /// you see (owner, 2026-12-23). Binders and Pages show only what's public; the
-/// Binders tab keeps everything, Saved included. A binder is public once one
+/// Collection tab keeps everything, Saved included. A binder is public once one
 /// of its pages is.
 enum ProfileSegment: String, CaseIterable, Identifiable {
     case binders, pages, liked
@@ -177,7 +177,7 @@ struct ProfileView: View {
     private var bindersEmpty: some View {
         EmptyStateView(
             title: "No public binders yet",
-            message: "A binder shows here once you publish one of its pages. Everything else stays in the Binders tab."
+            message: "A binder shows here once you publish one of its pages. Everything else stays in the Collection tab."
         )
     }
 

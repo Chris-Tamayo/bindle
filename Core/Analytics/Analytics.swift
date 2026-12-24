@@ -28,7 +28,7 @@ enum AnalyticsEvent: String, CaseIterable, Sendable {
     case scanStarted = "scan_started"
     case scanMatched = "scan_matched"
     case scanAdded = "scan_added"
-    /// Save as a bookmark (Binders › Saved); page_saved stays the copy.
+    /// Save as a bookmark (Collection › Saved); page_saved stays the copy.
     case pageBookmarked = "page_bookmarked"
     case binderBookmarked = "binder_bookmarked"
 }

@@ -96,7 +96,7 @@ struct PublicBinder: Decodable, Identifiable, Hashable, Sendable {
     var subtitle: String { "\(creatorLabel) · \(pageCount) page\(pageCount == 1 ? "" : "s")" }
 }
 
-/// Binders › Saved: pages and binders the user saved that are still public.
+/// Collection › Saved: pages and binders the user saved that are still public.
 struct SavedItems: Decodable, Equatable, Sendable {
     var pages: [PublicPage]
     var binders: [PublicBinder]

@@ -142,12 +142,12 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   always beside a text value.
 - **Pages**: only pages you designed; master set pages stay in their binders. Two
   across with the text of a public page tile, like Saved; one at accessibility sizes.
-- **Wishlist**: the Sort menu also picks "My designs" (default), "Master sets" or "All" when
+- **Wishlist**: the Sort menu also picks "Binders" (your own, the default), "Master sets" or "All" when
   there are both kinds. Its label names the choice, and a line under the cost counts what's hidden.
-- **Binder list**: folders, then "My designs" and "Master sets" under section labels.
-  With only one kind there are no labels.
+- **Binder list**: folders, then your own binders with no label, then "Master sets" under a section label.
+  With only one kind there is no label.
 - **Saved and Liked**: what you saved (pages and binders) is a segment of the
-  Binders tab, apart from your own, under section labels with a count; pages you liked are on Profile, with a lock
+  Collection tab, apart from your own, under section labels with a count; pages you liked are on Profile, with a lock
   and "Only you can see your likes."
 - **Empty pocket**: 8pt corner, 1pt dashed (4, 3) `fieldBorder`, 17pt plus.
 - **Sheets**: inline title, Cancel leading, confirm trailing (Body SemiBold).

@@ -13,7 +13,7 @@ final class ExportUITests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Johto")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))

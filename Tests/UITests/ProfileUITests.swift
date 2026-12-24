@@ -19,7 +19,7 @@ final class ProfileUITests: XCTestCase {
         XCTAssertTrue(app.buttons["profile.signIn"].exists, "signed out, the header offers sign-in")
         XCTAssertEqual(app.staticTexts["profile.counts"].label, "0 public binders · 0 public pages")
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Johto")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))

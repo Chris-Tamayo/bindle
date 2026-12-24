@@ -1,7 +1,7 @@
 import XCTest
 
 /// Save is a bookmark you can undo, for pages and binders, listed on
-/// Binders › Saved; a saved page leads to its creator, their binder, and
+/// Collection › Saved; a saved page leads to its creator, their binder, and
 /// Add to my binder (owner, 2026-12-15).
 final class SavedUITests: XCTestCase {
     override func setUpWithError() throws {
@@ -14,7 +14,7 @@ final class SavedUITests: XCTestCase {
         app.launchArguments = ["-ui-testing", "-signed-in"]
         app.launch()
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.buttons["binders.segment.Saved"].tap()
         XCTAssertTrue(app.staticTexts["Nothing saved yet"].appears(timeout: 5))
 
@@ -28,7 +28,7 @@ final class SavedUITests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.buttons["page.bookmark"].firstMatch.label.hasPrefix("Saved,"), "Save fills in at once")
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         let saved = app.buttons["saved.page.Legendary beasts"]
         XCTAssertTrue(saved.appears(timeout: 5), "the saved page is in Saved")
         saved.tap()

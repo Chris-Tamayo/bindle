@@ -10,7 +10,7 @@ final class MasterSetEntryUITests: XCTestCase {
     @MainActor
     func testBindersPlusMenuAndEmptyStateOfferBoth() throws {
         let app = launch()
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         XCTAssertEqual(app.buttons["emptyState.action"].label, "Blank binder")
         let secondary = app.buttons["emptyState.secondaryAction"]
         XCTAssertEqual(secondary.label, "Master set binder")

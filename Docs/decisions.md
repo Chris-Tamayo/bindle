@@ -670,3 +670,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 ## 2026-12-24: "Fade wanted" is now "Highlight owned"
 
 - Chris asked for better wording. The new name says what you get, your cards standing out, rather than what gets greyed out, and matches "Owned" elsewhere. Only the words changed, on the page and binder screens: the switch works as before and keeps each binder's setting.
+
+## 2026-12-24: The Binders tab is now "Collection", and "My designs" is gone
+
+- Chris: "Binders" as the tab, the title and the first section was redundant. The tab and its screen title say "Collection", since it holds binders, pages, owned cards and saved items. The Binders section inside keeps its name.
+- Chris still didn't like "My designs". Your own binders are the default, so they come first with no header; only "Master sets" has one. With one kind there is no header at all, as before.
+- Wishlist's Sort menu says Binders (still the default), Master sets or All, and the line under the cost says "in your binders" or "in your master sets".
+- Only the words changed: the code still calls the tab `binders`, so saved choices and analytics carry on.
