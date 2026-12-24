@@ -31,6 +31,8 @@ final class CardSearchModel {
     }
     private(set) var sets: [CardSetSummary] = []
 
+    /// Every card of a custom set's Pokémon, once loaded.
+    private var customCards: [CardRef]?
     private let catalog: any CardCatalog
     private let debounce: Duration
 
@@ -107,22 +109,33 @@ final class CardSearchModel {
 
     private func results(for request: CardSearchRequest) async throws -> [CardRef] {
         guard let scope else { return try await catalog.search(request) }
+        if let species = scope.species { return try await customSet(species, in: scope, matching: request.query) }
         // Nothing typed: the whole set, in its order.
         if request.query.trimmingCharacters(in: .whitespaces).isEmpty, let selectedSet {
             return try await catalog.cards(inSet: selectedSet).filter(scope.contains)
         }
         var request = request
         request.limit = 100
-        guard let species = scope.species else { return try await catalog.search(request).filter(scope.contains) }
-        // A custom set isn't one of the catalog's: search for its Pokémon.
-        var found: [CardRef] = []
-        for name in species {
-            var named = request
-            named.query = "\(name) \(request.query)".trimmingCharacters(in: .whitespaces)
-            found += try await catalog.search(named)
+        return try await catalog.search(request).filter(scope.contains)
+    }
+
+    /// A custom set isn't one of the catalog's, so its Pokémon's cards are
+    /// loaded once and searched here. Asking the catalog for "Pikachu Snorlax"
+    /// would find every Pikachu, since it forgives words that don't match.
+    private func customSet(_ species: [String], in scope: BinderDashboard.SetScope, matching query: String) async throws -> [CardRef] {
+        let cards: [CardRef]
+        if let customCards {
+            cards = customCards
+        } else {
+            var seen = Set<String>()
+            cards = try await CustomMasterSet.search(species, language: scope.language, in: catalog)
+                .filter { scope.contains($0) && seen.insert($0.id).inserted }
+            customCards = cards
         }
-        var seen = Set<String>()
-        return found.filter { scope.contains($0) && seen.insert($0.id).inserted }
+        let exact = cards.filter {
+            SearchNormalizer.matches(query, in: "\($0.name) \($0.nameJa ?? "") \($0.setName) \($0.number)")
+        }
+        return exact.isEmpty ? cards.filter { SearchNormalizer.isFuzzyMatch(query, name: $0.name) } : exact
     }
 
     /// Finds the scope's set in the catalog, so its cards show before anything is typed.
