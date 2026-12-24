@@ -23,6 +23,8 @@ struct BinderDetailView: View {
     /// `@AppStorage` made in `init` with a per-binder key didn't redraw this
     /// screen on iOS 17 when the button was tapped (iOS 18 and later did).
     @State private var isDesignView: Bool
+    /// Scrolled far enough that the binder's name is under the bar.
+    @State private var isTitleHidden = false
 
     init(binder: Binder) {
         self.binder = binder
@@ -60,11 +62,14 @@ struct BinderDetailView: View {
                 }
                 .padding(.horizontal, BindleSpacing.md)
                 .padding(.bottom, BindleSpacing.xl)
+                .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY < -44 } action: { isTitleHidden = $0 }
             }
             .onChange(of: isDesignView) {
-                // Large text makes the progress above so tall that hiding it
-                // would carry the switch off the screen.
-                if typeSize.isAccessibilitySize { proxy.scrollTo("pages", anchor: .top) }
+                // Hiding the progress above would carry the switch off the
+                // screen when scrolled down, or with large text.
+                if typeSize.isAccessibilitySize || (isDesignView && isTitleHidden) {
+                    proxy.scrollTo("pages", anchor: .top)
+                }
             }
         }
         .background(BindleColor.background)
