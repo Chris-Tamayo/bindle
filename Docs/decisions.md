@@ -54,7 +54,7 @@ applied in code plus anything decided during implementation.
 | Sign-in | Sign in with Apple only, exchanged for a Supabase session (`/auth/v1/token?grant_type=id_token`) with a hashed nonce | PRD MVP account method. No SDK: four auth calls. |
 | Session storage | Keychain, this device only, after first unlock; refreshed 60 s before expiry; a revoked refresh token signs out | Standard for tokens; never in UserDefaults. |
 | When sign-in is asked | Only from Profile for now; publish/like/save prompts arrive with those features | PRD Q22: no account needed to build. |
-| Usernames | `claim_username()` on the server: 3-30 letters, numbers, periods and underscores (see 2026-12-23), unique, blocked impersonation/profanity terms, change once per 30 days | PRD: unique, moderated, rate-limited changes. Moderators can extend `blocked_username_terms`. |
+| Usernames | `claim_username()` on the server: 3-30 letters, numbers, periods and underscores (see 2026-12-23), unique, blocked impersonation/profanity terms, change any time (see 2026-12-24) | PRD: unique, moderated, rate-limited changes. Moderators can extend `blocked_username_terms`. |
 | Profiles | Public columns only (username, display name, avatar, join date); `is_pro` and language preference readable only by the owner | Public endpoints never expose private fields. |
 | Cloud tables | `binders`, `pages`, `slots`, `blocks` with RLS: owners see their own; others see only live public pages from creators they haven't blocked | PRD acceptance: private data inaccessible to other users. Tested in `20_accounts_sync_test.sql`. |
 | Client-writable page columns | Title, layout, tags, order, binder, timestamps. Not visibility, counters or attribution | Publishing and save counts go through server functions in Phases 4-5. |
@@ -420,7 +420,7 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 ## 2026-12-23: Usernames follow Instagram's rules
 
 - Chris asked for periods, by Instagram's convention: up to 30 letters, numbers, periods and underscores, no period first or last, no two in a row, and case doesn't matter.
-- Tighter than Instagram: the 3 character minimum, the blocked words (periods and underscores are ignored when checking them) and one change every 30 days all stay.
+- Tighter than Instagram: the 3 character minimum, the blocked words (periods and underscores are ignored when checking them) and one change every 30 days all stay. (The 30 days went on 2026-12-24.)
 - Every username that was allowed before still is. Share links carry a token, not a username, so periods don't affect them.
 - The rules live in `username_problem` (migration `20261231000800`) and `Core/Auth/UsernameRules.swift`, which the username screens and Discover's creator search use. Change both together.
 
@@ -598,3 +598,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - "What do you collect?" is gone (Chris), and so is "Where do you want to start?": the tour ends on Discover. Card search starts on English cards and switches when a Japanese name is typed. Discover's personal picks come only from cards you want, like, open or put in binders.
 - The picture fills all the room above the words, starting right under Skip (Chris, 2026-12-24).
 - It shows on first launch only; anyone who finished the old onboarding doesn't see it.
+
+## 2026-12-24: Usernames can be changed any time
+
+- Chris: with this few people, a 30-day wait between changes isn't worth it. Migration `20261231002400` removes it from `claim_username`; the app only showed the server's message, so it didn't change.
+- The wait came from the PRD's rate-limited changes, to slow impersonation and name swapping. Nothing depends on it: pages, likes and credits point at the account, not the name. A name someone gives up is free for anyone at once, as before.
+- `username_changed_at` is still recorded, so a wait can come back later.

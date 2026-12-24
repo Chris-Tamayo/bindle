@@ -21,13 +21,8 @@ select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
 set local role authenticated;
 
 insert into checks values ('claim username', public.claim_username('  Ash_K ') = 'ash_k');
-do $$ begin
-  begin perform public.claim_username('misty'); raise exception 'changed too soon';
-  exception when sqlstate 'P0001' then
-    if sqlerrm not like 'You can change your username again%' then raise; end if;
-  end;
-end $$;
-insert into checks values ('username change rate limited', true);
+insert into checks values ('username can change again right away', public.claim_username('misty') = 'misty');
+insert into checks values ('and back to the old one', public.claim_username('ash_k') = 'ash_k');
 
 -- Ash builds a binder with a page.
 insert into checks values ('sync binder', public.sync_binder('{
