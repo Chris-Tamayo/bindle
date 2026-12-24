@@ -39,6 +39,16 @@ final class PocketLatticeTests: XCTestCase {
         assertFinds([0, 1, 4, 5, 8].map { rect($0, tilt: 0.05) }, tilt: 0.05, "three degrees")
     }
 
+    func testTheSameCardsFoundAtSeveralSizes() {
+        // Every find is a little off, and one card was also found with its sleeve.
+        let shaky = [0, 4, 5, 7].flatMap { index in
+            [-6.0, 0, 7].map { rect(index).offsetBy(dx: $0, dy: -$0) }
+        }
+        let sleeve = rect(4).insetBy(dx: -22, dy: -26)
+        XCTAssertEqual(PocketLattice.merged(shaky).count, 4)
+        assertFinds(shaky + [sleeve], "several sizes")
+    }
+
     func testTooFewCardsGiveNothing() {
         XCTAssertNil(PocketLattice.fit([rect(4)], in: photo, layout: .pocket9))
         XCTAssertNil(PocketLattice.fit([rect(3), rect(4)], in: photo, layout: .pocket9), "one row says nothing about the others")
