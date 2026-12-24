@@ -28,16 +28,11 @@ struct UsernameStepView: View {
                     .foregroundStyle(BindleColor.secondaryInk)
             }
             .fixedSize(horizontal: false, vertical: true)
-            TextField("Username", text: $username)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
+            UsernameField(prompt: "Username", text: $username, isFocused: $isFocused, identifier: "signIn.username.field")
                 .submitLabel(.done)
                 .onSubmit { save() }
-                .focused($isFocused)
-                .padding(BindleSpacing.sm)
                 .background(BindleColor.surface)
                 .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
-                .accessibilityIdentifier("signIn.username.field")
             if let errorText {
                 Label(errorText, systemImage: "exclamationmark.circle")
                     .font(BindleFont.meta)
@@ -59,6 +54,7 @@ struct UsernameStepView: View {
             }
         }
         .onAppear { isFocused = true }
+        .onChange(of: username) { _, name in if name.isEmpty { errorText = nil } }
     }
 
     private func save() {
