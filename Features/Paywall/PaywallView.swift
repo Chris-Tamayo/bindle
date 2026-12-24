@@ -15,6 +15,7 @@ struct PaywallView: View {
     @Environment(ProStore.self) private var pro
     @Environment(\.dismiss) private var dismiss
     @Environment(\.analytics) private var analytics
+    @State private var plan = ProPlan.monthly
     private let legal = LegalLinks.current
 
     var body: some View {
@@ -35,30 +36,48 @@ struct PaywallView: View {
                         .font(BindleFont.body)
                         .foregroundStyle(BindleColor.ink)
 
+                    if pro.products.count > 1 {
+                        OptionBoxes(options: pro.products.map(\.plan), selection: $plan, title: \.title, identifier: "paywall.plan")
+                    }
+
                     VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-                        Text("\(price)/month")
-                            .font(BindleFont.title.monospacedDigit())
-                            .foregroundStyle(BindleColor.ink)
-                            .accessibilityIdentifier("paywall.price")
-                        Text("Billed monthly to your Apple ID. Renews automatically each month until you cancel. "
-                             + "Cancel anytime in Settings › Apple ID › Subscriptions, at least 24 hours before renewal.")
+                        if let product {
+                            Text(product.priceLabel)
+                                .font(BindleFont.title.monospacedDigit())
+                                .foregroundStyle(BindleColor.ink)
+                                .accessibilityIdentifier("paywall.price")
+                            if let perMonth = product.perMonth {
+                                Text("About \(perMonth) a month.")
+                            }
+                            Text(Self.renewalTerms(product.plan))
+                        } else {
+                            Text(pro.isLoadingProducts ? "Loading the price…" : "Couldn't load the price from the App Store.")
+                        }
                         Text(Self.cancelTerms)
                         Text("Discover, search, likes and saves stay free either way.")
                     }
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
 
-                    Button(pro.isWorking ? "Working…" : "Subscribe for \(price)/month") {
-                        Task {
-                            if await pro.purchase() {
-                                analytics.track(.subscriptionStarted)
-                                dismiss()
+                    if let product {
+                        Button(pro.isWorking ? "Working…" : "Subscribe for \(product.priceLabel)") {
+                            Task {
+                                if await pro.purchase(product.plan) {
+                                    analytics.track(.subscriptionStarted)
+                                    dismiss()
+                                }
                             }
                         }
+                        .buttonStyle(PillButtonStyle())
+                        .disabled(pro.isWorking)
+                        .accessibilityIdentifier("paywall.subscribe")
+                    } else {
+                        Button("Try again") {
+                            Task { await pro.loadProducts() }
+                        }
+                        .buttonStyle(PillButtonStyle())
+                        .disabled(pro.isLoadingProducts)
                     }
-                    .buttonStyle(PillButtonStyle())
-                    .disabled(pro.isWorking)
-                    .accessibilityIdentifier("paywall.subscribe")
 
                     Button("Restore purchases") {
                         Task {
@@ -100,7 +119,10 @@ struct PaywallView: View {
         }
     }
 
-    private var price: String { pro.product?.displayPrice ?? "$4.99" }
+    /// The chosen plan, or the only one on sale. Nil until the App Store answers.
+    private var product: ProProduct? {
+        pro.products.first { $0.plan == plan } ?? pro.products.first
+    }
 
     static func headline(_ reason: Reason) -> String {
         switch reason {
@@ -125,6 +147,11 @@ struct PaywallView: View {
 
     static let pitch = "The free plan has \(BinderLimits.freePages) pages, in as many binders as you like, "
         + "plus one master set of any size. \(AppBrand.pro) gives you unlimited pages and master sets."
+
+    static func renewalTerms(_ plan: ProPlan) -> String {
+        "Billed \(plan.title.lowercased()) to your Apple ID. Renews automatically each \(plan.unit) until you cancel. "
+            + "Cancel anytime in Settings › Apple ID › Subscriptions, at least 24 hours before renewal."
+    }
 
     static let cancelTerms = "If you cancel, you keep every binder and page and can still edit them. "
         + "You just can't add pages past \(BinderLimits.freePages) or start another master set."

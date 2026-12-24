@@ -27,13 +27,34 @@
           "localizations" : [
             {
               "description" : "Unlimited pages and master sets.",
-              "displayName" : "MyBinder Pro",
+              "displayName" : "MyBinder Pro Monthly",
               "locale" : "en_US"
             }
           ],
           "productID" : "com.tamagostudio.bindle.pro.monthly",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "MyBinder Pro Monthly",
+          "subscriptionGroupID" : "B1ND1E00-0000-4000-8000-000000000002",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "29.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "B1ND1E00-0000-4000-8000-000000000004",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Unlimited pages and master sets.",
+              "displayName" : "MyBinder Pro Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.tamagostudio.bindle.pro.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "MyBinder Pro Yearly",
           "subscriptionGroupID" : "B1ND1E00-0000-4000-8000-000000000002",
           "type" : "RecurringSubscription"
         }

@@ -812,7 +812,7 @@ The free tier must let a new user feel the full loop: discover, save, mark owned
 
 ### Pro tier (locked, Q13 / Q21)
 
-Launch price: **$4.99/month**. No annual at launch. **No trial at launch.**
+Launch price: **$4.99/month or $29.99/year**. **No trial at launch.** The yearly plan was added 2026-12-24 by the owner (was: no annual at launch).
 
 Reasoning (owner-raised, agreed): a trial blindsides users — they unlock a 4th page during the trial, forget, get charged, and feel the page was free then suddenly was not. A capacity paywall is easy to implement (a count check) and easy for the user to track when always visible; trial state transitions (5 binders created in trial, then 2 become read-only) are the hard part. If conversion is low after real users, test a trial later — opt-in only, end date shown in Profile, on the paywall, and in a reminder — not as the default.
 
@@ -837,7 +837,7 @@ Do not gate discovery, search, like, or save behind Pro. Do not gate the save th
 ### Paywall rules
 
 - Show price, billing period, renewal, and cancellation before purchase. There is no trial at launch, so show no trial terms.
-- The paywall moments are when the user tries to add a 21st page (new page or binder, duplicate, save/copy) or start a second master set: one clear screen, "$4.99/mo for unlimited, cancel anytime, you keep everything if you cancel".
+- The paywall moments are when the user tries to add a 21st page (new page or binder, duplicate, save/copy) or start a second master set: one clear screen, "$4.99/mo or $29.99/yr for unlimited, cancel anytime, you keep everything if you cancel".
 - Restore purchases must be available.
 - Do not use dark patterns or hide the close button.
 - If a subscription lapses, keep user data. Every binder and page stays, and stays editable; the user can't add pages past 20 or start another master set until they resubscribe or delete enough to get back under.
@@ -1151,7 +1151,7 @@ Resolve these before or during Phase 0. Claude Code should ask rather than inven
 4a. Affiliate programs: apply to TCGplayer via Impact and eBay Partner
     Network before launch; record rates, windows, and disclosure text.
 5. Free-tier binder/page limits: 3 binders free, forever, 40 pages each — replaced 2026-12-22 by 20 free pages in total plus one master set (see Free tier).
-6. Pro price: $4.99/month, no annual at launch, no trial at launch — decided (Q13/Q21).
+6. Pro price: $4.99/month or $29.99/year, no trial at launch — decided (Q13/Q21; yearly added 2026-12-24).
 7. Whether avatar upload is in MVP or deferred to reduce moderation load.
 8. Support email, privacy policy URL, terms URL, and DMCA contact. Owner to provide support email + privacy/terms URLs before TestFlight (Q33). Generator as a starting point; lawyer only if owner decides later.
 9. Whether public web links are MVP, v1.1, or out of scope. Out of the thin slice; v1.1 candidate.
