@@ -60,7 +60,9 @@ struct PageScanView: View {
             }
             .sheet(isPresented: $choosingPage) {
                 if let model {
-                    PageScanDestinationSheet(layout: model.layout, cards: model.selected.compactMap(\.chosen)) { page in save(model, to: page) }
+                    PageScanDestinationSheet(layout: model.layout, cards: model.selected.compactMap(\.chosen)) { page in
+                        save(model, to: page)
+                    }
                 }
             }
             .ownedMoveFeedback($feedback)
