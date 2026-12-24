@@ -56,7 +56,7 @@ a { color: inherit; }
 
 /* ── Type ─────────────────────────────────────────────── */
 h1, h2, h3 { font-weight: 700; margin: 0; letter-spacing: -.035em; text-wrap: balance; }
-h1 { font-size: clamp(44px, 7.4vw, 88px); line-height: 1.0; }
+h1 { font-size: clamp(38px, 7.4vw, 88px); line-height: 1.0; }
 h2 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.06; }
 h3 { font-size: 22px; line-height: 1.25; letter-spacing: -.02em; }
 .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 24px; }
