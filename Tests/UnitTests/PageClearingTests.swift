@@ -53,9 +53,13 @@ final class PageClearingTests: XCTestCase {
         let page = store.addPage(to: store.createBinder(title: "Pulls"))
         fill(page, owned: [card("a")], wanted: [card("c")])
         page.sourceCreatorUsername = "ash"
+        store.persist()
         let before = page.grid
+        let history = PageHistory(page)
 
-        store.undo(store.clear(page), on: page)
+        store.clear(page)
+        history.record(page)
+        history.undo(on: page, store: store)
 
         XCTAssertEqual(page.grid, before)
         XCTAssertTrue(page.bank.isEmpty)

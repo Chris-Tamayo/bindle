@@ -96,15 +96,20 @@ struct BlankPageStart: View {
     }
 }
 
-/// Docked bar: Add cards. Page size is the binder's setting (or, for a
+/// Docked bar: the fade switch and Add cards. Page size is the binder's setting (or, for a
 /// standalone page, in the page's menu), so it isn't here (owner, 2026-12-15).
 struct BuilderBar: View {
+    /// For the fade switch. Nil hides it, as on a blank page.
+    let isDesignView: Binding<Bool>?
     let canAdd: Bool
     let addCard: () -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            Spacer(minLength: BindleSpacing.xs)
+        HStack(spacing: BindleSpacing.sm) {
+            if let isDesignView {
+                FadeWantedSwitch(isDesignView: isDesignView, identifier: "builder.fadeWanted")
+            }
+            Spacer(minLength: 0)
             Button(action: addCard) {
                 Label("Add cards", systemImage: "plus")
                     .font(.inter(.subheadline, .semibold))
@@ -121,7 +126,7 @@ struct BuilderBar: View {
             .layoutPriority(1)
             .accessibilityIdentifier("builder.addCard")
         }
-        .padding(.horizontal, BindleSpacing.md - 8)
+        .padding(.horizontal, BindleSpacing.md)
         .padding(.vertical, BindleSpacing.xs)
         // Docked and opaque with a hairline on top (Squarespace's bottom bars),
         // so page content never shows through it.
