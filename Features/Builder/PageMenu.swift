@@ -2,7 +2,6 @@ import SwiftUI
 
 /// The page's name, centered above the pockets with a pencil, and its place in
 /// the binder under it. Tap it to rename the page.
-/// A copied page doesn't name its creator here: it's yours to change (Chris, 2026-12-24).
 struct PageTitle: View {
     let heading: BuilderTitle
     let rename: () -> Void

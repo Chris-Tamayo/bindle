@@ -120,7 +120,6 @@ struct BrowsePageItem: View {
                 }
                 .accessibilityIdentifier("publicPage.binder")
             }
-            if let source = page.sourceCreatorUsername { line("Inspired by @\(source)") }
             if page.isPersonalized {
                 Label {
                     Text("For you: cards you collect, want or looked at")

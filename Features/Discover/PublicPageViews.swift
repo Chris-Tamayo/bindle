@@ -83,11 +83,6 @@ struct PublicPageView: View {
                         .foregroundStyle(BindleColor.ink)
                     creatorLink
                     binderLink
-                    if let source = page.sourceCreatorUsername {
-                        Text("Inspired by @\(source)")
-                            .font(BindleFont.meta)
-                            .foregroundStyle(BindleColor.secondaryInk)
-                    }
                     PageMetaLine(page: page)
                     Text(page.countsLabel)
                         .font(BindleFont.meta.monospacedDigit())

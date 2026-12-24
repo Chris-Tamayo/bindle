@@ -671,9 +671,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 
 - Chris asked for better wording. The new name says what you get, your cards standing out, rather than what gets greyed out, and matches "Owned" elsewhere. Only the words changed, on the page and binder screens: the switch works as before and keeps each binder's setting.
 
-## 2026-12-24: Page screen: no "Complete this page", Undo in •••, no credit while editing
+## 2026-12-24: Page screen: no "Complete this page", Undo in •••, no "Inspired by"
 
 - Chris: dragging a card to the bank across "Complete this page" is a long drag. The row is gone, so the card bank sits right under the pockets.
 - Its picks moved into Add cards' "Recommended for this page" (and the bank's Add): one of each missing evolution, then the same Pokémon, then the same set, led by what most of the page shares. The older picker rules, which only looked at one or two cards, are gone. A Pokémon or set leads with at most a third of the places, so Pikachu doesn't fill them all. Cards in the page's bank aren't recommended.
 - Undo sat beside the back arrow and looked like it. It's now "Undo last change" in the ••• menu, above "Undo all changes".
-- "Inspired by @creator" no longer shows while you edit your copy: it's yours to change. The credit is still stored, and shows elsewhere as before.
+- "Inspired by @creator" is gone everywhere: the page screen, public pages, the copy sheet and exported pictures. Chris: it makes no sense once half the page has changed, and any cutoff would be arbitrary. Creators are credited on their own page: a copy still notifies them and counts as a save, and a saved page still names its creator. The source is still stored.
+- No limit on publishing a copy and no hiding of lookalikes: nobody owns a layout, and rearranging can make a big difference (Chris).
