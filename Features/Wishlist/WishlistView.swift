@@ -19,6 +19,7 @@ struct WishlistView: View {
     @State private var buying: CardRef?
     @State private var isAdding = false
     @State private var filter = WishlistFilter()
+    @State private var openCard: CardRef?
     @State private var openPage: Page?
 
     var body: some View {
@@ -43,6 +44,7 @@ struct WishlistView: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .background(BindleColor.background)
             .rootScreen(title: "Wishlist")
+            .navigationDestination(item: $openCard) { CardDetailView(card: $0) }
             .navigationDestination(item: $openPage) { PageBuilderView(page: $0) }
             .sheet(isPresented: $isAdding) {
                 MultiCardPicker(title: "Add to wishlist", cardsOnPage: Set(items.compactMap(\.card?.id))) { picks, _ in
@@ -136,8 +138,11 @@ struct WishlistView: View {
             }
         }
         .contentShape(Rectangle())
-        .onTapGesture { open(entry) }
+        .onTapGesture { openCard = entry.card }
         .contextMenu {
+            if let page = page(of: entry) {
+                Button("Open page", systemImage: "square.grid.3x3") { openPage = page }
+            }
             Button("Got it", systemImage: "checkmark") { obtaining = entry }
             Button("Buy", systemImage: "cart") { buying = entry.card }
         }
@@ -146,19 +151,17 @@ struct WishlistView: View {
             Button("Buy") { buying = entry.card }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityAction { open(entry) }
+        .accessibilityAction { openCard = entry.card }
         .accessibilityAction(named: "Mark obtained") { obtaining = entry }
         .accessibilityAction(named: "Buy") { buying = entry.card }
         .accessibilityIdentifier("wishlist.entry.\(entry.card.name)")
     }
 
-    /// A wanted pocket opens its page; a standalone card asks whether you got it.
-    private func open(_ entry: WishlistEntry) {
-        if case .slot(let pageID, _) = entry.source, let page = pages.first(where: { $0.id == pageID }) {
-            openPage = page
-        } else {
-            obtaining = entry
-        }
+    /// A row opens its card, which lists the pages it's on (Chris, 2026-12-24).
+    /// Holding the row still goes straight to the page that wants it.
+    private func page(of entry: WishlistEntry) -> Page? {
+        guard case .slot(let pageID, _) = entry.source else { return nil }
+        return pages.first { $0.id == pageID }
     }
 
     private func obtainedActions(_ entry: WishlistEntry) -> [ConfirmAction] {

@@ -37,9 +37,14 @@ final class WishlistUITests: XCTestCase {
         XCTAssertFalse(app.buttons["By binder"].exists, "one list, no grouping tabs")
         XCTAssertTrue(app.descendants(matching: .any)["wishlist.sort"].firstMatch.exists, "the sort sits above the list")
 
-        // Tapping a wanted card jumps to its page.
+        // Tapping a wanted card opens it, and the card links to its page.
         entry.tap()
-        XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5), "the row opens its page")
+        let yourPage = app.buttons["cardDetail.yourPage.Page 1"]
+        XCTAssertTrue(yourPage.appears(timeout: 5), "the row opens the card page")
+        yourPage.tap()
+        XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5), "the card opens its page")
+        app.navigationBars.buttons["nav.back"].tap()
+        XCTAssertTrue(yourPage.appears(timeout: 5))
         app.navigationBars.buttons["nav.back"].tap()
 
         // Every row has Buy, and "Got it" marks it owned.
