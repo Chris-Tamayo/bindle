@@ -153,11 +153,4 @@ struct BrowsePageItem: View {
         return Text(separator + parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
             .foregroundStyle(BindleColor.secondaryInk)
     }
-
-    private func line(_ text: String) -> some View {
-        Text(text)
-            .font(BindleFont.meta)
-            .foregroundStyle(BindleColor.secondaryInk)
-            .fixedSize(horizontal: false, vertical: true)
-    }
 }
