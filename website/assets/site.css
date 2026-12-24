@@ -223,3 +223,14 @@ section { padding: clamp(88px, 12vw, 160px) 0; }
   .step-copy p:last-child { margin-inline: auto; }
   .mock { text-align: left; }
 }
+
+/* Made-up cards for the step pictures: no real card names or art. */
+.pg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5%; padding: 6%; background: #111; }
+.pg .c { position: relative; aspect-ratio: 63 / 88; border-radius: 4px; overflow: hidden;
+  background: linear-gradient(160deg, hsl(var(--h) 72% 74%), hsl(calc(var(--h) + 28) 62% 50%)); }
+.pg .c::before { content: ""; position: absolute; left: 10%; right: 10%; top: 12%; height: 42%; border-radius: 2px;
+  background: radial-gradient(circle at 62% 40%, rgba(255,255,255,.9) 0 16%, transparent 17%),
+              linear-gradient(to top, hsl(var(--h) 40% 34%) 0 32%, hsl(var(--h) 80% 88%) 32%); }
+.pg .c::after { content: ""; position: absolute; left: 10%; right: 24%; bottom: 14%; height: 18%;
+  background: repeating-linear-gradient(to bottom, rgba(255,255,255,.75) 0 2px, transparent 2px 7px); }
+.pg .c.w { filter: grayscale(1); opacity: .32; }

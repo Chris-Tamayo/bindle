@@ -43,8 +43,8 @@ Check: `dig +short mybinder.tamago.studio CNAME` prints `chris-tamayo.github.io.
 
 ## Updating
 
-- The three steps use simplified app pictures: HTML in `website/index.html` plus card-grid crops in `website/assets/img/tour/`
-  (WebP, cropped from simulator screenshots). Update the text in the HTML when the app's wording changes.
+- The three steps use simplified app pictures drawn in HTML and CSS in `website/index.html` with made-up cards (no real card names or art)
+  . Update the text in the HTML when the app's wording changes.
 - When the app is live, change the "Join the TestFlight beta" buttons in `website/index.html`
   to the App Store link.
 - Header and footer are repeated in each page; edit all five HTML files together.
