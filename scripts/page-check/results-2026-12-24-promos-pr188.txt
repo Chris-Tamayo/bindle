@@ -1,0 +1,141 @@
+Black Star promo pages on Chris's Mac, code 3940013 (PR 188). Compare with "Promo pages, new code" in results-2026-12-24-promos.txt. For reading only: don't merge this file.
+
+    no number in: 
+  1 right picked edges:true read Flareon -/- | Flareon 167 (SVP Black Star Promos) score 3.0 picture 0.5060036 | next Flareon 136 picture 0.58947295
+    no number in: LРROCAO
+  2 right picked edges:true read Vaporeon -/- | Vaporeon 168 (SVP Black Star Promos) score 3.0 picture 0.5808972 | next Vaporeon 134 picture 0.62681603
+    no number in: Man. Ppee Pla / Broncentars thraiue eernicchagm emtted / Brih celi andGuncher ascked Aghtning botts
+  3 right picked edges:false read Jolteon -/- | Jolteon 169 (SVP Black Star Promos) score 3.0 picture 0.54738635 | next Jolteon 135 picture 0.6039798
+    no number in: 
+  4 right picked edges:false read Espeon -/- | Espeon 033 (Prismatic Evolutions) score 3.0 picture 0.5715752 | next Espeon 086 picture 0.6227476
+  5 right asks edges:false read Eevee MEW074/T2 | Eevee 074 (Prismatic Evolutions) score 4.5 picture 0.6263222 | next Eevee 74 picture 0.8788197
+    no number in: 
+  6 right asks edges:true read Umbreon -/- | Umbreon 059 (Prismatic Evolutions) score 3.0 picture 0.6669037 | next Umbreon 130 picture 0.69003266
+    no number in: d x 2
+  7 right picked edges:true read Leafeon -/- | Leafeon 170 (SVP Black Star Promos) score 3.0 picture 0.54963154 | next Leafeon 011 picture 0.6643357
+    no number in: CETUML2 / Bn Tиtde / ERETERTRNETETE
+  8 right asks edges:false read Glaceon -/- | Glaceon 171 (SVP Black Star Promos) score 3.0 picture 0.65542644 | next Glaceon 054 picture 0.6702676
+    no number in: 
+  9 right picked edges:true read Sylveon -/- | Sylveon 172 (SVP Black Star Promos) score 3.0 picture 0.5938638 | next Sylveon 022 picture 0.69342995
+promos-1-screen: 9 cards: 9 right first, 6 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 5 framed by edges in 15.4 s
+    no number in: 
+  1 right picked edges:true read Flareon -/- | Flareon 167 (SVP Black Star Promos) score 3.0 picture 0.5325479 | next Flareon 136 picture 0.60298806
+  2 right asks edges:true read Vaporeon 04/18 | Vaporeon 168 (SVP Black Star Promos) score 2.0 picture 0.6086952 | next Vaporeon 134 picture 0.6484358
+    no number in: SEEVDENTRY / te anal electi chagre enmd / пerу пuts
+  3 right asks edges:false read Jolteon -/- | Jolteon 169 (SVP Black Star Promos) score 3.0 picture 0.6030854 | next Jolteon 135 picture 0.65543044
+    no number in: 
+  4 right picked edges:true read Espeon -/- | Espeon 033 (Prismatic Evolutions) score 3.0 picture 0.5815299 | next Espeon 086 picture 0.640566
+  5 WRONG asks edges:true read Eevee 04/130 | Eevee 4 (XY trainer Kit (Suicune)) score 6.0 picture 0.82042694 | next Eevee 117 picture 0.81833017 | true card https://assets.tcgdex.net/en/sv/sv08.5/074 score 2.0 picture -1.0
+    no number in: 
+  6 right asks edges:false read Umbreon -/- | Umbreon 059 (Prismatic Evolutions) score 3.0 picture 0.70781595 | next Umbreon 130 picture 0.7355282
+    no number in: tRH 2 / • SAPA OR -
+  7 right asks edges:false read Leafeon -/- | Leafeon 170 (SVP Black Star Promos) score 3.0 picture 0.6717465 | next Leafeon 011 picture 0.7242951
+    no number in: 
+  8 WRONG asks edges:false read Glaceon -/- | Glaceon 054 (Twilight Masquerade) score 3.0 picture 0.69047886 | next Glaceon 171 picture 0.71530956 | true card https://assets.tcgdex.net/en/sv/svp/171 score 3.0 picture 0.71530956
+    no number in: 
+  9 right picked edges:true read Sylveon -/- | Sylveon 172 (SVP Black Star Promos) score 3.0 picture 0.59473073 | next Sylveon 022 picture 0.6882034
+promos-1-post: 9 cards: 7 right first, 3 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 5 framed by edges in 8.4 s
+  1 right picked edges:true read Flareon 167/SVP | Flareon 167 (SVP Black Star Promos) score 8.0 picture 0.5016932 | next Flareon 136 picture 0.58230025
+  2 right picked edges:true read Vaporeon 168/- | Vaporeon 168 (SVP Black Star Promos) score 6.0 picture 0.538728 | next Vaporeon 134 picture 0.5934674
+  3 right picked edges:true read Jolteon 169/- | Jolteon 169 (SVP Black Star Promos) score 6.0 picture 0.49595287 | next Jolteon 029 picture 0.5112332
+  4 right picked edges:true read Espeon 033/131 | Espeon 033 (Prismatic Evolutions) score 7.0 picture 0.32726535 | next Espeon 086 picture 0.416453
+  5 right picked edges:true read Eevee 074/131 | Eevee 074 (Prismatic Evolutions) score 7.0 picture 0.38783368 | next Eevee 74 picture 0.8325655
+  6 right picked edges:true read Umbreon 059/131 | Umbreon 059 (Prismatic Evolutions) score 7.0 picture 0.5708517 | next Umbreon 130 picture 0.71261716
+  7 right picked edges:true read Leafeon 170/SVP | Leafeon 170 (SVP Black Star Promos) score 8.0 picture 0.5071273 | next Leafeon SM237 picture 0.57500243
+  8 right picked edges:true read Glaceon 171/- | Glaceon 171 (SVP Black Star Promos) score 6.0 picture 0.5673254 | next Glaceon 054 picture 0.5823709
+  9 right picked edges:true read Sylveon 172/SVP | Sylveon 172 (SVP Black Star Promos) score 8.0 picture 0.34594277 | next Sylveon 022 picture 0.48510632
+promos-1-binder: 9 cards: 9 right first, 9 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 9 framed by edges in 4.9 s
+  1 right picked edges:false read Eevee 040/- | Eevee 043 (SVP Black Star Promos) score 2.0 picture 0.5724462 | next Eevee 113 picture 0.6847364
+    no number in: Be. Mi
+  2 right asks edges:false read Eevee -/- | Eevee 173 (SVP Black Star Promos) score 3.0 picture 0.75447595 | next Eevee 155 picture 0.9201363
+    no number in: x 2
+  3 right asks edges:true read Eevee -/- | Eevee ex 174 (SVP Black Star Promos) score 2.0 picture 0.7210392 | next Eevee 188 picture 0.90754914
+    no number in: Bo. Ne dle / SWSM02 / orano
+  4 right picked edges:true read Eevee -/- | Eevee SWSH042 (SWSH Black Star Promos) score 3.0 picture 0.53204757 | next Eevee SWSH118 picture 0.6308186
+  5 right picked edges:true read Eevee SWSH118/- | Eevee SWSH118 (SWSH Black Star Promos) score 6.0 picture 0.58552283 | next Eevee 118 picture 0.89466804
+    no number in: Sia Vag / V rote
+  6 right picked edges:true read Eevee V -/- | Eevee V SWSH065 (SWSH Black Star Promos) score 3.0 picture 0.55238336 | next Eevee V 108 picture 0.7399318
+    no number in: 
+  7 right asks edges:false read Eevee GX -/- | Eevee GX SM174 (SM Black Star Promos) score 3.0 picture 0.6374409 | next Eevee GX SM176 picture 0.6529752
+    no number in: x2 / Mande te ita anstable greto / malrge da grecial fotenre / conceala mary difervnd ponidrte
+  8 right asks edges:true read Eevee -/- | Eevee BW94 (BW Black Star Promos) score 3.0 picture 0.6549914 | next Eevee 89 picture 0.7345382
+    no number in: 
+  9 right asks edges:false read Flareon -/- | Flareon BW88 (BW Black Star Promos) score 3.0 picture 0.6057152 | next Flareon 12 picture 0.7241498
+promos-2-screen: 9 cards: 9 right first, 4 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 5 framed by edges in 12.2 s
+    no number in: NEN OE VE
+  1 right picked edges:false read Eevee -/- | Eevee 043 (SVP Black Star Promos) score 3.0 picture 0.57455075 | next Eevee 113 picture 0.6847801
+    no number in: 
+  2 right asks edges:false read Eevee -/- | Eevee 173 (SVP Black Star Promos) score 3.0 picture 0.77892846 | next Eevee 155 picture 0.9098534
+    no number in: 
+  3 WRONG asks edges:false read Eevee -/- | Eevee 188 (Twilight Masquerade) score 3.0 picture 0.8811375 | next Eevee 104 picture 0.9100828 | true card https://assets.tcgdex.net/en/sv/svp/174 score 2.0 picture 0.7575902
+  4 right picked edges:true read Eevee SWSH042/- | Eevee SWSH042 (SWSH Black Star Promos) score 6.0 picture 0.5715509 | next Eevee 074 picture 0.8692742
+    no number in: Be Ye Natate / А в Sизитя
+  5 right asks edges:true read Eevee -/- | Eevee SWSH118 (SWSH Black Star Promos) score 3.0 picture 0.65657294 | next Eevee SWSH042 picture 0.7012629
+    no number in: 
+  6 right asks edges:false read Eevee V -/- | Eevee V SWSH065 (SWSH Black Star Promos) score 3.0 picture 0.618295 | next Eevee V 108 picture 0.7563135
+    no number in: 
+  7 right asks edges:true read Eevee -/- | Eevee GX SM174 (SM Black Star Promos) score 2.0 picture 0.64245635 | next Eevee GX SM176 picture 0.66348505
+    no number in: x 2 / Manda dr de anutano geuro / Hadage mi geaal eteteoe / sal mary itena pesste / Bo. & Dese, Ba Pole / Aer Saaee
+  8 right asks edges:false read Eevee -/- | Eevee BW94 (BW Black Star Promos) score 3.0 picture 0.6740342 | next Eevee 89 picture 0.74419457
+    no number in: 
+  9 right picked edges:false read Flareon -/- | Flareon BW88 (BW Black Star Promos) score 3.0 picture 0.59140205 | next Flareon 12 picture 0.69683903
+promos-2-post: 9 cards: 8 right first, 3 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 3 framed by edges in 10.4 s
+  1 right picked edges:true read Eevee 043/- | Eevee 043 (SVP Black Star Promos) score 6.0 picture 0.32016405 | next Eevee 116 picture 0.6060802
+  2 right picked edges:true read Eevee 173/SVP | Eevee 173 (SVP Black Star Promos) score 8.0 picture 0.6153722 | next Eevee 200 picture 0.9193007
+  3 right picked edges:true read Eevee ex 174/SVP | Eevee ex 174 (SVP Black Star Promos) score 8.0 picture 0.4596384 | next Eevee ex 167 picture 0.59955204
+  4 right picked edges:false read Eevee SWSH042/- | Eevee SWSH042 (SWSH Black Star Promos) score 6.0 picture 0.39527562 | next Eevee 074 picture 0.73208797
+  5 right picked edges:true read Eevee SWSH118/- | Eevee SWSH118 (SWSH Black Star Promos) score 6.0 picture 0.34777576 | next Eevee 118 picture 0.79101217
+  6 right picked edges:false read Eevee V SWSH065/- | Eevee V SWSH065 (SWSH Black Star Promos) score 6.0 picture 0.3937563 | next Eevee V 108 picture 0.69461584
+  7 right picked edges:true read Eevee GX SM174/- | Eevee GX SM174 (SM Black Star Promos) score 6.0 picture 0.38509127 | next Eevee GX (SM Black Star Promo) SM174 picture 0.7833522
+  8 right picked edges:true read Eevee BW94/- | Eevee BW94 (BW Black Star Promos) score 6.0 picture 0.41728663 | next Eevee 117 picture 0.76852834
+  9 right picked edges:true read Flareon BW88/- | Flareon BW88 (BW Black Star Promos) score 6.0 picture 0.48736778 | next Flareon SWSH041 picture 0.7203513
+promos-2-binder: 9 cards: 9 right first, 9 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 7 framed by edges in 5.0 s
+    no number in: Cal = 2
+  1 WRONG picked edges:true read Sylveon ex -/- | Sylveon ex 071 (30th Celebration) score 3.0 picture 0.57206666 | next Sylveon ex 153 picture 0.7164627 | true card https://tcgplayer-cdn.tcgplayer.com/product/713267 score 3.0 picture 0.77938485
+    no number in: moe me per vae / pao / dhe Actee, Seec, and do / en cnd denng your sae Phe i nee o
+  2 right asks edges:false read Celebratory Fanfare -/- | Celebratory Fanfare 028 (MEP Black Star Promos) score 3.0 picture 0.83657736 | next Celebratory Fanfare 120 picture -1.0
+    no number in: * 2
+  3 WRONG asks edges:true read Eevee -/- | Eevee 043 (SVP Black Star Promos) score 3.0 picture 0.7406432 | next Eevee 113 picture 0.7516284 | true card https://tcgplayer-cdn.tcgplayer.com/product/637077 score 3.0 picture 0.753124
+    no number in: 
+  4 WRONG asks edges:true read Pikachu -/- | Pikachu SWSH020 (SWSH Black Star Promos) score 3.0 picture 0.95508665 | next Pikachu 035 picture 0.95839673 | true card https://tcgplayer-cdn.tcgplayer.com/product/518861 not offered
+    no number in: EAEERACHHRY
+  5 right picked edges:true read Leafeon -/- | Leafeon SWSH191 (SWSH Black Star Promos) score 3.0 picture 0.59890586 | next Leafeon 013 picture 0.7377168
+    no number in: 
+  6 right asks edges:false read Sylveon -/- | Sylveon XY04 (XY Black Star Promos) score 3.0 picture 0.64852893 | next Sylveon 30 picture 0.68537974
+    no number in: 8912
+  7 right asks edges:true read Charizard ex -/- | Charizard EX XY121 (XY Black Star Promos) score 3.0 picture 0.66425115 | next Charizard ex 006 picture 0.78339946
+    no number in: dale getea / * ×2
+  8 right picked edges:false read Latios -/- | Latios HGSS11 (HGSS Black Star Promos) score 3.0 picture 0.58078015 | next Latios 10 picture 0.79024947
+    no number in: Its genetic code is irregular. It may mutate of it is exposed to / rodintion from elementol atones / LV7 0133 / Ba Bp / MEL NL NE revsaves. C
+  9 right asks edges:false read Eevee -/- | Eevee 11 (Wizards Black Star Promos) score 3.0 picture 0.7157867 | next Eevee 51 picture 0.8636835
+promos-3-screen: 9 cards: 6 right first, 2 picked by itself and right, 1 picked wrong but marked "Which version?", 0 picked wrong, 8 offered, 5 framed by edges in 11.7 s
+    no number in: 
+  1 WRONG picked edges:true read Sylveon EX -/- | Sylveon ex 071 (30th Celebration) score 3.0 picture 0.5714338 | next Sylveon ex 153 picture 0.7041459 | true card https://tcgplayer-cdn.tcgplayer.com/product/713267 score 3.0 picture 0.7743557
+    no number in: E VENY SO / a taee Plae Vaet
+  2 right asks edges:false read Celebratory Fanfare -/- | Celebratory Fanfare 028 (MEP Black Star Promos) score 3.0 picture 0.8200422 | next Celebratory Fanfare 120 picture -1.0
+    no number in: × 2
+  3 WRONG asks edges:true read Eevee -/- | Eevee 043 (SVP Black Star Promos) score 3.0 picture 0.7243451 | next Eevee 200 picture 0.73926264 | true card https://tcgplayer-cdn.tcgplayer.com/product/637077 score 3.0 picture 0.73926264
+    no number in: 
+  4 WRONG asks edges:true read Pikachu -/- | Pikachu SWSH020 (SWSH Black Star Promos) score 3.0 picture 0.93468624 | next Pikachu 032 picture 0.9557606 | true card https://tcgplayer-cdn.tcgplayer.com/product/518861 not offered
+    no number in: - C нннио
+  5 right asks edges:true read Leafeon -/- | Leafeon SWSH191 (SWSH Black Star Promos) score 3.0 picture 0.6075848 | next Leafeon 013 picture 0.7636666
+    no number in: 
+  6 right asks edges:false read Sylveon -/- | Sylveon XY04 (XY Black Star Promos) score 3.0 picture 0.6063928 | next Sylveon 30 picture 0.7171452
+    no number in: 
+  7 right asks edges:false read Charizard ex -/- | Charizard EX XY121 (XY Black Star Promos) score 3.0 picture 0.68099403 | next Charizard ex 006 picture 0.818134
+    no number in: 
+  8 right asks edges:false read Latios -/- | Latios HGSS11 (HGSS Black Star Promos) score 3.0 picture 0.64650095 | next Latios ◇ 108 picture 0.7826899
+    no number in: Ics genwtic code is irregulor. It may mutane of it is exposed to / rodatioo Pom aln / LK 7 8X32
+  9 right asks edges:false read Eevee -/- | Eevee 11 (Wizards Black Star Promos) score 3.0 picture 0.70185035 | next Eevee 51 picture 0.82427263
+promos-3-post: 9 cards: 6 right first, 0 picked by itself and right, 1 picked wrong but marked "Which version?", 0 picked wrong, 8 offered, 4 framed by edges in 10.7 s
+  1 right asks edges:true read Sylveon ex 100/MEP | Sylveon ex 100 (MEP Black Star Promos) score 8.0 picture 0.6451835 | next Sylveon ex (30th Celebration) 100 picture 0.84114826
+  2 right picked edges:true read Celebratory Fanfare 028/- | Celebratory Fanfare 028 (MEP Black Star Promos) score 6.0 picture 0.5927781 | next Celebratory Fanfare 120 picture -1.0
+  3 right picked edges:true read Eevee 200/SVP | Eevee 200 (SVP Black Star Promos) score 8.0 picture 0.63956106 | next Eevee 043 picture 0.6329651
+  4 right picked edges:false read Pikachu with Grey Fele Hat m60k 085/SVP | Pikachu with Grey Felt Hat 085 (SVP Black Star Promos) score 6.0 picture -1.0 | next -
+  5 right picked edges:true read Leafeon SWSH191/- | Leafeon SWSH191 (SWSH Black Star Promos) score 6.0 picture 0.46395195 | next Leafeon SM237 picture 0.6603716
+  6 right picked edges:false read Sylveon XY04/- | Sylveon XY04 (XY Black Star Promos) score 6.0 picture 0.4341039 | next Sylveon 035 picture 0.7234769
+  7 right picked edges:true read Charizard EX XY121/- | Charizard EX XY121 (XY Black Star Promos) score 6.0 picture 0.39794028 | next Charizard EX (XY Black Star Promos) XY121 picture 0.8648875
+  8 right picked edges:true read Latios HGSS11/- | Latios HGSS11 (HGSS Black Star Promos) score 6.0 picture 0.39425892 | next Latios ◇ 108 picture 0.7348309
+    no number in: -30 / Its genetic code is irregular. It may mutate if it is exposed to / radiation from elemental stones. LV. 7 #133 / Illus. Kagemaru Himeno / ©1995, %, 98 Nintendo, Creatures, GAMEFREAK. © 1999-2000 Wizards.
+  9 right picked edges:true read Eevee -/- | Eevee 11 (Wizards Black Star Promos) score 3.0 picture 0.41203478 | next Eevee 51 picture 0.73455876
+promos-3-binder: 9 cards: 9 right first, 8 picked by itself and right, 0 picked wrong but marked "Which version?", 0 picked wrong, 9 offered, 7 framed by edges in 5.9 s
