@@ -655,3 +655,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - The check circle on an opened page still highlights your cards on any public page. It starts off again, because "My cards" used to share its setting.
 - The server does the filtering (`browse_pages`, migration `20261231002600`), a batch at a time with no limit: Chris wants it to scale past 500 pages and scroll without end. The phone sends the IDs of the cards you own with each request, so it works signed out and counts a card as soon as it's marked. They aren't stored.
 - The same migration ranks pages before building their grids. With 10,000 test pages that made Popular about 3 times faster.
+
+## 2026-12-24: Saved and Pages look alike
+
+- Chris asked why Saved had bigger headers and two columns while Pages had three. Saved's "Binders" and "Pages" headers are now the same small labels as "Collection value" and "My designs", with the count at the right.
+- Binders > Pages shows two pages across, like Saved and Discover, with the same text sizes. One across at accessibility text sizes.
+- Owned stays a list of rows, since each row says the set, condition, where the card is and its price.

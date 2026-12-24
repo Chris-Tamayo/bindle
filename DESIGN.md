@@ -140,13 +140,14 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   opened page opens a sheet that does the same greying for any public page. The creator's own owned marks are never shown.
 - **Progress**: 4pt square bar, hairline track, ink fill,
   always beside a text value.
-- **Pages**: only pages you designed; master set pages stay in their binders.
+- **Pages**: only pages you designed; master set pages stay in their binders. Two
+  across with the text of a public page tile, like Saved; one at accessibility sizes.
 - **Wishlist**: the Sort menu also picks "My designs" (default), "Master sets" or "All" when
   there are both kinds. Its label names the choice, and a line under the cost counts what's hidden.
 - **Binder list**: folders, then "My designs" and "Master sets" under section labels.
   With only one kind there are no labels.
 - **Saved and Liked**: what you saved (pages and binders) is a segment of the
-  Binders tab, apart from your own; pages you liked are on Profile, with a lock
+  Binders tab, apart from your own, under section labels with a count; pages you liked are on Profile, with a lock
   and "Only you can see your likes."
 - **Empty pocket**: 8pt corner, 1pt dashed (4, 3) `fieldBorder`, 17pt plus.
 - **Sheets**: inline title, Cancel leading, confirm trailing (Body SemiBold).
