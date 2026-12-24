@@ -62,6 +62,7 @@ extension SyncEngine {
                     Self.lastOwnedPullKey(user)] {
             defaults.removeObject(forKey: key)
         }
+        forgetWishlistSync(for: user)
         settingsVersion += 1
     }
 
@@ -90,6 +91,7 @@ extension SyncEngine {
             guard try context.fetchCount(FetchDescriptor<Binder>()) == 0,
                   try context.fetchCount(FetchDescriptor<Page>()) == 0,
                   try context.fetchCount(FetchDescriptor<SyncTombstone>()) == 0,
+                  try context.fetchCount(FetchDescriptor<WishlistItem>()) == 0,
                   try context.fetchCount(FetchDescriptor<OwnedCard>(predicate: #Predicate { $0.isOwned || $0.needsSync })) == 0
             else { return false }
             // What's left says which cards the other account no longer owns.
@@ -107,6 +109,7 @@ extension SyncEngine {
         }
         defaults.removeObject(forKey: Self.lastBankPullKey(user))
         defaults.removeObject(forKey: Self.lastOwnedPullKey(user))
+        forgetWishlistSync(for: user)
         defaults.set(true, forKey: Self.catchUpKey(user))
         settingsVersion += 1
     }
