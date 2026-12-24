@@ -72,6 +72,7 @@ struct MultiCardPicker: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) { bottomArea }
+            .cardDestinations()
             .navigationDestination(item: $detailCard) { CardDetailView(card: $0) }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {

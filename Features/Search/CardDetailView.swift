@@ -118,7 +118,7 @@ struct CardDetailView: View {
     private var setLine: some View {
         let rest = (card.number.isEmpty ? "" : " · \(card.number)") + " · \(card.language == .en ? "English" : "Japanese")"
         if onAdd == nil {
-            NavigationLink { SetPageView(card: card) } label: {
+            NavigationLink(value: SetPageRoute(card: card)) {
                 HStack(spacing: BindleSpacing.xxs) {
                     (Text(card.setName).underline().foregroundStyle(BindleColor.ink)
                      + Text(rest).foregroundStyle(BindleColor.secondaryInk))

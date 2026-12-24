@@ -52,6 +52,7 @@ struct CardPickerSheet: View {
                     dismiss()
                 })
             }
+            .cardDestinations()
             .navigationDestination(item: $detailCard) { card in
                 CardDetailView(card: card) {
                     onPick(card)

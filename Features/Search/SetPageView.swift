@@ -106,9 +106,7 @@ struct SetPageView: View {
     }
 
     private func link(_ card: CardRef, @ViewBuilder label: () -> some View) -> some View {
-        // A destination, not a value: this page is also pushed inside the card
-        // picker, whose stack has no destination for a card.
-        NavigationLink { CardDetailView(card: card) } label: { label() }
+        NavigationLink(value: card) { label() }
             .buttonStyle(.plain)
             .accessibilityIdentifier("setPage.card.\(card.providerId)")
     }

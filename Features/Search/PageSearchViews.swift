@@ -89,7 +89,7 @@ struct PagesWithCardSection: View {
             if let model {
                 results(model)
             }
-            NavigationLink { PagesWithCardList(card: card) } label: {
+            NavigationLink(value: CardPagesRoute(card: card)) {
                 HStack {
                     Text(Self.anyLabel(card))
                         .multilineTextAlignment(.leading)

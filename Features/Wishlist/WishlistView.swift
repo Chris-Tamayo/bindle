@@ -47,6 +47,7 @@ struct WishlistView: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .background(BindleColor.background)
             .rootScreen(title: "Wishlist")
+            .cardDestinations()
             .navigationDestination(item: $openCard) { CardDetailView(card: $0) }
             .navigationDestination(item: $openPage) { PageBuilderView(page: $0) }
             .sheet(isPresented: $isAdding) {
