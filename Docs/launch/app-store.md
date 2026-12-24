@@ -133,3 +133,9 @@ Track it with `select public.product_metrics();` as an admin: `saveRate` is the 
 Ideas Chris wants to keep for after launch, not built yet.
 
 - [ ] **Favorite card as profile picture** (Chris, Dec 2026). Let people pick a card they like, cropped to its artwork, as their profile picture. No photo uploads: that means storing pictures and moderating them, and photos aren't the point of the app. Card images are already in the catalog, so there is nothing to moderate, and it makes creators easier to recognize in Discover.
+
+## 10. Possible: not required for launch
+
+On hold. Don't build these until Chris says so.
+
+- [ ] **Switch that hides card images** (Chris, 2026-12-24: hold off for now). A setting we control on the server that makes the app show each card's name, set and number instead of its picture, without an app update, so we could comply quickly with a takedown request. The app already shows a card that way when its picture is missing.
