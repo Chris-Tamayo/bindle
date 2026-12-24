@@ -120,7 +120,7 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   it with a pencil (tap to rename), then its place in the binder, then the pockets.
   Changes save by themselves; Undo takes back the last one, and "Undo all changes" in •••
   puts the page back to how it was when opened.
-- **Design view**: the "Fade wanted" switch (`FadeWantedSwitch`), in a page's bottom bar and
+- **Design view**: the "Highlight owned" switch (`HighlightOwnedSwitch`), in a page's bottom bar and
   beside "Pages" on a binder. On, the default, greys out cards you don't own; off shows
   every card in full color with no owned or missing marks, and hides progress, cost,
   master set and the Missing list, leaving just the title and pages. The choice is remembered
