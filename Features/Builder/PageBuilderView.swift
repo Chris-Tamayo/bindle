@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The binder page (PRD: Builder): its name, the grid, page dots, a progress
 /// line, and a docked bar with the fade switch and Add cards. Changes save by
-/// themselves, with Undo in the header. Press and hold a card, then drag it to another pocket to move it. Under the
-/// pockets, the card bank holds cards you're considering for the page.
+/// themselves, with Undo in the ••• menu. Press and hold a card, then drag it to
+/// another pocket to move it. Under the pockets, the card bank holds cards you're considering for the page.
 /// Swipe sideways or tap a dot to change page.
 struct PageBuilderView: View {
     let page: Page
@@ -75,14 +75,13 @@ private struct PageEditor: View {
         let grid = page.grid
         ScrollView {
             VStack(spacing: BindleSpacing.md) {
-                PageTitle(heading: heading, creator: page.sourceCreatorUsername) { isRenaming = true }
+                PageTitle(heading: heading) { isRenaming = true }
                 // On a blank page this comes first, so it's never under the docked bar.
                 if grid.cards.isEmpty {
                     BlankPageStart(copy: { isCopyingPage = true }, scan: { isScanningPage = true })
                 }
                 gridView(grid)
                     .zIndex(1)
-                if !isDesignView { CompletePageRow(page: page, owned: owned, drag: drag) }
                 bankView(page.bank, grid: grid)
                 if pages.count > 1 {
                     PageDots(count: pages.count, selected: pageIndex) { select(pages[$0]) }
@@ -160,16 +159,8 @@ extension PageEditor {
         // The name is above the pockets, so the bar doesn't repeat it.
         ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
         ToolbarItem(placement: .primaryAction) {
-            HeaderIconButton("Undo", systemImage: "arrow.uturn.backward") {
-                withAnimation(.easeInOut(duration: 0.2)) { undo() }
-            }
-            .disabled(!history.canUndo)
-            .opacity(history.canUndo ? 1 : 0.4)
-            .accessibilityIdentifier("builder.undo")
-        }
-        .plainToolbarItem()
-        ToolbarItem(placement: .primaryAction) {
-            PageOptionsMenu(page: page, history: history, requestedLayout: $requestedLayout) { isClearing = true }
+            PageOptionsMenu(page: page, history: history, requestedLayout: $requestedLayout,
+                            undo: undo, clear: { isClearing = true })
         }
         .plainToolbarItem()
     }
@@ -264,7 +255,6 @@ extension PageEditor {
         drag.onMove = { source, destination in update { $0.move(from: source, to: destination) } }
         drag.onPlace = { id, pocket in place(id, into: pocket) }
         drag.onStash = { pocket in stash(pocket) }
-        drag.onPlaceSuggestion = { card, pocket in placeSuggestion(card, into: pocket) }
     }
 
     /// A bank card into a pocket; the pocket's card, if any, goes to the bank.
@@ -272,16 +262,6 @@ extension PageEditor {
         guard let card = page.bank.cards.first(where: { $0.printingKey == key }) else { return }
         page.placeFromBank(key, into: pocket, state: owned.covers(card) ? .owned : .wanted)
         BinderStore(context: context).persist()
-    }
-
-    /// A "Complete this page" card dropped on a pocket. A card already there
-    /// goes to the bank first, as when a bank card swaps in; if the bank is
-    /// full, nothing moves.
-    private func placeSuggestion(_ card: CardRef, into pocket: Int) {
-        guard page.grid.slots.indices.contains(pocket) else { return }
-        if !page.grid.slots[pocket].isEmpty { stash(pocket) }
-        guard page.grid.slots[pocket].isEmpty else { return }
-        update { $0.setCard(card, at: pocket, state: owned.covers(card) ? .owned : .wanted) }
     }
 
     /// A pocket's card out to the bank.
@@ -310,6 +290,7 @@ extension PageEditor {
                 openPockets: grid.openPocketCount,
                 cardsOnPage: Set(grid.cards.map(\.id)),
                 pageCards: grid.cards,
+                bankCards: Set(page.bank.cards.map(\.id)),
                 canAddPageForRest: page.binder != nil
             ) { picks, newPageForRest in
                 add(picks, startingAt: start, newPageForRest: newPageForRest)

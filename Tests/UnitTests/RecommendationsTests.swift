@@ -22,14 +22,26 @@ final class RecommendationsTests: XCTestCase {
         XCTAssertEqual(Recommendations.pokemonName(of: card("6", "Mewtwo & Mew GX")), "Mewtwo & Mew")
     }
 
-    func testSeedsPreferTheLatestPicksThenThePage() {
-        let seeds = Recommendations.seeds(
-            selected: [card("a", "Eevee"), card("b", "Vaporeon")],
-            onPage: [card("c", "Jolteon")]
-        )
-        XCTAssertEqual(seeds.map(\.id), ["b", "a"])
-        XCTAssertEqual(Recommendations.seeds(selected: [], onPage: [card("c", "Jolteon")]).map(\.id), ["c"])
-        XCTAssertTrue(Recommendations.seeds(selected: [], onPage: []).isEmpty, "nothing to go on: no suggestions")
+    func testMissingEvolutionsOfTheLatestPickComeFirst() async {
+        let catalog = FixtureCardCatalog(cards: [
+            card("a", "Charmander"), card("b", "Charmeleon"), card("c", "Charizard"),
+            card("d", "Squirtle", set: "Base Set"), card("e", "Wartortle", set: "Base Set"), card("f", "Blastoise", set: "Base Set"),
+        ])
+        let found = await Recommendations.load(selected: [card("d", "Squirtle", set: "Base Set")], onPage: [card("a", "Charmander")],
+                                               excluding: ["a", "d"], catalog: catalog)
+        XCTAssertEqual(found.map(\.id), ["e", "f", "b", "c"], "the pick's line, then the page's")
+        XCTAssertEqual(found.first?.reason, "Same family · Squirtle")
+        let nothing = await Recommendations.load(selected: [], onPage: [], excluding: [], catalog: catalog)
+        XCTAssertTrue(nothing.isEmpty, "nothing to go on: no suggestions")
+    }
+
+    func testAMasterSetsBankOnlyGetsItsOwnCards() async {
+        let catalog = FixtureCardCatalog(cards: [
+            card("a", "Charmander"), card("b", "Charmeleon", set: "Base Set"), card("c", "Snorlax"),
+        ])
+        let found = await Recommendations.load(selected: [], onPage: [card("a", "Charmander")], excluding: ["a"],
+                                               catalog: catalog) { $0.setName == "Jungle" }
+        XCTAssertEqual(found.map(\.id), ["c"])
     }
 
     func testRankKeepsOrderSkipsPickedAndRepeatsAndCapsAtSix() {
@@ -38,19 +50,6 @@ final class RecommendationsTests: XCTestCase {
         let ranked = Recommendations.rank([sameName, sameName, sameSet], excluding: ["picked"])
         XCTAssertEqual(ranked.map(\.id), ["e1", "e2", "s1", "s2", "s3", "s4"])
         XCTAssertEqual(ranked.first?.reason, "Same Pokémon · Eevee")
-    }
-
-    func testMixKeepsAThirdForTheSetAndGivesBackUnusedPlaces() {
-        func list(_ prefix: String, _ count: Int) -> [Recommendations.Suggestion] {
-            (0..<count).map { Recommendations.Suggestion(card: card("\(prefix)\($0)", "Card"), reason: prefix) }
-        }
-        func mixed(_ pokemon: Int, _ set: Int) -> [String] {
-            Recommendations.mix(samePokemon: list("p", pokemon), sameSet: list("s", set), excluding: ["p0"], limit: 6).map(\.id)
-        }
-        XCTAssertEqual(mixed(20, 20), ["p1", "p2", "s0", "p3", "p4", "s1"])
-        XCTAssertEqual(mixed(20, 1), ["p1", "p2", "s0", "p3", "p4", "p5"])
-        XCTAssertEqual(mixed(2, 20), ["p1", "s0", "s1", "s2", "s3", "s4"])
-        XCTAssertEqual(mixed(0, 0), [])
     }
 
     func testSameSetMeansThatSetWithTheSameRarityFirst() async {

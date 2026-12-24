@@ -1,11 +1,10 @@
 import SwiftUI
 
 /// The page's name, centered above the pockets with a pencil, and its place in
-/// the binder under it. Tap it to rename the page. A copied page's credit
-/// comes last.
+/// the binder under it. Tap it to rename the page.
+/// A copied page doesn't name its creator here: it's yours to change (Chris, 2026-12-24).
 struct PageTitle: View {
     let heading: BuilderTitle
-    let creator: String?
     let rename: () -> Void
 
     var body: some View {
@@ -37,14 +36,6 @@ struct PageTitle: View {
             .accessibilityAddTraits(.isHeader)
             .accessibilityHint("Renames the page")
             .accessibilityIdentifier("builder.title")
-            if let creator {
-                // Attribution stays while the page is derived from the source (PRD: Copy flow).
-                Text("Inspired by @\(creator)")
-                    .font(BindleFont.meta)
-                    .foregroundStyle(BindleColor.secondaryInk)
-                    .multilineTextAlignment(.center)
-                    .accessibilityIdentifier("builder.credit")
-            }
         }
         .frame(maxWidth: .infinity)
     }
@@ -59,13 +50,14 @@ struct PageTitle: View {
 
 /// The page's ••• menu: share a link, make the page public or private,
 /// export a picture, edit the binder (or, for a page outside a binder, its
-/// own size), undo every change made since the page was opened, and clear the
-/// page.
+/// own size), undo the last change or every change made since the page was
+/// opened, and clear the page.
 struct PageOptionsMenu: View {
     let page: Page
     let history: PageHistory
     /// A size picked for a standalone page; the builder confirms and applies it.
     @Binding var requestedLayout: PageLayout?
+    let undo: () -> Void
     let clear: () -> Void
 
     @Environment(\.modelContext) private var context
@@ -104,7 +96,12 @@ struct PageOptionsMenu: View {
                 .pickerStyle(.menu)
                 .accessibilityIdentifier("builder.pageSize")
             }
-            Button("Undo all changes", systemImage: "arrow.uturn.backward") {
+            Button("Undo last change", systemImage: "arrow.uturn.backward") {
+                withAnimation(.easeInOut(duration: 0.2)) { undo() }
+            }
+            .disabled(!history.canUndo)
+            .accessibilityIdentifier("builder.undo")
+            Button("Undo all changes", systemImage: "arrow.counterclockwise") {
                 withAnimation(.easeInOut(duration: 0.2)) {
                     history.undoAll(on: page, store: BinderStore(context: context))
                 }

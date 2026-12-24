@@ -1,6 +1,6 @@
 import XCTest
 
-/// The page screen's header: a plain back chevron, Undo, the page's own title
+/// The page screen's header: a plain back chevron, the page's own title
 /// under them (tap to rename), and a ••• menu with Share link, Make public, Export image and
 /// Edit binder. No Publish button and no Arrange.
 final class PageMenuUITests: XCTestCase {
@@ -40,7 +40,7 @@ final class PageMenuUITests: XCTestCase {
         let menu = app.buttons["builder.options"]
         XCTAssertTrue(menu.appears(timeout: 5))
         menu.tapInPlace()
-        for item in ["builder.share", "builder.publish", "builder.export", "builder.editBinder"] {
+        for item in ["builder.share", "builder.publish", "builder.export", "builder.editBinder", "builder.undo", "builder.undoAll"] {
             XCTAssertTrue(app.buttons[item].appears(timeout: 5), "the menu offers \(item)")
         }
         XCTAssertEqual(app.buttons["builder.publish"].label, "Make public")

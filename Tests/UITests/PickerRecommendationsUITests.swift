@@ -8,7 +8,7 @@ final class PickerRecommendationsUITests: XCTestCase {
     }
 
     @MainActor
-    func testPickingACardSuggestsTheSamePokemon() throws {
+    func testPickingACardSuggestsItsFamily() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()
@@ -30,9 +30,9 @@ final class PickerRecommendationsUITests: XCTestCase {
         XCTAssertTrue(eevee.appears(timeout: 5))
         eevee.tap()
 
-        let suggestion = app.buttons["recommended.sv03.5-133"]
-        XCTAssertTrue(suggestion.appears(timeout: 5), "the other Eevee is suggested")
-        XCTAssertTrue(suggestion.label.contains("Same Pokémon"))
+        let suggestion = app.buttons["recommended.base2-12"]
+        XCTAssertTrue(suggestion.appears(timeout: 5), "Vaporeon is suggested")
+        XCTAssertTrue(suggestion.label.contains("Same family · Eevee"), suggestion.label)
         suggestion.tap()
         XCTAssertEqual(app.staticTexts["picker.count"].label, "2 selected", "a suggestion joins the selection")
     }
