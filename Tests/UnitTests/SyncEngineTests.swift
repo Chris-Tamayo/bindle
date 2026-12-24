@@ -73,6 +73,31 @@ final class FakeSyncRemote: SyncRemote, @unchecked Sendable {
         return .saved
     }
 
+    // Wishlist cards (`WishlistSyncTests`): the last upload wins, as in the database.
+    var wishlistCards: [String: WishlistUpload.Item] = [:]
+    var wishlistUploads: [WishlistUpload] = []
+    var wishlistError: SupabaseError?
+    /// False is a server from before the list.
+    var keepsWishlist = true
+
+    func push(_ cards: WishlistUpload) async throws -> Bool {
+        if offline { throw SupabaseError.offline }
+        if let wishlistError { throw wishlistError }
+        wishlistUploads.append(cards)
+        for item in cards.cards { wishlistCards[item.key] = item }
+        return true
+    }
+
+    func wishlistChanges(since: Date?) async throws -> WishlistChanges? {
+        if offline { throw SupabaseError.offline }
+        if let wishlistError { throw wishlistError }
+        guard keepsWishlist else { return nil }
+        return WishlistChanges(
+            cards: wishlistCards.values.map { .init(key: $0.key, card: $0.card, wanted: $0.wanted, addedAt: $0.addedAt) },
+            serverTime: serverTime
+        )
+    }
+
     // The owned list (`OwnedSyncTests`): the later change wins, as in the database.
     var ownedCards: [String: OwnedUpload.Item] = [:]
     var ownedUploads: [OwnedUpload] = []

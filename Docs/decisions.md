@@ -635,7 +635,14 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 
 - Chris asked whether the card page should mark a card owned or add it to the wishlist. Yes to both: two labeled buttons under the card's name, in place of the small bookmark beside Add to page. Solid means on, and tapping again takes it back.
 - Owned applies to every page, takes the card off the wishlist, and has Undo when it changed anything you can't see here. The wishlist button goes away for a card you own.
-- A card can be on the wishlist without being on a page. Those cards are kept on the device only; they don't sync yet.
+- A card can be on the wishlist without being on a page.
 - When one of your own pages wants the card, it's already on the wishlist, so a line says that instead of a button. A master set wants its whole set, so there you can still single a card out.
 - Tapping a card in Wishlist opens the card page, where "In your binders", now above the price, links to each page it's on. It used to open the page. Holding the row still offers "Open page".
 - The button has the Wishlist tab's icon. Chris noticed the bookmark also meant Save: now it only means saving someone's page or binder.
+
+## 2026-12-24: Wishlist cards without a page sync
+
+- The card page makes these cards common, and they lived on one phone. They now follow the account, in a private table of their own (migration `20261231002500_wishlist_cards.sql`, with `sync_wishlist_cards` and `my_wishlist_cards`). Cards a page wants still travel with the page.
+- Each phone downloads first, then sends what changed there, and a change made on the phone wins. A card owned on one phone comes off the wishlist on all of them.
+- Until the database has the table, the cards stay on the phone and upload later.
+- A phone with only wishlist cards from one account now asks before adding them to another, like binders and owned cards.

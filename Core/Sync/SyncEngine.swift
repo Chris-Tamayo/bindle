@@ -11,6 +11,7 @@ import SwiftData
 /// - A local edit that hasn't been pushed is never overwritten by a pull.
 /// - Deletes travel as tombstones.
 /// - What you own comes first (`SyncEngine+Owned`), and pages' marks follow it.
+/// - Then wishlist cards that aren't on a page (`SyncEngine+Wishlist`).
 /// - Card banks follow, card by card (`SyncEngine+Banks`).
 /// - Signing in turns sync on, unless this device's binders belong to another
 ///   account (`SyncEngine+Accounts`).
@@ -57,6 +58,7 @@ final class SyncEngine {
                 try prepareToCatchUp(with: try await remote.changes(since: nil), user: user, context: context)
             }
             let ownedProblem = try await syncOwnedOrProblem(user: user, remote: remote, context: context)
+            let wishlistProblem = try await syncWishlistOrProblem(user: user, remote: remote, context: context)
             try await push(remote: remote, context: context) { [self] in isOn(for: user) }
             let bankProblem = try await pushBanksOrProblem(user: user, remote: remote, context: context)
             let publicBefore = try publicPageIDs(context)
@@ -71,7 +73,7 @@ final class SyncEngine {
             finishedSync(at: changes.serverTime, for: user)
             try await pullBanks(user: user, remote: remote, context: context)
             try rescue(replaced, context: context)
-            if let problem = ownedProblem ?? bankProblem { throw problem }
+            if let problem = ownedProblem ?? wishlistProblem ?? bankProblem { throw problem }
             status = .synced(.now)
         } catch SupabaseError.offline {
             status = .failed("You're offline. Changes are saved on this device and will sync later.")
