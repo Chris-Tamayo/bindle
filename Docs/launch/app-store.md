@@ -87,7 +87,7 @@ Capture from the simulator with sample data after signing in to a seeded account
 >
 > Sign in: use Sign in with Apple with any Apple ID, or the demo account below (Owner: create one and fill in).
 >
-> Subscription: MyBinder Pro ($4.99/month) is offered when the user adds a 21st page (Binders › + for a binder, then + to add pages) or starts a second master set. It can also be opened any time from Profile › Settings › Get MyBinder Pro. The paywall shows price, renewal terms, Restore and Close, and links to Terms and Privacy.
+> Subscription: MyBinder Pro ($4.99/month) is offered when the user adds a 21st page (Collection › Binders › + for a binder, then + to add pages) or starts a second master set. It can also be opened any time from Profile › Settings › Get MyBinder Pro. The paywall shows price, renewal terms, Restore and Close, and links to Terms and Privacy.
 >
 > User-generated content: published pages can be reported (… menu on any page or profile), users can be blocked, pages with 3 reports are hidden automatically, and moderators review a queue within 24 hours. Community rules are in Profile › Community rules. Publishing rejects profanity in titles, descriptions and tags.
 >

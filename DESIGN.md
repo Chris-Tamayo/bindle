@@ -131,11 +131,11 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   touch-and-hold menu open the same sheet. Nothing changes until Done; Cancel keeps
   the binder as it was.
 - **Page background**: black for new binders, white, or matching light or dark mode.
-- **Discover**: search field, one row of chips (sort, My cards, EN, JP, Size), then
+- **Discover**: search field, one row of chips (sort, Owned, EN, JP, Size), then
   pages in two columns. A chip with more than two choices opens a bottom sheet
   with a checkmark on the current one. A page opens large, one a screen, and
   swiping up moves through the same results.
-- **Public pages** (Discover, profiles, saved): full color by default. "My cards" on
+- **Public pages** (Discover, profiles, saved): full color by default. "Owned" on
   Discover is one tap: only pages with a card the viewer owns, the most complete first. It greys out the
   cards they don't own and shows "You own 3 of 9" and the cost to complete. The check circle on an
   opened page opens a sheet that does the same greying for any public page. The creator's own owned marks are never shown.
@@ -143,12 +143,12 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   always beside a text value.
 - **Pages**: only pages you designed; master set pages stay in their binders. Two
   across with the text of a public page tile, like Saved; one at accessibility sizes.
-- **Wishlist**: the Sort menu also picks "My designs" (default), "Master sets" or "All" when
+- **Wishlist**: the Sort menu also picks "Binders" (your own, the default), "Master sets" or "All" when
   there are both kinds. Its label names the choice, and a line under the cost counts what's hidden.
-- **Binder list**: folders, then "My designs" and "Master sets" under section labels.
-  With only one kind there are no labels.
+- **Binder list**: folders, then your own binders with no label, then "Master sets" under a section label.
+  With only one kind there is no label.
 - **Saved and Liked**: what you saved (pages and binders) is a segment of the
-  Binders tab, apart from your own, under section labels with a count; pages you liked are on Profile, with a lock
+  Collection tab, apart from your own, under section labels with a count; pages you liked are on Profile, with a lock
   and "Only you can see your likes."
 - **Empty pocket**: 8pt corner, 1pt dashed (4, 3) `fieldBorder`, 17pt plus.
 - **Sheets**: inline title, Cancel leading, confirm trailing (Body SemiBold).

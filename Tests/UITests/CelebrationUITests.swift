@@ -54,7 +54,7 @@ final class CelebrationUITests: XCTestCase {
 
     @MainActor
     private func makeFourPocketPageOfWantedCards(_ app: XCUIApplication) {
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Eevees", pockets: 4)
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))

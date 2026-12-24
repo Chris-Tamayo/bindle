@@ -37,8 +37,8 @@ final class ScanUITests: XCTestCase {
         XCTAssertTrue(hint.label.hasPrefix("1 added"))
         app.buttons["scan.close"].tap()
 
-        // It's on the page as owned: the Binders tab is still on Pulls' Page 1.
-        app.tabBars.buttons["Binders"].tap()
+        // It's on the page as owned: the Collection tab is still on Pulls' Page 1.
+        app.tabBars.buttons["Collection"].tap()
         let pocket = app.descendants(matching: .any)["slot.0"]
         XCTAssertTrue(pocket.appears(timeout: 5))
         XCTAssertEqual(pocket.label, "Pocket 1, Pikachu, Base Set #58, owned")
@@ -135,7 +135,7 @@ final class ScanUITests: XCTestCase {
 
     @MainActor
     private func makeBinder(_ app: XCUIApplication, title: String) {
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder(title)
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))

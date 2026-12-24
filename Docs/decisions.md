@@ -649,8 +649,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Until the database has the table, the cards stay on the phone and upload later.
 - A phone with only wishlist cards from one account now asks before adding them to another, like binders and owned cards.
 
-## 2026-12-24: "My cards" on Discover is a filter
+## 2026-12-24: "Owned" on Discover is a filter
 
+- Chris renamed it from "My cards" to "Owned" the same day, to match the Owned tab in Binders.
 - Chris: should it only show pages with cards I own? Yes. It sat with the filters but only highlighted.
 - One tap on or off, no sheet. On, Discover lists only pages with at least one card you own (any printing), highlights those cards, and sorts by "Most owned": the largest share of the page first. Other sorts can still be picked. Off, the grid is in full color and the earlier sort returns, unless another was picked meanwhile.
 - The check circle on an opened page still highlights your cards on any public page. It starts off again, because "My cards" used to share its setting.
@@ -678,3 +679,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Undo sat beside the back arrow and looked like it. It's now "Undo last change" in the ••• menu, above "Undo all changes".
 - "Inspired by @creator" is gone everywhere: the page screen, public pages, the copy sheet and exported pictures. Chris: it makes no sense once half the page has changed, and any cutoff would be arbitrary. Creators are credited on their own page: a copy still notifies them and counts as a save, and a saved page still names its creator. The source is still stored.
 - No limit on publishing a copy and no hiding of lookalikes: nobody owns a layout, and rearranging can make a big difference (Chris).
+
+## 2026-12-24: The Binders tab is now "Collection", and "My designs" is gone
+
+- Chris: "Binders" as the tab, the title and the first section was redundant. The tab and its screen title say "Collection", since it holds binders, pages, owned cards and saved items. The Binders section inside keeps its name.
+- Chris still didn't like "My designs". Your own binders are the default, so they come first with no header; only "Master sets" has one. With one kind there is no header at all, as before.
+- Wishlist's Sort menu says Binders (still the default), Master sets or All, and the line under the cost says "outside your master sets" or "in your master sets", since a wishlist card may be in no binder.
+- Only the words changed: the code still calls the tab `binders`, so saved choices and analytics carry on.

@@ -13,7 +13,7 @@ final class BinderCardBankUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Fire")
         bank(["Entei": "neo3-6", "Charmander": "base1-46"], app)

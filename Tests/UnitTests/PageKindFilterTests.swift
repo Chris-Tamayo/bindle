@@ -1,7 +1,7 @@
 import XCTest
 @testable import Bindle
 
-/// My designs / Master sets / All on Wishlist (Chris, 2026-12-24).
+/// Binders / Master sets / All on Wishlist (Chris, 2026-12-24).
 final class PageKindFilterTests: XCTestCase {
     private func grid(_ id: String) -> PageGrid {
         var grid = PageGrid(layout: .pocket4)
@@ -27,6 +27,10 @@ final class PageKindFilterTests: XCTestCase {
         let shown = entries.filter { !$0.isSetPage }
         XCTAssertEqual(Wishlist.hiddenCount(showing: shown, of: entries), 1)
         XCTAssertEqual(Wishlist.hiddenCount(showing: entries, of: entries), 0)
+    }
+
+    func testTitlesInTheSortMenu() {
+        XCTAssertEqual(PageKindFilter.allCases.map(\.title), ["Binders", "Master sets", "All"])
     }
 
     func testNoFilterWithOnlyOneKind() {

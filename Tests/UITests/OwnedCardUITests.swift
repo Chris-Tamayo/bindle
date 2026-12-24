@@ -27,7 +27,7 @@ final class OwnedCardUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5), "back on the page")
 
         // The Owned view counts the card once and shows the condition.
-        // Back out of the page and the binder to the Binders tab.
+        // Back out of the page and the binder to the Collection tab.
         let owned = app.buttons["binders.segment.Owned"]
         for _ in 0..<3 where !owned.exists {
             let back = app.navigationBars.buttons.element(boundBy: 0)
@@ -62,7 +62,7 @@ final class OwnedCardUITests: XCTestCase {
 
     @MainActor
     private func addScannedPikachuToANewBinder(_ app: XCUIApplication) {
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Pulls")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
@@ -78,7 +78,7 @@ final class OwnedCardUITests: XCTestCase {
         app.buttons["addToPage.Page 1"].tap()
         XCTAssertTrue(app.staticTexts["scan.hint"].appears(timeout: 5))
         app.buttons["scan.close"].tap()
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
     }
 

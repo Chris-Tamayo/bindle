@@ -10,7 +10,7 @@ final class CustomMasterSetUITests: XCTestCase {
     @MainActor
     func testFreeUsersSeeThePaywall() throws {
         let app = launch()
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.openNewBinderMenu()
         let custom = app.buttons["binders.new.customSet"]
         XCTAssertTrue(custom.appears(timeout: 5))
@@ -106,7 +106,7 @@ final class CustomMasterSetUITests: XCTestCase {
 
     @MainActor
     private func openSheet(_ app: XCUIApplication) {
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.openNewBinderMenu()
         let custom = app.buttons["binders.new.customSet"]
         XCTAssertTrue(custom.appears(timeout: 5))

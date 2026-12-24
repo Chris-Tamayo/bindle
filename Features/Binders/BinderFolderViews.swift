@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A folder on the Binders tab: tap to open or close it; touch and hold to
+/// A folder on the Collection tab: tap to open or close it; touch and hold to
 /// rename or delete it.
 struct FolderHeaderRow: View {
     let folder: BinderFolder
