@@ -24,12 +24,12 @@ struct AllPagesView: View {
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Three across; one at accessibility text sizes, where a third of the
-    /// width cuts the page name and "1/9 · Binder" to a few letters.
+    /// Two across, like Saved and Discover (owner, 2026-12-24); one at
+    /// accessibility text sizes, where half the width breaks up the page name.
     private var columns: [GridItem] {
         Array(
             repeating: GridItem(.flexible(), spacing: BindleSpacing.sm, alignment: .top),
-            count: typeSize.isAccessibilitySize ? 1 : 3
+            count: typeSize.isAccessibilitySize ? 1 : 2
         )
     }
 
@@ -72,7 +72,7 @@ struct AllPagesView: View {
                             if let page = byID[item.id] { cell(item, page: page) }
                         }
                     }
-                    .padding(.horizontal, BindleSpacing.md)
+                    .padding(.horizontal, BindleSpacing.pageMargin)
                     .padding(.bottom, BindleSpacing.lg)
                 }
             }
@@ -140,7 +140,7 @@ struct AllPagesView: View {
     private func cell(_ item: PageGallery.Item, page: Page) -> some View {
         let progress = item.grid.progress
         return Button { open(page) } label: {
-            VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
+            VStack(alignment: .leading, spacing: BindleSpacing.xs) {
                 PagePreview(grid: item.grid)
                     .overlay(alignment: .topTrailing) {
                         if progress.isComplete && progress.filled == progress.capacity {
@@ -151,17 +151,18 @@ struct AllPagesView: View {
                                 .padding(4)
                         }
                     }
+                // The same text as a saved page: it wraps, never clipped.
                 Text(item.title)
-                    .font(.inter(.caption, .semibold))
+                    .font(BindleFont.body(.semibold))
                     .foregroundStyle(BindleColor.ink)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text("\(progress.owned)/\(progress.capacity) · \(item.placeLabel)")
-                    .font(.inter(.caption2))
+                    .font(BindleFont.meta.monospacedDigit())
                     .foregroundStyle(BindleColor.secondaryInk)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let languages = item.mixedLanguageLabel {
                     Text(languages)
-                        .font(.inter(.caption2))
+                        .font(BindleFont.meta)
                         .foregroundStyle(BindleColor.secondaryInk)
                 }
             }

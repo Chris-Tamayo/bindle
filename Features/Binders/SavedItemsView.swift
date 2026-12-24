@@ -60,23 +60,29 @@ struct SavedItemsView: View {
 
     private func list(_ items: SavedItems) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: BindleSpacing.md) {
+            // The labels bring their own margins and the room above them.
+            VStack(alignment: .leading, spacing: BindleSpacing.xs) {
                 if items.isEmpty {
                     Text("Nothing saved matches.")
                         .font(BindleFont.body)
                         .foregroundStyle(BindleColor.secondaryInk)
+                        .padding(.horizontal, BindleSpacing.pageMargin)
+                        .padding(.top, BindleSpacing.md)
                         .accessibilityIdentifier("saved.noMatches")
                 }
                 if !items.binders.isEmpty {
-                    SectionTitle(title: "Binders", detail: "\(items.binders.count)")
-                    ForEach(items.binders) { binder in
-                        NavigationLink(value: PublicBinderRoute(id: binder.id)) { PublicBinderRow(binder: binder) }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("saved.binder.\(binder.title)")
+                    ListSectionLabel("Binders", trailing: "\(items.binders.count)")
+                    VStack(alignment: .leading, spacing: BindleSpacing.md) {
+                        ForEach(items.binders) { binder in
+                            NavigationLink(value: PublicBinderRoute(id: binder.id)) { PublicBinderRow(binder: binder) }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("saved.binder.\(binder.title)")
+                        }
                     }
+                    .padding(.horizontal, BindleSpacing.pageMargin)
                 }
                 if !items.pages.isEmpty {
-                    SectionTitle(title: "Pages", detail: "\(items.pages.count)")
+                    ListSectionLabel("Pages", trailing: "\(items.pages.count)")
                     LazyVGrid(columns: Self.columns, spacing: BindleSpacing.md) {
                         ForEach(items.pages) { page in
                             NavigationLink(value: page) { PublicPageCell(page: page) }
@@ -84,11 +90,11 @@ struct SavedItemsView: View {
                                 .accessibilityIdentifier("saved.page.\(page.title)")
                         }
                     }
+                    .padding(.horizontal, BindleSpacing.pageMargin)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, BindleSpacing.pageMargin)
-            .padding(.vertical, BindleSpacing.md)
+            .padding(.bottom, BindleSpacing.md)
         }
         .refreshable { await load() }
     }

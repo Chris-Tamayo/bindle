@@ -611,6 +611,7 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - A page photo is often too small for the collector number. Then every card with the name is compared by picture, and one is picked only when it's clearly the same picture; otherwise the pocket asks.
 - Names read a letter or two wrong are corrected from a list in the app (`Resources/Names/card-names.txt`). Rebuild it with `scripts/card-names.py` after big catalog imports.
 - `scripts/page-check.sh` measures all of this on the Mac: Chris's first page and 18 mixed pages, on a screen and in a binder.
+- A Black Star promo prints only "SVP EN 167", with no "/131", so its number was missed on an enlarged picture of a page. The scanner now knows SVP and MEP, takes a lone three digit number in the bottom left corner, and looks at that edge again, enlarged, when no number was read (`scripts/page-check.sh --promos`).
 
 ## 2026-12-24: Page screen: name above the pockets, "Fade wanted", and Undo
 
@@ -655,6 +656,12 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - The check circle on an opened page still highlights your cards on any public page. It starts off again, because "My cards" used to share its setting.
 - The server does the filtering (`browse_pages`, migration `20261231002600`), a batch at a time with no limit: Chris wants it to scale past 500 pages and scroll without end. The phone sends the IDs of the cards you own with each request, so it works signed out and counts a card as soon as it's marked. They aren't stored.
 - The same migration ranks pages before building their grids. With 10,000 test pages that made Popular about 3 times faster.
+
+## 2026-12-24: Saved and Pages look alike
+
+- Chris asked why Saved had bigger headers and two columns while Pages had three. Saved's "Binders" and "Pages" headers are now the same small labels as "Collection value" and "My designs", with the count at the right.
+- Binders > Pages shows two pages across, like Saved and Discover, with the same text sizes. One across at accessibility text sizes.
+- Owned stays a list of rows, since each row says the set, condition, where the card is and its price.
 
 ## 2026-12-24: Pro has a yearly plan
 
