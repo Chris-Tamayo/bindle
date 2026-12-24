@@ -693,3 +693,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - The Pro screen starts on Monthly, the smaller charge. Yearly is one tap away, and the button always names the full amount charged.
 - The price shown always comes from the App Store, because the launch covers five countries. If it can't load, the screen says so and offers "Try again" instead of assuming $4.99.
 - Both plans are at the same level of one subscription group, so nobody can hold both, and switching starts at the next renewal.
+
+## 2026-12-24: Cards you don't own look the same everywhere
+
+- They were see-through, so they took on the page behind them: pale in Discover, dark on a black binder page. The fade (60% greyscale, 60% opacity) is unchanged but now sits on one fixed mid gray, `missingCard`, so a card looks the same in Discover, on your pages and in exported pictures, in light and dark mode.
+- Always pale was too bright on a black page, brighter than the owned cards, and always dark was too heavy on a light one. Full greyscale without the fade made pale cards compete with owned ones.
+- The outline on a picked card in Add cards goes around the art only. It used to wrap the name and price too, and cut through the "Same set" line.

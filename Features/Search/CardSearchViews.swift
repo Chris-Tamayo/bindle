@@ -265,10 +265,19 @@ struct CardGridCell: View {
     let card: CardRef
     let isOwned: Bool
     let price: CardPrice?
+    /// Picked in a card picker: an outline around the art, clear of the text under it.
+    var isSelected = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
             CardThumbnail(card: card)
+                .overlay {
+                    if isSelected {
+                        CardShape()
+                            .strokeBorder(BindleColor.accent, lineWidth: 2)
+                            .padding(-2)
+                    }
+                }
                 .overlay(alignment: .bottomTrailing) {
                     if isOwned {
                         Image(systemName: "checkmark")

@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 import XCTest
 @testable import Bindle
@@ -93,5 +94,31 @@ final class DesignTokenTests: XCTestCase {
         let fill = BindleHex.accentFill, text = BindleHex.onAccent
         XCTAssertGreaterThanOrEqual(RGB(hex: text.light).contrast(with: RGB(hex: fill.light)), 4.5)
         XCTAssertGreaterThanOrEqual(RGB(hex: text.dark).contrast(with: RGB(hex: fill.dark)), 4.5)
+    }
+
+    /// A card you don't own is the same gray in light and dark, and on a
+    /// black or white page: nothing behind it shows through.
+    @MainActor
+    func testMissingCardFadeLooksTheSameOnEveryPage() throws {
+        func pixel(on page: Color, _ scheme: ColorScheme) throws -> [UInt8] {
+            let view = Color(light: 0xCC3322, dark: 0xCC3322)
+                .frame(width: 60, height: 84)
+                .missingCardFade(true)
+                .background(page)
+                .environment(\.colorScheme, scheme)
+            let image = try XCTUnwrap(ImageRenderer(content: view).cgImage)
+            let context = try XCTUnwrap(CGContext(
+                data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ))
+            // Only the middle of the card, away from its rounded corners.
+            context.draw(image, in: CGRect(x: -30, y: -42, width: 60, height: 84))
+            let bytes = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+            return (0..<4).map { bytes[$0] }
+        }
+        let onWhite = try pixel(on: .white, .light)
+        let onBlack = try pixel(on: .black, .dark)
+        XCTAssertEqual(onWhite, onBlack)
+        XCTAssertNotEqual(onWhite, [0, 0, 0, 0], "the card was drawn")
     }
 }

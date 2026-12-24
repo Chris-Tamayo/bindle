@@ -243,14 +243,9 @@ struct MultiCardPicker: View {
         let number = selection.number(of: card)
         return Button { toggle(card) } label: {
             VStack(alignment: .leading, spacing: 2) {
-                CardGridCell(card: card, isOwned: ownedIDs.contains(card.id), price: prices.price(for: card))
+                CardGridCell(card: card, isOwned: ownedIDs.contains(card.id), price: prices.price(for: card),
+                             isSelected: number != nil)
                     .overlay(alignment: .topTrailing) { PickBadge(number: number) }
-                    .overlay {
-                        CardShape()
-                            .strokeBorder(BindleColor.accent, lineWidth: number == nil ? 0 : 3)
-                            .padding(-3)
-                            .accessibilityHidden(true)
-                    }
                 if let reason {
                     Text(reason)
                         .font(.inter(.caption2))
