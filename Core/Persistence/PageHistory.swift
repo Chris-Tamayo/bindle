@@ -133,17 +133,18 @@ extension PageHistory {
         }
     }
 
+    /// A card a change took out of the bank, and where it was.
+    private struct TakenCard {
+        let card: CardRef
+        let index: Int
+        let wasOwned: Bool
+    }
+
     /// What one change did to the card bank, card by card, so undoing it keeps
     /// whatever else is in there.
     private struct BankChange {
-        private struct Taken {
-            let card: CardRef
-            let index: Int
-            let wasOwned: Bool
-        }
-
         private let added: [String]
-        private let taken: [Taken]
+        private let taken: [TakenCard]
         private let marked: [String]
 
         var isEmpty: Bool { added.isEmpty && taken.isEmpty && marked.isEmpty }
@@ -156,7 +157,7 @@ extension PageHistory {
             added = new.cards.map(\.printingKey).filter { !oldKeys.contains($0) && isLocal($0) }
             taken = old.cards.enumerated().compactMap { index, card in
                 guard !newKeys.contains(card.printingKey), isLocal(card.printingKey) else { return nil }
-                return Taken(card: card, index: index, wasOwned: old.isOwned(card))
+                return TakenCard(card: card, index: index, wasOwned: old.isOwned(card))
             }
             marked = new.ownedCards.map(\.printingKey).filter { key in
                 oldKeys.contains(key) && old.ownedKeys?.contains(key) != true && isLocal(key)
