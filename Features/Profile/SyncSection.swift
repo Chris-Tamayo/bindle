@@ -61,7 +61,7 @@ struct SyncSection: View {
 
     private var whatIsHere: String {
         let (count, thing) = !binders.isEmpty ? (binders.count, "binder")
-            : !pages.isEmpty ? (pages.count, "page") 
+            : !pages.isEmpty ? (pages.count, "page")
             : !ownedCards.isEmpty ? (ownedCards.count, "owned card") : (wishlistItems.count, "wishlist card")
         return count == 1
             ? "The \(thing) on this iPhone syncs with a different account."
