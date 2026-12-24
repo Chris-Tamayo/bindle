@@ -33,8 +33,10 @@ final class CardDetailUITests: XCTestCase {
         let wishlist = app.buttons["cardDetail.wishlist"]
         XCTAssertTrue(wishlist.appears(timeout: 5))
         XCTAssertEqual(wishlist.label, "Add to wishlist")
+        snapshot(app, "card-buttons")
         wishlist.tap()
         XCTAssertEqual(wishlist.label, "On wishlist")
+        snapshot(app, "card-on-wishlist")
         wishlist.tap()
         XCTAssertEqual(wishlist.label, "Add to wishlist")
 
@@ -49,11 +51,13 @@ final class CardDetailUITests: XCTestCase {
 
         // The page wants it now, which puts it on the wishlist.
         XCTAssertTrue(app.staticTexts["cardDetail.wishlistReason"].exists)
+        snapshot(app, "card-wanted-on-page")
         let owned = app.buttons["cardDetail.markOwned"]
         XCTAssertEqual(owned.label, "Mark as owned")
         owned.tap()
         XCTAssertEqual(owned.label, "Owned")
         XCTAssertFalse(app.staticTexts["cardDetail.wishlistReason"].exists, "owned cards leave the wishlist")
+        snapshot(app, "card-owned")
     }
 
     /// Card detail links to the public pages that use the card.
