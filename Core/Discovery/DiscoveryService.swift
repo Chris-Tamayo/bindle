@@ -6,7 +6,8 @@ protocol DiscoveryService: Sendable {
     func browse(_ request: BrowseRequest, interests: [String]) async throws -> [PublicPage]
     func pages(_ request: PageSearchRequest) async throws -> [PublicPage]
     func creator(username: String) async throws -> CreatorProfile?
-    func pages(byCreator id: UUID) async throws -> [PublicPage]
+    /// A creator's public pages, newest first. The server returns up to 50 at a time.
+    func pages(byCreator id: UUID, limit: Int, offset: Int) async throws -> [PublicPage]
     /// A public binder with its public pages, or nil when it isn't public.
     func binder(_ id: UUID) async throws -> PublicBinder?
     /// A creator's public binders, without their pages.
@@ -71,8 +72,8 @@ struct SupabaseDiscoveryService: DiscoveryService {
         return try? SupabaseDate.decoder.decode(CreatorProfile.self, from: data)
     }
 
-    func pages(byCreator id: UUID) async throws -> [PublicPage] {
-        try await call("creator_pages", ["creator": id.uuidString])
+    func pages(byCreator id: UUID, limit: Int, offset: Int) async throws -> [PublicPage] {
+        try await call("creator_pages", ["creator": id.uuidString, "page_size": limit, "page_offset": offset])
     }
 
     func binder(_ id: UUID) async throws -> PublicBinder? {
@@ -203,8 +204,8 @@ struct FixtureDiscoveryService: DiscoveryService {
 
     func creator(username: String) async throws -> CreatorProfile? { nil }
 
-    func pages(byCreator id: UUID) async throws -> [PublicPage] {
-        pages.filter { $0.creatorId == id }
+    func pages(byCreator id: UUID, limit: Int, offset: Int) async throws -> [PublicPage] {
+        Array(pages.filter { $0.creatorId == id }.dropFirst(offset).prefix(limit))
     }
 
     /// The sample pages' binder, or nil when there are none.

@@ -44,6 +44,7 @@ struct PageSearchResults: View {
                             NavigationLink(value: page) { PublicPageCell(page: page) }
                                 .buttonStyle(.plain)
                                 .accessibilityIdentifier("pageResult.\(page.title)")
+                                .task { await model.loadMoreIfNeeded(current: page) }
                         }
                     }
                     .padding(BindleSpacing.sm)
@@ -88,7 +89,7 @@ struct PagesWithCardSection: View {
             if let model {
                 results(model)
             }
-            NavigationLink { PagesWithCardList(card: card) } label: {
+            NavigationLink(value: CardPagesRoute(card: card)) {
                 HStack {
                     Text(Self.anyLabel(card))
                         .multilineTextAlignment(.leading)

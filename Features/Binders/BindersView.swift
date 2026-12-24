@@ -91,11 +91,7 @@ struct BindersView: View {
             .environment(\.editMode, $editMode)
             .rootScreen(title: "Binders")
             .navigationDestination(for: Binder.self) { BinderDetailView(binder: $0) }
-            .navigationDestination(for: Page.self) { PageBuilderView(page: $0) }
-            .navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
-            .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
-            .navigationDestination(for: PublicBinderRoute.self) { PublicBinderView(id: $0.id) }
-            .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
+            .cardDestinations()
             .onChange(of: segment) { _, _ in editMode = .inactive }
             .sheet(item: $paywall) { PaywallView(reason: $0) }
             .sheet(isPresented: $isCreatingCustomSet) {

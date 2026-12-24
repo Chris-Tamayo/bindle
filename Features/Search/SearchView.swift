@@ -50,10 +50,7 @@ struct SearchView: View {
             .onChange(of: text) { _, newValue in
                 cardModel?.query = newValue
             }
-            .navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
-            .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
-            .navigationDestination(for: CreatorRoute.self) { CreatorProfileView(username: $0.username) }
-            .navigationDestination(for: PublicBinderRoute.self) { PublicBinderView(id: $0.id) }
+            .cardDestinations()
             .fullScreenCover(isPresented: $scanning) { ScanView(mode: .collect) }
         }
         .onAppear {

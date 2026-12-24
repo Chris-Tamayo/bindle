@@ -107,7 +107,7 @@ private final class RecordingDiscovery: DiscoveryService, @unchecked Sendable {
     }
     func pages(_ request: PageSearchRequest) async throws -> [PublicPage] { [] }
     func creator(username: String) async throws -> CreatorProfile? { nil }
-    func pages(byCreator id: UUID) async throws -> [PublicPage] { [] }
+    func pages(byCreator id: UUID, limit: Int, offset: Int) async throws -> [PublicPage] { [] }
 }
 
 @MainActor
@@ -292,5 +292,5 @@ private final class PagedDiscovery: DiscoveryService, @unchecked Sendable {
     }
     func pages(_ request: PageSearchRequest) async throws -> [PublicPage] { [] }
     func creator(username: String) async throws -> CreatorProfile? { nil }
-    func pages(byCreator id: UUID) async throws -> [PublicPage] { [] }
+    func pages(byCreator id: UUID, limit: Int, offset: Int) async throws -> [PublicPage] { [] }
 }
