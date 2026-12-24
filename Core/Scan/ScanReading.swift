@@ -38,12 +38,33 @@ struct ScanReading: Equatable, Sendable {
 /// Reads a `ScanReading` out of the text lines on a card. Pure, so the rules
 /// are tested on OCR strings without a camera.
 enum ScanTextParser {
-    static func parse(_ lines: [OCRLine]) -> ScanReading {
+    static func parse(_ lines: [OCRLine], names: CardNames = .shared) -> ScanReading {
         let promo = number(in: lines, japanese: true)
         let japanese = looksJapanese(lines) || promo?.total?.hasSuffix("-P") ?? false
         let found = japanese ? promo : number(in: lines)
-        return ScanReading(name: japanese ? japaneseName(in: lines) : name(in: lines), number: found?.number, total: found?.total,
+        let candidates = japanese ? japaneseNames(in: lines) : self.names(in: lines)
+        return ScanReading(name: bestName(candidates, names), number: found?.number, total: found?.total,
                            setCode: japanese ? setCode(in: lines) : nil, language: japanese ? .ja : .en)
+    }
+
+    /// The biggest line that is a card's name or nearly one, corrected; else
+    /// the biggest line as it was read.
+    private static func bestName(_ lines: [NameLine], _ names: CardNames) -> String? {
+        guard let biggest = lines.first else { return nil }
+        let big = lines.filter { $0.box.height > biggest.box.height * 0.6 }
+        return big.lazy.compactMap { names.closest(to: $0.name) }.first
+            ?? big.lazy.compactMap { names.inside($0.name) }.first ?? biggest.name
+    }
+
+    /// A line that could be the card's name.
+    struct NameLine {
+        let name: String
+        let box: CGRect
+
+        /// Taller text first; ties go to the higher line.
+        static func before(_ lhs: NameLine, _ rhs: NameLine) -> Bool {
+            abs(lhs.box.height - rhs.box.height) > 0.004 ? lhs.box.height > rhs.box.height : lhs.box.minY < rhs.box.minY
+        }
     }
 
     /// Enough of the text is Japanese. English cards read in Japanese come
@@ -119,35 +140,21 @@ enum ScanTextParser {
 
     // MARK: Name
 
-    /// The card's name: the biggest text near the top that isn't a stage,
-    /// HP, a card type or an evolution line.
-    static func name(in lines: [OCRLine]) -> String? {
-        let candidates = lines.compactMap { line -> (String, OCRLine)? in
-            guard let cleaned = cleanName(line.text) else { return nil }
-            return (cleaned, line)
-        }
-        let top = candidates.filter { $0.1.box.minY < 0.3 }
-        let pool = top.isEmpty ? candidates : top
-        return pool.max { lhs, rhs in
-            // Taller text wins; ties go to the higher line.
-            abs(lhs.1.box.height - rhs.1.box.height) > 0.004
-                ? lhs.1.box.height < rhs.1.box.height
-                : lhs.1.box.minY > rhs.1.box.minY
-        }?.0
+    /// Lines that could be the card's name, likeliest first: the biggest text
+    /// near the top that isn't a stage, HP, a card type or an evolution line.
+    static func names(in lines: [OCRLine]) -> [NameLine] {
+        let candidates = lines.compactMap { line in cleanName(line.text).map { NameLine(name: $0, box: line.box) } }
+        let top = candidates.filter { $0.box.minY < 0.3 }
+        return (top.isEmpty ? candidates : top).sorted(by: NameLine.before)
     }
 
-    /// A Japanese card's name: the biggest line near the top with Japanese
-    /// text that isn't a stage, a card type or an evolution line.
-    static func japaneseName(in lines: [OCRLine]) -> String? {
-        let named = lines.compactMap { line -> (name: String, box: CGRect)? in
-            guard line.box.minY < 0.3, let name = cleanJapaneseName(line.text) else { return nil }
-            return (name, line.box)
-        }
-        return named.max { lhs, rhs in
-            abs(lhs.box.height - rhs.box.height) > 0.004
-                ? lhs.box.height < rhs.box.height
-                : lhs.box.minY > rhs.box.minY
-        }?.name
+    static func name(in lines: [OCRLine]) -> String? { names(in: lines).first?.name }
+
+    /// The same for a Japanese card: lines near the top with Japanese text.
+    static func japaneseNames(in lines: [OCRLine]) -> [NameLine] {
+        lines.filter { $0.box.minY < 0.3 }
+            .compactMap { line in cleanJapaneseName(line.text).map { NameLine(name: $0, box: line.box) } }
+            .sorted(by: NameLine.before)
     }
 
     /// "たね ニャースCX" -> "ニャースex"; "リザードン¥.60" -> "リザードン";
@@ -180,6 +187,8 @@ enum ScanTextParser {
         var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         // HP in either order, with or without a space: "HP60", "60 HP", "HP 60".
         text = ScanText.replacing(#"\bHP\s*[0-9OoIl]{2,3}\b|\b[0-9OoIl]{2,3}\s*HP\b"#, in: text, options: .caseInsensitive) { _ in "" }
+        // The same misread, with nothing else on the line: "HD7O€".
+        if ScanText.matches(#"^(?:H[PDF]|LH) ?[0-9OoZIl]{2,3}\W{0,2}$"#, in: text) { return nil }
         // Leading stage words that print on the same line as the name.
         let stages = #"^(basic|stage\s*[12z]|restored|level-up|baby|たね|[12]進化)\s*(?=\p{L})"#
         text = ScanText.replacing(stages, in: text, options: .caseInsensitive) { _ in "" }

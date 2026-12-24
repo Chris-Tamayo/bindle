@@ -68,7 +68,8 @@ enum ScanMatcher {
     /// small for the number). Reprints with the same art stay together.
     static func isConfident(_ ranked: [ScanCandidate], for reading: ScanReading) -> Bool {
         guard let best = ranked.first else { return false }
-        if best.score >= confidentScore { return true }
+        // A number read wrong can fit another card: the picture mustn't disagree.
+        if best.score >= confidentScore { return (best.imageDistance ?? 0) <= otherPicture }
         guard nameScore(best.card, reading.name) >= 2, let closest = best.imageDistance, closest <= samePicture else { return false }
         let alike = ranked.filter { $0.id != best.id && ($0.imageDistance ?? .infinity) - closest <= ScanVersions.pictureMargin }
         return alike.count <= 3
@@ -76,6 +77,8 @@ enum ScanMatcher {
 
     /// A photo of a card is about this close to its own catalog picture.
     static let samePicture: Float = 0.6
+    /// From here on the picture is probably another card's.
+    static let otherPicture: Float = 0.85
     /// How much text fit a closer picture makes up for: enough for a missed
     /// "ex" or set size, never for a wrong number.
     static let pictureWeight = 4.0

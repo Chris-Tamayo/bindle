@@ -5,14 +5,17 @@
 # looks every pocket up in the live catalog, read only.
 #   scripts/page-check.sh            Chris's first page, then 18 mixed pages
 #   scripts/page-check.sh --first    Chris's first page only
+#   scripts/page-check.sh --odd      half of the mixed pages; --even the rest
 #   scripts/page-check.sh photo.jpg  a real photo of Chris's first page
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build/page-check
 sdk=$(xcrun --sdk macosx --show-sdk-path)
 support="$sdk/System/iOSSupport"
-lattice=(Core/Scan/PocketLattice.swift)
+lattice=(Core/Scan/PocketLattice.swift Core/Scan/CardNames.swift)
 [ -f "${lattice[0]}" ] || lattice=()
+# The app reads its list of names from the bundle, here the tool's folder.
+[ ! -f Resources/Names/card-names.txt ] || cp Resources/Names/card-names.txt build/page-check/
 swiftc -O -target arm64-apple-ios18.0-macabi -sdk "$sdk" ${FLAGS:-} \
   -Fsystem "$support/System/Library/Frameworks" -I "$support/usr/lib/swift" -L "$support/usr/lib/swift" \
   -o build/page-check/run scripts/page-check/main.swift ${lattice[@]+"${lattice[@]}"} \

@@ -111,7 +111,7 @@ final class PageScanModel {
     /// each finished pocket. Readings come back in pocket order.
     nonisolated static func read(
         _ images: [PocketImage], readers: Int,
-        recognize: @escaping @Sendable (UIImage) -> [OCRLine] = { CardRecognizer.recognizeText($0) },
+        recognize: @escaping @Sendable (UIImage) -> ScanReading = { CardRecognizer.readCard($0) },
         progress: @MainActor (Int) -> Void
     ) async -> [PocketReading] {
         var readings: [PocketReading] = []
@@ -120,7 +120,7 @@ final class PageScanModel {
             func startNext() {
                 guard let image = pending.popFirst() else { return }
                 group.addTask(priority: .utility) {
-                    PocketReading(index: image.index, photo: image.image, reading: ScanTextParser.parse(recognize(image.image)))
+                    PocketReading(index: image.index, photo: image.image, reading: recognize(image.image))
                 }
             }
             for _ in 0..<readers { startNext() }

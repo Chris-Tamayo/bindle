@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build
-swiftc -O -o build/scan-check scripts/scan-check/main.swift Core/Scan/ScanReading.swift Core/Scan/ScanMatcher.swift Core/Scan/ScanVersions.swift \
+swiftc -O -o build/scan-check scripts/scan-check/main.swift Core/Scan/ScanReading.swift Core/Scan/ScanMatcher.swift Core/Scan/ScanVersions.swift Core/Scan/CardNames.swift \
   Core/Models/CardRef.swift Core/Catalog/CardCatalog.swift Core/Catalog/SupabaseCardCatalog.swift Core/Utilities/SearchNormalizer.swift
+cp Resources/Names/card-names.txt build/
 build/scan-check scripts/scan-check/cards.csv "$@"
