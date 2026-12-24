@@ -105,20 +105,26 @@ struct CustomMasterSet: Equatable, Sendable {
         return setNames.flatMap { CardRef.inSetOrder(bySet[$0] ?? []) }.map(\.anyPrinting)
     }
 
-    /// Searches the catalog for each Pokémon, page by page, then arranges the results.
+    /// Every card of these Pokémon, arranged within the run of sets.
     func cards(from catalog: any CardCatalog, sets: [CardSetSummary]) async throws -> [CardRef] {
+        arrange(try await Self.search(species, language: language, in: catalog), sets: sets)
+    }
+
+    /// Searches the catalog for each Pokémon, page by page. The search forgives
+    /// typos, so the results hold other cards too: check them with `matches`.
+    static func search(_ species: [String], language: CardLanguage, in catalog: any CardCatalog) async throws -> [CardRef] {
         var found: [CardRef] = []
         for name in species {
-            for page in 0..<Self.maxPages {
+            for page in 0..<maxPages {
                 let request = CardSearchRequest(
-                    query: name, language: language, limit: Self.pageSize, offset: page * Self.pageSize
+                    query: name, language: language, limit: pageSize, offset: page * pageSize
                 )
                 let results = try await catalog.search(request)
                 found += results
-                if results.count < Self.pageSize { break }
+                if results.count < pageSize { break }
             }
         }
-        return arrange(found, sets: sets)
+        return found
     }
 }
 

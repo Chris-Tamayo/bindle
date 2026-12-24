@@ -92,4 +92,21 @@ final class BinderKindTests: XCTestCase {
         XCTAssertFalse(pikachu.loadedCards.isEmpty)
         XCTAssertTrue(pikachu.loadedCards.allSatisfy { $0.name.contains("Pikachu") })
     }
+
+    func testSearchInACustomSetsBankMatchesWhatIsTyped() async {
+        func card(_ id: String, _ name: String, set: String) -> CardRef {
+            CardRef(id: id, name: name, setName: set, number: "1", language: .en)
+        }
+        let many = (0..<150).map { card("p\($0)", "Pikachu", set: "Jungle") }
+        let catalog = FixtureCardCatalog(cards: many + [card("ex", "Pikachu ex", set: "151"), card("s", "Snorlax", set: "Jungle")])
+        let model = CardSearchModel(catalog: catalog, debounce: .zero,
+                                    scope: .init(name: "Every Pikachu", language: .en, tier: .standard, species: ["Pikachu"]))
+        await model.run(debounced: false)
+        XCTAssertEqual(model.loadedCards.count, 151, "all of its cards, past the first page")
+        for (query, count) in [("Snorlax", 0), ("151", 1), ("jungle", 150), ("pikahcu", 151)] {
+            model.query = query
+            await model.run(debounced: false)
+            XCTAssertEqual(model.loadedCards.count, count, query)
+        }
+    }
 }
