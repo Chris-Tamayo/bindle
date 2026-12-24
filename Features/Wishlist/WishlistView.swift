@@ -265,7 +265,7 @@ extension WishlistView {
                 .font(BindleFont.meta)
                 .foregroundStyle(BindleColor.secondaryInk)
             if hidden > 0 {
-                Text("\(hidden) more \(shownKind == .masterSets ? "in your binders" : "in your master sets")")
+                Text("\(hidden) more \(shownKind == .masterSets ? "outside your master sets" : "in your master sets")")
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .accessibilityIdentifier("wishlist.hidden")

@@ -675,5 +675,5 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 
 - Chris: "Binders" as the tab, the title and the first section was redundant. The tab and its screen title say "Collection", since it holds binders, pages, owned cards and saved items. The Binders section inside keeps its name.
 - Chris still didn't like "My designs". Your own binders are the default, so they come first with no header; only "Master sets" has one. With one kind there is no header at all, as before.
-- Wishlist's Sort menu says Binders (still the default), Master sets or All, and the line under the cost says "in your binders" or "in your master sets".
+- Wishlist's Sort menu says Binders (still the default), Master sets or All, and the line under the cost says "outside your master sets" or "in your master sets", since a wishlist card may be in no binder.
 - Only the words changed: the code still calls the tab `binders`, so saved choices and analytics carry on.
