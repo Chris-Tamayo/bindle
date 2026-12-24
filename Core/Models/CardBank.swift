@@ -95,6 +95,15 @@ struct CardBank: Codable, Equatable, Sendable {
         if let theirs = other.placed { placed = (placed ?? [:]).merging(theirs) { max($0, $1) } }
     }
 
+    /// Undoes taking a card out. Goes past the limit rather than lose it.
+    mutating func putBack(_ card: CardRef, at index: Int, owned: Bool) {
+        if !contains(card.printingKey) {
+            cards.insert(card, at: min(index, cards.count))
+            noteChange(card.printingKey)
+        }
+        if owned { keepOwned(card) }
+    }
+
     mutating func remove(_ key: String) {
         guard contains(key) else { return }
         noteChange(key)

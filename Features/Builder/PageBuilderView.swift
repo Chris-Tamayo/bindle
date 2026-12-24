@@ -1,9 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// The binder page (PRD: Builder): the grid on a white sheet, page dots, a
-/// progress line, and a docked bar with pockets per page and Add card. Press
-/// and hold a card, then drag it to another pocket to move it. Under the
+/// The binder page (PRD: Builder): its name, the grid, page dots, a progress
+/// line, and a docked bar with the fade switch and Add cards. Changes save by
+/// themselves, with Undo in the header. Press and hold a card, then drag it to another pocket to move it. Under the
 /// pockets, the card bank holds cards you're considering for the page.
 /// Swipe sideways or tap a dot to change page.
 struct PageBuilderView: View {
@@ -12,6 +12,7 @@ struct PageBuilderView: View {
     /// Design view: full color, no owned or missing marks. Starts as the binder's
     /// was left and holds while swiping between pages.
     @State private var isDesignView: Bool
+    @State private var histories = PageHistories()
 
     init(page: Page) {
         self.page = page
@@ -20,7 +21,8 @@ struct PageBuilderView: View {
 
     var body: some View {
         let shown = current ?? page
-        PageEditor(page: shown, pages: page.binder?.orderedPages ?? [page], isDesignView: $isDesignView) { current = $0 }
+        PageEditor(page: shown, pages: page.binder?.orderedPages ?? [page], history: histories.history(for: shown),
+                   isDesignView: $isDesignView) { current = $0 }
             .id(shown.id)
             .environment(\.isDesignView, isDesignView)
     }
@@ -35,6 +37,7 @@ private struct PageEditor: View {
     @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
     @Bindable var page: Page
     let pages: [Page]
+    @Bindable var history: PageHistory
     @Binding var isDesignView: Bool
     let select: (Page) -> Void
 
@@ -72,14 +75,7 @@ private struct PageEditor: View {
         let grid = page.grid
         ScrollView {
             VStack(spacing: BindleSpacing.md) {
-                if let creator = page.sourceCreatorUsername {
-                    // Attribution stays while the page is derived from the source (PRD: Copy flow).
-                    Text("Inspired by @\(creator)")
-                        .font(BindleFont.meta)
-                        .foregroundStyle(BindleColor.secondaryInk)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityIdentifier("builder.credit")
-                }
+                PageTitle(heading: heading, creator: page.sourceCreatorUsername) { isRenaming = true }
                 // On a blank page this comes first, so it's never under the docked bar.
                 if grid.cards.isEmpty {
                     BlankPageStart(copy: { isCopyingPage = true }, scan: { isScanningPage = true })
@@ -96,7 +92,7 @@ private struct PageEditor: View {
                 }
             }
             .padding(.horizontal, BindleSpacing.md)
-            .padding(.top, BindleSpacing.sm)
+            .padding(.top, BindleSpacing.xs)
             .padding(.bottom, BindleSpacing.lg)
             .background(PocketScrollerFinder(ref: drag.scroller))
         }
@@ -107,7 +103,9 @@ private struct PageEditor: View {
         .onAppear {
             configureDrag()
             refreshOwned()
+            history.resume(page)
         }
+        .onChange(of: PageEdit(page)) { history.record(page) }
         .onChange(of: page.gridData) { refreshOwned() }
         .onChange(of: ownedCards.count) { refreshOwned() }
         .onDisappear {
@@ -116,12 +114,13 @@ private struct PageEditor: View {
         }
         .simultaneousGesture(swipeBetweenPages)
         .background(BindleColor.background)
+        .navigationTitle(heading.title)
         .navigationBarTitleDisplayMode(.inline)
         .plainBackButton()
         .toolbar { toolbar }
         .safeAreaInset(edge: .bottom) {
             // One row at every text size, like the tab bar.
-            BuilderBar(canAdd: grid.openPocketCount > 0) {
+            BuilderBar(fadesWanted: grid.cards.isEmpty ? nil : fadesWanted, canAdd: grid.openPocketCount > 0) {
                 if let index = grid.slots.firstIndex(where: \.isEmpty) { pickerTarget = .add(start: index) }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -137,7 +136,8 @@ private struct PageEditor: View {
             PageScanView(filling: page) { scanFeedback = $0 }
         })
         .pageSizeRequests(page, request: $requestedLayout)
-        .clearPagePrompt(page, isAsking: $isClearing)
+        .clearPagePrompt(page, history: history, isAsking: $isClearing)
+        .undoToast($history.toast) { undo() }
         .confirmSheet(item: $bankNotice) { $0 }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .pages) }
         .sheet(item: $buyCard) { BuySheet(card: $0) }
@@ -157,19 +157,28 @@ extension PageEditor {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .principal) {
-            PageTitleButton(heading: BuilderTitle(pageTitle: page.title, index: pageIndex, count: pages.count)) {
-                isRenaming = true
+        // The name is above the pockets, so the bar doesn't repeat it.
+        ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+        ToolbarItem(placement: .primaryAction) {
+            HeaderIconButton("Undo", systemImage: "arrow.uturn.backward") {
+                withAnimation(.easeInOut(duration: 0.2)) { undo() }
             }
-        }
-        ToolbarItem(placement: .primaryAction) {
-            DesignViewButton(isOn: $isDesignView, identifier: "builder.designView")
-        }
-        .plainToolbarItem()
-        ToolbarItem(placement: .primaryAction) {
-            PageOptionsMenu(page: page, requestedLayout: $requestedLayout) { isClearing = true }
+            .disabled(!history.canUndo)
+            .opacity(history.canUndo ? 1 : 0.4)
+            .accessibilityIdentifier("builder.undo")
         }
         .plainToolbarItem()
+        ToolbarItem(placement: .primaryAction) {
+            PageOptionsMenu(page: page, history: history, requestedLayout: $requestedLayout) { isClearing = true }
+        }
+        .plainToolbarItem()
+    }
+
+    private var heading: BuilderTitle { BuilderTitle(pageTitle: page.title, index: pageIndex, count: pages.count) }
+
+    /// The switch reads the other way round from design view, which is no fading.
+    private var fadesWanted: Binding<Bool> {
+        Binding { !isDesignView } set: { isDesignView = !$0 }
     }
 
     private func gridView(_ grid: PageGrid) -> some View {
@@ -230,6 +239,11 @@ extension PageEditor {
     // MARK: Behavior
 
     private var pageIndex: Int { pages.firstIndex(where: { $0.id == page.id }) ?? 0 }
+
+    private func undo() {
+        history.undo(on: page, store: BinderStore(context: context))
+        AccessibilityNotification.Announcement("Change undone").post()
+    }
 
     /// Horizontal swipe on the page moves to the neighbouring page.
     private var swipeBetweenPages: some Gesture {
@@ -338,5 +352,20 @@ extension PageEditor {
         change(&grid)
         page.grid = grid
         BinderStore(context: context).persist()
+    }
+}
+
+/// Changes whenever something Undo covers may have.
+private struct PageEdit: Equatable {
+    let grid: Data
+    let title: String
+    let bank: Data?
+    let binderBank: Data?
+
+    init(_ page: Page) {
+        grid = page.gridData
+        title = page.title
+        bank = page.bankData
+        binderBank = page.binder?.bankData
     }
 }

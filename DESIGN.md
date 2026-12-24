@@ -116,8 +116,12 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   own pages and account; never a check mark, which would read as "verified".
 - **Missing card on a page**: the art 60% greyscale at 60% opacity, no tag or
   check, so the page still reads as a design.
-- **Design view**: the check circle in the header (page and binder), the same symbol
-  and words as Discover's "Highlight cards I own". Filled, the default, greys out cards
+- **Page screen**: the bar holds back, Undo and •••. The page's name is centered under
+  it with a pencil (tap to rename), then its place in the binder, then the pockets.
+  Changes save by themselves; Undo takes back the last one, and "Undo all changes" in •••
+  puts the page back to how it was when opened.
+- **Design view**: on a page, the "Fade wanted" switch in the bottom bar, off. On a binder,
+  the check circle in the header, the same symbol and words as Discover's "Highlight cards I own". Filled, the default, greys out cards
   you don't own; outline shows every card in
   full color with no owned or missing marks, and hides progress, cost,
   master set and the Missing list, leaving just the title and pages. The choice is remembered

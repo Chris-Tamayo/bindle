@@ -96,15 +96,32 @@ struct BlankPageStart: View {
     }
 }
 
-/// Docked bar: Add cards. Page size is the binder's setting (or, for a
+/// Docked bar: the fade switch and Add cards. Page size is the binder's setting (or, for a
 /// standalone page, in the page's menu), so it isn't here (owner, 2026-12-15).
 struct BuilderBar: View {
+    /// Whether cards you don't own are greyed out. Nil hides the switch, as on a blank page.
+    let fadesWanted: Binding<Bool>?
     let canAdd: Bool
     let addCard: () -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            Spacer(minLength: BindleSpacing.xs)
+        HStack(spacing: BindleSpacing.sm) {
+            if let fadesWanted {
+                HStack(spacing: BindleSpacing.xs) {
+                    Text("Fade wanted")
+                        .font(BindleFont.body(.medium))
+                        .foregroundStyle(BindleColor.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityHidden(true)
+                    Toggle("Fade wanted", isOn: fadesWanted.animation(.easeInOut(duration: 0.2)))
+                        .labelsHidden()
+                        .tint(BindleColor.switchOn)
+                        .accessibilityHint("Greys out the cards you don't own yet")
+                        .accessibilityIdentifier("builder.fadeWanted")
+                }
+                .frame(minHeight: BindleMetrics.minTapTarget)
+            }
+            Spacer(minLength: 0)
             Button(action: addCard) {
                 Label("Add cards", systemImage: "plus")
                     .font(.inter(.subheadline, .semibold))
@@ -121,7 +138,7 @@ struct BuilderBar: View {
             .layoutPriority(1)
             .accessibilityIdentifier("builder.addCard")
         }
-        .padding(.horizontal, BindleSpacing.md - 8)
+        .padding(.horizontal, BindleSpacing.md)
         .padding(.vertical, BindleSpacing.xs)
         // Docked and opaque with a hairline on top (Squarespace's bottom bars),
         // so page content never shows through it.

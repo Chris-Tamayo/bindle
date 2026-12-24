@@ -1,7 +1,7 @@
 import XCTest
 
-/// The page screen's header: a plain back chevron, the page's own title (tap
-/// to rename), and a ••• menu with Share link, Make public, Export image and
+/// The page screen's header: a plain back chevron, Undo, the page's own title
+/// under them (tap to rename), and a ••• menu with Share link, Make public, Export image and
 /// Edit binder. No Publish button and no Arrange.
 final class PageMenuUITests: XCTestCase {
     override func setUpWithError() throws {

@@ -1,18 +1,6 @@
 import Foundation
 import SwiftData
 
-/// "Clear page" (Chris, 2026-12-23): empties every pocket so the page can start
-/// over. Owned cards go to the card bank, still owned, so nothing leaves the
-/// collection unnoticed; wanted cards are removed.
-struct ClearedPage {
-    fileprivate let gridData: Data
-    /// Printings clearing put in the bank, and ones there it marked owned.
-    fileprivate let banked: Set<String>
-    fileprivate let marked: Set<String>
-    fileprivate let sourcePageID: UUID?
-    fileprivate let sourceCreatorUsername: String?
-}
-
 extension Page {
     /// Says what clearing does, before it happens.
     var clearMessage: String {
@@ -32,38 +20,19 @@ extension Page {
 }
 
 extension BinderStore {
-    @discardableResult
-    func clear(_ page: Page) -> ClearedPage {
-        let before = page.bank
-        var bank = before
+    /// "Clear page" (Chris, 2026-12-23): empties every pocket so the page can start
+    /// over. Owned cards go to the card bank, still owned, so nothing leaves the
+    /// collection unnoticed; wanted cards are removed. `PageHistory` undoes it.
+    func clear(_ page: Page) {
+        var bank = page.bank
         for slot in page.grid.slots where slot.state == .owned {
             if let card = slot.card { bank.keepOwned(card) }
         }
-        let cleared = ClearedPage(
-            gridData: page.gridData,
-            banked: Set(bank.cards.map(\.printingKey)).subtracting(before.cards.map(\.printingKey)),
-            marked: Set(bank.ownedCards.map(\.printingKey)).subtracting(before.ownedCards.map(\.printingKey)),
-            sourcePageID: page.sourcePageID,
-            sourceCreatorUsername: page.sourceCreatorUsername
-        )
         page.bank = bank
         // Nothing of the copied design is left to credit.
         page.sourcePageID = nil
         page.sourceCreatorUsername = nil
         page.grid = PageGrid(layout: page.grid.layout)
-        persist()
-        return cleared
-    }
-
-    func undo(_ cleared: ClearedPage, on page: Page) {
-        page.gridData = cleared.gridData
-        var bank = page.bank
-        for key in cleared.banked { bank.remove(key) }
-        for key in cleared.marked { bank.unmarkOwned(key) }
-        page.bank = bank
-        page.sourcePageID = cleared.sourcePageID
-        page.sourceCreatorUsername = cleared.sourceCreatorUsername
-        page.touch()
         persist()
     }
 }
