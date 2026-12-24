@@ -626,7 +626,7 @@ alone. Do not forecast affiliate as main revenue.
 - Sign in with Apple is the MVP account method. Email/password is not required unless needed for support or web access later.
 - On first sign-in, offer to upload local binders to the account. Merge carefully; never overwrite cloud data silently.
 - Signed-in data syncs across devices through the backend.
-- Username is required before publishing. Usernames must be unique, moderated for impersonation and profanity, and changeable with rate limits.
+- Username is required before publishing. Usernames must be unique, moderated for impersonation and profanity, and changeable at any time (owner, 2026-12-24).
 - Account deletion must be available in-app and must delete or anonymize personal data according to the privacy policy. Published pages are removed or anonymized on deletion; copies already made by other users remain but lose creator attribution if required.
 - Blocked users' pages do not appear in the blocker's feed or search results.
 
