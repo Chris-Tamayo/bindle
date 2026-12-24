@@ -138,13 +138,13 @@ enum CardRecognizer {
     // MARK: Image helpers
 
     /// Redrawn upright, so Vision and Core Image see the pixels the way they show.
-    static func normalized(_ image: UIImage) -> UIImage {
+    static func normalized(_ image: UIImage, longest limit: CGFloat = 2000) -> UIImage {
         let longest = max(image.size.width, image.size.height)
-        guard image.imageOrientation != .up || longest > 2000 || image.cgImage == nil else { return image }
+        guard image.imageOrientation != .up || longest > limit || image.cgImage == nil else { return image }
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         // Big enough to read the small collector number, small enough to be quick.
-        let scale = min(1, 2000 / max(longest, 1))
+        let scale = min(1, limit / max(longest, 1))
         let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
         return UIGraphicsImageRenderer(size: size, format: format).image { _ in
             image.draw(in: CGRect(origin: .zero, size: size))

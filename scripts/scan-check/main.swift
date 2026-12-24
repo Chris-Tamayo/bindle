@@ -87,7 +87,7 @@ func lookUp(_ reading: ScanReading, _ catalog: SupabaseCardCatalog) async -> [Sc
     for request in ScanMatcher.requests(for: reading) {
         guard let cards = try? await catalog.search(request) else { count("lookup", "failed"); return nil }
         found += cards
-        if !found.isEmpty, request.query.contains(" ") { break }
+        if ScanMatcher.isSettled(found, for: reading) { break }
     }
     return ScanVersions.plainFirst(ScanMatcher.rank(found, for: reading))
 }

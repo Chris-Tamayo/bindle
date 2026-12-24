@@ -184,6 +184,11 @@ enum ScanTextParser {
         let stages = #"^(basic|stage\s*[12z]|restored|level-up|baby|たね|[12]進化)\s*(?=\p{L})"#
         text = ScanText.replacing(stages, in: text, options: .caseInsensitive) { _ in "" }
         text = text.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters.subtracting(["'", "’", "."])))
+        // The ending is a logo, often run into the name: "VaporeonV", "Blastoise CX".
+        text = ScanText.replacing(#"(?<=[a-z]) ?(?:VMAX|VSTAR|V|GX|EX)$|(?<=[a-z]) [cCeE€©][xX]$"#, in: text) { ending in
+            let ending = ending.trimmingCharacters(in: .whitespaces)
+            return " " + (ending.count == 2 && ending != "GX" && ending != "EX" ? "ex" : ending)
+        }
         // The GX logo is often read as a lone X: "Keldeo X", "DarkraiX".
         text = ScanText.replacing(#"(?<=[a-z]) ?X$"#, in: text) { _ in " GX" }
         let lowered = text.lowercased()

@@ -10,6 +10,9 @@ final class ScanLookup {
     static let comparedPictures = 8
     /// The most compared when that many cards fit the text equally well.
     static let mostComparedPictures = 24
+    /// Without a number that fits, every card with the name could be it, and
+    /// only the picture can tell.
+    static let mostWithoutNumber = 100
 
     private let catalog: any CardCatalog
     private let loadImage: @Sendable (URL) async -> UIImage?
@@ -28,16 +31,18 @@ final class ScanLookup {
         var found: [CardRef] = []
         for request in ScanMatcher.requests(for: reading) {
             found += try await catalog.search(request)
-            // A search with a number that finds anything is specific enough.
-            if !found.isEmpty, request.query.contains(" ") { break }
+            if ScanMatcher.isSettled(found, for: reading) { break }
         }
         let sets = await setsByName(for: reading.language)
         let totals = sets.mapValues { Set([$0.totalCards, $0.officialCards].compactMap { $0 }) }
         var ranked = ScanMatcher.rank(found, for: reading, setTotals: totals)
-        // Ties on text (same name and number in several sets or printings):
-        // compare the photo with each one's catalog picture.
-        let tied = ranked.prefix { $0.score == ranked.first?.score }.count
-        let close = ranked.prefix(min(max(tied, Self.comparedPictures), Self.mostComparedPictures)).map(\.card)
+        // Ties on text (same name and number in several sets or printings, or
+        // no number): compare the photo with each one's catalog picture.
+        let settled = ScanMatcher.isSettled(found, for: reading)
+        let top = ranked.first?.score ?? 0
+        let tied = ranked.prefix { settled ? $0.score == top : $0.score >= top - 1 }.count
+        let most = settled ? Self.mostComparedPictures : Self.mostWithoutNumber
+        let close = ranked.prefix(min(max(tied, Self.comparedPictures), most)).map(\.card)
         if close.count > 1 {
             let distances = await CardRecognizer.imageDistances(from: photo, to: close, load: loadImage)
             ranked = ScanMatcher.rank(found, for: reading, setTotals: totals, imageDistances: distances)

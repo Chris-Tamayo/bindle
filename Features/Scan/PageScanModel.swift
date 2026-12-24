@@ -38,7 +38,7 @@ struct PocketScan: Identifiable, Equatable {
     var versionUnsure = false
 
     var id: Int { index }
-    var isConfident: Bool { (candidates.first?.score ?? 0) >= ScanMatcher.confidentScore }
+    var isConfident: Bool { ScanMatcher.isConfident(candidates, for: reading) }
     /// Needs the user: a read with no pick yet, or an uncertain version.
     var needsReview: Bool { status != .empty && (chosen == nil || versionUnsure) }
     /// This card in other sets, stamps and foils, itself included.
