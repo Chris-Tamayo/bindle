@@ -70,7 +70,7 @@ final class Binder {
     @Relationship(deleteRule: .cascade, inverse: \Page.binder)
     var pages: [Page] = []
 
-    /// The folder it sits in on the Binders tab, if any. Device-only.
+    /// The folder it sits in on the Collection tab, if any. Device-only.
     var folder: BinderFolder?
 
     init(
@@ -136,7 +136,7 @@ final class Page {
     var needsSync: Bool = true
     /// Set when this page is a saved copy of someone's public page (Phase 5).
     var sourcePageID: UUID?
-    /// Shown as "Inspired by @creator" on the copy.
+    /// Who made the page this was copied from. Kept, but not shown on the copy (Chris, 2026-12-24).
     var sourceCreatorUsername: String?
     /// A standalone page's own card bank (`CardBank`). Pages in a binder use
     /// the binder's bank; theirs is moved there (`BinderStore.moveBanksToBinders`).

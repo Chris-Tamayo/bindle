@@ -13,7 +13,7 @@ final class WishlistUITests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Beasts")
 
@@ -66,7 +66,7 @@ final class WishlistUITests: XCTestCase {
         app.launchArguments = ["-ui-testing", "-slow-prices"]
         app.launch()
 
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder("Beasts")
         XCTAssertTrue(app.staticTexts["builder.progress"].waitForExistence(timeout: 5))

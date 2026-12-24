@@ -59,7 +59,7 @@ final class SixteenPocketTests: XCTestCase {
     func testExportDrawsSixteenPockets() throws {
         var grid = PageGrid(layout: .pocket16)
         grid.setCard(card(1), at: 15, state: .owned)
-        let image = try XCTUnwrap(PageImageExport.render(ExportedPage(title: "Big", binderTitle: nil, creator: nil, grid: grid)))
+        let image = try XCTUnwrap(PageImageExport.render(ExportedPage(title: "Big", binderTitle: nil, grid: grid)))
         XCTAssertEqual(image.size.width, PageImageExport.width)
     }
 }

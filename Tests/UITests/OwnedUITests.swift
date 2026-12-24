@@ -1,6 +1,6 @@
 import XCTest
 
-/// Binders tab › Owned: every card you own in one list, like the Wishlist's
+/// Collection tab › Owned: every card you own in one list, like the Wishlist's
 /// all-cards view, with search, and each card opens to where it lives.
 final class OwnedUITests: XCTestCase {
     override func setUpWithError() throws {
@@ -22,8 +22,8 @@ final class OwnedUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts["scan.hint"].appears(timeout: 5))
             app.buttons["scan.close"].tap()
 
-            // Back out of the builder and the binder to the Binders tab.
-            app.tabBars.buttons["Binders"].tap()
+            // Back out of the builder and the binder to the Collection tab.
+            app.tabBars.buttons["Collection"].tap()
             app.navigationBars.buttons.element(boundBy: 0).tap()
             XCTAssertTrue(app.navigationBars.buttons["nav.back"].appears(timeout: 5))
             app.navigationBars.buttons["nav.back"].tap()
@@ -74,7 +74,7 @@ final class OwnedUITests: XCTestCase {
 
     @MainActor
     private func makeBinder(_ app: XCUIApplication, title: String) {
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         app.tapNewBlankBinder()
         app.fillNewBinder(title)
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))

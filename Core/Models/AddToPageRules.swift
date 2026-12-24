@@ -9,7 +9,7 @@ enum AddToPageRules {
         binder.orderedPages.filter { !$0.isSetPage }
     }
 
-    /// Every binder but the ones under "Master sets" in the Binders tab, also
+    /// Every binder but the ones under "Master sets" in the Collection tab, also
     /// when they hold a page of your own: that page is added to from its binder.
     static func binders(_ binders: [Binder]) -> [Binder] {
         binders.filter { !$0.isMasterSetBinder }

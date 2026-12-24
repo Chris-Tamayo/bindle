@@ -1,7 +1,7 @@
 @testable import Bindle
 import XCTest
 
-/// Binders tab search: a binder matches its title or any card on its pages.
+/// Collection tab search: a binder matches its title or any card on its pages.
 final class BinderSearchTests: XCTestCase {
     private func card(_ name: String) -> CardRef {
         CardRef(id: name, name: name, setName: "Base Set", number: "1", language: .en)

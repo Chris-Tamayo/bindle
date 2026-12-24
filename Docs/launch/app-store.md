@@ -33,7 +33,7 @@ Everything needed to submit MyBinder, in the order you'll need it. Items marked
 > MyBinder is a binder-page planner for trading card collectors.
 >
 > PLAN PAGES
-> Lay out 4, 9 or 12-pocket pages with real card art. Mark each pocket owned or wanted, and watch the page fill in.
+> Lay out 4, 9, 12 or 16-pocket pages with real card art. Mark each pocket owned or wanted, and watch the page fill in.
 >
 > DISCOVER
 > Swipe through pages other collectors have published. Search by a card to see every page that uses it. Save a page to your binder and every card starts as wanted.
@@ -88,7 +88,7 @@ Capture from the simulator with sample data after signing in to a seeded account
 >
 > Sign in: use Sign in with Apple with any Apple ID, or the demo account below (Owner: create one and fill in).
 >
-> Subscription: MyBinder Pro ($4.99/month or $29.99/year) is offered when the user adds a 21st page (Binders › + for a binder, then + to add pages) or starts a second master set. It can also be opened any time from Profile › Settings › Get MyBinder Pro. The paywall shows price, renewal terms, Restore and Close, and links to Terms and Privacy.
+> Subscription: MyBinder Pro ($4.99/month or $29.99/year) is offered when the user adds a 21st page (Collection › Binders › + for a binder, then + to add pages) or starts a second master set. It can also be opened any time from Profile › Settings › Get MyBinder Pro. The paywall shows price, renewal terms, Restore and Close, and links to Terms and Privacy.
 >
 > User-generated content: published pages can be reported (… menu on any page or profile), users can be blocked, pages with 3 reports are hidden automatically, and moderators review a queue within 24 hours. Community rules are in Profile › Community rules. Publishing rejects profanity in titles, descriptions and tags.
 >

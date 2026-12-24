@@ -74,7 +74,7 @@ final class DesignTokenTests: XCTestCase {
     }
 
     func testFiveTabsInOrder() {
-        XCTAssertEqual(AppTab.allCases.map(\.title), ["Discover", "Search", "Binders", "Wishlist", "Profile"])
+        XCTAssertEqual(AppTab.allCases.map(\.title), ["Discover", "Search", "Collection", "Wishlist", "Profile"])
     }
 
     /// Inter ships in the app and every face the type scale uses loads.

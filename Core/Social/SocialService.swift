@@ -112,7 +112,7 @@ protocol SocialService: Sendable {
     func bookmark(_ pageID: UUID, saved: Bool) async throws -> BookmarkResult
     /// Save or unsave a public binder; returns whether it's saved now.
     func bookmarkBinder(_ binderID: UUID, saved: Bool) async throws -> Bool
-    /// Binders › Saved.
+    /// Collection › Saved.
     func savedItems() async throws -> SavedItems
     /// The signed-in user's own likes, newest first. Nobody else's can be read.
     func likedPageIDs() async throws -> [UUID]

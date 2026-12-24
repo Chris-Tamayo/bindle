@@ -13,14 +13,14 @@ final class AccessibilityAuditTests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
 
-        for tab in ["Discover", "Search", "Binders", "Wishlist", "Profile"] {
+        for tab in ["Discover", "Search", "Collection", "Wishlist", "Profile"] {
             try open(tab, in: app)
             try audit(app, screen: tab)
         }
 
-        // Wait for Binders to settle: the "+" is a menu now, and tapping it
+        // Wait for Collection to settle: the "+" is a menu now, and tapping it
         // mid-transition fails XCTest's scroll-to-visible.
-        try open("Binders", in: app)
+        try open("Collection", in: app)
         app.tapNewBlankBinder()
         app.fillNewBinder("Audit")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
@@ -35,7 +35,7 @@ final class AccessibilityAuditTests: XCTestCase {
         app.launchArguments = ["-ui-testing", "-dark"]
         app.launch()
 
-        for tab in ["Discover", "Search", "Binders", "Wishlist", "Profile"] {
+        for tab in ["Discover", "Search", "Collection", "Wishlist", "Profile"] {
             try open(tab, in: app)
             try audit(app, screen: "\(tab) (dark)")
         }
@@ -47,7 +47,7 @@ final class AccessibilityAuditTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
-        for tab in ["Binders", "Wishlist"] {
+        for tab in ["Collection", "Wishlist"] {
             app.tabBars.buttons[tab].tap()
             try audit(app, screen: "\(tab) at XXXL")
         }

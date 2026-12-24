@@ -125,6 +125,9 @@ enum ScanTextParser {
     /// SVP or MEP, with a regulation mark that ran into it and the usual misreads.
     private static let promoCode = "(?<![A-Z])[A-Z]?([S5$][VY][PF]|ME[PF])"
 
+    /// A promo's number. Its slanted 1 is often read as a T: "T00".
+    private static let promoDigits = "(?=T{0,2}[0-9])([0-9T]{1,3})(?![0-9T])"
+
     private static func promoSet(_ code: String) -> String { code.hasPrefix("M") ? "MEP" : "SVP" }
 
     /// The number in one line of text: "058/102", "TG05/TG30", "045/SV-P",
@@ -149,12 +152,13 @@ enum ScanTextParser {
         // "SM8b" is a set code on a Japanese card, not promo number 8.
         guard !japanese else { return nil }
         // English promos: SVP 045, "GSVPEN 045", MEP EN 100.
-        if let match = ScanText.groups(promoCode + #"(?: ?[A-Z]{1,2})?[^A-Z0-9/]{0,3}([0-9]{1,3})(?![0-9])"#, in: text) {
-            return (match[1], promoSet(match[0]))
+        if let match = ScanText.groups(promoCode + "(?: ?[A-Z]{1,2})?[^A-Z0-9/]{0,3}" + promoDigits, in: text) {
+            return (match[1].replacingOccurrences(of: "T", with: "1"), promoSet(match[0]))
         }
         // SWSH001, SM01, XY01, BW01, DP01, HGSS01.
-        if let match = ScanText.groups(#"(?<![A-Z])(SWSH|HGSS|SM|XY|BW|DP) ?-? ?([0-9]{1,3})(?![0-9])"#, in: text) {
-            return (match[0] + match[1], nil)
+        if let match = ScanText.groups("(?<![A-Z])(SWS[H4]|[HN]GSS|SM|XY|BW|DP) ?-? ?" + promoDigits, in: text) {
+            let code = match[0].hasPrefix("SWS") ? "SWSH" : match[0].hasSuffix("GSS") ? "HGSS" : match[0]
+            return (code + match[1].replacingOccurrences(of: "T", with: "1"), nil)
         }
         return nil
     }

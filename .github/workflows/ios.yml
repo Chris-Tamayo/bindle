@@ -85,7 +85,7 @@ jobs:
               -only-testing:BindleUITests/SearchUITests
               -only-testing:BindleUITests/BinderDashboardUITests
               -only-testing:BindleUITests/PaywallUITests
-              -only-testing:BindleUITests/CompletePageUITests
+              -only-testing:BindleUITests/PageRecommendationsUITests
               -only-testing:BindleUITests/ExportUITests
               -only-testing:BindleUITests/CelebrationUITests
           # Scanning runs Vision on the runner's CPU, so the scan classes and
@@ -117,7 +117,7 @@ jobs:
               -skip-testing:BindleUITests/PageScanUITests
               -skip-testing:BindleUITests/OwnedUITests
               -skip-testing:BindleUITests/MasterSetEntryUITests
-              -skip-testing:BindleUITests/CompletePageUITests
+              -skip-testing:BindleUITests/PageRecommendationsUITests
               -skip-testing:BindleUITests/ExportUITests
               -skip-testing:BindleUITests/ShareUITests
               -skip-testing:BindleUITests/AllPagesUITests

@@ -56,7 +56,7 @@ struct BrowsePager: View {
         .navigationBarTitleDisplayMode(.inline)
         .plainBackButton()
         .toolbar {
-            // My cards already highlights them.
+            // The Owned filter already highlights them.
             if !model.ownedOnly {
                 ToolbarItem(placement: .primaryAction) { HighlightOwnedButton() }
                     .plainToolbarItem()
@@ -120,7 +120,6 @@ struct BrowsePageItem: View {
                 }
                 .accessibilityIdentifier("publicPage.binder")
             }
-            if let source = page.sourceCreatorUsername { line("Inspired by @\(source)") }
             if page.isPersonalized {
                 Label {
                     Text("For you: cards you collect, want or looked at")
@@ -153,12 +152,5 @@ struct BrowsePageItem: View {
         let parts = [page.languageLabel, page.sizeLabel, savesLabel, look.ownedLabel(page.grid)]
         return Text(separator + parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
             .foregroundStyle(BindleColor.secondaryInk)
-    }
-
-    private func line(_ text: String) -> some View {
-        Text(text)
-            .font(BindleFont.meta)
-            .foregroundStyle(BindleColor.secondaryInk)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }

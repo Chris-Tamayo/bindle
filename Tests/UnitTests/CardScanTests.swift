@@ -59,6 +59,10 @@ final class CardScanParserTests: XCTestCase {
         XCTAssertEqual(parsed("SVP EN 045"), ["045", "SVP"])
         XCTAssertEqual(parsed("GSVPEN 167 ★"), ["167", "SVP"])
         XCTAssertEqual(parsed("J MEP EN 100"), ["100", "MEP"])
+        XCTAssertEqual(parsed("JI MEPN T00 A"), ["100", "MEP"])
+        XCTAssertEqual(parsed("NGSS11"), ["HGSS11", nil])
+        XCTAssertEqual(parsed("D SWSHT18"), ["SWSH118", nil])
+        XCTAssertEqual(parsed("SWS4042"), ["SWSH042", nil])
         XCTAssertNil(parsed("HP 60"), "a bare number is HP or damage, not the card number")
         XCTAssertNil(parsed("Attach 1 Energy"))
     }

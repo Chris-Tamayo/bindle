@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// A folder of binders on the Binders tab (PRD v1.4 K6), to keep a long list
+/// A folder of binders on the Collection tab (PRD v1.4 K6), to keep a long list
 /// tidy. Device-only for now: folders aren't synced, and a binder's place in
 /// one doesn't change the binder itself.
 @Model
@@ -10,7 +10,7 @@ final class BinderFolder {
     var name: String
     var sortOrder: Int
     var createdAt: Date
-    /// Shown as just its header on the Binders tab.
+    /// Shown as just its header on the Collection tab.
     var isCollapsed: Bool = false
 
     @Relationship(deleteRule: .nullify, inverse: \Binder.folder)
@@ -24,7 +24,7 @@ final class BinderFolder {
     }
 }
 
-/// How the Binders tab lays out folders and the binders outside them.
+/// How the Collection tab lays out folders and the binders outside them.
 enum BinderFolderLayout {
     struct Folder: Equatable {
         let id: UUID

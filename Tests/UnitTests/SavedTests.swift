@@ -1,7 +1,7 @@
 import XCTest
 @testable import Bindle
 
-/// Save as an undoable bookmark and Binders › Saved (owner, 2026-12-15).
+/// Save as an undoable bookmark and Collection › Saved (owner, 2026-12-15).
 final class SavedDecodingTests: XCTestCase {
     func testReactionsReadBookmarksAndOlderServers() throws {
         let id = UUID()

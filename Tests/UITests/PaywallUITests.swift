@@ -13,7 +13,7 @@ final class PaywallUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         createBinder("Big", in: app)
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()

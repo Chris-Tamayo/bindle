@@ -10,7 +10,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         switch self {
         case .discover: "Discover"
         case .search: "Search"
-        case .binders: "Binders"
+        case .binders: "Collection"
         case .wishlist: "Wishlist"
         case .profile: "Profile"
         }

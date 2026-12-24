@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Binders tab segments (PRD v1.4 N): binders for the collector, a flat
+/// Collection tab segments (PRD v1.4 N): binders for the collector, a flat
 /// gallery of every page for the designer, every card you own (like the
 /// Wishlist's all-cards list), and what you saved from other collectors,
 /// apart from your own binders (owner, 2026-12-23). No sixth tab.
@@ -28,7 +28,7 @@ enum BindersSegment: String, CaseIterable, Identifiable {
     }
 }
 
-/// The Binders tab: a simple list of binders with progress. No shelf, cover
+/// The Collection tab: a simple list of binders with progress. No shelf, cover
 /// or spine metaphor (PRD: Per-screen design).
 struct BindersView: View {
     @Environment(\.modelContext) private var context
@@ -65,7 +65,7 @@ struct BindersView: View {
     var body: some View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
-                ScreenHeader("Binders") { headerActions }
+                ScreenHeader("Collection") { headerActions }
                 BindleSearchField(
                     text: $searchText,
                     prompt: segment.searchPrompt
@@ -89,7 +89,7 @@ struct BindersView: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .background(BindleColor.background)
             .environment(\.editMode, $editMode)
-            .rootScreen(title: "Binders")
+            .rootScreen(title: "Collection")
             .cardDestinations(path: $path)
             .onChange(of: segment) { _, _ in editMode = .inactive }
             .sheet(item: $paywall) { PaywallView(reason: $0) }
@@ -168,7 +168,7 @@ struct BindersView: View {
     private var emptyState: some View {
         EmptyStateView(
             title: "Start your first binder",
-            message: "Plan a 4, 9 or 12-pocket page, or start from a whole set in order. No account needed.",
+            message: "Plan a 4, 9, 12 or 16-pocket page, or start from a whole set in order. No account needed.",
             actionTitle: "Blank binder",
             secondaryTitle: "Master set binder",
             secondaryAction: { startMasterSet() },
@@ -242,8 +242,8 @@ extension BindersView {
         .bindleList()
     }
 
-    /// Binders in no folder: your own, then master sets, under headers. With
-    /// only one kind, a plain list (owner, 2026-12-23).
+    /// Binders in no folder: your own first with no header, then master sets
+    /// under theirs (Chris, 2026-12-24). With only one kind, a plain list.
     @ViewBuilder
     private func looseBinders(_ rows: [(Binder, BinderSearch.Match)], isSearching: Bool) -> some View {
         let own = rows.filter { !$0.0.isMasterSetBinder }
@@ -251,7 +251,7 @@ extension BindersView {
         if own.isEmpty || sets.isEmpty {
             movableRows(rows, isSearching: isSearching)
         } else {
-            Section { movableRows(own, isSearching: isSearching) } header: { ListSectionLabel(PageKindFilter.created.title) }
+            Section { movableRows(own, isSearching: isSearching) }
             Section { movableRows(sets, isSearching: isSearching) } header: { ListSectionLabel(PageKindFilter.masterSets.title) }
         }
     }

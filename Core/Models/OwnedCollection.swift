@@ -1,6 +1,6 @@
 import Foundation
 
-/// Binders tab › Owned: every card you own, one row per printing, mirroring
+/// Collection tab › Owned: every card you own, one row per printing, mirroring
 /// the Wishlist's all-cards view. Each counts once, however many pages show it.
 /// Pure rules for tests.
 enum OwnedCollection {

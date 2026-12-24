@@ -1,12 +1,12 @@
 import SwiftData
 import SwiftUI
 
-/// Binders tab › Pages (PRD v1.4 N): every page you designed, across all
+/// Collection tab › Pages (PRD v1.4 N): every page you designed, across all
 /// binders plus drafts, in one grid. Master set pages stay in their binders
 /// (Chris, 2026-12-24). Tap to open in the builder; the menu
 /// duplicates, adds to or moves between binders, and deletes.
 struct AllPagesView: View {
-    /// From the Binders tab's search bar, shared with the Binders segment.
+    /// From the Collection tab's search bar, shared with the Binders segment.
     var searchText = ""
     let open: (Page) -> Void
 

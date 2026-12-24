@@ -649,8 +649,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Until the database has the table, the cards stay on the phone and upload later.
 - A phone with only wishlist cards from one account now asks before adding them to another, like binders and owned cards.
 
-## 2026-12-24: "My cards" on Discover is a filter
+## 2026-12-24: "Owned" on Discover is a filter
 
+- Chris renamed it from "My cards" to "Owned" the same day, to match the Owned tab in Binders.
 - Chris: should it only show pages with cards I own? Yes. It sat with the filters but only highlighted.
 - One tap on or off, no sheet. On, Discover lists only pages with at least one card you own (any printing), highlights those cards, and sorts by "Most owned": the largest share of the page first. Other sorts can still be picked. Off, the grid is in full color and the earlier sort returns, unless another was picked meanwhile.
 - The check circle on an opened page still highlights your cards on any public page. It starts off again, because "My cards" used to share its setting.
@@ -662,6 +663,29 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Chris asked why Saved had bigger headers and two columns while Pages had three. Saved's "Binders" and "Pages" headers are now the same small labels as "Collection value" and "My designs", with the count at the right.
 - Binders > Pages shows two pages across, like Saved and Discover, with the same text sizes. One across at accessibility text sizes.
 - Owned stays a list of rows, since each row says the set, condition, where the card is and its price.
+
+## 2026-12-24: "Image Coming Soon" counts as no picture
+
+- TCGplayer has a stand-in picture for cards it hasn't photographed (Pikachu 14 in the Alolan Raichu trainer kit, the only one among the 29,943 that loaded). The app and the share page now show the card's name there, as for any card without a picture. It's told apart by shape: it is 1.75 times as wide as tall, a card on its side 1.4. No database change, and a real photo shows by itself once TCGplayer adds one.
+
+## 2026-12-24: "Fade wanted" is now "Highlight owned"
+
+- Chris asked for better wording. The new name says what you get, your cards standing out, rather than what gets greyed out, and matches "Owned" elsewhere. Only the words changed, on the page and binder screens: the switch works as before and keeps each binder's setting.
+
+## 2026-12-24: Page screen: no "Complete this page", Undo in •••, no "Inspired by"
+
+- Chris: dragging a card to the bank across "Complete this page" is a long drag. The row is gone, so the card bank sits right under the pockets.
+- Its picks moved into Add cards' "Recommended for this page" (and the bank's Add): one of each missing evolution, then the same Pokémon, then the same set, led by what most of the page shares. The older picker rules, which only looked at one or two cards, are gone. A Pokémon or set leads with at most a third of the places, so Pikachu doesn't fill them all. Cards in the page's bank aren't recommended.
+- Undo sat beside the back arrow and looked like it. It's now "Undo last change" in the ••• menu, above "Undo all changes".
+- "Inspired by @creator" is gone everywhere: the page screen, public pages, the copy sheet and exported pictures. Chris: it makes no sense once half the page has changed, and any cutoff would be arbitrary. Creators are credited on their own page: a copy still notifies them and counts as a save, and a saved page still names its creator. The source is still stored.
+- No limit on publishing a copy and no hiding of lookalikes: nobody owns a layout, and rearranging can make a big difference (Chris).
+
+## 2026-12-24: The Binders tab is now "Collection", and "My designs" is gone
+
+- Chris: "Binders" as the tab, the title and the first section was redundant. The tab and its screen title say "Collection", since it holds binders, pages, owned cards and saved items. The Binders section inside keeps its name.
+- Chris still didn't like "My designs". Your own binders are the default, so they come first with no header; only "Master sets" has one. With one kind there is no header at all, as before.
+- Wishlist's Sort menu says Binders (still the default), Master sets or All, and the line under the cost says "outside your master sets" or "in your master sets", since a wishlist card may be in no binder.
+- Only the words changed: the code still calls the tab `binders`, so saved choices and analytics carry on.
 
 ## 2026-12-24: Pro has a yearly plan
 

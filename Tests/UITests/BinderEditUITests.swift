@@ -12,7 +12,7 @@ final class BinderEditUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()
-        app.tabBars.buttons["Binders"].tap()
+        app.tabBars.buttons["Collection"].tap()
         makeBinder("Jungle", app)
         makeBinder("Pulls", app)
 
