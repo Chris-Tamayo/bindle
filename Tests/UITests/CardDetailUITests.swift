@@ -1,8 +1,8 @@
 import XCTest
 
 /// Redesigned card detail: "Add to page" from search puts the card in the
-/// first empty pocket of a chosen page as wanted, and the bookmark adds it
-/// to the wishlist.
+/// first empty pocket of a chosen page as wanted, and its buttons mark it owned
+/// or add it to the wishlist.
 final class CardDetailUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -29,6 +29,17 @@ final class CardDetailUITests: XCTestCase {
         XCTAssertTrue(result.appears(timeout: 5))
         result.tap()
 
+        // Wanted on its own, before it's on any page; tapping again takes it off.
+        let wishlist = app.buttons["cardDetail.wishlist"]
+        XCTAssertTrue(wishlist.appears(timeout: 5))
+        XCTAssertEqual(wishlist.label, "Add to wishlist")
+        snapshot(app, "card-buttons")
+        wishlist.tap()
+        XCTAssertEqual(wishlist.label, "On wishlist")
+        snapshot(app, "card-on-wishlist")
+        wishlist.tap()
+        XCTAssertEqual(wishlist.label, "Add to wishlist")
+
         let add = app.buttons["cardDetail.add"]
         XCTAssertTrue(add.appears(timeout: 5))
         add.tap()
@@ -38,10 +49,15 @@ final class CardDetailUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["cardDetail.added"].appears(timeout: 5), "confirms where it went")
         XCTAssertTrue(app.staticTexts["cardDetail.binders"].exists, "now in 1 of your binders")
 
-        let bookmark = app.buttons["cardDetail.wishlist"]
-        XCTAssertEqual(bookmark.label, "Add to wishlist")
-        bookmark.tap()
-        XCTAssertEqual(bookmark.label, "Remove from wishlist")
+        // The page wants it now, which puts it on the wishlist.
+        XCTAssertTrue(app.staticTexts["cardDetail.wishlistReason"].exists)
+        snapshot(app, "card-wanted-on-page")
+        let owned = app.buttons["cardDetail.markOwned"]
+        XCTAssertEqual(owned.label, "Mark as owned")
+        owned.tap()
+        XCTAssertEqual(owned.label, "Owned")
+        XCTAssertFalse(app.staticTexts["cardDetail.wishlistReason"].exists, "owned cards leave the wishlist")
+        snapshot(app, "card-owned")
     }
 
     /// Card detail links to the public pages that use the card.
