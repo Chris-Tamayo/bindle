@@ -1,0 +1,286 @@
+Page check on Chris's Mac, code 6f4ec74. For reading only: don't merge this file.
+
+== First page, new code ==
+  1 right asks edges:true read Vaporeony -/- | Vaporeon V SWSH181 (SWSH Black Star Promos) score 1.0 picture 0.87608886 | next Vaporeon ex 149 picture 0.887867
+  2 right asks edges:false read Lumineon V -/- | Lumineon V 156 (Brilliant Stars) score 3.0 picture 1.0247707 | next Lumineon V 155 picture 1.0272968
+  3 right asks edges:false read Vel -/- | Veluza 192 (Paradox Rift) score 0.5 picture 0.94300854 | next Veluza 056 picture 1.138628
+  4 WRONG asks edges:false read ハキキシリ -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/579450 not offered
+  5 WRONG asks edges:false read Blastoise ex -/- | Blastoise ex 030 (Stellar Crown) score 3.0 picture 0.99061584 | next Blastoise ex 200 picture 1.012303 | true card https://assets.tcgdex.net/en/sv/sv03.5/200 score 3.0 picture 1.012303
+  6 right asks edges:true read キングドラ -/- | Kingdra 053 (XY5-Bt: Tidal Storm) score 3.0 picture 0.99976814 | next Kingdra 038 picture 1.017561
+  7 right asks edges:false read マナフィ -/- | Manaphy 012 (CP5: Mythical & Legendary Dream Shine Collection) score 3.0 picture 0.94880253 | next Manaphy 003 picture 0.9994309
+  8 WRONG asks edges:false read Palatin -/- | Palafin 200 (Obsidian Flames) score 0.5 picture 1.0070266 | next Palafin 225 picture 1.0135382 | true card https://assets.tcgdex.net/en/sv/sv04.5/225 score 0.5 picture 1.0135382
+  9 WRONG asks edges:false read conY -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/478068 not offered
+first-screen: 9 cards: 5 right first, 0 picked by itself and right, 0 picked wrong, 7 offered, 2 framed by edges in 107.8 s
+  1 right asks edges:true read Vaporeon V -/- | Vaporeon V SWSH181 (SWSH Black Star Promos) score 3.0 picture 0.99001426 | next Vaporeon V SWSH150 picture 1.0510633
+  2 WRONG asks edges:false read Lumineon V -/- | Lumineon V 155 (Brilliant Stars) score 3.0 picture 1.055307 | next Lumineon V 156 picture 1.0626005 | true card https://assets.tcgdex.net/en/swsh/swsh9/156 score 3.0 picture 1.0626005
+  3 right asks edges:true read Ve -/- | Veluza 192 (Paradox Rift) score 0.5 picture 0.98939425 | next Veluza 056 picture 1.1602213
+  4 WRONG asks edges:false read ハキギシリ -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/579450 not offered
+  5 WRONG asks edges:true read Blastoise ex -/- | Blastoise ex 030 (Stellar Crown) score 3.0 picture 1.0177454 | next Blastoise EX 142 picture 1.0364286 | true card https://assets.tcgdex.net/en/sv/sv03.5/200 score 3.0 picture 1.0365237
+  6 WRONG asks edges:false read S4Gr+ -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/603760 not offered
+  7 right asks edges:false read マナフィ -/- | Manaphy 012 (CP5: Mythical & Legendary Dream Shine Collection) score 3.0 picture 0.9862042 | next Manaphy (Mirror Holofoil) 030 picture 1.0181149
+  8 WRONG asks edges:false read Palaño -/- | Palafin 200 (Obsidian Flames) score 0.5 picture 1.0315688 | next Palafin 225 picture 1.0349344 | true card https://assets.tcgdex.net/en/sv/sv04.5/225 score 0.5 picture 1.0349344
+  9 WRONG asks edges:true read neon. -/- | Lumineon 4 (Stormfront) score 0.5 picture 1.1291519 | next Lumineon V GG39 picture 1.0052037 | true card https://tcgplayer-cdn.tcgplayer.com/product/478068 score 0.0 picture 1.0052037
+first-post: 9 cards: 3 right first, 0 picked by itself and right, 0 picked wrong, 7 offered, 4 framed by edges in 10.8 s
+  1 right asks edges:false read Vaporcon V -/- | Vaporeon V SWSH181 (SWSH Black Star Promos) score 1.0 picture 0.4232345 | next Vaporeon V 172 picture 0.7259037
+  2 right picked edges:true read Lumineon V 156/122 | Lumineon V 156 (Brilliant Stars) score 6.0 picture 0.47949353 | next Lumineon V 040 picture 0.69217455
+  3 right picked edges:true read Veluza -/- | Veluza 192 (Paradox Rift) score 3.0 picture 0.51030266 | next Veluza 054 picture 0.91608167
+  4 right picked edges:false read ハギギシリ 068/060 | Bruxish 068 (SV7a: Paradise Dragona) score 8.0 picture -1.0 | next -
+  5 right picked edges:true read Blastoiseex 800/165 | Blastoise ex 200 (151) score 3.0 picture 0.5688376 | next Blastoise ex 184 picture 0.7425956
+  6 right asks edges:true read キングドラ -/- | Kingdra 053 (XY5-Bt: Tidal Storm) score 3.0 picture 0.6308647 | next Kingdra 019 picture 0.75195664
+  7 right picked edges:false read マナフィ 012/036 | Manaphy 012 (CP5: Mythical & Legendary Dream Shine Collection) score 6.0 picture -1.0 | next -
+  8 right picked edges:true read Palafin 225/091 | Palafin 225 (Paldean Fates) score 7.0 picture 0.6948772 | next Palafin 124 picture 0.952968
+  9 right asks edges:true read LumineonVA -/- | Lumineon V GG39 (Crown Zenith Galarian Gallery) score 1.0 picture 0.73104185 | next Lumineon V 155 picture 0.7910071
+first-binder: 9 cards: 9 right first, 6 picked by itself and right, 0 picked wrong, 9 offered, 6 framed by edges in 5.5 s
+
+== First page, old code (main f875e38, even grid) ==
+  1 WRONG asks edges:true read RPIO -/- | nothing | next - | true card https://assets.tcgdex.net/en/swsh/swshp/SWSH181 not offered
+  2 WRONG asks edges:false read igns_please_share -/- | nothing | next - | true card https://assets.tcgdex.net/en/swsh/swsh9/156 not offered
+  3 WRONG asks edges:false read - -/- | nothing | next - | true card https://assets.tcgdex.net/en/sv/sv04/192 not offered
+  4 WRONG asks edges:false read ハキキシリ -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/579450 not offered
+  5 WRONG asks edges:false read Blastoise ex -/- | Blastoise ex 030 (Stellar Crown) score 3.0 picture 0.874161 | next Blastoise ex 200 picture 0.90912026 | true card https://assets.tcgdex.net/en/sv/sv03.5/200 score 3.0 picture 0.90912026
+  6 right asks edges:false read キングドラ -/- | Kingdra 053 (XY5-Bt: Tidal Storm) score 3.0 picture 0.8898917 | next Kingdra 018 picture 0.9273757
+  7 right asks edges:false read マナフィ -/- | Manaphy 012 (CP5: Mythical & Legendary Dream Shine Collection) score 3.0 picture 0.96559376 | next Manaphy 011 picture 1.0251445
+  8 WRONG asks edges:false read - -/- | nothing | next - | true card https://assets.tcgdex.net/en/sv/sv04.5/225 not offered
+  9 WRONG asks edges:false read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/478068 not offered
+first-screen: 9 cards: 2 right first, 0 picked by itself and right, 0 picked wrong, 3 offered, 1 framed by edges in 74.4 s
+  1 right asks edges:true read Vaporeor -/- | Vaporeon V SWSH181 (SWSH Black Star Promos) score 1.0 picture 0.8365379 | next Vaporeon ex 149 picture 0.839764
+  2 WRONG asks edges:false read page designs, please s -/- | nothing | next - | true card https://assets.tcgdex.net/en/swsh/swsh9/156 not offered
+  3 WRONG asks edges:false read are any thoughts -/- | nothing | next - | true card https://assets.tcgdex.net/en/sv/sv04/192 not offered
+  4 WRONG asks edges:false read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/579450 not offered
+  5 WRONG asks edges:false read Luminouse -/- | Lumineon V SWSH250 (SWSH Black Star Promos) score 0.5 picture 1.0501962 | next Lumineon V 156 picture 1.0576916 | true card https://assets.tcgdex.net/en/sv/sv03.5/200 not offered
+  6 WRONG asks edges:false read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/603760 not offered
+  7 right asks edges:false read マナフィ -/- | Manaphy 012 (CP5: Mythical & Legendary Dream Shine Collection) score 3.0 picture 0.91479003 | next Manaphy 011 picture 0.961961
+  8 WRONG asks edges:false read Doc -/- | Doduo 98 (XY) score 0.5 picture 1.1295185 | next Doduo 116 picture 1.1413231 | true card https://assets.tcgdex.net/en/sv/sv04.5/225 not offered
+  9 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/478068 not offered
+first-post: 9 cards: 2 right first, 0 picked by itself and right, 0 picked wrong, 2 offered, 2 framed by edges in 5.5 s
+  1 right asks edges:true read VaporeonV -/- | Vaporeon V SWSH181 (SWSH Black Star Promos) score 3.0 picture 0.4313349 | next Vaporeon V 172 picture 0.6845915
+  2 right asks edges:false read CASIC LumineonV -/- | Lumineon V 156 (Brilliant Stars) score 0.5 picture 0.5152952 | next Lumineon V 040 picture 0.68757176
+  3 right asks edges:true read Veluza -/- | Veluza 192 (Paradox Rift) score 3.0 picture 0.50843966 | next Veluza 054 picture 0.91583085
+  4 right asks edges:true read ハギギシリ -/- | Bruxish 068 (SV7a: Paradise Dragona) score 3.0 picture 0.7055316 | next Bruxish (Mirror Holofoil) 114 picture 0.9150127
+  5 WRONG asks edges:true read STAGLZ Blastoise e GX -/- | Blastoise GX 35 (Unbroken Bonds) score 1.0 picture 0.73102945 | next Blastoise GX 218 picture 0.7705166 | true card https://assets.tcgdex.net/en/sv/sv03.5/200 score 0.5 picture 0.7538034
+  6 right asks edges:true read キングドラ -/- | Kingdra 053 (XY5-Bt: Tidal Storm) score 3.0 picture 0.6362617 | next Kingdra 019 picture 0.73418397
+  7 right asks edges:true read マナフィ -/- | Manaphy 012 (CP5: Mythical & Legendary Dream Shine Collection) score 3.0 picture 0.7257731 | next Manaphy 033 picture 0.81294304
+  8 right picked edges:true read Palafin 225/027 | Palafin 225 (Paldean Fates) score 6.0 picture 0.59235144 | next Palafin 200 picture 0.8150026
+  9 right asks edges:true read LumineonYA® -/- | Lumineon V GG39 (Crown Zenith Galarian Gallery) score 1.0 picture 0.7349687 | next Lumineon V 155 picture 0.76235974
+first-binder: 9 cards: 8 right first, 1 picked by itself and right, 0 picked wrong, 9 offered, 8 framed by edges in 7.2 s
+
+== 18 mixed pages, new code, odd pages ==
+  1 right asks edges:false read ドードー -/- | Doduo 044 (BREAK Starter Pack) score 3.0 picture 1.1559284 | next Doduo 070 picture 1.1559827
+  2 WRONG asks edges:false read ドーミラー -/- | Bronzor 050 (SV2P: Snow Hazard) score 3.0 picture 1.0525367 | next Bronzor 053 picture 1.060533 | true card https://tcgplayer-cdn.tcgplayer.com/product/570236 score 3.0 picture 1.060533
+  3 WRONG asks edges:false read ニャー -/- | Meowth 092 (M6a: MEGA Expansion 30th Celebration) score 1.0 picture 0.9367584 | next Meowth ex 114 picture 0.8140696 | true card https://tcgplayer-cdn.tcgplayer.com/product/674433 score 0.5 picture 0.8140696
+  4 right asks edges:true read ダダリン -/- | Dhelmise 037 (M5: Abyss Eye) score 3.0 picture 0.9491122 | next Dhelmise 009 picture 1.0002946
+  5 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/683740 not offered
+  6 WRONG asks edges:true read デンチュラ -/- | Galvantula 031 (SV11W: White Flare) score 3.0 picture 0.8533207 | next Galvantula (Poke Ball Pattern) 031 picture 0.8533207 | true card https://tcgplayer-cdn.tcgplayer.com/product/601666 score 3.0 picture 0.8556118
+  7 WRONG asks edges:true read メガターボ 001/079 | Snivy 001 (SV11B: Black Bolt) score 3.0 picture 1.0399021 | next Snivy (Poke Ball Pattern) 001 picture 1.0399021 | true card https://tcgplayer-cdn.tcgplayer.com/product/603846 score 2.0 picture 0.86853755
+  8 WRONG asks edges:false read フーバー -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/669821 not offered
+  9 WRONG asks edges:false read оСоSАтOрO -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/604212 not offered
+page-1-screen: 9 cards: 2 right first, 0 picked by itself and right, 0 picked wrong, 6 offered, 4 framed by edges in 60.8 s
+  1 right picked edges:true read ゲコガシラ 207/742 | Frogadier 207 (MC: Start Deck 100 Battle Collection) score 6.0 picture -1.0 | next -
+  2 right asks edges:true read ジャッジマンホイッスル -/- | Judge Whistle 117 (SM9: Tag Bolt) score 3.0 picture 0.6973988 | next Judge Whistle 078 picture 0.8114952
+  3 right picked edges:true read レアコイル 074/092 | Magneton 074 (The Town on No Map) score 7.0 picture -1.0 | next -
+  4 right picked edges:true read チャデス 068/066 | Poltchageist 068 (SV5a: Crimson Haze) score 6.0 picture -1.0 | next -
+  5 right picked edges:true read アシマリ 012/059 | Popplio 012 (smA: Sun & Moon Starter Set) score 7.0 picture -1.0 | next -
+  6 right picked edges:true read ドンファン 059/100 | Donphan 059 (S11: Lost Abyss) score 6.0 picture -1.0 | next -
+  7 right picked edges:true read ラムパルド -/- | Rampardos 036 (S10D: Time Gazer) score 3.0 picture 0.46382838 | next Rampardos 035 picture 0.54202783
+  8 right asks edges:true read モルペコex 900/087 | Morpeko ex 100 (M5: Abyss Eye) score 2.0 picture 0.62770396 | next Morpeko ex 053 picture 0.8372174
+  9 right picked edges:true read リオル 181/150 | Riolu 181 (SM8b: GX Ultra Shiny) score 6.0 picture -1.0 | next -
+page-3-binder: 9 cards: 9 right first, 7 picked by itself and right, 0 picked wrong, 9 offered, 9 framed by edges in 5.2 s
+  1 WRONG asks edges:false read クプミッサメハダー -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/605312 not offered
+  2 WRONG asks edges:true read ビビヨン -/- | Vivillon 009 (M3: Nihil Zero) score 3.0 picture 1.0011634 | next Vivillon 005 picture 1.004537 | true card https://tcgplayer-cdn.tcgplayer.com/product/568231 score 3.0 picture 1.004537
+  3 WRONG asks edges:false read ヒスイヌメイル -/- | Hisuian Sliggoo 054 (S10a: Dark Phantasma) score 3.0 picture 0.8831145 | next Hisuian Sliggoo (Mirror Holofoil) 054 picture 0.85356706 | true card https://tcgplayer-cdn.tcgplayer.com/product/577485 score 3.0 picture 0.87874085
+  4 WRONG asks edges:true read ボケモ -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/568083 not offered
+  5 WRONG asks edges:false read ソウプレイズ -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/567669 not offered
+  6 WRONG picked edges:true read ヒトモシ 2/12 | Litwick 002 (BKW: White Kyurem-EX Battle Strength Deck) score 6.0 picture 0.8888956 | next Litwick 019 picture 0.9297602 | true card https://tcgplayer-cdn.tcgplayer.com/product/568009 score 2.0 picture 0.9297602
+  7 WRONG asks edges:false read ゼニガメ -/- | Squirtle 40 (Intro Pack (Squirtle)) score 3.0 picture 0.85983187 | next Squirtle  picture 0.8878904 | true card https://tcgplayer-cdn.tcgplayer.com/product/614665 score 3.0 picture 0.90018576
+  8 right asks edges:false read クルミル -/- | Sewaddle 006 (BW3: Psycho Drive) score 3.0 picture 0.9204539 | next Sewaddle 005 picture 0.9297729
+  9 WRONG asks edges:false read リザードン -/- | Charizard 071 (Base Expansion Pack) score 3.0 picture 0.92856574 | next Charizard  picture 0.9434355 | true card https://tcgplayer-cdn.tcgplayer.com/product/607664 score 3.0 picture 1.0276742
+page-5-post: 9 cards: 1 right first, 0 picked by itself and right, 1 picked wrong, 6 offered, 3 framed by edges in 9.6 s
+  1 right picked edges:true read むしとりセット 022/04 | Bug Catching Set 022 (SVN: Battle Partners Deck Build Box) score 6.0 picture -1.0 | next -
+  2 WRONG asks edges:false read バイバーラ -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/565979 not offered
+  3 WRONG asks edges:false read ポケモンいれかえ -/- | Switch 016 (MP1: Start Deck 100 Battle Collection CoroCiao Version) score 3.0 picture 0.7596213 | next Switch 016 picture 0.7602083 | true card https://tcgplayer-cdn.tcgplayer.com/product/596467 score 3.0 picture 0.7797592
+  4 WRONG asks edges:true read ウバー -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/571986 not offered
+  5 WRONG asks edges:false read カウンターゲイン -/- | Counter Gain 027 (MA: Premium Trainer Box MEGA) score 3.0 picture 0.84157217 | next Counter Gain 059 picture 0.8428598 | true card https://tcgplayer-cdn.tcgplayer.com/product/670384 score 3.0 picture 0.8557946
+  6 right asks edges:true read ウッウ -/- | Cramorant 010 (sA: Water Starter Set V) score 3.0 picture 0.9609841 | next Cramorant (Mirror Holofoil) 010 picture 0.9609841
+  7 WRONG asks edges:true read ードラング -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/608410 not offered
+  8 WRONG asks edges:true read フウサ -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/603965 not offered
+  9 WRONG asks edges:false read GEE -/- | Geeta 226 (Obsidian Flames) score 0.5 picture 1.1466817 | next Genesect EX 004 picture 1.0434846 | true card https://tcgplayer-cdn.tcgplayer.com/product/577146 not offered
+page-7-screen: 9 cards: 2 right first, 1 picked by itself and right, 0 picked wrong, 4 offered, 5 framed by edges in 11.4 s
+  1 WRONG picked edges:true read ワンパチ 054/190 | Yamper 054 (S4a: Shiny Star V) score 6.0 picture 0.5221252 | next Yamper (Mirror Holofoil) 054 picture 0.478093 | true card https://tcgplayer-cdn.tcgplayer.com/product/577940 score 6.0 picture 0.478093
+  2 right asks edges:true read コイル -/- | Magnemite 072 (The Town on No Map) score 3.0 picture 0.70175236 | next Magnemite 025 picture 0.7719823
+  3 WRONG asks edges:true read ラティオスは 033/036 | Xatu 033 (S10b: Pokemon GO) score 3.5 picture 0.9710354 | next Deoxys 033 picture 0.79072 | true card https://tcgplayer-cdn.tcgplayer.com/product/606036 not offered
+  4 right asks edges:true read 活力剤 613/04 | Revitalizer 013 (smG: Ultra Sun & Ultra Moon Deck Build Boxes) score 2.0 picture 0.6325294 | next Revitalizer 198 picture 0.6600519
+  5 right picked edges:true read ザルード 054/081 | Zarude 054 (M5: Abyss Eye) score 6.0 picture -1.0 | next -
+  6 right picked edges:true read ダイノーズ 079/108 | Probopass 079 (SV3: Ruler of the Black Flame) score 6.0 picture -1.0 | next -
+  7 right picked edges:true read メノクラゲ 020/086 | Tentacool 020 (Mirage Forest) score 7.0 picture 0.6113184 | next Tentacool 020 picture 0.72478706
+  8 WRONG picked edges:true read モココ 037/172 | Flaaffy 037 (S12a: VSTAR Universe) score 6.0 picture 0.5472544 | next Flaaffy (Mirror Holofoil) 037 picture 0.56012374 | true card https://tcgplayer-cdn.tcgplayer.com/product/577454 score 6.0 picture 0.56012374
+  9 right picked edges:true read セビエ 025/071 | Frigibax 025 (SV2P: Snow Hazard) score 6.0 picture -1.0 | next -
+page-9-binder: 9 cards: 6 right first, 4 picked by itself and right, 2 picked wrong, 8 offered, 9 framed by edges in 7.2 s
+  1 WRONG asks edges:false read ウルガモス -/- | Volcarona 019 (SV11B: Black Bolt) score 3.0 picture 0.8863721 | next Volcarona (Poke Ball Pattern) 019 picture 0.8863721 | true card https://tcgplayer-cdn.tcgplayer.com/product/669858 score 3.0 picture 0.90674233
+  2 WRONG asks edges:true read カミッチュ -/- | Dipplin 012 (SV6: Transformation Mask) score 3.0 picture 0.9496423 | next Dipplin 009 picture 0.9546794 | true card https://tcgplayer-cdn.tcgplayer.com/product/602334 score 3.0 picture 0.9546794
+  3 right asks edges:true read リオル -/- | Riolu 027 (SM9b: Full Metal Wall) score 3.0 picture 0.94827706 | next Riolu 181 picture 0.96670604
+  4 right asks edges:true read イワンコ -/- | Rockruff 021 (SM-P: Sun & Moon Promos) score 3.0 picture 0.9776439 | next Rockruff (Mirror Holofoil) 086 picture 0.981263
+  5 WRONG asks edges:false read ウルガモス -/- | Volcarona 019 (SV11B: Black Bolt) score 3.0 picture 0.96351254 | next Volcarona (Poke Ball Pattern) 019 picture 0.96351254 | true card https://tcgplayer-cdn.tcgplayer.com/product/588864 score 3.0 picture 1.0258174
+  6 WRONG asks edges:false read ボスゴドラ -/- | Aggron 075 (SV6: Transformation Mask) score 3.0 picture 0.9021305 | next Aggron 050 picture 0.9221567 | true card https://tcgplayer-cdn.tcgplayer.com/product/570327 score 3.0 picture 0.9395686
+  7 WRONG asks edges:true read マグマッグ -/- | Slugma 015 (S11: Lost Abyss) score 3.0 picture 0.95878637 | next Slugma 004 picture 0.96405107 | true card https://tcgplayer-cdn.tcgplayer.com/product/572471 score 3.0 picture 1.0265805
+  8 WRONG asks edges:false read ンテレオンギ -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/647211 not offered
+  9 right picked edges:true read ホップ 022/020 | Hop 022 (sA: Grass Starter Set V) score 6.0 picture 0.892327 | next Hop (Mirror Holofoil) 022 picture 0.892327
+page-11-post: 9 cards: 3 right first, 1 picked by itself and right, 0 picked wrong, 8 offered, 5 framed by edges in 6.4 s
+  1 WRONG asks edges:true read シャリタツ -/- | Tatsugiri 004 (MA: Premium Trainer Box MEGA) score 3.0 picture 0.8123349 | next Tatsugiri 082 picture 0.8230346 | true card https://tcgplayer-cdn.tcgplayer.com/product/632757 score 3.0 picture 0.82972205
+  2 right asks edges:false read デリバード -/- | Delibird 018 (M4: Ninja Spinner) score 3.0 picture 0.7526873 | next Delibird 013 picture 0.83115923
+  3 right asks edges:false read キャンプファイヤー -/- | Kindler 023 (s0: Charizard VSTAR vs Rayquaza VMAX Special Deck Set) score 3.0 picture 0.83365685 | next Kindler 092 picture 0.8694193
+  4 WRONG asks edges:false read ハカドッグ -/- | Houndstone 098 (SV4a: Shiny Treasure ex) score 3.0 picture 0.83766043 | next Houndstone 048 picture 0.83928233 | true card https://tcgplayer-cdn.tcgplayer.com/product/568274 score 3.0 picture 0.83928233
+  5 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/594221 not offered
+  6 WRONG asks edges:false read メッソン -/- | Sobble 039 (S4a: Shiny Star V) score 3.0 picture 0.8580639 | next Sobble (Mirror Holofoil) 039 picture 0.86788726 | true card https://tcgplayer-cdn.tcgplayer.com/product/597332 score 3.0 picture 0.86989063
+  7 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/647114 not offered
+  8 right asks edges:true read ヘイガニ -/- | Corphish 018 (Rulers of the Heavens) score 3.0 picture 0.8501473 | next Corphish  picture 0.92879385
+  9 right asks edges:true read タケシのガッツ -/- | Brock's Grit 086 (CP6: Expansion Pack 20th Anniversary) score 3.0 picture 0.8854321 | next Brock's Grit 100 picture 1.0015574
+page-13-screen: 9 cards: 4 right first, 0 picked by itself and right, 0 picked wrong, 7 offered, 5 framed by edges in 5.2 s
+  1 right asks edges:true read にないちげき 344/414 | Slakoth 344 (SI: Start Deck 100) score 2.0 picture 0.6078133 | next Slakoth (Mirror Holofoil) 344 picture 0.6078133
+  2 right picked edges:true read ビブラーバ 046/080 | Vibrava 046 (M2: Inferno X) score 6.0 picture -1.0 | next -
+  3 right picked edges:true read ヒトカゲ 010/059 | Charmander 010 (BW6: Freeze Bolt) score 6.0 picture 0.44807798 | next Charmander 010 picture 0.63386244
+  4 right picked edges:true read ガラルニャース 001/007 | Galarian Meowth 001 (sp1: Zacian + Zamazenta Box) score 7.0 picture -1.0 | next -
+  5 right picked edges:true read ひかるセレビィ 004/072 | Shining Celebi 004 (SM3+: Shining Legends) score 6.0 picture -1.0 | next -
+  6 WRONG asks edges:true read ポワルンおまみずのずがた 013/070 | Lanturn 013 (SV3a: Raging Surf) score 2.0 picture 0.7229016 | next Numel (Peelable Ditto) 013 picture 0.72727966 | true card https://tcgplayer-cdn.tcgplayer.com/product/569241 not offered
+  7 right picked edges:true read モンジャラ 008/087 | Tangela 008 (CP6: Expansion Pack 20th Anniversary) score 6.0 picture 0.43189746 | next Tangela 008 picture 0.70008403
+  8 right picked edges:true read メガオーダイルex 003/038 | Mega Feraligatr ex 003 (mG: Mega Feraligatr ex, Mega Dragonite ex, and Mega Gengar ex Special Deck Set) score 6.0 picture -1.0 | next -
+  9 right picked edges:true read ゴリランダーVMAX 079/070 | Rillaboom VMAX 079 (S1a: VMAX Rising) score 6.0 picture -1.0 | next -
+page-15-binder: 9 cards: 8 right first, 7 picked by itself and right, 0 picked wrong, 8 offered, 9 framed by edges in 6.4 s
+  1 WRONG asks edges:false read ヨルノズク -/- | Noctowl 138 (M2a: High Class Pack: MEGA Dream ex) score 3.0 picture 0.8158915 | next Noctowl 128 picture 0.8197983 | true card https://tcgplayer-cdn.tcgplayer.com/product/567932 score 3.0 picture 0.830065
+  2 right asks edges:false read テラスタルオーブ -/- | Tera Orb 152 (M2a: High Class Pack: MEGA Dream ex) score 3.0 picture 0.8818829 | next Tera Orb 012 picture 0.8837911
+  3 WRONG asks edges:true read ディンルーex -/- | Ting-Lu ex 049 (SV2D: Clay Burst) score 3.0 picture 1.0900402 | next Ting-Lu ex 113 picture 1.0974132 | true card https://tcgplayer-cdn.tcgplayer.com/product/567514 score 3.0 picture 1.0974132
+  4 WRONG asks edges:false read レバルダス 79/90 | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/603595 not offered
+  5 WRONG asks edges:false read リーリエの決心 -/- | Lillie's Determination 038 (mG: Mega Feraligatr ex, Mega Dragonite ex, and Mega Gengar ex Special Deck Set) score 3.0 picture 0.82852346 | next Lillie's Determination 041 picture 0.829591 | true card https://tcgplayer-cdn.tcgplayer.com/product/649581 score 3.0 picture 0.83245903
+  6 right asks edges:false read ハクリューex -/- | Dragonair (Delta Species) 003 (Offense and Defense of the Furthest Ends) score 2.0 picture 0.83297753 | next Dragonair  picture 0.8792586
+  7 right asks edges:true read ハッサム -/- | Scizor 037 (P Promotional cards) score 3.0 picture 1.0226572 | next Scizor  picture 1.0387338
+  8 WRONG asks edges:true read モンメン -/- | Cottonee 003 (BK: Virizion Battle Strength Deck) score 3.0 picture 0.9572616 | next Cottonee 003 picture 0.9632625 | true card https://tcgplayer-cdn.tcgplayer.com/product/600795 score 3.0 picture 0.9924386
+  9 WRONG asks edges:false read イワバレス -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/636409 not offered
+page-17-post: 9 cards: 3 right first, 0 picked by itself and right, 0 picked wrong, 7 offered, 3 framed by edges in 6.9 s
+
+Mixed pages
+screen 27 cards: 8 right first, 1 picked by itself and right, 0 picked wrong, 17 offered, 14 framed by edges
+post 27 cards: 7 right first, 1 picked by itself and right, 1 picked wrong, 21 offered, 11 framed by edges
+binder 27 cards: 23 right first, 18 picked by itself and right, 2 picked wrong, 25 offered, 27 framed by edges
+
+== 18 mixed pages, new code, even pages ==
+  1 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/570874 not offered
+  2 right picked edges:true read ツツケラ 064/00 | Pikipek 064 (M5: Abyss Eye) score 6.0 picture -1.0 | next -
+  3 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/636402 not offered
+  4 right asks edges:false read Pikachu -/- | Pikachu 062 (Paldea Evolved) score 3.0 picture 0.9280033 | next Pikachu 018 picture 0.93233067
+  5 WRONG asks edges:false read Energy Retrieval -/- | Energy Retrieval 171 (Scarlet & Violet) score 3.0 picture 0.83899224 | next Energy Retrieval 108 picture 0.84342194 | true card https://assets.tcgdex.net/en/sv/sv10.5w/082 score 3.0 picture 0.8539565
+  6 WRONG asks edges:true read Excadrill -/- | Excadrill 122 (Vivid Voltage) score 3.0 picture 0.975729 | next Excadrill 56 picture 0.97808343 | true card https://assets.tcgdex.net/en/bw/bw2/56 score 3.0 picture 0.97808343
+  7 right asks edges:false read Team Rocket's Archer -/- | Team Rocket's Archer 170 (Destined Rivals) score 3.0 picture 0.73016316 | next Team Rocket's Archer 201 picture 0.73613274
+  8 right asks edges:false read Seismitoad -/- | Seismitoad 084 (30th Celebration) score 3.0 picture 0.9925522 | next Seismitoad 021 picture 1.0598488
+  9 WRONG asks edges:false read Manikyu -/- | Poké Maniac 236 (Unified Minds) score 0.5 picture 1.0576993 | next Hex Maniac 75a picture 1.097688 | true card https://assets.tcgdex.net/en/me/me02.5/238 not offered
+page-2-post: 9 cards: 4 right first, 1 picked by itself and right, 0 picked wrong, 6 offered, 4 framed by edges in 79.3 s
+  1 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/596168 not offered
+  2 right asks edges:false read ヌメルゴン -/- | Goodra 078 (S8: Fusion Arts) score 3.0 picture 0.9740678 | next Goodra 060 picture 0.9814881
+  3 WRONG asks edges:true read ポケモンプリーダーの育成 060/070 | Techno Radar 060 (SV4M: Future Flash) score 3.0 picture 0.95238215 | next Lillie's Clefairy ex 060 picture 0.9537577 | true card https://tcgplayer-cdn.tcgplayer.com/product/570342 not offered
+  4 WRONG asks edges:true read - -/- | nothing | next - | true card https://assets.tcgdex.net/en/me/30th/041 not offered
+  5 WRONG asks edges:true read Energy Restore -/- | Energy Restore 81 (Majestic Dawn) score 3.0 picture 0.70427734 | next Energy Restore 106 picture 0.70730764 | true card https://assets.tcgdex.net/en/dp/dp1/106 score 3.0 picture 0.70730764
+  6 right asks edges:false read Vivillon -/- | Vivillon 193 (Surging Sparks) score 3.0 picture 0.9113664 | next Vivillon 8 picture 0.9859443
+  7 WRONG asks edges:false read Team Rocket's Ariana -/- | Team Rocket's Ariana 202 (Ascended Heroes) score 3.0 picture 0.7817821 | next Team Rocket's Ariana 171 picture 0.78313184 | true card https://assets.tcgdex.net/en/sv/sv10/171 score 3.0 picture 0.78313184
+  8 WRONG asks edges:false read Salazzle -/- | Salazzle 024 (Stellar Crown) score 3.0 picture 0.82514304 | next Salazzle 035 picture 0.8446569 | true card https://assets.tcgdex.net/en/me/me02.5/035 score 3.0 picture 0.8446569
+  9 right asks edges:false read Arboliva ex -/- | Arboliva ex 023 (Destined Rivals) score 3.0 picture 0.92811877 | next Arboliva ex 207 picture 1.0328861
+page-4-screen: 9 cards: 3 right first, 0 picked by itself and right, 0 picked wrong, 6 offered, 4 framed by edges in 12.2 s
+  1 right picked edges:true read パッチール 086/100 | Spinda 086 (S11: Lost Abyss) score 6.0 picture -1.0 | next -
+  2 right picked edges:true read 基本エネルギー 044/SV-P | Basic Metal Energy 044 (SV-P Promotional Cards) score 6.0 picture -1.0 | next -
+  3 right picked edges:false read ジェットエネルギー 185/187 | Jet Energy 185 (SV8a: Terastal Fest ex) score 8.0 picture 0.5766335 | next Jet Energy (Master Ball Pattern) 185 picture 0.5766335
+  4 right picked edges:true read Pikachu 049/195 | Pikachu 049 (Silver Tempest) score 7.0 picture 0.30425212 | next Pikachu 49 picture 0.7463092
+  5 WRONG asks edges:true read LENERGY -/- | Water Energy 32 (My First Battle) score 0.5 picture 0.6883776 | next Water Energy 003 picture 0.80259705 | true card https://tcgplayer-cdn.tcgplayer.com/product/90514 not offered
+  6 right picked edges:true read Vullaby 049/084 | Vullaby 049 (Pitch Black) score 7.0 picture 0.472825 | next Vullaby 119 picture 0.7005423
+  7 right picked edges:true read Team Rocket's Arbok 113/182 | Team Rocket's Arbok 113 (Destined Rivals) score 7.0 picture 0.6022081 | next Team Rocket's Ampharos 074 picture 0.8810515
+  8 right picked edges:true read Beldum 059/086 | Beldum 059 (Chaos Rising) score 7.0 picture 0.34453347 | next Beldum δ 59 picture 0.90462685
+  9 right picked edges:true read Armarouge 086/084 | Armarouge 086 (Pitch Black) score 7.0 picture 0.43105516 | next Armarouge 012 picture 0.73003757
+page-6-binder: 9 cards: 8 right first, 8 picked by itself and right, 0 picked wrong, 8 offered, 8 framed by edges in 10.0 s
+  1 WRONG asks edges:true read ルカリオ -/- | Lucario 006 (Entry Pack DPt (Dialga)) score 3.0 picture 0.893816 | next Lucario LV.X  picture 0.89651036 | true card https://tcgplayer-cdn.tcgplayer.com/product/572424 score 3.0 picture 1.0221976
+  2 WRONG asks edges:false read 業花 -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/603873 not offered
+  3 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/602744 not offered
+  4 WRONG asks edges:true read Charmander -/- | Charmander 23 (Vivid Voltage) score 3.0 picture 0.99545974 | next Charmander 7 picture 0.99696565 | true card https://assets.tcgdex.net/en/swsh/swshp/SWSH232 score 3.0 picture 1.0185841
+  5 right asks edges:false read Gym Trainer -/- | Gym Trainer 158 (Silver Tempest) score 3.0 picture 0.7921403 | next Gym Trainer 191 picture 0.8191204
+  6 right asks edges:true read Volcanion -/- | Volcanion 022 (Paradox Rift) score 3.0 picture 1.08386 | next Volcanion XY185 picture 1.1169332
+  7 WRONG asks edges:false read Gasc coers -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/599460 not offered
+  8 right asks edges:true read Blitzle -/- | Blitzle 114 (White Flare) score 3.0 picture 1.0292934 | next Blitzle 195 picture 1.077495
+  9 right asks edges:true read Absol -/- | Absol 063 (Phantasmal Flames) score 3.0 picture 0.92590743 | next Absol 38 picture 0.9871638
+page-8-post: 9 cards: 4 right first, 0 picked by itself and right, 0 picked wrong, 6 offered, 6 framed by edges in 7.7 s
+  1 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/598196 not offered
+  2 WRONG asks edges:false read 基本ベエネルギー -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/598261 not offered
+  3 right asks edges:false read モロバレル -/- | Amoonguss 011 (SV11B: Black Bolt) score 3.0 picture 1.019925 | next Amoonguss (Poke Ball Pattern) 011 picture 1.019925
+  4 WRONG asks edges:true read Charmander -/- | Charmander 026 (Obsidian Flames) score 3.0 picture 1.0245196 | next Charmander 7 picture 1.0311433 | true card https://assets.tcgdex.net/en/me/me02/011 score 3.0 picture 1.042134
+  5 WRONG asks edges:true read Tranquill -/- | Tranquill 85 (Black & White) score 3.0 picture 0.7634442 | next Tranquill 15 picture 0.8505306 | true card https://tcgplayer-cdn.tcgplayer.com/product/98714 score 3.0 picture 0.8505306
+  6 WRONG asks edges:true read Fevee C -/- | nothing | next - | true card https://assets.tcgdex.net/en/sm/smp/SM175 not offered
+  7 right asks edges:false read ee Darkraix D180 -/- | Darkrai GX 88 (Burning Shadows) score 0.5 picture 0.9070089 | next Darkrai-GX SV70 picture 0.912456
+  8 WRONG asks edges:false read Battle Cage -/- | Battle Cage 116 (Phantasmal Flames) score 3.0 picture 0.8726383 | next Battle Cage 085 picture 0.8748966 | true card https://assets.tcgdex.net/en/me/me02/085 score 3.0 picture 0.8748966
+  9 right asks edges:false read Pikachu -/- | Pikachu 024 (30th Celebration) score 3.0 picture 0.8095158 | next Pikachu 051 picture 0.89254916
+page-10-screen: 9 cards: 3 right first, 0 picked by itself and right, 0 picked wrong, 6 offered, 4 framed by edges in 7.3 s
+  1 right picked edges:true read ルザミーネ 053/050 | Lusamine 055 (SM4A: Ultradimensional Beasts) score 2.0 picture 0.50393414 | next Rotom Dex 053 picture 0.8603882
+  2 WRONG asks edges:true read クシギダネ 001/069 | Bulbasaur 001 (SV: Venusaur, Charizard & Blastoise Special Deck Set) score 4.0 picture 0.64686453 | next Bulbasaur 001 picture 0.6580161 | true card https://tcgplayer-cdn.tcgplayer.com/product/601364 not offered
+  3 right picked edges:true read バルビート 005/040 | Volbeat 005 (LL: Lost Link) score 7.0 picture -1.0 | next -
+  4 WRONG asks edges:true read HDZO€ -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/666538 not offered
+  5 right picked edges:true read Rocket's Minefield Gym Stadium Card 119/132 | Rocket's Minefield Gym 119 (Gym Challenge) score 6.0 picture -1.0 | next -
+  6 right picked edges:true read Keldeo Gx 819/238 | Keldeo GX 219 (Unified Minds) score 2.0 picture 0.545029 | next Keldeo GX 240 picture 0.6360397
+  7 right picked edges:true read Dark Bell 103/084 | Dark Bell 106 (Pitch Black) score 3.0 picture 0.5565033 | next Dark Bell 075 picture 0.7388459
+  8 right picked edges:true read Grookey -/- | Grookey 052 (MEP Black Star Promos) score 3.0 picture 0.5235289 | next Grookey 8 picture 0.78251773
+  9 right picked edges:true read Pikachu 055/217 | Pikachu 055 (Ascended Heroes) score 7.0 picture 0.48659465 | next Pikachu 052 picture 0.8996232
+page-12-binder: 9 cards: 7 right first, 7 picked by itself and right, 0 picked wrong, 7 offered, 9 framed by edges in 9.1 s
+  1 WRONG asks edges:true read お照のソーナンス -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/631881 not offered
+  2 WRONG asks edges:false read ニドキング -/- | Nidoking 048 (The Town on No Map) score 3.0 picture 1.0012574 | next Nidoking 049 picture 1.0285388 | true card https://tcgplayer-cdn.tcgplayer.com/product/566582 score 3.0 picture 1.0374287
+  3 right asks edges:false read フォッコ -/- | Fennekin 085 (M4: Ninja Spinner) score 3.0 picture 1.0159773 | next Fennekin (Poke Ball Pattern) 016 picture 1.0256753
+  4 WRONG asks edges:false read - -/- | nothing | next - | true card https://assets.tcgdex.net/en/swsh/swshp/SWSH160 not offered
+  5 right asks edges:true read Rocket's Mewtwo 70 Hlll -/- | Rocket's Mewtwo 14 (Gym Challenge) score 2.0 picture 0.9746435 | next Rocket’s Mewtwo 8 picture 1.0607173
+  6 WRONG asks edges:false read Tauros C -/- | Tauros 134 (Darkness Ablaze) score 2.0 picture 1.0558205 | next Tauros 62 picture 1.0703437 | true card https://assets.tcgdex.net/en/sm/sm1/156 score 1.0 picture 0.90904486
+  7 right asks edges:false read Misty's Vitality -/- | Misty's Vitality 111 (Pitch Black) score 3.0 picture 0.69772875 | next Misty's Vitality 080 picture 0.91722304
+  8 right asks edges:false read Gothit -/- | Gothita 124 (White Flare) score 1.0 picture 1.0315869 | next Gothitelle 211 picture 1.1676337
+  9 right asks edges:false read Piplup -/- | Piplup 098 (Phantasmal Flames) score 3.0 picture 0.9404031 | next Piplup 5 picture 1.021419
+page-14-post: 9 cards: 5 right first, 0 picked by itself and right, 0 picked wrong, 7 offered, 2 framed by edges in 9.8 s
+  1 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/613379 not offered
+  2 WRONG asks edges:true read ヒスイパリーセン -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/596233 not offered
+  3 WRONG asks edges:true read ズパット -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/566587 not offered
+  4 right asks edges:false read Mew -/- | Mew 29 (Fates Collide) score 3.0 picture 0.93938726 | next Mew 8 picture 0.94583607
+  5 right asks edges:false read w2 Rockruff -/- | Rockruff TG07 (Silver Tempest Trainer Gallery) score 1.5 picture 0.88995016 | next Rockruff 116 picture 0.9127746
+  6 WRONG asks edges:true read - -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/88387 not offered
+  7 WRONG asks edges:false read Mieza Golsopod CAN -/- | Golisopod SM52 (SM Black Star Promos) score 0.5 picture 1.1783466 | next Golisopod 026 picture 1.1936312 | true card https://assets.tcgdex.net/en/me/me06/135 not offered
+  8 right asks edges:false read Gladion's Final Battle -/- | Gladion's Final Battle 077 (Pitch Black) score 3.0 picture 0.848663 | next Gladion's Final Battle 108 picture 0.8625287
+  9 WRONG asks edges:false read Moon's I -/- | nothing | next - | true card https://tcgplayer-cdn.tcgplayer.com/product/716200 not offered
+page-16-screen: 9 cards: 3 right first, 0 picked by itself and right, 0 picked wrong, 3 offered, 4 framed by edges in 9.9 s
+  1 right picked edges:false read クワッス 041/190 | Quaxly 041 (SV4a: Shiny Treasure ex) score 6.0 picture 0.6693872 | next Quaxly (Mirror Holofoil) 041 picture 0.7984963
+  2 right picked edges:false read ニョロゾ 010/060 | Poliwhirl 010 (SM1M: Collection Moon) score 6.0 picture -1.0 | next -
+  3 right picked edges:true read リザード 005/016 | Charmeleon (Delta Species) 005 (Earth's Groudon ex Constructed Starter Deck) score 7.0 picture 0.61005247 | next Charmeleon 005 picture 0.8303213
+  4 right asks edges:true read MewtwOVSTAR -/- | Mewtwo VSTAR GG44 (Crown Zenith Galarian Gallery) score 3.0 picture 0.6151742 | next Mewtwo VSTAR 031 picture 0.6631194
+  5 right picked edges:true read Exeggcute 001/172 | Exeggcute 001 (Brilliant Stars) score 7.0 picture 0.34479946 | next Exeggcute 001 picture 0.7025066
+  6 WRONG asks edges:true read TRANER 89/110 | nothing | next - | true card https://assets.tcgdex.net/en/ex/ex13/89 not offered
+  7 right picked edges:true read Maushold 125/128 | Maushold 125 (30th Celebration) score 7.0 picture 0.31341472 | next Maushold 161 picture 0.746719
+  8 right picked edges:true read Toxtricity 0/120 | Toxtricity 134 (30th Celebration) score 2.0 picture 0.4818093 | next Toxtricity 103 picture 0.75670636
+  9 right picked edges:true read Dewott 022/086 | Dewott 022 (White Flare) score 7.0 picture 0.39773312 | next Dewott 106 picture 0.74555767
+page-18-binder: 9 cards: 8 right first, 7 picked by itself and right, 0 picked wrong, 8 offered, 7 framed by edges in 9.8 s
+
+Mixed pages
+screen 27 cards: 9 right first, 0 picked by itself and right, 0 picked wrong, 15 offered, 12 framed by edges
+post 27 cards: 13 right first, 1 picked by itself and right, 0 picked wrong, 19 offered, 12 framed by edges
+binder 27 cards: 23 right first, 22 picked by itself and right, 0 picked wrong, 23 offered, 24 framed by edges
+
+== Test: blur the cut before comparing pictures (first page, 9 cuts against the 9 true thumbnails) ==
+width = cut scaled to this many px first (0 = as is); blur = gaussian sigma in px on the full-size cut
+width 0 blur 0.0 screen: own 0.88 1.02 0.94 0.90 1.01 0.95 0.93 1.02 1.00 | nearest other 0.85 avg 1.00 | closest is right 5/9
+width 0 blur 0.0 post: own 0.99 1.05 0.99 0.96 1.03 0.99 0.97 1.04 0.99 | nearest other 0.90 avg 1.03 | closest is right 6/9
+width 0 blur 0.0 binder: own 0.42 0.47 0.50 0.53 0.59 0.55 0.54 0.69 0.59 | nearest other 0.79 avg 0.85 | closest is right 9/9
+width 245 blur 0.0 screen: own 0.71 0.83 0.85 0.78 0.91 0.77 0.70 0.90 0.79 | nearest other 0.87 avg 0.93 | closest is right 8/9
+width 245 blur 0.0 post: own 0.77 0.88 0.90 0.81 0.92 0.82 0.81 0.97 0.89 | nearest other 0.86 avg 0.96 | closest is right 8/9
+width 245 blur 0.0 binder: own 0.51 0.50 0.51 0.57 0.57 0.52 0.53 0.55 0.60 | nearest other 0.80 avg 0.85 | closest is right 9/9
+width 0 blur 2.0 screen: own 0.63 0.72 0.76 0.64 0.86 0.53 0.55 0.68 0.69 | nearest other 0.84 avg 0.88 | closest is right 8/9
+width 0 blur 2.0 post: own 0.65 0.76 0.79 0.70 0.87 0.58 0.59 0.74 0.76 | nearest other 0.85 avg 0.89 | closest is right 9/9
+width 0 blur 2.0 binder: own 0.55 0.62 0.60 0.61 0.61 0.55 0.55 0.66 0.61 | nearest other 0.79 avg 0.86 | closest is right 9/9
+width 0 blur 4.0 screen: own 0.83 0.95 0.85 0.70 0.94 0.74 0.72 0.85 0.86 | nearest other 0.87 avg 0.94 | closest is right 7/9
+width 0 blur 4.0 post: own 0.84 0.96 0.84 0.75 0.94 0.82 0.73 0.85 0.91 | nearest other 0.89 avg 0.95 | closest is right 7/9
+width 0 blur 4.0 binder: own 0.76 0.83 0.79 0.70 0.87 0.68 0.71 0.85 0.81 | nearest other 0.84 avg 0.89 | closest is right 8/9
+width 0 blur 6.0 screen: own 0.97 1.07 0.91 0.85 0.97 0.91 0.85 0.90 0.98 | nearest other 0.88 avg 0.98 | closest is right 5/9
+width 0 blur 6.0 post: own 0.97 1.06 0.94 0.87 0.98 0.94 0.84 0.89 1.00 | nearest other 0.88 avg 0.99 | closest is right 5/9
+width 0 blur 6.0 binder: own 0.88 0.99 0.88 0.83 0.90 0.84 0.81 0.92 0.93 | nearest other 0.83 avg 0.93 | closest is right 5/9
+width 0 blur 9.0 screen: own 1.09 1.13 1.00 0.98 1.08 1.01 0.98 0.97 1.07 | nearest other 0.98 avg 1.04 | closest is right 5/9
+width 0 blur 9.0 post: own 1.08 1.14 1.03 0.98 1.07 1.03 0.98 0.99 1.07 | nearest other 0.98 avg 1.05 | closest is right 5/9
+width 0 blur 9.0 binder: own 1.04 1.08 0.97 0.97 1.01 0.95 0.97 0.97 1.02 | nearest other 0.90 avg 0.99 | closest is right 4/9
+width 245 blur 3.0 screen: own 0.75 0.86 0.83 0.64 0.92 0.61 0.63 0.79 0.79 | nearest other 0.84 avg 0.91 | closest is right 8/9
+width 245 blur 3.0 post: own 0.77 0.86 0.80 0.66 0.91 0.68 0.67 0.79 0.82 | nearest other 0.87 avg 0.92 | closest is right 8/9
+width 245 blur 3.0 binder: own 0.70 0.75 0.73 0.71 0.85 0.61 0.63 0.72 0.72 | nearest other 0.81 avg 0.88 | closest is right 8/9
+width 245 blur 5.0 screen: own 0.89 1.04 0.89 0.81 0.95 0.86 0.77 0.88 0.94 | nearest other 0.86 avg 0.96 | closest is right 6/9
+width 245 blur 5.0 post: own 0.92 1.05 0.90 0.83 0.94 0.89 0.77 0.87 0.95 | nearest other 0.88 avg 0.97 | closest is right 5/9
+width 245 blur 5.0 binder: own 0.82 0.92 0.83 0.77 0.89 0.81 0.75 0.88 0.88 | nearest other 0.83 avg 0.92 | closest is right 7/9
