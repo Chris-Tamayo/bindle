@@ -68,7 +68,7 @@ section { padding: clamp(88px, 12vw, 160px) 0; }
 .center { text-align: center; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 44px; }
 
-.hero { padding-top: clamp(72px, 10vw, 128px); padding-bottom: 0; }
+.hero { padding-top: clamp(56px, 8vw, 104px); padding-bottom: 0; }
 .hero .fine { margin-top: 18px; }
 .hero-shot { margin: clamp(64px, 9vw, 104px) auto 0; display: flex; justify-content: center; align-items: flex-end;
   gap: clamp(16px, 3vw, 40px); padding: 0 var(--gutter); max-width: 1040px; }
@@ -186,3 +186,18 @@ section { padding: clamp(88px, 12vw, 160px) 0; }
 .pocket.wanted img { filter: grayscale(.6); opacity: .6; }
 .pocket .tag { position: absolute; left: 6px; bottom: 6px; font-size: 11px; font-weight: 600; letter-spacing: .02em;
   background: var(--ink); color: #FFF; padding: 2px 6px; }
+
+/* ── Tour: three screens, one line each (matches the app's welcome tour) ── */
+.hero { padding-bottom: clamp(72px, 9vw, 120px); }
+.hero-band { background: none; }
+.tour { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px);
+  max-width: 1040px; margin: clamp(56px, 8vw, 96px) auto 0; padding: 0 var(--gutter); }
+.tour-item { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.tour-item .phone { width: min(260px, 100%); }
+.tour-item figcaption { margin-top: 28px; max-width: 18em; }
+.tour-item h3 { font-size: 22px; }
+.tour-item p { margin: 8px 0 0; font-size: 15px; color: var(--muted); line-height: 1.55; }
+@media (max-width: 720px) {
+  .tour { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 20px; padding-bottom: 8px; }
+  .tour-item { flex: none; width: 74vw; scroll-snap-align: center; }
+}
