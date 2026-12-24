@@ -89,8 +89,9 @@ struct DesignPageArt: View {
 
     var body: some View {
         GeometryReader { space in
-            // Room under and beside the page for the loose card.
-            let room = CGSize(width: space.size.width * 0.88 - Self.padding * 2,
+            // As wide as the text, with room under the page for the loose card,
+            // which leans out into the page margin.
+            let room = CGSize(width: space.size.width - Self.padding * 2,
                               height: space.size.height * 0.9 - Self.padding * 2)
             let width = WelcomeTourLayout.cardWidth(in: room, columns: 3, rows: 3, gap: Self.gap)
             let height = width / CardThumbnail.aspectRatio
@@ -99,7 +100,7 @@ struct DesignPageArt: View {
                     CardThumbnail(card: WelcomeTourSample.underTheSea.last)
                         .frame(width: width, height: height)
                         .rotationEffect(.degrees(isPlaced ? 0 : 7))
-                        .offset(x: isPlaced ? 0 : width * 0.35, y: isPlaced ? 0 : height * 0.3)
+                        .offset(x: isPlaced ? 0 : width * 0.2, y: isPlaced ? 0 : height * 0.3)
                         .padding(Self.padding)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
