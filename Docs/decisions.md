@@ -611,6 +611,7 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - A page photo is often too small for the collector number. Then every card with the name is compared by picture, and one is picked only when it's clearly the same picture; otherwise the pocket asks.
 - Names read a letter or two wrong are corrected from a list in the app (`Resources/Names/card-names.txt`). Rebuild it with `scripts/card-names.py` after big catalog imports.
 - `scripts/page-check.sh` measures all of this on the Mac: Chris's first page and 18 mixed pages, on a screen and in a binder.
+- A Black Star promo prints only "SVP EN 167", with no "/131", so its number was missed on an enlarged picture of a page. The scanner now knows SVP and MEP, takes a lone three digit number in the bottom left corner, and looks at that edge again, enlarged, when no number was read (`scripts/page-check.sh --promos`).
 
 ## 2026-12-24: Page screen: name above the pockets, "Fade wanted", and Undo
 
