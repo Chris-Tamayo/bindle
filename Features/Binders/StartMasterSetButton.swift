@@ -11,11 +11,11 @@ struct StartMasterSetButton: View {
 
     @Environment(ProStore.self) private var pro
     @Environment(\.analytics) private var analytics
+    @Environment(\.openBinder) private var openBinder
     @Query private var pages: [Page]
 
     @State private var isChoosing = false
     @State private var showPaywall = false
-    @State private var created: Binder?
 
     var body: some View {
         Button(action: start) {
@@ -38,11 +38,10 @@ struct StartMasterSetButton: View {
                 analytics.track(.completeSetCreated, [
                     "cards": "\(binder.completeSetCardCount ?? 0)", "from": source,
                 ])
-                created = binder
+                openBinder(binder)
             }
         }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: .masterSets) }
-        .navigationDestination(item: $created) { BinderDetailView(binder: $0) }
     }
 
     private func start() {

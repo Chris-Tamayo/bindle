@@ -46,7 +46,7 @@ struct WishlistView: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .background(BindleColor.background)
             .rootScreen(title: "Wishlist")
-            .cardDestinations()
+            .cardDestinations(path: $path)
             .sheet(isPresented: $isAdding) {
                 MultiCardPicker(title: "Add to wishlist", cardsOnPage: Set(items.compactMap(\.card?.id))) { picks, _ in
                     let actions = WishlistActions(context: context)

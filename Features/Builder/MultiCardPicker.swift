@@ -72,7 +72,7 @@ struct MultiCardPicker: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) { bottomArea }
-            .cardDestinations()
+            .cardDestinations(path: $path)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     HeaderIconButton("Scan a card", systemImage: "camera.viewfinder") { scanning = true }

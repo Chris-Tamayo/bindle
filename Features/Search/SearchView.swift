@@ -13,10 +13,11 @@ struct SearchView: View {
     @AppStorage(CardSearchLayout.storageKey) private var cardLayout: CardSearchLayout = .three
     @Environment(PriceStore.self) private var prices
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var path = NavigationPath()
     @Query(filter: #Predicate<OwnedCard> { $0.isOwned == true }) private var ownedCards: [OwnedCard]
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 // Every tab gets the same left-aligned header (owner, 2026-12-11).
                 ScreenHeader("Search") {
@@ -50,7 +51,7 @@ struct SearchView: View {
             .onChange(of: text) { _, newValue in
                 cardModel?.query = newValue
             }
-            .cardDestinations()
+            .cardDestinations(path: $path)
             .fullScreenCover(isPresented: $scanning) { ScanView(mode: .collect) }
         }
         .onAppear {

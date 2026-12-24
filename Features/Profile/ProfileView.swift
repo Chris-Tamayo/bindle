@@ -64,8 +64,7 @@ struct ProfileView: View {
                 case .settings: SettingsView()
                 }
             }
-            .navigationDestination(for: Binder.self) { BinderDetailView(binder: $0) }
-            .cardDestinations()
+            .cardDestinations(path: $path)
             .sheet(isPresented: $showUsername) { UsernameView() }
             .sheet(isPresented: $showSignIn) { SignInSheet() }
             .task(id: auth.session?.userID) {
