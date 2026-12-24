@@ -136,7 +136,7 @@ final class Page {
     var needsSync: Bool = true
     /// Set when this page is a saved copy of someone's public page (Phase 5).
     var sourcePageID: UUID?
-    /// Shown as "Inspired by @creator" on the copy.
+    /// Who made the page this was copied from. Kept, but not shown on the copy (Chris, 2026-12-24).
     var sourceCreatorUsername: String?
     /// A standalone page's own card bank (`CardBank`). Pages in a binder use
     /// the binder's bank; theirs is moved there (`BinderStore.moveBanksToBinders`).

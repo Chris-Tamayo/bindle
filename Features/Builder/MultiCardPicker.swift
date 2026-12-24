@@ -13,6 +13,8 @@ struct MultiCardPicker: View {
     var cardsOnPage: Set<String> = []
     /// The page's cards, so recommendations can fit the page.
     var pageCards: [CardRef] = []
+    /// The page's card bank: already set aside, so not recommended again.
+    var bankCards: Set<String> = []
     var initialSource: PickerSource = .search
     /// Shows "put the rest on a new page" when the selection doesn't fit.
     var canAddPageForRest = false
@@ -114,18 +116,22 @@ struct MultiCardPicker: View {
         }
         .task(id: selection.picks.map(\.card.id) + pageCards.map(\.id)) {
             let picked = selection.picks.map(\.card)
-            let onPage = Set(pageCards.map(\.id))
-            suggestions = await Recommendations.load(selected: picked, onPage: pageCards,
-                                                     excluding: onPage.union(picked.map(\.id)), catalog: catalog)
+            let taken = cardsOnPage.union(pageCards.map(\.id)).union(bankCards)
+            let latest = await recommend(selected: picked, onPage: pageCards, excluding: taken.union(picked.map(\.id)))
             guard !Task.isCancelled else { return }
-            if pageCards.isEmpty {
-                pageSuggestions = await Recommendations.load(selected: picked, onPage: [], excluding: [],
-                                                             catalog: catalog, limit: 12)
-            } else if pageSuggestions.isEmpty {
-                pageSuggestions = await Recommendations.load(selected: [], onPage: pageCards, excluding: onPage,
-                                                             catalog: catalog, limit: 12)
-            }
+            suggestions = latest
+            guard pageCards.isEmpty || pageSuggestions.isEmpty else { return }
+            let forPage = await recommend(selected: pageCards.isEmpty ? picked : [], onPage: pageCards,
+                                          excluding: taken, limit: 12)
+            guard !Task.isCancelled else { return }
+            pageSuggestions = forPage
         }
+    }
+
+    private func recommend(selected: [CardRef], onPage: [CardRef], excluding: Set<String>,
+                           limit: Int = 6) async -> [Recommendations.Suggestion] {
+        await Recommendations.load(selected: selected, onPage: onPage, excluding: excluding, catalog: catalog,
+                                   limit: limit) { [scope] in scope?.contains($0) ?? true }
     }
 
     @ViewBuilder
@@ -269,7 +275,7 @@ extension MultiCardPicker {
             // Blank Search shows the suggestions as its grid; the strip would repeat them.
             if !isKeyboardUp && !showsRecommendedGrid {
                 RecommendedStrip(
-                    suggestions: suggestions.filter { scope?.contains($0.card) ?? true },
+                    suggestions: suggestions,
                     number: { selection.number(of: $0) }, toggle: { toggle($0, from: .search) }
                 )
             }

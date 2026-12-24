@@ -1,13 +1,10 @@
 import Foundation
 
-/// "Complete this page" (PRD v1.4 J): suggestions that fit what's already on
-/// a page, rule-based. The page's themes are its evolution families, its
-/// Pokémon and its sets; the theme most of the page shares comes first, and
-/// at a tie family beats Pokémon beats set. Every suggestion says why.
-enum CompletePage {
-    /// Suggestions start once a page has this many cards (PRD: "after 2–3").
-    static let minimumCards = 2
-
+/// What a page's cards share, for "Recommended for this page" (PRD v1.4 J),
+/// rule-based. The page's themes are its evolution families, its Pokémon and
+/// its sets; the theme most of the page shares comes first, and at a tie
+/// family beats Pokémon beats set. Every suggestion says why.
+enum PageThemes {
     enum Theme: Hashable {
         /// Members of the family not on the page yet, in evolution order.
         case family(name: String, missing: [String])
@@ -31,12 +28,7 @@ enum CompletePage {
         }
     }
 
-    /// True when the page has enough to go on and room for more.
-    static func shouldSuggest(for grid: PageGrid) -> Bool {
-        grid.cards.count >= minimumCards && grid.openPocketCount > 0
-    }
-
-    /// The page's themes, strongest first.
+    /// The page's themes, strongest first; at a full tie, the earlier card's.
     static func themes(on cards: [CardRef]) -> [Theme] {
         let names = cards.map(Recommendations.pokemonName(of:))
         let present = Set(names)
@@ -62,10 +54,12 @@ enum CompletePage {
         }
     }
 
-    /// Turns catalog results per theme into at most six suggestions, without
-    /// anything on the page and without repeats. A family gives one card of
-    /// each missing member first, so a page of Eeveelutions is offered the
-    /// other Eeveelutions before a second Vaporeon.
+    /// Turns catalog results per theme into suggestions, without anything in
+    /// `excluding` and without repeats. A family leads with one card of each
+    /// missing member, so a page of Eeveelutions is offered the other
+    /// Eeveelutions before a second Vaporeon. A Pokémon or set leads with up to
+    /// a third of the places, so one with many printings (Pikachu) doesn't take
+    /// them all. What's left fills up in the same order.
     static func suggestions(
         themes: [Theme],
         results: [Theme: [CardRef]],
@@ -73,20 +67,27 @@ enum CompletePage {
         language: CardLanguage?,
         limit: Int = 6
     ) -> [Recommendations.Suggestion] {
-        let groups = themes.map { theme -> [Recommendations.Suggestion] in
-            var cards = (results[theme] ?? []).filter { language == nil || $0.language == language }
+        var leads: [[Recommendations.Suggestion]] = [], rest: [[Recommendations.Suggestion]] = []
+        for theme in themes {
+            var cards = (results[theme] ?? []).filter {
+                (language == nil || $0.language == language) && !excluding.contains($0.id)
+            }
+            var lead = max(1, limit / 3)
             switch theme {
             case .family(_, let missing):
                 cards = cards.filter { missing.contains(Recommendations.pokemonName(of: $0)) }
                 cards = roundRobin(cards, by: missing)
+                lead = Set(cards.map(Recommendations.pokemonName(of:))).count
             case .pokemon(let name):
                 cards = cards.filter { Recommendations.pokemonName(of: $0) == name }
             case .set(let name):
                 cards = cards.filter { $0.setName == name }
             }
-            return cards.map { Recommendations.Suggestion(card: $0, reason: theme.reason) }
+            let found = cards.map { Recommendations.Suggestion(card: $0, reason: theme.reason) }
+            leads.append(Array(found.prefix(lead)))
+            rest.append(Array(found.dropFirst(lead)))
         }
-        return Recommendations.rank(groups, excluding: excluding, limit: limit)
+        return Recommendations.rank(leads + rest, excluding: excluding, limit: limit)
     }
 
     /// The language most of the page is in, so suggestions match it.

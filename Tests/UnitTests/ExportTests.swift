@@ -48,7 +48,7 @@ final class ExportTests: XCTestCase {
             var grid = PageGrid(layout: layout)
             grid.setCard(card("base1-4", "Charizard", set: "Base Set", number: "4"), at: 0, state: .owned)
             grid.setCard(card("base1-58", "Pikachu", set: "Base Set", number: "58"), at: 1)
-            let page = ExportedPage(title: "Starters", binderTitle: "Pulls", creator: "ash", grid: grid)
+            let page = ExportedPage(title: "Starters", binderTitle: "Pulls", grid: grid)
             return try XCTUnwrap(PageImageExport.render(page))
         }
         let nine = try render(.pocket9)
@@ -69,7 +69,7 @@ final class ExportTests: XCTestCase {
 
     @MainActor
     func testPageImageFileIsAPNGNamedAfterThePage() throws {
-        let page = ExportedPage(title: "Eevee/friends", binderTitle: nil, creator: nil, grid: PageGrid(layout: .pocket4))
+        let page = ExportedPage(title: "Eevee/friends", binderTitle: nil, grid: PageGrid(layout: .pocket4))
         let url = try XCTUnwrap(PageImageExport.file(for: page))
         XCTAssertEqual(url.lastPathComponent, "Eeveefriends.png")
         let data = try Data(contentsOf: url)

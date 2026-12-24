@@ -1,6 +1,6 @@
 import Foundation
 
-/// Evolution families for "Complete this page" (PRD v1.4 J, signal 2: same
+/// Evolution families for "Recommended for this page" (PRD v1.4 J, signal 2: same
 /// species / evolution line). The catalog has no evolution data, so this is a
 /// hand-kept table of the families collectors build pages around. Names are
 /// English, as printed; a Pokémon not listed simply gets no family theme.

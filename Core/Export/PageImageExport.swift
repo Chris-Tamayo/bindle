@@ -2,13 +2,12 @@ import SwiftUI
 import UIKit
 
 /// "Share page image" (PRD v1.4 D): the page drawn as a PNG for the share
-/// sheet: title, binder, creator credit, the pockets with owned and wanted
+/// sheet: title, binder, the pockets with owned and wanted
 /// styling, and a small MyBinder mark. Card art is the low-resolution
 /// thumbnail only (v1.3 Q30: no full-resolution art leaves the app). Free.
 struct ExportedPage: Sendable {
     let title: String
     let binderTitle: String?
-    let creator: String?
     let grid: PageGrid
     /// The binder's page background, so the image looks like the page.
     var background: PageBackground = .standard
@@ -76,11 +75,6 @@ struct ExportedPageView: View {
                 Text(page.title)
                     .font(BindleFont.title)
                     .foregroundStyle(BindleColor.ink)
-                if let creator = page.creator {
-                    Text("Inspired by @\(creator)")
-                        .font(BindleFont.meta)
-                        .foregroundStyle(BindleColor.secondaryInk)
-                }
             }
             Grid(horizontalSpacing: 6, verticalSpacing: 6) {
                 ForEach(0..<grid.layout.rows, id: \.self) { row in

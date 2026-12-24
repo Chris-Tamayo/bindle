@@ -140,7 +140,7 @@ struct SaveToBinderSheet: View {
     }
 }
 
-/// Success state: where it went, the credit line, and the next action.
+/// Success state: where it went and the next action.
 private struct SavedCopyView: View {
     let outcome: PageSaver.Outcome
     let isOwnPage: Bool
@@ -157,11 +157,6 @@ private struct SavedCopyView: View {
                     .tracking(BindleTracking.title)
                     .foregroundStyle(BindleColor.ink)
                     .accessibilityIdentifier("save.success")
-                if let creator = outcome.page.sourceCreatorUsername {
-                    Text("Inspired by @\(creator)")
-                        .font(BindleFont.meta)
-                        .foregroundStyle(BindleColor.secondaryInk)
-                }
                 NavigationLink {
                     PageBuilderView(page: outcome.page)
                 } label: {

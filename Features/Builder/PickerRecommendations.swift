@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// "Recommended for this page" inside the picker (PRD v1.4 I, rules from J):
-/// same Pokémon first, then same set. Each suggestion says why. Tapping
+/// cards that fit what the page's cards share (`PageThemes`): missing
+/// evolutions, the same Pokémon, the same set. Each suggestion says why. Tapping
 /// one adds it to the selection, never straight to the page.
 enum Recommendations {
     struct Suggestion: Identifiable, Equatable, Sendable {
@@ -27,13 +28,6 @@ enum Recommendations {
         return name.trimmingCharacters(in: .whitespaces)
     }
 
-    /// The newest seeds matter most: the last cards picked, then the page.
-    static func seeds(selected: [CardRef], onPage: [CardRef], limit: Int = 2) -> [CardRef] {
-        var seen = Set<String>()
-        return (selected.reversed() + onPage).filter { seen.insert(pokemonName(of: $0) + "|" + $0.setName).inserted }
-            .prefix(limit).map { $0 }
-    }
-
     /// Merges candidate lists in priority order, without anything already
     /// picked or on the page, and without repeats.
     static func rank(_ groups: [[Suggestion]], excluding: Set<String>, limit: Int = 6) -> [Suggestion] {
@@ -48,18 +42,6 @@ enum Recommendations {
         return result
     }
 
-    /// Catalog lookups for one seed: same Pokémon, then same set. The catalog
-    /// has no artist, so "same artist" isn't here (decisions.md, 2026-12-23).
-    static func candidates(for seed: CardRef, catalog: any CardCatalog) async -> [[Suggestion]] {
-        let name = pokemonName(of: seed)
-        let sameName = (try? await catalog.search(CardSearchRequest(query: name, language: seed.language, limit: 20))) ?? []
-        let sameSet = await setCards(like: seed, catalog: catalog)
-        return [
-            sameName.filter { pokemonName(of: $0) == name }.map { Suggestion(card: $0, reason: "Same Pokémon · \(name)") },
-            sameSet.map { Suggestion(card: $0, reason: "Same set · \(seed.setName)") },
-        ]
-    }
-
     /// A set's cards by its name. Looked up as a set, because searching for
     /// "Base Set" or "151" by text mostly finds other sets.
     static func cards(inSet name: String, language: CardLanguage?, catalog: any CardCatalog) async -> [CardRef] {
@@ -67,49 +49,47 @@ enum Recommendations {
               let set = sets.first(where: { $0.name == name }) else { return [] }
         return (try? await catalog.cards(inSet: set)) ?? []
     }
-
-    /// The seed's set, cards of its rarity first, so an illustration rare
-    /// brings up the set's other illustration rares.
-    private static func setCards(like seed: CardRef, catalog: any CardCatalog) async -> [CardRef] {
-        let cards = await cards(inSet: seed.setName, language: seed.language, catalog: catalog)
-        guard let rarity = seed.rarity else { return cards }
-        return cards.filter { $0.rarity == rarity } + cards.filter { $0.rarity != rarity }
-    }
-
-    /// Keeps a third of the places for the same set, so a Pokémon with many
-    /// printings (Pikachu) doesn't take them all. Every third card is from the
-    /// set, so both show without scrolling. Unused places go back.
-    static func mix(samePokemon: [Suggestion], sameSet: [Suggestion], excluding: Set<String>, limit: Int) -> [Suggestion] {
-        let pokemon = rank([samePokemon], excluding: excluding, limit: limit)
-        let taken = excluding.union(pokemon.map(\.id))
-        let set = rank([sameSet], excluding: taken, limit: limit)
-        var kept = pokemon.prefix(max(limit - limit / 3, limit - set.count))
-        var fromSet = set.prefix(limit - kept.count)
-        var result: [Suggestion] = []
-        while !kept.isEmpty || !fromSet.isEmpty {
-            result += kept.prefix(2)
-            kept = kept.dropFirst(2)
-            result += fromSet.prefix(1)
-            fromSet = fromSet.dropFirst()
-        }
-        return result
-    }
 }
 
 extension Recommendations {
-    /// Same-Pokémon cards for every seed, then same-set cards, without the
-    /// ones in `excluding`. None when there is nothing to base them on.
-    static func load(selected: [CardRef], onPage: [CardRef], excluding: Set<String>,
-                     catalog: any CardCatalog, limit: Int = 6) async -> [Suggestion] {
-        let seeds = seeds(selected: selected, onPage: onPage)
-        guard !seeds.isEmpty else { return [] }
-        var samePokemon: [Suggestion] = [], sameSet: [Suggestion] = []
-        for seed in seeds {
-            let found = await candidates(for: seed, catalog: catalog)
-            samePokemon += found[0]
-            sameSet += found[1]
+    /// Cards that fit the page and the picks together. At a tie the latest
+    /// pick's themes come first. The catalog has no artist, so "same artist"
+    /// isn't here (decisions.md, 2026-12-23). None when there is nothing to
+    /// base them on. `isAllowed` narrows them, for a master set's bank.
+    static func load(selected: [CardRef], onPage: [CardRef], excluding: Set<String>, catalog: any CardCatalog,
+                     limit: Int = 6, isAllowed: (CardRef) -> Bool = { _ in true }) async -> [Suggestion] {
+        let cards = selected.reversed() + onPage
+        guard !cards.isEmpty else { return [] }
+        let language = PageThemes.language(of: cards)
+        // The four strongest themes are plenty.
+        let themes = Array(PageThemes.themes(on: cards).prefix(4))
+        let found = await withTaskGroup(of: (PageThemes.Theme, [CardRef]).self) { group in
+            for theme in themes {
+                if case .set(let name) = theme {
+                    let rarities = Set(cards.filter { $0.setName == name }.compactMap(\.rarity))
+                    group.addTask {
+                        (theme, await setCards(name, rarities: rarities, language: language, catalog: catalog))
+                    }
+                    continue
+                }
+                for query in PageThemes.queries(for: theme) {
+                    let request = CardSearchRequest(query: query, language: language, limit: 20)
+                    group.addTask { (theme, (try? await catalog.search(request)) ?? []) }
+                }
+            }
+            return await group.reduce(into: [PageThemes.Theme: [CardRef]]()) { $0[$1.0, default: []] += $1.1 }
         }
-        return mix(samePokemon: samePokemon, sameSet: sameSet, excluding: excluding, limit: limit)
+        return PageThemes.suggestions(themes: themes, results: found.mapValues { $0.filter(isAllowed) },
+                                      excluding: excluding, language: language, limit: limit)
+    }
+
+    /// A set's cards, the rarities the page has from it first, so an
+    /// illustration rare brings up the set's other illustration rares.
+    private static func setCards(_ name: String, rarities: Set<String>, language: CardLanguage?,
+                                 catalog: any CardCatalog) async -> [CardRef] {
+        let cards = await cards(inSet: name, language: language, catalog: catalog)
+        func matches(_ card: CardRef) -> Bool { card.rarity.map(rarities.contains) ?? false }
+        return cards.filter(matches) + cards.filter { !matches($0) }
     }
 }
 

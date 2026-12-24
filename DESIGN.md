@@ -116,10 +116,11 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   own pages and account; never a check mark, which would read as "verified".
 - **Missing card on a page**: the art 60% greyscale at 60% opacity, no tag or
   check, so the page still reads as a design.
-- **Page screen**: the bar holds back, Undo and •••. The page's name is centered under
+- **Page screen**: the bar holds back and •••. The page's name is centered under
   it with a pencil (tap to rename), then its place in the binder, then the pockets.
-  Changes save by themselves; Undo takes back the last one, and "Undo all changes" in •••
-  puts the page back to how it was when opened.
+  Changes save by themselves; in •••, "Undo last change" takes back the last one and
+  "Undo all changes" puts the page back to how it was when opened. The card bank sits
+  right under the pockets, so a card is a short drag away.
 - **Design view**: the "Highlight owned" switch (`HighlightOwnedSwitch`), in a page's bottom bar and
   beside "Pages" on a binder. On, the default, greys out cards you don't own; off shows
   every card in full color with no owned or missing marks, and hides progress, cost,
