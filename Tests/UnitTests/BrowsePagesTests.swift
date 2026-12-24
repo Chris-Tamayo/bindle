@@ -23,7 +23,7 @@ final class BrowsePagesServiceTests: XCTestCase {
 
     func testSendsSearchSortFiltersAndPaging() async throws {
         let request = BrowseRequest(sort: .month, species: "Entei", language: .ja, layout: .pocket12, limit: 20, offset: 40)
-        _ = try await service { _ in (200, "[]") }.browse(request, interests: ["Lugia"])
+        _ = try await service { _ in (200, "[]") }.browse(request, interests: ["Lugia"], owned: [])
         XCTAssertEqual(StubURLProtocol.lastRequest?.url?.path, "/rest/v1/rpc/browse_pages")
         let body = try lastBody()
         XCTAssertEqual(body["sort"] as? String, "month")
@@ -36,12 +36,31 @@ final class BrowsePagesServiceTests: XCTestCase {
     }
 
     func testLeavesOutWhatIsNotAskedFor() async throws {
-        _ = try await service { _ in (200, "[]") }.browse(BrowseRequest(), interests: [])
+        _ = try await service { _ in (200, "[]") }.browse(BrowseRequest(), interests: [], owned: [])
         let body = try lastBody()
         XCTAssertEqual(body["sort"] as? String, "popular")
         XCTAssertNil(body["species"])
         XCTAssertNil(body["lang"])
         XCTAssertNil(body["layout_filter"])
+    }
+
+    func testSendsOwnedCardsOnlyForMyCards() async throws {
+        _ = try await service { _ in (200, "[]") }
+            .browse(BrowseRequest(sort: .owned, ownedOnly: true), interests: [], owned: ["a", "b"])
+        XCTAssertEqual(try lastBody()["sort"] as? String, "owned")
+        XCTAssertEqual(try lastBody()["owned_ids"] as? [String], ["a", "b"])
+        _ = try await service { _ in (200, "[]") }.browse(BrowseRequest(), interests: [], owned: ["a"])
+        XCTAssertNil(try lastBody()["owned_ids"])
+    }
+
+    func testMyCardsNeverFallsBackToEveryPage() async {
+        let old = service { $0 == "browse_pages" ? (404, #"{"code":"PGRST202"}"#) : (200, "[]") }
+        do {
+            _ = try await old.browse(BrowseRequest(sort: .owned, ownedOnly: true), interests: [], owned: ["a"])
+            XCTFail("an unfiltered list would pass for pages with your cards")
+        } catch {
+            XCTAssertEqual(error as? SupabaseError, .server(status: 404))
+        }
     }
 
     func testDecodesPeriodCountsAndTheForYouLabel() async throws {
@@ -52,7 +71,7 @@ final class BrowsePagesServiceTests: XCTestCase {
           "source_creator_username":null,"filled":1,"owned":0,"languages":["en"],"capacity":9,
           "grid":{"layout":"pocket9","slots":[]},"binder_id":null,"period_saves":12,"period_likes":1,"bucket":"personalized"}]
         """
-        let pages = try await service { _ in (200, row) }.browse(BrowseRequest(sort: .week), interests: [])
+        let pages = try await service { _ in (200, row) }.browse(BrowseRequest(sort: .week), interests: [], owned: [])
         let page = try XCTUnwrap(pages.first)
         XCTAssertTrue(page.isPersonalized)
         XCTAssertEqual(BrowseSort.week.savesLabel(for: page), "12 saves this week")
@@ -62,20 +81,18 @@ final class BrowsePagesServiceTests: XCTestCase {
 
     func testABackendWithoutBrowsePagesStillListsAndSearches() async throws {
         let old = service { $0 == "browse_pages" ? (404, #"{"code":"PGRST202"}"#) : (200, "[]") }
-        _ = try await old.browse(BrowseRequest(), interests: [])
+        _ = try await old.browse(BrowseRequest(), interests: [], owned: [])
         XCTAssertEqual(StubURLProtocol.lastRequest?.url?.lastPathComponent, "shuffle_feed")
-        _ = try await old.browse(BrowseRequest(sort: .newest, species: "Entei"), interests: [])
+        _ = try await old.browse(BrowseRequest(sort: .newest, species: "Entei"), interests: [], owned: [])
         XCTAssertEqual(StubURLProtocol.lastRequest?.url?.lastPathComponent, "pages_with_card")
         XCTAssertEqual(try lastBody()["sort"] as? String, "newest")
     }
 }
 
 final class BrowseSortTests: XCTestCase {
-    func testMostOwnedIsOnlyOfferedForMyCardsAndNeverSent() {
+    func testMostOwnedIsOnlyOfferedForMyCards() {
         XCTAssertFalse(BrowseSort.options(ownedOnly: false).contains(.owned))
         XCTAssertEqual(BrowseSort.options(ownedOnly: true).first, .owned)
-        XCTAssertEqual(BrowseSort.owned.onServer, .popular)
-        XCTAssertEqual(BrowseSort.newest.onServer, .newest)
     }
 
     func testAQuietPeriodSaysSo() {
@@ -98,12 +115,12 @@ private final class RecordingDiscovery: DiscoveryService, @unchecked Sendable {
     var error: Error?
     var delay: Duration?
 
-    func browse(_ request: BrowseRequest, interests: [String]) async throws -> [PublicPage] {
+    func browse(_ request: BrowseRequest, interests: [String], owned: [String]) async throws -> [PublicPage] {
         requests.append(request)
         self.interests.append(interests)
         if let delay { try await Task.sleep(for: delay) }
         if let error { throw error }
-        return try await base.browse(request, interests: interests)
+        return try await base.browse(request, interests: interests, owned: owned)
     }
     func pages(_ request: PageSearchRequest) async throws -> [PublicPage] { [] }
     func creator(username: String) async throws -> CreatorProfile? { nil }
@@ -228,7 +245,7 @@ final class BrowseModelTests: XCTestCase {
         model.setOwnedOnly(true)
         XCTAssertEqual(model.sort, .owned)
         await model.run()
-        XCTAssertEqual(model.pages.map(\.title), ["Eeveelutions", "Kanto starters"], "every page is checked, not just a batch")
+        XCTAssertEqual(model.pages.map(\.title), ["Eeveelutions", "Kanto starters"])
 
         model.sort = .popular
         await model.run()
@@ -241,16 +258,31 @@ final class BrowseModelTests: XCTestCase {
         XCTAssertEqual(model.pages.count, 2, "back to batches of every page")
     }
 
-    func testMyCardsLoadsPastTheFirstBatch() async {
-        let pages = FixtureDiscoveryService().pages
-        let page = pages[0]
-        let many = PagedDiscovery(total: BrowseModel.ownedBatch + 3, sample: page)
-        let id = page.grid.cards[0].id
-        let model = BrowseModel(discovery: many, owned: { [id] })
+    func testMyCardsKeepsLoadingWithTheCardsItStartedWith() async {
+        let sample = FixtureDiscoveryService().pages[0]
+        let many = PagedDiscovery(total: 1003, sample: sample)
+        var mine: Set<String> = ["b", "a"]
+        let model = BrowseModel(discovery: many, batch: 50, owned: { mine })
         model.setOwnedOnly(true)
         await model.run()
-        XCTAssertEqual(model.pages.count, BrowseModel.ownedBatch + 3)
-        XCTAssertEqual(many.offsets, [0, BrowseModel.ownedBatch])
+        XCTAssertEqual(model.pages.count, 50, "a batch at a time")
+        mine.insert("c")
+        while let last = model.pages.last, model.pages.count < 1003, many.owned.count < 30 {
+            await model.loadMoreIfNeeded(current: last)
+        }
+        XCTAssertEqual(model.pages.count, 1003, "no limit")
+        XCTAssertEqual(Set(many.owned), [["a", "b"]])
+        await model.refresh()
+        XCTAssertEqual(many.owned.last, ["a", "b", "c"], "a refresh takes the cards as they are now")
+    }
+
+    func testABatchOfRepeatsDoesNotStopTheList() async {
+        let sample = FixtureDiscoveryService().pages[0]
+        let shifting = PagedDiscovery(total: 6, sample: sample, repeatsBatchAt: 2)
+        let model = BrowseModel(discovery: shifting, batch: 2)
+        await model.run()
+        await model.loadMoreIfNeeded(current: model.pages[1])
+        XCTAssertEqual(model.pages.count, 4, "skips the repeats and loads the batch after")
     }
 
     func testMyCardsWithNothingOwnedAsksForNothingAndLooksAgain() async {
@@ -273,9 +305,13 @@ final class BrowseModelTests: XCTestCase {
 /// `total` copies of a page, a batch at a time.
 private final class PagedDiscovery: DiscoveryService, @unchecked Sendable {
     let pages: [PublicPage]
-    var offsets: [Int] = []
+    var owned: [[String]] = []
 
-    init(total: Int, sample: PublicPage) {
+    /// The batch at this offset repeats the first one, as when pages move up while scrolling.
+    let repeatsBatchAt: Int?
+
+    init(total: Int, sample: PublicPage, repeatsBatchAt: Int? = nil) {
+        self.repeatsBatchAt = repeatsBatchAt
         pages = (0..<total).map { _ in
             PublicPage(
                 id: UUID(), creatorId: sample.creatorId, creatorUsername: nil, title: sample.title, tags: [],
@@ -286,9 +322,10 @@ private final class PagedDiscovery: DiscoveryService, @unchecked Sendable {
         }
     }
 
-    func browse(_ request: BrowseRequest, interests: [String]) async throws -> [PublicPage] {
-        offsets.append(request.offset)
-        return Array(pages.dropFirst(request.offset).prefix(request.limit))
+    func browse(_ request: BrowseRequest, interests: [String], owned: [String]) async throws -> [PublicPage] {
+        self.owned.append(owned)
+        let start = request.offset == repeatsBatchAt ? 0 : request.offset
+        return Array(pages.dropFirst(start).prefix(request.limit))
     }
     func pages(_ request: PageSearchRequest) async throws -> [PublicPage] { [] }
     func creator(username: String) async throws -> CreatorProfile? { nil }
