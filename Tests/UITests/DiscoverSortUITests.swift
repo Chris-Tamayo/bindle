@@ -42,6 +42,23 @@ final class DiscoverSortUITests: XCTestCase {
         }
     }
 
+    /// My cards is one tap: only pages with cards you own (Chris, 2026-12-24).
+    @MainActor
+    func testMyCardsWithNoOwnedCardsSaysHow() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+        app.tabBars.buttons["Discover"].tap()
+        XCTAssertTrue(app.buttons["pageResult.Legendary beasts"].appears(timeout: 5))
+        let myCards = app.buttons["discover.myCards"]
+        myCards.tap()
+        XCTAssertTrue(app.staticTexts["No owned cards yet"].appears(timeout: 5))
+        XCTAssertTrue(myCards.isSelected)
+        app.buttons["Show all pages"].tap()
+        XCTAssertTrue(app.buttons["pageResult.Legendary beasts"].appears(timeout: 5))
+        XCTAssertFalse(myCards.isSelected)
+    }
+
     @MainActor
     private func audit(_ app: XCUIApplication, screen: String) throws {
         // Contrast comes from BinderStyleTests and DesignTokenTests (exact), as in AccessibilityAuditTests.

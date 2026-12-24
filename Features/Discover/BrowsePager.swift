@@ -56,8 +56,11 @@ struct BrowsePager: View {
         .navigationBarTitleDisplayMode(.inline)
         .plainBackButton()
         .toolbar {
-            ToolbarItem(placement: .primaryAction) { HighlightOwnedButton() }
-                .plainToolbarItem()
+            // My cards already highlights them.
+            if !model.ownedOnly {
+                ToolbarItem(placement: .primaryAction) { HighlightOwnedButton() }
+                    .plainToolbarItem()
+            }
             if let page, !page.isSeed {
                 ToolbarItem(placement: .primaryAction) {
                     SafetyMenu(creatorID: page.creatorId, creatorUsername: page.creatorUsername, pageID: page.id)

@@ -25,14 +25,12 @@ struct DiscoverQuery: Equatable {
     }
 }
 
-/// Discover's chips: the sort, EN / JP, page size, and the viewer's own cards
-/// highlighted. Sort, Size and My cards open a sheet from the bottom edge.
+/// Discover's chips: the sort, EN / JP, page size, and only pages with the
+/// viewer's own cards. Sort and Size open a sheet from the bottom edge.
 struct BrowseBar: View {
     @Bindable var model: BrowseModel
-    @AppStorage(PublicPageLook.storageKey) private var highlightsOwned = false
     @State private var isSorting = false
     @State private var isSizing = false
-    @State private var isHighlighting = false
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -51,10 +49,9 @@ struct BrowseBar: View {
                 chip(model.layout?.title ?? "Size", isOn: model.layout != nil) { isSizing = true }
                     .accessibilityIdentifier("discover.size")
                     .confirmSheet(isPresented: $isSizing) { sizePrompt }
-                chip("My cards", isOn: highlightsOwned) { isHighlighting = true }
-                    .accessibilityHint("Highlight cards I own")
+                chip("My cards", isOn: model.ownedOnly) { model.setOwnedOnly(!model.ownedOnly) }
+                    .accessibilityHint("Shows only pages with cards you own")
                     .accessibilityIdentifier("discover.myCards")
-                    .highlightOwnedSheet(isPresented: $isHighlighting)
             }
             .padding(.horizontal, BindleSpacing.pageMargin)
             .padding(.vertical, BindleSpacing.xs)
@@ -64,7 +61,7 @@ struct BrowseBar: View {
     private var sortPrompt: ConfirmPrompt {
         ConfirmPrompt(
             title: "Sort pages by",
-            actions: BrowseSort.allCases.map { sort in
+            actions: BrowseSort.options(ownedOnly: model.ownedOnly).map { sort in
                 ConfirmAction(sort.longTitle, isSelected: sort == model.sort) { model.sort = sort }
             },
             style: .list

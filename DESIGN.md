@@ -135,9 +135,9 @@ Text color is only `ink`, `secondaryInk`, `accent` (links), `error` or `success`
   with a checkmark on the current one. A page opens large, one a screen, and
   swiping up moves through the same results.
 - **Public pages** (Discover, profiles, saved): full color by default. "My cards" on
-  Discover and the check circle on an opened page open a sheet for "Highlight cards I own", which greys out the
-  cards the viewer doesn't own and shows "You own 3 of 9" and the cost to
-  complete. The creator's own owned marks are never shown.
+  Discover is one tap: only pages with a card the viewer owns, the most complete first. It greys out the
+  cards they don't own and shows "You own 3 of 9" and the cost to complete. The check circle on an
+  opened page opens a sheet that does the same greying for any public page. The creator's own owned marks are never shown.
 - **Progress**: 4pt square bar, hairline track, ink fill,
   always beside a text value.
 - **Pages**: only pages you designed; master set pages stay in their binders.

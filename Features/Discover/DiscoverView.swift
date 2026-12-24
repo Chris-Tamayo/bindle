@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// Discover tab: search by Pokémon or creator, a sort and filters, then the
@@ -26,6 +27,7 @@ struct DiscoverView: View {
                     BrowseBar(model: model)
                     if let creator { CreatorMatchRow(creator: creator) }
                     results(model)
+                        .providesPublicPageLook(highlightsOwned: model.ownedOnly)
                         .frame(maxHeight: .infinity, alignment: .top)
                         .task(id: model.request) { await model.run() }
                         .task(id: model.query.creatorUsername) { await lookUpCreator(model.query.creatorUsername) }
@@ -36,7 +38,10 @@ struct DiscoverView: View {
             .background(BindleColor.background)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: BrowsePageRoute.self) { route in
-                if let model { BrowsePager(model: model, start: route.id) }
+                if let model {
+                    BrowsePager(model: model, start: route.id)
+                        .providesPublicPageLook(highlightsOwned: model.ownedOnly ? true : nil)
+                }
             }
             .navigationDestination(for: PublicPage.self) { PublicPageView(page: $0) }
             .navigationDestination(for: CardRef.self) { CardDetailView(card: $0) }
@@ -46,7 +51,11 @@ struct DiscoverView: View {
         .onAppear {
             if model == nil {
                 let context = modelContext
-                model = BrowseModel(discovery: discovery) { FeedInterests.current(context: context) }
+                model = BrowseModel(
+                    discovery: discovery,
+                    owned: { OwnedSet((try? context.fetch(FetchDescriptor<OwnedCard>())) ?? []).ids },
+                    interests: { FeedInterests.current(context: context) }
+                )
             }
             analytics.track(.feedViewed)
         }
@@ -72,6 +81,8 @@ struct DiscoverView: View {
                 ) {
                     Task { await model.refresh() }
                 }
+            case .ready where model.pages.isEmpty && model.ownedOnly:
+                noOwnedPages(model)
             case .ready where model.pages.isEmpty:
                 empty(model)
             case .ready:
@@ -91,6 +102,22 @@ struct DiscoverView: View {
             EmptyStateView(title: "No creator found", message: "Check the spelling. It has to be their full username.")
         } else {
             Color.clear
+        }
+    }
+
+    private func noOwnedPages(_ model: BrowseModel) -> some View {
+        let isNarrowed = model.hasFilters || !model.request.species.isEmpty
+        return EmptyStateView(
+            title: model.ownsNothing ? "No owned cards yet" : "No pages with your cards",
+            message: model.ownsNothing
+                ? "Mark cards you own in Search or on your pages, and pages that use them show up here."
+                : isNarrowed
+                    ? "No pages with a card you own match this search and these filters."
+                    : "No public pages use a card you own yet.",
+            actionTitle: "Show all pages",
+            actionKind: .selected
+        ) {
+            model.setOwnedOnly(false)
         }
     }
 

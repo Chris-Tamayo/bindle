@@ -26,7 +26,7 @@ struct SupabaseDiscoveryService: DiscoveryService {
 
     func browse(_ request: BrowseRequest, interests: [String]) async throws -> [PublicPage] {
         var params: [String: Any] = [
-            "sort": request.sort.rawValue, "interests": interests,
+            "sort": request.sort.onServer.rawValue, "interests": interests,
             "page_size": request.limit, "page_offset": request.offset,
         ]
         if !request.species.isEmpty { params["species"] = request.species }

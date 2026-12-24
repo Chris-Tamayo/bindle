@@ -146,7 +146,7 @@ private struct HighlightOwnedSheet: ViewModifier {
 }
 
 extension View {
-    /// Asks to turn the highlight on or off, for the header button and Discover's "My cards".
+    /// Asks to turn the highlight on or off, for the header button on an opened page.
     func highlightOwnedSheet(isPresented: Binding<Bool>) -> some View {
         modifier(HighlightOwnedSheet(isPresented: isPresented))
     }
