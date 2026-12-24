@@ -154,6 +154,19 @@ final class CardImageLoaderTests: XCTestCase {
         XCTAssertGreaterThan(pixels[row + 12], pixels[row + 14], "the right edge is red")
     }
 
+    func testComingSoonPictureCountsAsNoPicture() async throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        // The size TCGplayer serves its "Image Coming Soon" picture at.
+        let data = UIGraphicsImageRenderer(size: CGSize(width: 400, height: 229), format: format).pngData { _ in }
+        StubURLProtocol.handler = { request in
+            (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, data)
+        }
+        let url = try XCTUnwrap(URL(string: "https://tcgplayer-cdn.tcgplayer.com/product/152868_400w.jpg"))
+        let image = await makeLoader().image(for: url)
+        XCTAssertNil(image, "the card shows its name instead")
+    }
+
     func testOtherWidePicturesStayAsTheyAre() async throws {
         let logo = try await loadSideways("https://assets.tcgdex.net/en/base/base1/logo.png")
         XCTAssertEqual(logo.size, CGSize(width: 6, height: 4), "set logos are wide on purpose")

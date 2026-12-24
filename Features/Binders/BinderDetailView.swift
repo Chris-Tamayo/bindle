@@ -174,11 +174,11 @@ struct BinderDetailView: View {
                 HStack(spacing: BindleSpacing.xs) {
                     SectionTitle(title: "Pages", detail: "\(pages.count)").fixedSize()
                     Spacer(minLength: 0)
-                    fadeSwitch.fixedSize()
+                    highlightSwitch.fixedSize()
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     SectionTitle(title: "Pages", detail: "\(pages.count)")
-                    fadeSwitch
+                    highlightSwitch
                 }
             }
             let layout = pages.first?.grid.layout ?? .default
@@ -206,8 +206,8 @@ struct BinderDetailView: View {
         }
     }
 
-    private var fadeSwitch: some View {
-        FadeWantedSwitch(isDesignView: $isDesignView, identifier: "binder.fadeWanted")
+    private var highlightSwitch: some View {
+        HighlightOwnedSwitch(isDesignView: $isDesignView, identifier: "binder.highlightOwned")
     }
 
     @ViewBuilder

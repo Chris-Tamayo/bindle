@@ -38,7 +38,7 @@ final class CardImageLoader {
             guard let result = try? await session.data(for: request) else { return nil }
             let (data, response) = result
             if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) { return nil }
-            return await Self.decode(data, standsUpright: CardRef.isTCGplayerPhoto(url))
+            return await Self.decode(data, isTCGplayerPhoto: CardRef.isTCGplayerPhoto(url))
         }
         inFlight[url] = task
         let image = await task.value
@@ -59,12 +59,21 @@ final class CardImageLoader {
     }
 
     /// Decodes off the main thread, so scrolling doesn't stutter on first draw.
-    private nonisolated static func decode(_ data: Data, standsUpright: Bool) async -> UIImage? {
+    private nonisolated static func decode(_ data: Data, isTCGplayerPhoto: Bool) async -> UIImage? {
         await Task.detached(priority: .userInitiated) {
             guard let image = UIImage(data: data) else { return nil }
-            if standsUpright, image.size.width > image.size.height { return turnedUpright(image) }
+            if isTCGplayerPhoto, image.size.width > image.size.height {
+                return isWiderThanACard(image) ? nil : turnedUpright(image)
+            }
             return await image.byPreparingForDisplay()
         }.value
+    }
+
+    /// TCGplayer's "Image Coming Soon" picture is 1.75 times as wide as it is
+    /// tall; a card on its side is 1.4. It counts as no picture, so the card
+    /// shows its name instead.
+    private nonisolated static func isWiderThanACard(_ image: UIImage) -> Bool {
+        image.size.width > image.size.height * 1.6
     }
 
     /// A sideways card turned a quarter left, the way it sits in a binder

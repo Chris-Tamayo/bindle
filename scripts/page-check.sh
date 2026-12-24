@@ -7,7 +7,9 @@
 #   scripts/page-check.sh --first    Chris's first page only
 #   scripts/page-check.sh --odd      half of the mixed pages; --even the rest
 #                                    (after a first run; NO_BUILD=1 skips compiling)
-#   scripts/page-check.sh photo.jpg  a real photo of Chris's first page
+#   scripts/page-check.sh --promos   three pages of Black Star promos
+#   scripts/page-check.sh photo.jpg  a real photo of Chris's first page, or with
+#                                    --eevee of the "Eevee evolutions" page
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build/page-check

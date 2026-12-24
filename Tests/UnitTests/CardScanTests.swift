@@ -57,6 +57,12 @@ final class CardScanParserTests: XCTestCase {
         XCTAssertEqual(parsed("001/S-P"), ["001", "S-P"])
         XCTAssertEqual(parsed("SWSH001"), ["SWSH001", nil])
         XCTAssertEqual(parsed("SVP EN 045"), ["045", "SVP"])
+        XCTAssertEqual(parsed("GSVPEN 167 ★"), ["167", "SVP"])
+        XCTAssertEqual(parsed("J MEP EN 100"), ["100", "MEP"])
+        XCTAssertEqual(parsed("JI MEPN T00 A"), ["100", "MEP"])
+        XCTAssertEqual(parsed("NGSS11"), ["HGSS11", nil])
+        XCTAssertEqual(parsed("D SWSHT18"), ["SWSH118", nil])
+        XCTAssertEqual(parsed("SWS4042"), ["SWSH042", nil])
         XCTAssertNil(parsed("HP 60"), "a bare number is HP or damage, not the card number")
         XCTAssertNil(parsed("Attach 1 Energy"))
     }
@@ -88,6 +94,29 @@ final class CardScanParserTests: XCTestCase {
         XCTAssertEqual(ScanText.numberKey("100"), "100")
         XCTAssertEqual(ScanText.numberKey("0"), "0")
         XCTAssertEqual(ScanText.numberValue("SWSH001"), 1)
+    }
+
+    /// "SVP EN 167 ★" as page photos often read it: apart, or the code missed.
+    func testAPromosNumberIsReadWithoutItsCode() {
+        func corner(_ texts: [String]) -> ScanReading {
+            ScanTextParser.parse([OCRLine("Flareon", box: CGRect(x: 0.2, y: 0.03, width: 0.3, height: 0.05)),
+                                  OCRLine("90", box: CGRect(x: 0.8, y: 0.7, width: 0.05, height: 0.04))]
+                + texts.enumerated().map { OCRLine($1, box: CGRect(x: 0.06 + 0.1 * Double($0), y: 0.93, width: 0.09, height: 0.02)) })
+        }
+        XCTAssertEqual(corner(["SVP EN", "167 *"]).number, "167")
+        XCTAssertEqual(corner(["SVP EN", "167 *"]).printedSet, "SVP")
+        XCTAssertEqual(corner(["G", "167"]).number, "167")
+        XCTAssertNil(corner(["G", "167"]).printedSet)
+        XCTAssertNil(corner(["©2025 Pokemon"]).number)
+        XCTAssertNil(corner([]).number, "damage isn't a number")
+        XCTAssertEqual(corner(["PRE EN 033/131"]).number, "033")
+    }
+
+    func testAPromoCodeFindsItsSet() {
+        let reading = ScanReading(name: "Flareon", number: "167", total: "SVP")
+        XCTAssertEqual(ScanMatcher.requests(for: reading).prefix(2).map(\.query), ["flareon 167", "svp 167"])
+        XCTAssertEqual(ScanMatcher.setCodeScore("SVP Black Star Promos", reading.printedSet), 2)
+        XCTAssertEqual(ScanMatcher.setCodeScore("Evolving Skies", reading.printedSet), 0)
     }
 }
 

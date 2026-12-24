@@ -42,19 +42,19 @@ final class BinderDashboardUITests: XCTestCase {
 
         Self.assertSpreads(in: app)
 
-        // Turning off "Fade wanted" shows the design alone and carries into its pages.
-        let binderFade = app.switches["binder.fadeWanted"]
-        XCTAssertEqual(binderFade.value as? String, "1")
-        binderFade.tap()
-        XCTAssertEqual(binderFade.value as? String, "0")
+        // Turning off "Highlight owned" shows the design alone and carries into its pages.
+        let binderHighlight = app.switches["binder.highlightOwned"]
+        XCTAssertEqual(binderHighlight.value as? String, "1")
+        binderHighlight.tap()
+        XCTAssertEqual(binderHighlight.value as? String, "0")
         XCTAssertFalse(app.staticTexts["binder.progress"].exists, "design view hides progress and missing")
         app.buttons["page.Page 1"].tap()
-        let fadeWanted = app.switches["builder.fadeWanted"]
-        XCTAssertTrue(fadeWanted.appears(timeout: 5))
-        XCTAssertEqual(fadeWanted.value as? String, "0", "a page opened in design view stays in design view")
+        let highlightOwned = app.switches["builder.highlightOwned"]
+        XCTAssertTrue(highlightOwned.appears(timeout: 5))
+        XCTAssertEqual(highlightOwned.value as? String, "0", "a page opened in design view stays in design view")
         XCTAssertFalse(app.staticTexts["builder.progress"].exists)
-        fadeWanted.tap()
-        XCTAssertEqual(fadeWanted.value as? String, "1")
+        highlightOwned.tap()
+        XCTAssertEqual(highlightOwned.value as? String, "1")
         XCTAssertTrue(app.staticTexts["builder.progress"].appears(timeout: 5))
     }
 

@@ -73,6 +73,37 @@ enum CardRecognizer {
     /// that's on a card, a softened copy gets a second try: photos of a screen
     /// have fine stripes that break up the letters.
     static func readCard(_ card: UIImage) -> ScanReading {
+        var reading = readText(card)
+        guard reading.number == nil, let strip = bottomStrip(card) else { return reading }
+        // The strip is the bottom of the card, so its lines go back there.
+        let lines = recognizeText(strip, languages: ["en-US", "ja-JP"]).map { line in
+            OCRLine(line.text, box: CGRect(x: line.box.minX, y: 1 - stripHeight * (1 - line.box.minY),
+                                           width: line.box.width, height: line.box.height * stripHeight))
+        }
+        let japanese = reading.language == .ja
+        guard let found = ScanTextParser.number(in: lines, japanese: japanese) else { return reading }
+        reading.number = found.number
+        reading.total = found.total
+        if japanese { reading.setCode = reading.setCode ?? ScanTextParser.setCode(in: lines) }
+        return reading
+    }
+
+    /// How much of the card's height the collector number is looked for in.
+    private static let stripHeight = 0.13
+
+    /// The bottom of the card, enlarged: in a page photo the collector number
+    /// is too small to be noticed on the whole card, promos' most of all.
+    private static func bottomStrip(_ card: UIImage) -> UIImage? {
+        guard let cgImage = card.cgImage else { return nil }
+        let width = CGFloat(cgImage.width), height = CGFloat(cgImage.height)
+        let strip = CGRect(x: 0, y: (height * (1 - stripHeight)).rounded(), width: width, height: (height * stripHeight).rounded(.down))
+        guard let cut = cgImage.cropping(to: strip) else { return nil }
+        let scale = max(1, 1800 / width)
+        let enlarged = CIImage(cgImage: cut).applyingFilter("CILanczosScaleTransform", parameters: [kCIInputScaleKey: scale])
+        return CIContext().createCGImage(enlarged, from: enlarged.extent.integral).map { UIImage(cgImage: $0) }
+    }
+
+    private static func readText(_ card: UIImage) -> ScanReading {
         let reading = ScanTextParser.parse(recognizeText(card))
         guard !CardNames.shared.knows(reading.name ?? ""), let soft = softened(card) else { return reading }
         var second = ScanTextParser.parse(recognizeText(soft))

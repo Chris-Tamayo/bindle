@@ -29,9 +29,9 @@ enum DesignViewSetting {
     }
 }
 
-/// "Fade wanted" on a page and on a binder. On: cards you don't own are greyed
+/// "Highlight owned" on a page and on a binder. On: cards you don't own are greyed
 /// out. Off: design view, every card in full color.
-struct FadeWantedSwitch: View {
+struct HighlightOwnedSwitch: View {
     /// The switch reads the other way round from design view, which is no fading.
     @Binding var isDesignView: Bool
     let identifier: String
@@ -39,12 +39,12 @@ struct FadeWantedSwitch: View {
     var body: some View {
         let isOn = Binding { !isDesignView } set: { isDesignView = !$0 }
         HStack(spacing: BindleSpacing.xs) {
-            Text("Fade wanted")
+            Text("Highlight owned")
                 .font(BindleFont.body(.medium))
                 .foregroundStyle(BindleColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
-            Toggle("Fade wanted", isOn: isOn.animation(.easeInOut(duration: 0.2)))
+            Toggle("Highlight owned", isOn: isOn.animation(.easeInOut(duration: 0.2)))
                 .labelsHidden()
                 .tint(BindleColor.switchOn)
                 .accessibilityHint("Greys out the cards you don't own yet")

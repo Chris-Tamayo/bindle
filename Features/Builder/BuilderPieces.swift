@@ -96,10 +96,10 @@ struct BlankPageStart: View {
     }
 }
 
-/// Docked bar: the fade switch and Add cards. Page size is the binder's setting (or, for a
+/// Docked bar: the "Highlight owned" switch and Add cards. Page size is the binder's setting (or, for a
 /// standalone page, in the page's menu), so it isn't here (owner, 2026-12-15).
 struct BuilderBar: View {
-    /// For the fade switch. Nil hides it, as on a blank page.
+    /// For the "Highlight owned" switch. Nil hides it, as on a blank page.
     let isDesignView: Binding<Bool>?
     let canAdd: Bool
     let addCard: () -> Void
@@ -107,7 +107,7 @@ struct BuilderBar: View {
     var body: some View {
         HStack(spacing: BindleSpacing.sm) {
             if let isDesignView {
-                FadeWantedSwitch(isDesignView: isDesignView, identifier: "builder.fadeWanted")
+                HighlightOwnedSwitch(isDesignView: isDesignView, identifier: "builder.highlightOwned")
             }
             Spacer(minLength: 0)
             Button(action: addCard) {
