@@ -12,6 +12,8 @@ Everything needed to submit MyBinder, in the order you'll need it. Items marked
   - Display name "MyBinder Pro", description "Unlimited pages and master sets."
   - Review screenshot: the paywall sheet (see section 4)
 - [ ] Paid Applications agreement, tax and banking signed (subscriptions don't load without it).
+- [ ] Pricing and Availability: only the US, Canada, UK, Australia and New Zealand (Chris, 2026-12-24). Set the same five on the subscription's own availability.
+- [ ] EU trader status (Business > Agreements > Compliance): "I'm not a trader under the DSA or I don't plan to distribute in the EU", because the launch leaves out the 27 EU countries. Before adding any EU country, revisit it: a trader's address, phone and email show on the EU product page.
 - [ ] Privacy policy URL https://mybinder.tamago.studio/privacy/, terms URL https://mybinder.tamago.studio/terms/, support URL https://mybinder.tamago.studio/support/, marketing URL https://mybinder.tamago.studio/ (see `Docs/launch/website.md`; the app's own links are in `Config/Base.xcconfig`).
 - [ ] TestFlight: add internal testers, then an external group (needs Beta App Review).
 
