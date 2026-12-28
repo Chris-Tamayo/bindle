@@ -711,3 +711,7 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - When typing pauses for 0.4 seconds the app asks the existing `username_problem` function, so there's no database change. Continue stays off until the name is free. If the check can't reach the server, Continue works and saving decides.
 - A name that's only too short, or ends in a period so far, shows the rules rather than an error.
 - Changing a username from Settings uses the same check.
+
+## 2026-12-28: "You're offline" only when the phone has no connection
+
+- Chris saw it on wifi. The app said it for any request that got no answer, including a timeout or a refused connection from our own server. Those now say "Can't reach MyBinder right now", and "You're offline" is left for a phone with no connection.

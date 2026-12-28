@@ -103,7 +103,7 @@ final class CardSearchModel {
             phase = .loaded(results)
         } catch {
             guard !Task.isCancelled else { return }
-            phase = .failed(error as? CardCatalogError ?? .offline)
+            phase = .failed(error as? CardCatalogError ?? .unreachable)
         }
     }
 

@@ -90,7 +90,9 @@ struct ScanView: View {
         case .failed(let error):
             EmptyStateView(
                 title: error == .offline ? "You're offline" : "Couldn't look the card up",
-                message: "The card was read on your phone, but finding it in the catalog needs a connection.",
+                message: error == .offline
+                    ? "The card was read on your phone, but finding it in the catalog needs a connection."
+                    : "The card was read on your phone, but the catalog isn't answering. Try again in a moment.",
                 actionTitle: "Try again", actionKind: .selected
             ) { Task { await model.retry() } }
         }
