@@ -267,7 +267,7 @@ actor FixtureSocialService: SocialService {
         let payload = PagePayload(
             id: copyID, binderId: binder.id, title: page.title, description: "", tags: page.tags,
             sortOrder: 0, updatedAt: .now, sourcePageId: page.id,
-            sourceCreatorUsername: page.isSeed ? nil : page.creatorUsername, grid: page.grid.savedCopy()
+            sourceCreatorUsername: page.creatorUsername, grid: page.grid.savedCopy()
         )
         return SaveResult(counted: counted, saveCount: page.saveCount + (saved.contains(pageID) ? 1 : 0), page: payload)
     }

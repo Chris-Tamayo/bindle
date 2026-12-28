@@ -61,7 +61,7 @@ struct BrowsePager: View {
                 ToolbarItem(placement: .primaryAction) { HighlightOwnedButton() }
                     .plainToolbarItem()
             }
-            if let page, !page.isSeed {
+            if let page {
                 ToolbarItem(placement: .primaryAction) {
                     SafetyMenu(creatorID: page.creatorId, creatorUsername: page.creatorUsername, pageID: page.id)
                         .id(page.id)
@@ -138,12 +138,13 @@ struct BrowsePageItem: View {
 
     @ViewBuilder
     private var creator: some View {
-        if let username = page.creatorUsername, !page.isSeed {
+        if let username = page.creatorUsername {
             NavigationLink(value: CreatorRoute(username: username)) {
-                Text("@\(username)").foregroundStyle(BindleColor.ink)
+                CreatorLabel(text: page.creatorLabel, isOfficial: page.isOfficial, color: BindleColor.ink)
             }
+            .accessibilityIdentifier("publicPage.creator")
         } else {
-            PicksLabel(text: page.creatorLabel, showsBadge: page.isSeed)
+            CreatorLabel(text: page.creatorLabel, isOfficial: false)
         }
     }
 

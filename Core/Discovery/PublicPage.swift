@@ -52,11 +52,11 @@ struct PublicPage: Decodable, Identifiable, Hashable, Sendable {
 
     var progress: PageProgress { PageProgress(owned: owned, wanted: filled - owned, capacity: capacity) }
 
-    /// "@ash", or "MyBinder picks" for curated seed pages (labeled honestly, PRD Q8).
-    var creatorLabel: String {
-        if isSeed { return "\(AppBrand.name) picks" }
-        return creatorUsername.map { "@\($0)" } ?? "Collector"
-    }
+    /// "@ash"; starter pages say "@mybinder", the account that owns them.
+    var creatorLabel: String { creatorUsername.map { "@\($0)" } ?? "Collector" }
+
+    /// Made by MyBinder's own account.
+    var isOfficial: Bool { creatorUsername == AppBrand.officialUsername }
 
     /// "EN", "JP" or "EN + JP".
     var languageLabel: String {
@@ -128,7 +128,7 @@ struct CreatorProfile: Decodable, Equatable, Sendable {
     let likesReceived: Int
     var bestPageTitle: String?
 
-    /// MyBinder's own account, which publishes the "MyBinder picks" pages.
+    /// MyBinder's own account, which publishes the starter pages.
     var isOfficial: Bool { username == AppBrand.officialUsername }
 }
 

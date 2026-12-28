@@ -23,10 +23,15 @@ final class DiscoveryDecodingTests: XCTestCase {
         XCTAssertEqual(page.grid.cards.first?.name, "Entei")
     }
 
-    func testSeedPagesAreLabeledHonestly() {
+    func testStarterPagesBelongToTheMyBinderProfile() async throws {
         let seed = FixtureDiscoveryService().pages.first!
         XCTAssertTrue(seed.isSeed)
-        XCTAssertEqual(seed.creatorLabel, "MyBinder picks")
+        XCTAssertEqual(seed.creatorLabel, "@mybinder")
+        XCTAssertTrue(seed.isOfficial)
+        let found = try await FixtureDiscoveryService().creator(username: "mybinder")
+        let profile = try XCTUnwrap(found)
+        XCTAssertEqual(profile.id, seed.creatorId, "the label opens a profile that has the page")
+        XCTAssertTrue(profile.isOfficial)
         XCTAssertEqual(seed.saveCount, 0, "no fake engagement on seed pages")
         XCTAssertEqual(seed.likeCount, 0)
     }

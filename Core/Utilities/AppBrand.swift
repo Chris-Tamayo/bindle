@@ -5,6 +5,6 @@ import Foundation
 enum AppBrand {
     static let name = "MyBinder"
     static let pro = "\(name) Pro"
-    /// The account behind MyBinder picks. The server reserves the name.
+    /// The account that owns the starter pages. The server reserves the name.
     static let officialUsername = "mybinder"
 }

@@ -15,7 +15,7 @@ final class DiscoverUITests: XCTestCase {
         app.tabBars.buttons["Discover"].tap()
         let page = app.buttons["pageResult.Legendary beasts"]
         XCTAssertTrue(page.appears(timeout: 5), "the first page is visible")
-        XCTAssertTrue(page.label.contains("MyBinder picks"), "seed pages are labeled as seed content")
+        XCTAssertTrue(page.label.contains("@mybinder"), "starter pages show the account that made them")
     }
 
     /// PRD Copy flow step 2: saving while signed out asks for sign-in first.

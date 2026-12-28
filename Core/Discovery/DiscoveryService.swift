@@ -107,7 +107,7 @@ struct SupabaseDiscoveryService: DiscoveryService {
 }
 
 /// Sample public pages built from the bundled cards, for builds without a
-/// backend and for UI tests. All are labeled seed pages.
+/// backend and for UI tests. All are by @mybinder, like the real starter pages.
 struct FixtureDiscoveryService: DiscoveryService {
     let pages: [PublicPage]
 
@@ -158,7 +158,7 @@ struct FixtureDiscoveryService: DiscoveryService {
             }
             return PublicPage(
                 id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", index + 1))!,
-                creatorId: seedCreator, creatorUsername: nil, title: recipe.title, tags: recipe.tags, layout: "pocket9",
+                creatorId: seedCreator, creatorUsername: AppBrand.officialUsername, title: recipe.title, tags: recipe.tags, layout: "pocket9",
                 publishedAt: Date(timeIntervalSince1970: 1_765_000_000 - Double(index) * 86_400),
                 saveCount: 0, likeCount: 0, isSeed: true, sourceCreatorUsername: nil,
                 filled: grid.progress.filled, owned: grid.progress.owned,
@@ -216,7 +216,15 @@ struct FixtureDiscoveryService: DiscoveryService {
         return Array(matches.dropFirst(request.offset).prefix(request.limit))
     }
 
-    func creator(username: String) async throws -> CreatorProfile? { nil }
+    func creator(username: String) async throws -> CreatorProfile? {
+        let theirs = pages.filter { $0.creatorUsername == username }
+        guard let first = theirs.first else { return nil }
+        return CreatorProfile(
+            id: first.creatorId, username: username, joinedAt: theirs.compactMap(\.publishedAt).min() ?? .now,
+            pageCount: theirs.count, savesReceived: theirs.reduce(0) { $0 + $1.saveCount },
+            likesReceived: theirs.reduce(0) { $0 + $1.likeCount }
+        )
+    }
 
     func pages(byCreator id: UUID, limit: Int, offset: Int) async throws -> [PublicPage] {
         Array(pages.filter { $0.creatorId == id }.dropFirst(offset).prefix(limit))

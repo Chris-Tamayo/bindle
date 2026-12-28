@@ -41,6 +41,10 @@ insert into checks values ('off Top pages', not exists (select 1 from public.top
 
 insert into checks values ('the name is reserved', public.username_problem('mybinder') is not null
   and public.username_problem('my_binder.team') is not null and public.username_problem('binderfan') is null);
+insert into checks select 'lookalike refused: ' || name, public.username_problem(name) = 'That username isn''t allowed.'
+from unnest(array['rnybinder', 'myb1nder', 'mybinderr', 'my.b1nd3r', 'mybindr', 'mybincler', 'mibinder', 'mvbinder', 'mybinders', 'mybinder.app']) name;
+insert into checks select 'other name allowed: ' || name, public.username_problem(name) is null
+from unnest(array['binderfan', 'kamibinder', 'my.binds', 'thebinder', 'ashbinder', 'mybird']) name;
 insert into checks values ('only the service role can publish starters',
   not has_function_privilege('authenticated', 'public.publish_starter_page(jsonb)', 'execute')
   and not has_function_privilege('anon', 'public.publish_starter_page(jsonb)', 'execute'));
