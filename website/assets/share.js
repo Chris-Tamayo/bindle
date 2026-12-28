@@ -5,6 +5,7 @@
   const API_URL = "https://api.mybinder.tamago.studio";
   const TCGPLAYER = "https://tcgplayer-cdn.tcgplayer.com/product/";
   const TCGDEX = "https://assets.tcgdex.net/";
+  const CARDCORPUS = "https://img.cardcorpus.com/s1/";
   const LAYOUTS = { pocket4: [2, 2], pocket9: [3, 3], pocket12: [3, 4], pocket16: [4, 4] };
 
   const $ = (id) => document.getElementById(id);
@@ -30,6 +31,7 @@
     if (typeof base !== "string") return null;
     if (base.startsWith(TCGPLAYER)) return base + "_400w.jpg";
     if (base.startsWith(TCGDEX)) return base + "/low.webp";
+    if (base.startsWith(CARDCORPUS)) return CARDCORPUS + "480/" + base.slice(CARDCORPUS.length) + ".avif";
     return null;
   }
 

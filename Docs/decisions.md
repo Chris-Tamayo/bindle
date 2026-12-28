@@ -728,3 +728,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Nothing moved in the database: the @mybinder account has owned these pages since 2026-12-23, so likes, saves and links are unchanged. It still has no sign-in.
 - `is_seed` stays: starter pages keep out of the "most saved" rankings, the leaderboard, Top pages and the top of Newest, so MyBinder doesn't compete with collectors.
 - Usernames that look like mybinder are refused too, not only ones containing it: rnybinder, myb1nder, mybinderr, mybindr, mibinder. See `looks_like_mybinder` (migration `20261231002700`).
+
+## 2026-12-28: Card gaps filled from CardCorpus
+
+- Chris wants the catalog complete and picked "Fill info and pictures". Artists (never stored before), and the rarities, Japanese names and pictures the imports leave empty, now come from CardCorpus.
+- They live in `card_facts`, and a trigger copies them onto `cards`, because the nightly imports rewrite rarity and pictures. Facts only fill gaps: an import's own value always wins.
+- Card detail shows "Illustrated by". It asks the catalog when the card opens, so cards already saved in a page have it too.
+- 7 CardCorpus pictures were left out: two have a watermark, five show another card's deck mark.
+- Cards with no artist on any source, and numbers that are only a Pokédex number or print code, stay blank rather than guessed.

@@ -90,6 +90,26 @@ final class SupabaseCardCatalogTests: XCTestCase {
         XCTAssertEqual(cards.first?.providerId, "swsh9-022")
     }
 
+    func testArtistIsLookedUpByCardID() async throws {
+        respond(json: #"[{"artist":"Mitsuhiro Arita"}]"#)
+        let id = "7F1C0000-0000-4000-8000-000000000001"
+        let card = CardRef(id: id, name: "Charizard", setName: "Base Set", number: "4", language: .en)
+        let artist = try await catalog.artist(of: card)
+
+        XCTAssertEqual(artist, "Mitsuhiro Arita")
+        let request = try XCTUnwrap(StubURLProtocol.lastRequest)
+        XCTAssertEqual(request.httpMethod, "GET")
+        XCTAssertEqual(request.url?.absoluteString, "https://example.supabase.co/rest/v1/cards?id=eq.\(id)&select=artist")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "apikey"), "anon-key")
+    }
+
+    func testArtistIsNilWhenTheCatalogHasNone() async throws {
+        respond(json: #"[{"artist":null}]"#)
+        let card = CardRef(id: UUID().uuidString, name: "Fire Energy", setName: "Base Set", number: "98", language: .en)
+        let artist = try await catalog.artist(of: card)
+        XCTAssertNil(artist)
+    }
+
     func testServerErrorIsReported() async {
         respond(status: 500, json: "{}")
         do {

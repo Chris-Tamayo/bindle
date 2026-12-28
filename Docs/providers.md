@@ -37,6 +37,16 @@ provider's current documentation and filled in before launch.
 | Japanese prices | Every Japanese group's `/prices` nightly, 07:00-08:55 UTC in 24 slots of 25 groups (`ingest-tcgplayer?prices=1`) |
 | Matching (English images) | A group's products are matched to our cards by printed number and name; a group only fills a set where most of its products line up, so a shared name + number never pulls an image from the wrong set. The same pass records `provider_ids.tcgplayer` on every matched English card (for price history), keeping its TCGdex image. TCGdex's own link wins when present: the price job stores `variants_detailed[].thirdParty.tcgplayer` per printing (`provider_ids.tcgplayer_printings`), which also covers reprint sets like 30th Classic Collection where TCGplayer uses the original numbers |
 
+## CardCorpus — artists and gaps (decided 2026-12-28)
+
+| | |
+|---|---|
+| Use | Artist of nearly every card, plus the rarities, Japanese names and pictures TCGdex and TCGplayer don't have. Looked up once into `card_facts` (migration `20261231002800`); the app and the nightly jobs don't call it |
+| Cost / key | $0, none |
+| License | Data: CC BY 4.0, credited in Settings > About. Pictures are **not** covered by the license |
+| Images | `https://img.cardcorpus.com/s1/{240,480,960}/{id}.avif`, linked and not copied. Stored as `https://img.cardcorpus.com/s1/{id}`; the app adds the width. Chris approved using them on 2026-12-28, knowing the license doesn't cover them |
+| Undo | Steps at the top of the migration. One wrong picture: set `card_facts.picture` to null |
+
 ## Set pictures — pokemon.com and pokemon-card.com (decided 2026-12-15)
 
 The owner asked for the official pictures: pokemon.com's expansion logos for

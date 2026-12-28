@@ -161,6 +161,19 @@ final class PageGridTests: XCTestCase {
         XCTAssertEqual(card.thumbnailURL?.absoluteString, "https://tcgplayer-cdn.tcgplayer.com/product/735176_400w.jpg")
         XCTAssertEqual(card.detailImageURL?.absoluteString, "https://tcgplayer-cdn.tcgplayer.com/product/735176_in_1000x1000.jpg")
     }
+
+    func testCardCorpusImagesPutTheWidthBeforeTheID() {
+        let card = CardRef(
+            id: "x", name: "Pikachu", setName: "Promos", number: "1", language: .ja,
+            imageBase: "https://img.cardcorpus.com/s1/9b3316cd77d17e70c95bf98843c835f6"
+        )
+        XCTAssertEqual(
+            card.thumbnailURL?.absoluteString, "https://img.cardcorpus.com/s1/480/9b3316cd77d17e70c95bf98843c835f6.avif"
+        )
+        XCTAssertEqual(
+            card.detailImageURL?.absoluteString, "https://img.cardcorpus.com/s1/960/9b3316cd77d17e70c95bf98843c835f6.avif"
+        )
+    }
 }
 
 final class PageProgressLabelTests: XCTestCase {

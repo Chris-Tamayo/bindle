@@ -50,6 +50,10 @@ actor CachingCardCatalog: CardCatalog {
         return results
     }
 
+    func artist(of card: CardRef) async throws -> String? {
+        try await base.artist(of: card)
+    }
+
     private func fresh<Value>(_ entry: Entry<Value>?) -> Value? {
         guard let entry, clock.now - entry.storedAt < lifetime else { return nil }
         return entry.value

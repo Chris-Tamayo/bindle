@@ -33,9 +33,10 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
     let language: CardLanguage
     var rarity: String?
     /// Image base URL without size or extension. Either TCGdex
-    /// (`https://assets.tcgdex.net/en/base/base1/4`) or a TCGplayer product
+    /// (`https://assets.tcgdex.net/en/base/base1/4`), a TCGplayer product
     /// (`https://tcgplayer-cdn.tcgplayer.com/product/735176`), used for
-    /// Japanese cards and English cards TCGdex has no image for.
+    /// Japanese cards and English cards TCGdex has no image for, or
+    /// CardCorpus (`https://img.cardcorpus.com/s1/<id>`) when neither has one.
     var imageBase: String?
     /// The printing this slot holds (`CardVariant`), or nil for any printing.
     var variant: String?
@@ -55,13 +56,18 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
         Self.imageURL(base: imageBase, quality: quality)
     }
 
-    /// Card image URL for an image base, from TCGdex or the TCGplayer CDN.
+    /// Card image URL for an image base, from TCGdex, the TCGplayer CDN or CardCorpus.
     /// `quality` is "low" (grids) or "high" (card detail).
     static func imageURL(base imageBase: String?, quality: String) -> URL? {
         guard let imageBase, !imageBase.isEmpty else { return nil }
         if imageBase.hasPrefix(tcgplayerImagePrefix) {
             // 400w for grids; "in_1000x1000" is the largest size the CDN serves (about 716x1000).
             return URL(string: "\(imageBase)_\(quality == "low" ? "400w" : "in_1000x1000").jpg")
+        }
+        if imageBase.hasPrefix(cardCorpusImagePrefix) {
+            // The width goes before the picture's id.
+            let id = imageBase.dropFirst(cardCorpusImagePrefix.count)
+            return URL(string: "\(cardCorpusImagePrefix)\(quality == "low" ? 480 : 960)/\(id).avif")
         }
         return URL(string: "\(imageBase)/\(quality).webp")
     }
@@ -71,6 +77,7 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
     static func isTCGplayerPhoto(_ url: URL) -> Bool { url.absoluteString.hasPrefix(tcgplayerImagePrefix) }
 
     private static let tcgplayerImagePrefix = "https://tcgplayer-cdn.tcgplayer.com/product/"
+    private static let cardCorpusImagePrefix = "https://img.cardcorpus.com/s1/"
 
     /// TCGdex ID whether or not this card came from the backend.
     var providerId: String { tcgdexId ?? id }
