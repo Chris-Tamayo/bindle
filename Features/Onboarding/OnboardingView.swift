@@ -35,6 +35,7 @@ struct OnboardingView: View {
 
     /// The screen in view, moved by swiping or by the buttons.
     @State private var position: WelcomeStep? = .design
+    @State private var isKeyboardUp = false
     @Environment(AuthService.self) private var auth
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -63,9 +64,17 @@ struct OnboardingView: View {
                 .scrollPosition(id: $position)
                 .scrollIndicators(.hidden)
             }
-            footer
+            // While typing an email or its code, the room above the keyboard goes
+            // to the field and its button.
+            if !isKeyboardUp { footer }
         }
         .background(BindleColor.background.ignoresSafeArea())
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            isKeyboardUp = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            isKeyboardUp = false
+        }
         .accessibilityAction(.escape, back)
         .task { await ImagePrefetcher.prefetch(WelcomeTourSample.imageURLs) }
         .onChange(of: auth.isSigningIn) { _, isSigningIn in
@@ -176,9 +185,17 @@ struct OnboardingView: View {
             feature("Copy pages you love", "Browse pages other collectors made and add any of them to your own binder.",
                     in: size) { DiscoverPagesArt() }
         case .signIn:
-            ScrollView { signIn.modifier(TourColumn()) }
-                .scrollBounceBehavior(.basedOnSize)
-                .scrollDismissesKeyboard(.interactively)
+            ScrollViewReader { scroll in
+                ScrollView { signIn.modifier(TourColumn()) }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .scrollDismissesKeyboard(.interactively)
+                    // On a small phone the button under the field still starts below the keyboard.
+                    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                            scroll.scrollTo(SignInOptionsView.emailID, anchor: .bottom)
+                        }
+                    }
+            }
         }
     }
 

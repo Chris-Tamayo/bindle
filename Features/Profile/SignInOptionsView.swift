@@ -6,6 +6,9 @@ import SwiftUI
 /// Left-aligned like every other block in the app (owner, 2026-12-11: centered
 /// text next to left-aligned screens "looks like two different apps").
 struct SignInOptionsView: View {
+    /// The email fields and their button, for screens that scroll to them.
+    static let emailID = "signIn.emailFields"
+
     var title: String?
     var subtitle: String?
     @Environment(AuthService.self) private var auth
@@ -54,7 +57,7 @@ struct SignInOptionsView: View {
             VStack(spacing: BindleSpacing.sm) {
                 SignInWithGoogleButtonView()
                 SignInWithAppleButtonView()
-                EmailSignInView()
+                EmailSignInView().id(Self.emailID)
             }
             // Under the buttons (owner, 2026-12-12).
             TermsLine()
