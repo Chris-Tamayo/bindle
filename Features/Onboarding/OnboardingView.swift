@@ -62,10 +62,8 @@ struct OnboardingView: View {
                 .scrollTargetBehavior(.paging)
                 .scrollPosition(id: $position)
                 .scrollIndicators(.hidden)
-                // The username step has to be finished first.
-                .scrollDisabled(auth.isChoosingUsername)
             }
-            if !auth.isChoosingUsername { footer }
+            footer
         }
         .background(BindleColor.background.ignoresSafeArea())
         .accessibilityAction(.escape, back)
@@ -154,7 +152,7 @@ struct OnboardingView: View {
     private func next() { go(to: step.next(isSignedIn: isSignedIn)) }
 
     private func back() {
-        if let previous = step.previous, !auth.isChoosingUsername { go(to: previous) }
+        if let previous = step.previous { go(to: previous) }
     }
 
     /// Nil ends the tour.
@@ -233,7 +231,7 @@ struct OnboardingView: View {
 
     private var signIn: some View {
         VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-            if !auth.isChoosingUsername { screenTitle("Back up your binders") }
+            screenTitle("Back up your binders")
             SignInOptionsView(
                 subtitle: "With an account your binders are backed up, and you can like, save and publish pages."
             )

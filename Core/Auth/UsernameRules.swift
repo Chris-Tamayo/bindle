@@ -14,6 +14,12 @@ enum UsernameRules {
         text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
+    /// Fine so far, but too short or ending in a period: more typing can fix it.
+    static func isUnfinished(_ name: String) -> Bool {
+        guard name.allSatisfy(allowed.contains), !name.hasPrefix("."), !name.contains("..") else { return false }
+        return name.count < length.lowerBound || (name.hasSuffix(".") && name.count < length.upperBound)
+    }
+
     /// Why the text can't be a username, or nil when its format is fine.
     static func problem(with text: String) -> String? {
         let name = normalized(text)

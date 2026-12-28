@@ -228,7 +228,6 @@ struct SignInPromptSheet: View {
     /// What happens to guest data (PRD v1.4 L), said at every sign-in prompt.
     static let localDataNote = " Your binders on this iPhone are kept and backed up privately to your account. Nothing is overwritten."
     let message: String
-    @Environment(AuthService.self) private var auth
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -239,21 +238,17 @@ struct SignInPromptSheet: View {
                     .padding(BindleSpacing.pageMargin)
             }
             .background(BindleColor.background)
-            .navigationTitle(auth.isChoosingUsername ? "" : "Sign in")
+            .navigationTitle("Sign in")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if !auth.isChoosingUsername {
-                    ToolbarItem(placement: .cancellationAction) {
-                        HeaderTextButton(title: "Not now") { dismiss() }
-                    }
-                    .plainToolbarItem()
+                ToolbarItem(placement: .cancellationAction) {
+                    HeaderTextButton(title: "Not now") { dismiss() }
                 }
+                .plainToolbarItem()
             }
         }
         .closesAfterSignIn()
-        // Full height for the username step: at half height, with the keyboard
-        // up, the first tap on Continue was lost.
-        .presentationDetents(auth.isChoosingUsername ? [.large] : [.medium])
+        .presentationDetents([.medium])
         // Solid, so a blue action button behind a half-height sheet never shows through.
         .presentationBackground(BindleColor.background)
     }

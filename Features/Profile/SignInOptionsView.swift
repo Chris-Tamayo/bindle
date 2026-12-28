@@ -1,22 +1,35 @@
 import SwiftUI
 
-/// The sign-in block, then the username step for an account without one: an optional title, a line on why, full-width
-/// buttons with the icon on the left (Google, Apple, Email), then the terms line.
+/// The sign-in block: an optional title, a line on why, full-width buttons with
+/// the icon on the left (Google, Apple, Email), then the terms line. An account
+/// without a username then gets the full-screen username step over it.
 /// Left-aligned like every other block in the app (owner, 2026-12-11: centered
 /// text next to left-aligned screens "looks like two different apps").
 struct SignInOptionsView: View {
     var title: String?
     var subtitle: String?
     @Environment(AuthService.self) private var auth
+    @State private var isOnScreen = false
+    @State private var showsUsernameStep = false
+    @State private var typedUsername = ""
 
     var body: some View {
-        Group {
-            if auth.isChoosingUsername { UsernameStepView() } else { options }
-        }
-        .frame(maxWidth: 480, alignment: .leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // In a List row the stack otherwise gets a row height that clips its text (audit).
-        .fixedSize(horizontal: false, vertical: true)
+        options
+            .frame(maxWidth: 480, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // In a List row the stack otherwise gets a row height that clips its text (audit).
+            .fixedSize(horizontal: false, vertical: true)
+            .onAppear {
+                isOnScreen = true
+                if auth.isChoosingUsername { showsUsernameStep = true }
+            }
+            .onDisappear { isOnScreen = false }
+            // Another tab can hold a second sign-in block. Only the one in use shows the step.
+            .onChange(of: auth.isChoosingUsername) { _, isChoosing in
+                if isChoosing { typedUsername = "" }
+                showsUsernameStep = isChoosing && isOnScreen
+            }
+            .fullScreenCover(isPresented: $showsUsernameStep) { UsernameStepView(username: $typedUsername) }
     }
 
     private var options: some View {

@@ -11,6 +11,7 @@ struct EmailSignInView: View {
     @State private var errorText: String?
     @State private var isWorking = false
     @FocusState private var isEmailFocused: Bool
+    @FocusState private var isCodeFocused: Bool
 
     var body: some View {
         VStack(spacing: BindleSpacing.xs) {
@@ -84,6 +85,7 @@ struct EmailSignInView: View {
                 .background(BindleColor.surface)
                 .overlay(Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth))
                 .accessibilityIdentifier("signIn.email.code")
+                .focused($isCodeFocused)
             HStack {
                 Button("Sign in") { Task { await verify(address) } }
                     .buttonStyle(PillButtonStyle(kind: .primary))
@@ -119,10 +121,15 @@ struct EmailSignInView: View {
 
     private func verify(_ address: String) async {
         isWorking = true
-        defer { isWorking = false }
+        errorText = nil
+        // Otherwise the number pad comes back for a moment as the username step closes.
+        isCodeFocused = false
+        defer {
+            isWorking = false
+            isCodeFocused = errorText != nil
+        }
         do {
             try await auth.verifyEmailCode(code, email: address)
-            errorText = nil
         } catch SupabaseError.offline {
             errorText = "You're offline. Connect and try again."
         } catch SupabaseError.unreachable {
