@@ -15,14 +15,8 @@ struct PublicPageCell: View {
                 .font(BindleFont.body(.semibold))
                 .foregroundStyle(BindleColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            if page.isSeed {
-                // With its star the label fills a narrow column, so saves go below.
-                PicksLabel(text: page.creatorLabel, showsBadge: true)
-                    .font(BindleFont.meta)
-                metaLine(savesLabel ?? totalSaves)
-            } else {
-                metaLine("\(page.creatorLabel) · \(savesLabel ?? totalSaves)")
-            }
+            CreatorLabel(text: "\(page.creatorLabel) · \(savesLabel ?? totalSaves)", isOfficial: page.isOfficial)
+                .font(BindleFont.meta)
             if page.isMixedLanguage {
                 Text(page.languageLabel)
                     .font(BindleFont.meta)
@@ -41,13 +35,6 @@ struct PublicPageCell: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private func metaLine(_ text: String) -> some View {
-        Text(text)
-            .font(BindleFont.meta)
-            .foregroundStyle(BindleColor.secondaryInk)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var totalSaves: String { "\(page.saveCount) save\(page.saveCount == 1 ? "" : "s")" }
@@ -105,23 +92,23 @@ struct PublicPageView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) { HighlightOwnedButton() }
                 .plainToolbarItem()
-            if !page.isSeed {
-                ToolbarItem(placement: .primaryAction) {
-                    SafetyMenu(creatorID: page.creatorId, creatorUsername: page.creatorUsername, pageID: page.id)
-                }
-                .plainToolbarItem()
+            ToolbarItem(placement: .primaryAction) {
+                SafetyMenu(creatorID: page.creatorId, creatorUsername: page.creatorUsername, pageID: page.id)
             }
+            .plainToolbarItem()
         }
     }
 
     @ViewBuilder
     private var creatorLink: some View {
-        if let username = page.creatorUsername, !page.isSeed {
+        if let username = page.creatorUsername {
             NavigationLink(value: CreatorRoute(username: username)) {
-                Text("@\(username)").font(BindleFont.body)
+                CreatorLabel(text: page.creatorLabel, isOfficial: page.isOfficial, color: BindleColor.accent)
+                    .font(BindleFont.body)
             }
+            .accessibilityIdentifier("publicPage.creator")
         } else {
-            PicksLabel(text: page.creatorLabel, showsBadge: page.isSeed)
+            CreatorLabel(text: page.creatorLabel, isOfficial: false)
                 .font(BindleFont.body)
         }
     }

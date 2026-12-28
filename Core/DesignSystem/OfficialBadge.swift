@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The MyBinder picks picture: a star on a solid ink circle, like an
-/// "Editor's pick" seal (Chris, 2026-12-23). The words beside it say what it
-/// means, so VoiceOver skips it.
-struct PicksBadge: View {
+/// The picture for MyBinder's own account: a star on a solid ink circle
+/// (Chris, 2026-12-23). The username beside it says whose it is, so VoiceOver
+/// skips it.
+struct OfficialBadge: View {
     enum Size {
         /// Beside a line of text.
         case small
@@ -26,10 +26,11 @@ struct PicksBadge: View {
     }
 }
 
-/// "MyBinder picks" with its star, wherever a page has no creator to open.
-struct PicksLabel: View {
+/// "@ash", or "@mybinder" with its star.
+struct CreatorLabel: View {
     let text: String
-    let showsBadge: Bool
+    let isOfficial: Bool
+    var color = BindleColor.secondaryInk
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -38,9 +39,9 @@ struct PicksLabel: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: BindleSpacing.xxs))
             : AnyLayout(HStackLayout(spacing: BindleSpacing.xxs))
         layout {
-            if showsBadge { PicksBadge() }
+            if isOfficial { OfficialBadge() }
             Text(text)
-                .foregroundStyle(BindleColor.secondaryInk)
+                .foregroundStyle(color)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

@@ -721,3 +721,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - tamago.studio's DNS moved to Highlights' AWS account on December 25 without MyBinder's records, and MyBinder went offline. Chris wants the two apps kept apart.
 - Everything under mybinder.tamago.studio now goes in a zone in MyBinder's own AWS account (`Backend/aws/lib/dns-stack.ts`). Highlights' account keeps one pointer to it and no other MyBinder record.
 - tamago.studio stays on Route 53: its website is on CloudFront, and its invite links use the bare domain. A separate domain, or a DNS-only AWS account, would remove the last shared piece; not needed for now.
+
+## 2026-12-28: Starter pages are by @mybinder, not "MyBinder picks"
+
+- Chris: one consistent view once other people post. Starter pages now show "@mybinder" where any page shows its creator. It opens the profile, and the pages have the same ••• menu as anyone's. The star stays, so it's still clear they're from the app.
+- Nothing moved in the database: the @mybinder account has owned these pages since 2026-12-23, so likes, saves and links are unchanged. It still has no sign-in.
+- `is_seed` stays: starter pages keep out of the "most saved" rankings, the leaderboard, Top pages and the top of Newest, so MyBinder doesn't compete with collectors.
+- Usernames that look like mybinder are refused too, not only ones containing it: rnybinder, myb1nder, mybinderr, mybindr, mibinder. See `looks_like_mybinder` (migration `20261231002700`).

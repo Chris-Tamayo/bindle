@@ -97,7 +97,7 @@ struct CreatorMatchRow: View {
         NavigationLink(value: CreatorRoute(username: creator.username)) {
             HStack(spacing: BindleSpacing.xs) {
                 if creator.isOfficial {
-                    PicksBadge(size: .row)
+                    OfficialBadge(size: .row)
                 } else {
                     Image(systemName: "person.crop.circle")
                         .font(BindleIcon.large)
