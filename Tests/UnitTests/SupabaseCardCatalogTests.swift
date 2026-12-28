@@ -133,6 +133,19 @@ final class SupabaseCardCatalogTests: XCTestCase {
         }
     }
 
+    /// On wifi with our server down: not the phone's connection (Chris, 2026-12-28).
+    func testServerThatDoesNotAnswerIsNotOffline() async {
+        for code in [URLError.Code.timedOut, .cannotConnectToHost, .cannotFindHost, .networkConnectionLost] {
+            StubURLProtocol.handler = { _ in throw URLError(code) }
+            do {
+                _ = try await catalog.search(CardSearchRequest())
+                XCTFail("expected an error")
+            } catch {
+                XCTAssertEqual(error as? CardCatalogError, .unreachable)
+            }
+        }
+    }
+
     func testMalformedResponseIsReported() async {
         respond(json: "{\"not\":\"a list\"}")
         do {

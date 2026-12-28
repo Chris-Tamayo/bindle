@@ -49,6 +49,8 @@ struct CardSetSummary: Identifiable, Hashable, Sendable, Decodable {
 enum CardCatalogError: Error, Equatable {
     /// No connection. The UI shows an offline state with retry (PRD Q28).
     case offline
+    /// The server didn't answer, though the phone has a connection.
+    case unreachable
     /// The server answered with an error status.
     case server(status: Int)
     /// The response could not be decoded.

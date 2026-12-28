@@ -134,7 +134,7 @@ struct CardSearchResults<Row: View, Cell: View>: View {
                     title: error == .offline ? "You're offline" : "Search isn't working right now",
                     message: error == .offline
                         ? "Card search needs a connection. Your binders still work offline."
-                        : "Something went wrong on our side. Try again in a moment.",
+                        : "Can't reach \(AppBrand.name) right now. Your binders still work. Try again in a moment.",
                     actionTitle: "Retry",
                     actionKind: .selected
                 ) {
