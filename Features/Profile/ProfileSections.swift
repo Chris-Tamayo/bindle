@@ -50,6 +50,11 @@ struct LegalSection: View {
             if let terms = legal.terms { Link("Terms of Use", destination: terms) }
             if let privacy = legal.privacy { Link("Privacy Policy", destination: privacy) }
             if let support = legal.supportURL { Link("Contact support", destination: support) }
+            // CardCorpus's data is CC BY 4.0, which asks for this credit.
+            if let cardCorpus = URL(string: "https://www.cardcorpus.com") {
+                Link("Card data from CardCorpus (CC BY 4.0)", destination: cardCorpus)
+                    .accessibilityIdentifier("profile.cardCorpus")
+            }
         } header: {
             ListSectionLabel("About")
         }

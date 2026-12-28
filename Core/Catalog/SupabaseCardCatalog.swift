@@ -32,6 +32,18 @@ struct SupabaseCardCatalog: CardCatalog {
         return rows.map(\.cardRef)
     }
 
+    func artist(of card: CardRef) async throws -> String? {
+        struct Row: Decodable { let artist: String? }
+        // Bundled fixtures and the oldest saved pages use the TCGdex ID as `id`.
+        guard UUID(uuidString: card.id) != nil else { return nil }
+        let url = baseURL.appending(path: "rest/v1/cards").appending(queryItems: [
+            URLQueryItem(name: "id", value: "eq.\(card.id)"),
+            URLQueryItem(name: "select", value: "artist"),
+        ])
+        let rows: [Row] = try await decode(URLRequest(url: url))
+        return rows.first?.artist
+    }
+
     /// Retries a server error once. Under load a search can hit the database's
     /// statement timeout (HTTP 500, Postgres 57014); a moment later it works.
     private func call<T: Decodable>(_ function: String, body: [String: Any]) async throws -> T {
@@ -46,14 +58,19 @@ struct SupabaseCardCatalog: CardCatalog {
     private func send<T: Decodable>(_ function: String, body: [String: Any]) async throws -> T {
         var urlRequest = URLRequest(url: baseURL.appending(path: "rest/v1/rpc/\(function)"))
         urlRequest.httpMethod = "POST"
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.httpBody = try JSONSerialization.data(withJSONObject: body)
+        return try await decode(urlRequest)
+    }
+
+    private func decode<T: Decodable>(_ request: URLRequest) async throws -> T {
+        var urlRequest = request
         urlRequest.timeoutInterval = 15
         urlRequest.setValue(anonKey, forHTTPHeaderField: "apikey")
         if anonKey.hasPrefix("eyJ") {
             // Only legacy anon keys are JWTs; publishable keys go in `apikey` alone.
             urlRequest.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
         }
-        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        urlRequest.httpBody = try JSONSerialization.data(withJSONObject: body)
 
         let data: Data
         let response: URLResponse

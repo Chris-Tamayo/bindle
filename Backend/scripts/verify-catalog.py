@@ -196,6 +196,8 @@ def picture_address(image_base):
     """The small picture the app shows in grids (CardRef.imageURL)."""
     if image_base.startswith("https://tcgplayer-cdn.tcgplayer.com/product/"):
         return image_base + "_400w.jpg"
+    if image_base.startswith("https://img.cardcorpus.com/s1/"):
+        return image_base.replace("/s1/", "/s1/480/") + ".avif"
     return image_base + "/low.webp"
 
 

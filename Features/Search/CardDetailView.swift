@@ -11,12 +11,14 @@ struct CardDetailView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(PriceStore.self) private var prices
+    @Environment(\.cardCatalog) private var catalog
     @Query(filter: #Predicate<Binder> { $0.archivedAt == nil }) private var binders: [Binder]
 
     @State private var isAddingToPage = false
     @State private var addedTo: String?
     @State private var showPriceDetails = false
     @State private var isEnlarged = false
+    @State private var artist: String?
     /// Owning the card, or not any more, with Undo.
     @State private var feedback: OwnedMoveFeedback?
 
@@ -64,6 +66,7 @@ struct CardDetailView: View {
             InterestLog.standard.recordView(of: card)
             await prices.load([card])
         }
+        .task(id: card.id) { artist = try? await catalog.artist(of: card) }
     }
 
     // MARK: Pieces
@@ -102,6 +105,12 @@ struct CardDetailView: View {
                     .font(BindleFont.meta(.semibold)))
                     .font(BindleFont.meta)
                     .accessibilityIdentifier("cardDetail.binders")
+            }
+            if let artist {
+                Text("Illustrated by \(artist)")
+                    .font(BindleFont.meta)
+                    .foregroundStyle(BindleColor.secondaryInk)
+                    .accessibilityIdentifier("cardDetail.artist")
             }
             if let addedTo {
                 Text("Added to \(addedTo)")

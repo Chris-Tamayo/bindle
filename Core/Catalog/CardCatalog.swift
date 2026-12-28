@@ -64,9 +64,14 @@ protocol CardCatalog: Sendable {
     func sets(language: CardLanguage?) async throws -> [CardSetSummary]
     /// Every card of a set in set order, for master sets (PRD: Master sets).
     func cards(inSet set: CardSetSummary) async throws -> [CardRef]
+    /// Who drew the card, or nil when the catalog doesn't know. Looked up for
+    /// card detail only, so it also works for cards saved in a page.
+    func artist(of card: CardRef) async throws -> String?
 }
 
 extension CardCatalog {
+    func artist(of card: CardRef) async throws -> String? { nil }
+
     func cards(inSet set: CardSetSummary) async throws -> [CardRef] {
         CardRef.inSetOrder(try await search(CardSearchRequest(query: "", language: set.language, setID: set.id, limit: 1000)))
     }
