@@ -45,7 +45,7 @@ struct UsernameView: View {
                 .plainToolbarItem()
             }
             .onAppear { username = auth.profile?.username ?? "" }
-            .checksUsername(username, current: auth.profile?.username, into: $check)
+            .checksUsername($username, current: auth.profile?.username, into: $check)
             .onChange(of: username) { errorText = nil }
         }
     }

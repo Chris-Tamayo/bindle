@@ -46,7 +46,7 @@ struct UsernameStepView: View {
             actions
         }
         .background(BindleColor.background.ignoresSafeArea())
-        .checksUsername(username, into: $check)
+        .checksUsername($username, into: $check)
         .onAppear { isFocused = true }
         .onChange(of: username) { saveError = nil }
     }

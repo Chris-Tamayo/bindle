@@ -102,13 +102,15 @@ struct UsernameStatusLine: View {
 extension View {
     /// Keeps `check` up to date with `username`: the app's own rules at once,
     /// the server when typing pauses. `current` needs no check.
-    func checksUsername(_ username: String, current: String? = nil, into check: Binding<UsernameCheck>) -> some View {
+    func checksUsername(_ username: Binding<String>, current: String? = nil, into check: Binding<UsernameCheck>) -> some View {
         modifier(ChecksUsername(username: username, current: current, check: check))
     }
 }
 
 private struct ChecksUsername: ViewModifier {
-    let username: String
+    /// A binding, so the check reads the field as it is now, never a copy from
+    /// before the last keystroke.
+    @Binding var username: String
     let current: String?
     @Binding var check: UsernameCheck
     @Environment(AuthService.self) private var auth
@@ -121,9 +123,10 @@ private struct ChecksUsername: ViewModifier {
                 guard !isCurrent(username), UsernameCheck(typed: username) == .checking else { return }
                 try? await Task.sleep(for: UsernameCheck.pause)
                 guard !Task.isCancelled else { return }
-                let result = await auth.checkUsername(username)
+                let asked = username
+                let result = await auth.checkUsername(asked)
                 // A newer name has its own check.
-                if !Task.isCancelled { check = result }
+                if !Task.isCancelled, asked == username { check = result }
             }
     }
 
