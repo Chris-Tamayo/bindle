@@ -158,7 +158,8 @@ struct FixtureDiscoveryService: DiscoveryService {
             }
             return PublicPage(
                 id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", index + 1))!,
-                creatorId: seedCreator, creatorUsername: AppBrand.officialUsername, title: recipe.title, tags: recipe.tags, layout: "pocket9",
+                creatorId: seedCreator, creatorUsername: AppBrand.officialUsername,
+                title: recipe.title, tags: recipe.tags, layout: "pocket9",
                 publishedAt: Date(timeIntervalSince1970: 1_765_000_000 - Double(index) * 86_400),
                 saveCount: 0, likeCount: 0, isSeed: true, sourceCreatorUsername: nil,
                 filled: grid.progress.filled, owned: grid.progress.owned,
