@@ -24,8 +24,9 @@ struct UsernameView: View {
                         } else {
                             UsernameStatusLine(check: check, username: username)
                         }
-                        Text("Shown on pages you publish.")
+                        Text("Shown on pages you publish.").foregroundStyle(BindleColor.secondaryInk)
                     }
+                    .font(BindleFont.meta)
                 }
             }
             .scrollContentBackground(.hidden)
