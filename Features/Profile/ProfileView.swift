@@ -260,6 +260,7 @@ private struct SignInSheet: View {
                 )
                 .padding(BindleSpacing.pageMargin)
             }
+            .keepsEmailSignInVisible()
             .background(BindleColor.background)
             .navigationTitle("Sign in")
             .navigationBarTitleDisplayMode(.inline)

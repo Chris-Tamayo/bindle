@@ -6,8 +6,8 @@ import SwiftUI
 /// Left-aligned like every other block in the app (owner, 2026-12-11: centered
 /// text next to left-aligned screens "looks like two different apps").
 struct SignInOptionsView: View {
-    /// The email fields and their button, for screens that scroll to them.
-    static let emailID = "signIn.emailFields"
+    /// The email fields and their button, for `keepsEmailSignInVisible`.
+    fileprivate static let emailID = "signIn.emailFields"
 
     var title: String?
     var subtitle: String?
@@ -66,6 +66,27 @@ struct SignInOptionsView: View {
                     .font(BindleFont.meta)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+extension View {
+    /// On a scroll view holding `SignInOptionsView`: keeps the email or code
+    /// field and its button above the keyboard.
+    func keepsEmailSignInVisible() -> some View { modifier(EmailSignInScroll()) }
+}
+
+private struct EmailSignInScroll: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        ScrollViewReader { scroll in
+            content.onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                    // Not quite the bottom, so the button doesn't touch the keyboard.
+                    scroll.scrollTo(SignInOptionsView.emailID, anchor: UnitPoint(x: 0.5, y: 0.96))
+                }
             }
         }
     }

@@ -185,19 +185,11 @@ struct OnboardingView: View {
             feature("Copy pages you love", "Browse pages other collectors made and add any of them to your own binder.",
                     in: size) { DiscoverPagesArt() }
         case .signIn:
-            ScrollViewReader { scroll in
-                ScrollView { signIn.modifier(TourColumn()) }
-                    // It has to move for a drag to close the keyboard, even when it all fits.
-                    .scrollBounceBehavior(isKeyboardUp ? .always : .basedOnSize)
-                    .scrollDismissesKeyboard(.interactively)
-                    // On a small phone the button under the field still starts below the keyboard.
-                    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
-                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
-                            // Not quite the bottom, so the button doesn't touch the keyboard.
-                            scroll.scrollTo(SignInOptionsView.emailID, anchor: UnitPoint(x: 0.5, y: 0.96))
-                        }
-                    }
-            }
+            ScrollView { signIn.modifier(TourColumn()) }
+                // It has to move for a drag to close the keyboard, even when it all fits.
+                .scrollBounceBehavior(isKeyboardUp ? .always : .basedOnSize)
+                .scrollDismissesKeyboard(.interactively)
+                .keepsEmailSignInVisible()
         }
     }
 
