@@ -1,45 +1,88 @@
 import SwiftUI
 
 /// The last step of signing in to an account without a username (Chris,
-/// 2026-12-22). `SignInOptionsView` shows it in place of the sign-in buttons.
+/// 2026-12-22): a full screen over the sign-in buttons that says whether a name
+/// is free as it's typed, and never suggests one (Chris, 2026-12-28).
 /// There's no skip until a save fails for a reason a different name can't fix.
 struct UsernameStepView: View {
     @Environment(AuthService.self) private var auth
     @State private var username = ""
-    @State private var errorText: String?
+    @State private var check = UsernameCheck.typing
+    /// A save that failed for a reason another name can't fix.
+    @State private var saveError: String?
     @State private var isSaving = false
     @State private var canSkip = false
     @FocusState private var isFocused: Bool
 
-    private var canSave: Bool {
-        !isSaving && username.trimmingCharacters(in: .whitespaces).count >= 3
+    private var canSave: Bool { !isSaving && check.allowsSaving }
+
+    private var fieldBorder: Color {
+        if case .problem = check { return BindleColor.error }
+        return isFocused ? BindleColor.ink : BindleColor.fieldBorder
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: BindleSpacing.sm) {
-            VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-                Text("Choose a username")
-                    .font(BindleFont.title)
-                    .tracking(BindleTracking.title)
-                    .foregroundStyle(BindleColor.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text("It's shown on pages you publish. \(UsernameRules.hint)")
-                    .font(BindleFont.body)
-                    .foregroundStyle(BindleColor.secondaryInk)
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: BindleSpacing.md) {
+                    heading
+                    VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+                        field
+                        status
+                    }
+                }
+                .modifier(StepColumn())
+                .padding(.top, BindleSpacing.lg)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            UsernameField(prompt: "Username", text: $username, isFocused: $isFocused, identifier: "signIn.username.field")
-                .submitLabel(.done)
-                .onSubmit { save() }
-                .background(BindleColor.surface)
-                .overlay(Rectangle().strokeBorder(BindleColor.fieldBorder, lineWidth: BindleMetrics.hairlineWidth))
-            if let errorText {
-                Label(errorText, systemImage: "exclamationmark.circle")
-                    .font(BindleFont.meta)
-                    .foregroundStyle(BindleColor.error)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("signIn.username.error")
-            }
+            .scrollBounceBehavior(.basedOnSize)
+            actions
+        }
+        .background(BindleColor.background.ignoresSafeArea())
+        .checksUsername(username, into: $check)
+        .onAppear { isFocused = true }
+        .onChange(of: username) { saveError = nil }
+    }
+
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+            Text("Choose a username")
+                .font(BindleFont.screenTitle)
+                .tracking(BindleFont.screenTitleTracking)
+                .foregroundStyle(BindleColor.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text("It's shown on pages you publish.")
+                .font(BindleFont.body)
+                .foregroundStyle(BindleColor.secondaryInk)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var field: some View {
+        UsernameField(prompt: "username", text: $username, isFocused: $isFocused, identifier: "signIn.username.field")
+            .font(BindleFont.body)
+            .submitLabel(.done)
+            .onSubmit { save() }
+            .disabled(isSaving)
+            .background(BindleColor.surface)
+            .overlay(Rectangle().strokeBorder(fieldBorder, lineWidth: isFocused ? 2 : BindleMetrics.hairlineWidth))
+    }
+
+    @ViewBuilder
+    private var status: some View {
+        if let saveError {
+            Label(saveError, systemImage: "exclamationmark.circle")
+                .font(BindleFont.meta)
+                .foregroundStyle(BindleColor.error)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("signIn.username.error")
+        } else {
+            UsernameStatusLine(check: check, username: username)
+        }
+    }
+
+    /// Just above the keyboard.
+    private var actions: some View {
+        VStack(spacing: BindleSpacing.xs) {
             Button { save() } label: {
                 Text(isSaving ? "Saving…" : "Continue").frame(maxWidth: .infinity)
             }
@@ -53,25 +96,29 @@ struct UsernameStepView: View {
                     .accessibilityIdentifier("signIn.username.skip")
             }
         }
-        .onAppear { isFocused = true }
-        .onChange(of: username) { _, name in if name.isEmpty { errorText = nil } }
+        .modifier(StepColumn())
+        .padding(.vertical, BindleSpacing.sm)
     }
 
     private func save() {
-        guard canSave else { return }
-        if let problem = UsernameRules.problem(with: username) {
-            errorText = problem
-            UIAccessibility.post(notification: .announcement, argument: problem)
+        guard canSave else {
+            // The keyboard's Done closes it; the name still needs work, so keep typing.
+            isFocused = true
             return
         }
         isSaving = true
+        saveError = nil
         Task {
             defer { isSaving = false }
             do {
                 try await auth.claimUsername(username)
+            } catch SupabaseError.message(let message) {
+                // Taken since the check, or blocked: another name fixes it.
+                check = .problem(message)
+                isFocused = true
             } catch {
                 let message = UsernameView.message(for: error)
-                errorText = message
+                saveError = message
                 canSkip = canSkip || Self.allowsSkip(after: error)
                 UIAccessibility.post(notification: .announcement, argument: message)
             }
@@ -86,18 +133,26 @@ struct UsernameStepView: View {
     }
 }
 
-/// Closes a sign-in sheet once they're in and past the username step, and
-/// keeps a swipe from closing it while that step is up.
+/// The screen's margins and widest column.
+private struct StepColumn: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: 480, alignment: .leading)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, BindleSpacing.pageMargin)
+    }
+}
+
+/// Closes a sign-in sheet, and the username step over it, once they're in and
+/// have a username.
 private struct ClosesAfterSignIn: ViewModifier {
     @Environment(AuthService.self) private var auth
     @Environment(\.dismiss) private var dismiss
 
     func body(content: Content) -> some View {
-        content
-            .interactiveDismissDisabled(auth.isChoosingUsername)
-            .onChange(of: auth.isSigningIn) { _, isSigningIn in
-                if !isSigningIn { dismiss() }
-            }
+        content.onChange(of: auth.isSigningIn) { _, isSigningIn in
+            if !isSigningIn { dismiss() }
+        }
     }
 }
 

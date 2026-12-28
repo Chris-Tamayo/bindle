@@ -194,6 +194,16 @@ final class AuthService {
         setProGrant(loaded.isPro ? ProGrant(userID: user, until: loaded.proUntil) : nil)
     }
 
+    /// Why the signed-in person can't have this username, in the server's words,
+    /// or nil when it's free.
+    func usernameProblem(_ username: String) async throws -> String? {
+        let http = try requireHTTP()
+        var params = ["candidate": UsernameRules.normalized(username)]
+        params["for_user"] = profile?.id.uuidString
+        let data = try await http.rpc("username_problem", params, bearer: try await validAccessToken())
+        return try JSONDecoder().decode(String?.self, from: data)
+    }
+
     /// Claims a username. Throws `SupabaseError.message` with a user-facing reason.
     func claimUsername(_ username: String) async throws {
         let http = try requireHTTP()

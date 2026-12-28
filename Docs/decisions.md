@@ -703,3 +703,11 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 ## 2026-12-24: No blank "inside cover" beside a binder's first page
 
 - It copied a real binder but looked like empty space (Chris approved removing it). Page 1 now sits on its own in the middle of its row, the same size as before. Pages 2 and 3, 4 and 5 still face each other as in a real binder. A binder with no pages shows Add page there.
+
+## 2026-12-28: The username step is a full screen that checks names as you type
+
+- Chris picked the plainest of three mockups (title, one line, the field, Continue), with no suggested or prefilled names.
+- It opens over the sign-in buttons wherever sign-in appears. When it's asked, and when skipping is allowed, haven't changed (see 2026-12-22).
+- When typing pauses for 0.4 seconds the app asks the existing `username_problem` function, so there's no database change. Continue stays off until the name is free. If the check can't reach the server, Continue works and saving decides.
+- A name that's only too short, or ends in a period so far, shows the rules rather than an error.
+- Changing a username from Settings uses the same check.

@@ -249,7 +249,6 @@ enum ProfileRoute: Hashable {
 /// Sign in from the Profile header without leaving the tab. Closes itself
 /// once they're in and have a username.
 private struct SignInSheet: View {
-    @Environment(AuthService.self) private var auth
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -262,15 +261,13 @@ private struct SignInSheet: View {
                 .padding(BindleSpacing.pageMargin)
             }
             .background(BindleColor.background)
-            .navigationTitle(auth.isChoosingUsername ? "" : "Sign in")
+            .navigationTitle("Sign in")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if !auth.isChoosingUsername {
-                    ToolbarItem(placement: .cancellationAction) {
-                        HeaderTextButton(title: "Cancel") { dismiss() }
-                    }
-                    .plainToolbarItem()
+                ToolbarItem(placement: .cancellationAction) {
+                    HeaderTextButton(title: "Cancel") { dismiss() }
                 }
+                .plainToolbarItem()
             }
         }
         .closesAfterSignIn()

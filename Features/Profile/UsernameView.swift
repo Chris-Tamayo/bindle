@@ -5,6 +5,7 @@ struct UsernameView: View {
     @Environment(AuthService.self) private var auth
     @Environment(\.dismiss) private var dismiss
     @State private var username = ""
+    @State private var check = UsernameCheck.typing
     @State private var errorText: String?
     @State private var isSaving = false
     @FocusState private var isFocused: Bool
@@ -17,7 +18,14 @@ struct UsernameView: View {
                         // With the field's own padding, lines up with the rules below.
                         .listRowInsets(EdgeInsets(top: 0, leading: BindleSpacing.xxs, bottom: 0, trailing: 0))
                 } footer: {
-                    Text(errorText ?? "\(UsernameRules.hint) Shown on pages you publish.")
+                    VStack(alignment: .leading, spacing: BindleSpacing.xxs) {
+                        if let errorText {
+                            Text(errorText).foregroundStyle(BindleColor.error)
+                        } else {
+                            UsernameStatusLine(check: check, username: username)
+                        }
+                        Text("Shown on pages you publish.")
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -31,27 +39,25 @@ struct UsernameView: View {
                 .plainToolbarItem()
                 ToolbarItem(placement: .confirmationAction) {
                     HeaderTextButton(title: "Save", weight: .semibold) { save() }
-                        .disabled(isSaving || username.trimmingCharacters(in: .whitespaces).count < 3)
+                        .disabled(isSaving || !check.allowsSaving)
                 }
                 .plainToolbarItem()
             }
             .onAppear { username = auth.profile?.username ?? "" }
-            // A blank field starts over: back to the rules, not the last error.
-            .onChange(of: username) { _, name in if name.isEmpty { errorText = nil } }
+            .checksUsername(username, current: auth.profile?.username, into: $check)
+            .onChange(of: username) { errorText = nil }
         }
     }
 
     private func save() {
-        if let problem = UsernameRules.problem(with: username) {
-            errorText = problem
-            return
-        }
         isSaving = true
         Task {
             defer { isSaving = false }
             do {
                 try await auth.claimUsername(username)
                 dismiss()
+            } catch SupabaseError.message(let message) {
+                check = .problem(message)
             } catch {
                 errorText = Self.message(for: error)
             }
