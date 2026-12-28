@@ -77,6 +77,8 @@ final class SyncEngine {
             status = .synced(.now)
         } catch SupabaseError.offline {
             status = .failed("You're offline. Changes are saved on this device and will sync later.")
+        } catch SupabaseError.unreachable {
+            status = .failed("Can't reach \(AppBrand.name) right now. Changes are saved on this device and will sync later.")
         } catch is CancellationError {
             // Turned off, or signed out, part way. What's left waits for next time.
             status = .idle

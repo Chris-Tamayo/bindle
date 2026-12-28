@@ -61,6 +61,8 @@ struct SupabaseCardCatalog: CardCatalog {
             (data, response) = try await session.data(for: urlRequest)
         } catch let error as URLError where Self.offlineCodes.contains(error.code) {
             throw CardCatalogError.offline
+        } catch let error as URLError where Self.unreachableCodes.contains(error.code) {
+            throw CardCatalogError.unreachable
         }
         guard let http = response as? HTTPURLResponse else { throw CardCatalogError.invalidResponse }
         guard (200..<300).contains(http.statusCode) else { throw CardCatalogError.server(status: http.statusCode) }
@@ -72,8 +74,13 @@ struct SupabaseCardCatalog: CardCatalog {
     }
 
     private static let offlineCodes: Set<URLError.Code> = [
-        .notConnectedToInternet, .networkConnectionLost, .timedOut,
-        .cannotFindHost, .cannotConnectToHost, .dataNotAllowed, .internationalRoamingOff,
+        .notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff,
+    ]
+
+    /// The phone has a connection, but the server didn't answer. That also
+    /// happens when our server is down, so it isn't "You're offline".
+    private static let unreachableCodes: Set<URLError.Code> = [
+        .networkConnectionLost, .timedOut, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed,
     ]
 }
 

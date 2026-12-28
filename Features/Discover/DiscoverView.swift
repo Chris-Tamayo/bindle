@@ -72,7 +72,7 @@ struct DiscoverView: View {
                     title: offline ? "You're offline" : "Pages didn't load",
                     message: offline
                         ? "Discover needs a connection. Your binders still work offline."
-                        : "Something went wrong on our side. Try again in a moment.",
+                        : "Can't reach \(AppBrand.name) right now. Your binders still work. Try again in a moment.",
                     actionTitle: "Retry",
                     actionKind: .selected
                 ) {
