@@ -193,6 +193,9 @@ grant execute on function public.ingest_linked_prices(jsonb) to service_role;
 
 -- 3. Search ------------------------------------------------------------------
 -- Nearly 3,000 tournament reprints share a name with a regular card.
+-- Load pg_trgm before the function's SET clauses name its settings, as in
+-- 20261222000000.
+select extensions.similarity('', '');
 
 create or replace function public.search_cards(
   query text default '',
