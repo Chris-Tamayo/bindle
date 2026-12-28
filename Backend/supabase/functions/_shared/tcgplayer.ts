@@ -496,6 +496,7 @@ export interface ExtraGroup {
 export const ENGLISH_EXTRA_GROUPS: readonly ExtraGroup[] = [
   { groupId: 1528, name: "Jumbo Cards", target: "jumbo" },
   { groupId: 24493, name: "e-Reader Sample Cards" },
+  { groupId: 23323, name: "Trading Card Game Classic" },
   { groupId: 23330, name: "My First Battle", target: "mfb", acceptBare: true, skipProducts: [520781, 520782] },
   { groupId: 2069, name: "SM Trainer Kit: Lycanroc & Alolan Raichu", target: "tk-sm-l", exclude: ["tk-sm-r"], skipProducts: [152815] },
 ];

@@ -58,9 +58,13 @@ const extraFor = (group: Group) => ENGLISH_EXTRA_GROUPS.find((g) => g.groupId ==
  * of the products TCGdex links them to. Only exact links: name + number
  * guessing would match jumbo and kit printings to the regular cards.
  */
-async function writeExtras(group: Group, products: ProductCard[]): Promise<number> {
+async function writeExtras(group: Group, products: ProductCard[], prices: PriceRow[]): Promise<number> {
   const added = await rpc("ingest_tcgplayer_extras", toEnglishExtraPayload(group, extraFor(group), products));
   await fillImages(group, products, true);
+  // TCGdex prices its own cards; the ones that came from here are only priced here.
+  const cardIds = new Set(products.map((p) => p.productId));
+  const cardPrices = prices.filter((p) => cardIds.has(p.productId));
+  if (cardPrices.length > 0) await rpc("ingest_card_prices", toPricePayload("en", setIdFor(group), cardPrices));
   return added;
 }
 
@@ -87,6 +91,7 @@ Deno.serve(async (req: Request) => {
         language,
         groupIds: ENGLISH_EXTRA_GROUPS.map((g) => g.groupId),
         parse: (group, body) => parseProducts(body, extraFor(group)),
+        withPrices: true,
         fetchImpl,
         write: writeExtras,
         report: reporter("tcgplayer-extras", language),

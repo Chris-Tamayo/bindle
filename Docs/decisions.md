@@ -736,3 +736,12 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Card detail shows "Illustrated by". It asks the catalog when the card opens, so cards already saved in a page have it too.
 - 7 CardCorpus pictures were left out: two have a watermark, five show another card's deck mark.
 - Cards with no artist on any source, and numbers that are only a Pokédex number or print code, stay blank rather than guessed.
+
+## 2026-12-28: Missing promos and Trading Card Game Classic added
+
+- Chris approved adding the promos MyBinder lacked in English and Japanese, and the English Trading Card Game Classic set. World Championship decks, Prize Packs and the other sets MyBinder doesn't have are a separate decision.
+- 457 promos come from CardCorpus' lists: World Championships and Japanese trophy cards, and event, shop and contest promos. They sit in the promo sets MyBinder already had, with ids starting `cardcorpus-`, so no import touches them (migration `20261231002900`).
+- Every one was compared with MyBinder's cards by name, number and picture first, because the same promo is often filed under another set. Six 2002 No.2 Trainers, two Elite Four Trainers, three 2017 Rare Candy trophies and a few more were left out: MyBinder has one that could be it, and the data can't tell.
+- Cards never handed out (staff gifts, prototypes, contest one-offs with no picture) were left out too.
+- Names carry the event, as MyBinder's other promos do: "Victory Cup (Battle Carnival 2011) [Winner]". Cards with no printed number have none, and sort after the numbered ones. CardCorpus' own list numbers ("No. 237") aren't used.
+- These promos have no price source. Classic does: the nightly extras job now also prices the English cards that come only from TCGplayer (Classic, some jumbo cards).
