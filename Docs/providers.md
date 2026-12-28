@@ -46,7 +46,7 @@ provider's current documentation and filled in before launch.
 | Cost / key | $0, none |
 | License | Data: CC BY 4.0, credited in Settings > About. Pictures are **not** covered by the license |
 | Images | `https://img.cardcorpus.com/s1/{240,480,960}/{id}.avif`, linked and not copied. Stored as `https://img.cardcorpus.com/s1/{id}`; the app adds the width. Chris approved using them on 2026-12-28, knowing the license doesn't cover them |
-| Undo | Steps at the top of the migration. One wrong picture: set `card_facts.picture` to null |
+| Undo | Steps at the top of the migration. One wrong picture: set `card_facts.picture` to null. A wrong or dead picture from an import: put its address in `card_facts.dead_image` |
 
 ## Set pictures — pokemon.com and pokemon-card.com (decided 2026-12-15)
 
