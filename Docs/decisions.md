@@ -707,3 +707,9 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 ## 2026-12-28: "You're offline" only when the phone has no connection
 
 - Chris saw it on wifi. The app said it for any request that got no answer, including a timeout or a refused connection from our own server. Those now say "Can't reach MyBinder right now", and "You're offline" is left for a phone with no connection.
+
+## 2026-12-28: MyBinder has its own DNS zone
+
+- tamago.studio's DNS moved to Highlights' AWS account on December 25 without MyBinder's records, and MyBinder went offline. Chris wants the two apps kept apart.
+- Everything under mybinder.tamago.studio now goes in a zone in MyBinder's own AWS account (`Backend/aws/lib/dns-stack.ts`). Highlights' account keeps one pointer to it and no other MyBinder record.
+- tamago.studio stays on Route 53: its website is on CloudFront, and its invite links use the bare domain. A separate domain, or a DNS-only AWS account, would remove the last shared piece; not needed for now.
