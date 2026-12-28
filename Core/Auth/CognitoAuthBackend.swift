@@ -175,6 +175,8 @@ struct CognitoAuthBackend: AuthBackend {
             (data, response) = try await session.data(for: request)
         } catch let error as URLError where SupabaseHTTP.offlineCodes.contains(error.code) {
             throw SupabaseError.offline
+        } catch let error as URLError where SupabaseHTTP.unreachableCodes.contains(error.code) {
+            throw SupabaseError.unreachable
         }
         guard let http = response as? HTTPURLResponse else { throw SupabaseError.invalidResponse }
         if (200..<300).contains(http.statusCode) { return data }

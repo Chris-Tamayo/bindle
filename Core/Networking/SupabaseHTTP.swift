@@ -2,7 +2,10 @@ import Foundation
 
 /// Errors from Supabase calls, with the server's message when it sent one.
 enum SupabaseError: Error, Equatable {
+    /// The phone has no connection.
     case offline
+    /// The server didn't answer, though the phone has a connection.
+    case unreachable
     case unauthorized
     /// A Postgres/PostgREST error the user should see (e.g. "That username is taken.").
     case message(String)
@@ -58,6 +61,8 @@ struct SupabaseHTTP: Sendable {
             (data, response) = try await session.data(for: request)
         } catch let error as URLError where Self.offlineCodes.contains(error.code) {
             throw SupabaseError.offline
+        } catch let error as URLError where Self.unreachableCodes.contains(error.code) {
+            throw SupabaseError.unreachable
         }
         guard let http = response as? HTTPURLResponse else { throw SupabaseError.invalidResponse }
         if (200..<300).contains(http.statusCode) { return data }
@@ -79,9 +84,15 @@ struct SupabaseHTTP: Sendable {
         return object["error_description"] as? String ?? object["msg"] as? String
     }
 
+    /// The phone itself has no connection.
     static let offlineCodes: Set<URLError.Code> = [
-        .notConnectedToInternet, .networkConnectionLost, .timedOut,
-        .cannotFindHost, .cannotConnectToHost, .dataNotAllowed, .internationalRoamingOff,
+        .notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff,
+    ]
+
+    /// The phone has a connection, but the server didn't answer. That also
+    /// happens when our server is down, so it isn't "You're offline".
+    static let unreachableCodes: Set<URLError.Code> = [
+        .networkConnectionLost, .timedOut, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed,
     ]
 }
 

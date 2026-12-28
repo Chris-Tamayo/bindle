@@ -13,6 +13,8 @@ extension SyncEngine {
             return nil
         } catch SupabaseError.offline {
             throw SupabaseError.offline
+        } catch SupabaseError.unreachable {
+            throw SupabaseError.unreachable
         } catch is CancellationError {
             throw CancellationError()
         } catch {

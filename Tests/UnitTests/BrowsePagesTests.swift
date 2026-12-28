@@ -219,6 +219,34 @@ final class BrowseModelTests: XCTestCase {
         XCTAssertEqual(model.pages.count, 5)
     }
 
+    /// Our server down while the phone is on wifi isn't "You're offline".
+    func testServerThatDoesNotAnswerIsNotOffline() async {
+        let discovery = RecordingDiscovery()
+        discovery.error = SupabaseError.unreachable
+        let model = BrowseModel(discovery: discovery)
+        await model.run()
+        XCTAssertEqual(model.phase, .failed(offline: false))
+    }
+
+    func testOnlyAMissingConnectionCountsAsOffline() async {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubURLProtocol.self]
+        let http = SupabaseHTTP(baseURL: URL(string: "https://x.supabase.co")!, anonKey: "anon", session: URLSession(configuration: config))
+        let expected: [(URLError.Code, SupabaseError)] = [
+            (.notConnectedToInternet, .offline), (.timedOut, .unreachable),
+            (.cannotConnectToHost, .unreachable), (.cannotFindHost, .unreachable),
+        ]
+        for (code, error) in expected {
+            StubURLProtocol.handler = { _ in throw URLError(code) }
+            do {
+                _ = try await http.rpc("browse_pages", bearer: nil)
+                XCTFail("expected an error")
+            } catch let thrown {
+                XCTAssertEqual(thrown as? SupabaseError, error)
+            }
+        }
+    }
+
     func testInterestsLabelPagesWithoutMovingThem() async {
         let discovery = RecordingDiscovery()
         let model = BrowseModel(discovery: discovery) { ["Umbreon"] }

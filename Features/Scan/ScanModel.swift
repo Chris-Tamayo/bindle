@@ -85,11 +85,11 @@ final class ScanModel {
                                             "language": reading.language.rawValue])
             phase = .review(result)
         } catch {
-            phase = .failed(error as? CardCatalogError ?? .offline)
+            phase = .failed(error as? CardCatalogError ?? .unreachable)
         }
     }
 
-    /// After a lookup failed (offline): try the same reading again.
+    /// After a lookup failed: try the same reading again.
     func retry() async {
         guard let reading = lastReading, let photo = lastPhoto else { return next() }
         phase = .reading

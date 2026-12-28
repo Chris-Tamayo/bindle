@@ -703,3 +703,7 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 ## 2026-12-24: No blank "inside cover" beside a binder's first page
 
 - It copied a real binder but looked like empty space (Chris approved removing it). Page 1 now sits on its own in the middle of its row, the same size as before. Pages 2 and 3, 4 and 5 still face each other as in a real binder. A binder with no pages shows Add page there.
+
+## 2026-12-28: "You're offline" only when the phone has no connection
+
+- Chris saw it on wifi. The app said it for any request that got no answer, including a timeout or a refused connection from our own server. Those now say "Can't reach MyBinder right now", and "You're offline" is left for a phone with no connection.

@@ -110,6 +110,8 @@ struct EmailSignInView: View {
             errorText = nil
         } catch SupabaseError.offline {
             errorText = "You're offline. Connect and try again."
+        } catch SupabaseError.unreachable {
+            errorText = "Can't reach \(AppBrand.name) right now. Try again in a moment."
         } catch {
             errorText = "Couldn't send the code. Check the address, wait a minute and try again."
         }
@@ -123,6 +125,8 @@ struct EmailSignInView: View {
             errorText = nil
         } catch SupabaseError.offline {
             errorText = "You're offline. Connect and try again."
+        } catch SupabaseError.unreachable {
+            errorText = "Can't reach \(AppBrand.name) right now. Try again in a moment."
         } catch {
             errorText = "That code didn't work. Check it, or send a new one."
         }
