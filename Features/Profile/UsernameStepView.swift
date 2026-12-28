@@ -6,7 +6,9 @@ import SwiftUI
 /// There's no skip until a save fails for a reason a different name can't fix.
 struct UsernameStepView: View {
     @Environment(AuthService.self) private var auth
-    @State private var username = ""
+    /// Kept by the view under this one: a switch to dark mode or another text
+    /// size rebuilds a full-screen cover and would clear a name kept here.
+    @Binding var username: String
     @State private var check = UsernameCheck.typing
     /// A save that failed for a reason another name can't fix.
     @State private var saveError: String?
@@ -23,18 +25,24 @@ struct UsernameStepView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: BindleSpacing.md) {
-                    heading
-                    VStack(alignment: .leading, spacing: BindleSpacing.xs) {
-                        field
-                        status
+            GeometryReader { space in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: BindleSpacing.md) {
+                        heading
+                        VStack(alignment: .leading, spacing: BindleSpacing.xs) {
+                            field
+                            status
+                        }
                     }
+                    .modifier(StepColumn())
+                    .padding(.top, BindleSpacing.lg)
+                    .frame(minHeight: space.size.height, alignment: .top)
                 }
-                .modifier(StepColumn())
-                .padding(.top, BindleSpacing.lg)
+                // When large text doesn't fit above the keyboard, the field and
+                // its message stay in view, not the heading.
+                .defaultScrollAnchor(.bottom)
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .scrollBounceBehavior(.basedOnSize)
             actions
         }
         .background(BindleColor.background.ignoresSafeArea())

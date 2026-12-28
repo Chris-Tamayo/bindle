@@ -11,6 +11,7 @@ struct SignInOptionsView: View {
     @Environment(AuthService.self) private var auth
     @State private var isOnScreen = false
     @State private var showsUsernameStep = false
+    @State private var typedUsername = ""
 
     var body: some View {
         options
@@ -25,9 +26,10 @@ struct SignInOptionsView: View {
             .onDisappear { isOnScreen = false }
             // Another tab can hold a second sign-in block. Only the one in use shows the step.
             .onChange(of: auth.isChoosingUsername) { _, isChoosing in
+                if isChoosing { typedUsername = "" }
                 showsUsernameStep = isChoosing && isOnScreen
             }
-            .fullScreenCover(isPresented: $showsUsernameStep) { UsernameStepView() }
+            .fullScreenCover(isPresented: $showsUsernameStep) { UsernameStepView(username: $typedUsername) }
     }
 
     private var options: some View {

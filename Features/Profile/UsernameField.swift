@@ -29,6 +29,8 @@ struct UsernameField: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(BindleIcon.row)
+                        // Any larger and it runs over the field's border.
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .foregroundStyle(BindleColor.secondaryInk)
                         .frame(width: BindleMetrics.minTapTarget, height: BindleMetrics.minTapTarget)
                         .contentShape(Rectangle())
@@ -57,6 +59,9 @@ struct UsernameStatusLine: View {
                 Text(UsernameRules.hint)
             case .checking:
                 ProgressView().controlSize(.mini)
+                    // Centered on the letters. A spinner has no baseline of its
+                    // own, so it hung low and pushed the lines below down.
+                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4.5 }
                 Text("Checking…")
             case .available:
                 Image(systemName: "checkmark.circle.fill").accessibilityHidden(true)
@@ -111,7 +116,7 @@ private struct ChecksUsername: ViewModifier {
     func body(content: Content) -> some View {
         content
             // Before the next tap can land, so an old "available" never counts for a new name.
-            .onChange(of: username) { _, new in check = isCurrent(new) ? .typing : UsernameCheck(typed: new) }
+            .onChange(of: username, initial: true) { _, new in check = isCurrent(new) ? .typing : UsernameCheck(typed: new) }
             .task(id: username) {
                 guard !isCurrent(username), UsernameCheck(typed: username) == .checking else { return }
                 try? await Task.sleep(for: UsernameCheck.pause)
