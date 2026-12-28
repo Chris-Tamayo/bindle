@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import * as cdk from 'aws-cdk-lib';
 import { AuthStack, AuthStackProps } from '../lib/auth-stack';
+import { DnsStack } from '../lib/dns-stack';
 import { JobsStack } from '../lib/jobs-stack';
 import { MyBinderStack, SERVICE_TOKEN_PARAMETER } from '../lib/mybinder-stack';
 import { DeployRoleStack } from '../lib/deploy-role-stack';
@@ -50,7 +51,13 @@ const jobs = new JobsStack(app, 'MyBinderJobs', {
 });
 jobs.addStackDependency(api); // the server makes the token the jobs use
 
-// Deployed once by hand (see Backend/aws/README.md); CI only deploys MyBinder.
+new DnsStack(app, 'MyBinderDns', {
+  env,
+  zoneName: 'mybinder.tamago.studio',
+  description: 'MyBinder DNS: everything under mybinder.tamago.studio',
+});
+
+// Deployed once by hand (see Backend/aws/README.md); CI deploys the others.
 new DeployRoleStack(app, 'MyBinderDeployRole', {
   env,
   repo: 'Chris-Tamayo/bindle',

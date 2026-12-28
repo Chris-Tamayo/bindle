@@ -7,6 +7,7 @@ The API backend that replaces Supabase, as a CDK app in TypeScript. Account
 | --- | --- | --- |
 | `MyBinder` | VPC (2 AZs, public + isolated subnets, no NAT), RDS Postgres 17 (`db.t4g.micro`, 20 GB gp3, 7-day backups, deletion protection, `pg_cron` preloaded, database `mybinder`), API server (`t4g.nano`, AL2023 arm64, Elastic IP, SSM only, ports 80/443), alarms with EC2 auto-recover, $30 monthly budget | GitHub Actions on merge to main |
 | `MyBinderJobs` | The catalog jobs: 4 Lambdas and their EventBridge schedules | GitHub Actions on merge to main |
+| `MyBinderDns` | The Route 53 zone for `mybinder.tamago.studio` and its records | GitHub Actions on merge to main |
 | `MyBinderDeployRole` | GitHub OIDC provider and the `mybinder-github-deploy` role, which may only assume the CDK bootstrap roles, and only from `main` | Chris, once, by hand |
 
 The server's AMI is resolved from SSM at launch, so a new Amazon Linux release
@@ -46,7 +47,7 @@ Then in GitHub, Settings > Secrets and variables > Actions > Variables:
 
 Run Actions > AWS > Run workflow on main (or merge any change under
 `Backend/aws`). The first deploy takes about 15 minutes, mostly RDS. Then add
-a DNS **A record** for `api.mybinder.tamago.studio` pointing at the
+the `api` record in `lib/dns-stack.ts`, set to the
 `ServerPublicIp` output (shown at the end of the deploy job, and in
 CloudFormation > MyBinder > Outputs).
 
@@ -73,6 +74,17 @@ An app build uses it with `SUPABASE_URL = https:/$()/api.mybinder.tamago.studio`
 
 `Backend/tests/api_test.py` checks the same setup against a local database
 (the `api` job in backend.yml).
+
+## DNS (`MyBinderDns`)
+
+Every record under `mybinder.tamago.studio` is in `lib/dns-stack.ts`, in our own
+Route 53 zone. To add or change one, edit that file and merge.
+
+`tamago.studio` itself is Highlights' (its website, email and AWS account).
+That zone holds one thing of ours: an NS record that points
+`mybinder.tamago.studio` at the four servers in this stack's `NameServers`
+output. Never add MyBinder records there, and never delete this zone: a new one
+gets new name servers, and MyBinder is offline until that NS record matches.
 
 ## Catalog jobs (`MyBinderJobs`)
 
