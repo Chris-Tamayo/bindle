@@ -86,6 +86,8 @@ struct EmailSignInView: View {
                 .overlay(Rectangle().strokeBorder(BindleColor.ink, lineWidth: BindleMetrics.hairlineWidth))
                 .accessibilityIdentifier("signIn.email.code")
                 .focused($isCodeFocused)
+                // Keeps the keyboard up from the email step, so the page stays put.
+                .onAppear { isCodeFocused = true }
             HStack {
                 Button("Sign in") { Task { await verify(address) } }
                     .buttonStyle(PillButtonStyle(kind: .primary))
