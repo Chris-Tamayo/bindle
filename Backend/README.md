@@ -112,9 +112,12 @@ cards, pictures and links going missing:
   plain twin's (`cards.borrowed_from_card_id`). `cards.image_source` says
   where each picture comes from.
 - **English cards TCGdex doesn't list** (Jumbo cards, My First Battle, the
-  Lycanroc trainer kit, e-Reader sample) come from their TCGplayer groups:
+  Lycanroc trainer kit, e-Reader sample, Trading Card Game Classic) come from their TCGplayer groups:
   `ENGLISH_EXTRA_GROUPS` in `functions/_shared/tcgplayer.ts`, run by
-  `ingest-tcgplayer?lang=en&extras=1` nightly.
+  `ingest-tcgplayer?lang=en&extras=1` nightly, prices included.
+- **Promos no source lists** were added once from CardCorpus (migration
+  `20261231002900`, ids `cardcorpus-…`). No import touches them and they
+  don't count in `set_coverage`.
 - **Duplicate listings.** When TCGplayer lists one card twice in a group, the
   later product is kept but hidden (`cards.duplicate_of`), so search and set
   lists show it once and nothing that names either id breaks.

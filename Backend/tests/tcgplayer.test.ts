@@ -305,6 +305,8 @@ test("English extras keep bare cards only where asked and never sealed product",
   assert.deepEqual(payload.cards.map((c) => [c.id, c.localId, c.name, c.variant, c.sortOrder]), [
     ["tcgplayer-523985", "", "Bulbasaur (Blue Border)", undefined, 1], ["tcgplayer-523986", "", "Grass Energy", undefined, 2],
   ]);
+  const classic = ENGLISH_EXTRA_GROUPS.find((g) => g.groupId === 23323)!;
+  assert.equal(classic.target, undefined, "Classic is a set of its own");
   const kit = ENGLISH_EXTRA_GROUPS.find((g) => g.groupId === 2069)!;
   assert.deepEqual(kit.exclude, ["tk-sm-r"]);
   assert.equal(new Set(ENGLISH_EXTRA_GROUPS.map((g) => g.groupId)).size, ENGLISH_EXTRA_GROUPS.length);
