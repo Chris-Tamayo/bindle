@@ -118,6 +118,10 @@ cards, pictures and links going missing:
 - **Promos no source lists** were added once from CardCorpus (migration
   `20261231002900`, ids `cardcorpus-…`). No import touches them and they
   don't count in `set_coverage`.
+- **Reprint sets no import has** (World Championship decks, Prize Packs, Trick
+  or Trade and more, migration `20261231003100`) work the same way. Their
+  prices come nightly from `LINKED_PRICE_GROUPS`
+  (`ingest-tcgplayer?lang=en&linked=1`), matched by `provider_ids.tcgplayer`.
 - **Duplicate listings.** When TCGplayer lists one card twice in a group, the
   later product is kept but hidden (`cards.duplicate_of`), so search and set
   lists show it once and nothing that names either id breaks.
