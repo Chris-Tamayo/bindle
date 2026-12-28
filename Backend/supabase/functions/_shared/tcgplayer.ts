@@ -501,6 +501,22 @@ export const ENGLISH_EXTRA_GROUPS: readonly ExtraGroup[] = [
   { groupId: 2069, name: "SM Trainer Kit: Lycanroc & Alolan Raichu", target: "tk-sm-l", exclude: ["tk-sm-r"], skipProducts: [152815] },
 ];
 
+/**
+ * Groups that price the sets added from CardCorpus. Those cards are already
+ * loaded with a link to their own product, so only prices are read.
+ */
+export const LINKED_PRICE_GROUPS: readonly number[] = [
+  2282, // World Championship Decks
+  22880, // Prize Pack Series Cards
+  3179, 23266, 23561, // Trick or Trade 2022 to 2024
+  1853, // EX Battle Stadium
+  2155, // Countdown Calendar
+  2175, // Burger King
+  2205, // Pikachu World Collection
+  2776, // First Partner Pack
+  24938, // McDonald's 2026
+];
+
 export interface EnglishExtraPayload {
   language: "en";
   group: number;

@@ -30,7 +30,7 @@ describe('Jobs stack', () => {
   });
 
   test('schedules run in UTC, and slot runs know their time', () => {
-    template.resourceCountIs('AWS::Scheduler::Schedule', 14);
+    template.resourceCountIs('AWS::Scheduler::Schedule', 15);
     template.allResourcesProperties('AWS::Scheduler::Schedule', { ScheduleExpressionTimezone: 'Etc/UTC' });
     template.hasResourceProperties('AWS::Scheduler::Schedule', {
       ScheduleExpression: 'cron(0/5 7-8 * * ? *)',

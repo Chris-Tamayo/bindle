@@ -42,7 +42,7 @@ provider's current documentation and filled in before launch.
 | | |
 |---|---|
 | Use | Artist of nearly every card, plus the rarities, Japanese names and pictures TCGdex and TCGplayer don't have. Looked up once into `card_facts` (migration `20261231002800`); the app and the nightly jobs don't call it |
-| Added cards | 457 promos no other source lists, ids `cardcorpus-…` (migration `20261231002900`). They don't count in a set's coverage |
+| Added cards | 457 promos no other source lists, ids `cardcorpus-…` (migration `20261231002900`). They don't count in a set's coverage. Another 4,070 cards fill in reprint sets, decks and Prize Packs (migration `20261231003100`); where TCGplayer sells the same card, `provider_ids.tcgplayer` links it and `ingest-tcgplayer?linked=1` prices it nightly |
 | Cost / key | $0, none |
 | License | Data: CC BY 4.0, credited in Settings > About. Pictures are **not** covered by the license |
 | Images | `https://img.cardcorpus.com/s1/{240,480,960}/{id}.avif`, linked and not copied. Stored as `https://img.cardcorpus.com/s1/{id}`; the app adds the width. Chris approved using them on 2026-12-28, knowing the license doesn't cover them |

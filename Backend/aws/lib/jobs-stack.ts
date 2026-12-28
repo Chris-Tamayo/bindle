@@ -51,6 +51,7 @@ export class JobsStack extends cdk.Stack {
       { id: 'Rotation1', query: 'lang=ja&rotate=10&parts=2&part=1', cron: { hour: '5', minute: '40' } },
       { id: 'Pictures', query: 'lang=en&images=1&rotate=10', cron: { hour: '5', minute: '50' } },
       { id: 'Extras', query: 'lang=en&extras=1', cron: { hour: '5', minute: '50' } },
+      { id: 'LinkedPrices', query: 'lang=en&linked=1', cron: { hour: '6', minute: '5' } },
       { id: 'NewestSets', query: 'lang=ja&recent=5', cron: { hour: '6', minute: '15' } },
       { id: 'NewestPictures', query: 'lang=en&images=1&recent=10', cron: { hour: '6', minute: '15' } },
       {

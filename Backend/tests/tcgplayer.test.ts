@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  cleanCardName, ENGLISH_EXTRA_GROUPS, japaneseSeries, markReprints, numberlessOrder, splitCardName, parseGroups, parsePrices, parseProducts,
+  cleanCardName, ENGLISH_EXTRA_GROUPS, japaneseSeries, LINKED_PRICE_GROUPS, markReprints, numberlessOrder, splitCardName, parseGroups, parsePrices, parseProducts,
   parseGroupIds, processGroups, sendInSlices, toEnglishExtraPayload, toJapaneseSetPayload, toPricePayload, uniqueLetterNumbers, variantName, withRetry, type Fetch,
 } from "../supabase/functions/_shared/tcgplayer.ts";
 import { rotationOffset } from "../supabase/functions/_shared/rotation.ts";
@@ -353,4 +353,9 @@ test("parseGroups leaves out the date TCGplayer makes up for undated groups", ()
     { groupId: 24204, name: "Pokemon Card Fan Club" },
     { groupId: 24956, name: "M7: Aura Seeker", publishedOn: "2026-11-27" },
   ]);
+});
+
+test("the added reprint sets' price groups are listed once, apart from the extras", () => {
+  const extras = ENGLISH_EXTRA_GROUPS.map((g) => g.groupId);
+  assert.equal(new Set([...LINKED_PRICE_GROUPS, ...extras]).size, LINKED_PRICE_GROUPS.length + extras.length);
 });

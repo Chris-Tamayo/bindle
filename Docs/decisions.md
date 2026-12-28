@@ -745,3 +745,12 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Cards never handed out (staff gifts, prototypes, contest one-offs with no picture) were left out too.
 - Names carry the event, as MyBinder's other promos do: "Victory Cup (Battle Carnival 2011) [Winner]". Cards with no printed number have none, and sort after the numbered ones. CardCorpus' own list numbers ("No. 237") aren't used.
 - These promos have no price source. Classic does: the nightly extras job now also prices the English cards that come only from TCGplayer (Classic, some jumbo cards).
+
+## 2026-12-28: Every other missing card added
+
+- Chris approved adding all the remaining groups, without a question between them: 1,944 World Championship deck cards (80 decks), 1,019 Prize Pack cards (nine series), 698 other English cards and 409 Japanese ones. 4,070 cards, 124 new sets (migrations `20261231003000` and `20261231003100`).
+- The lists are CardCorpus', with ids starting `cardcorpus-`, like the promos before them. TCGplayer's groups lump all decks or all Prize Pack series together and list each stamped copy apart, so they only give the prices: each card is linked to its product where one matches, and a nightly job (`linked=1`) reads those groups' prices.
+- Each World Championship deck and each Prize Pack series is its own set, because that's how people collect them. They come after the regular cards in search, so "Charizard ex" still finds the real ones first.
+- English energy cards with no set symbol or number are one set, "Unnumbered Basic Energies", with the year in the name.
+- Left out because MyBinder has the same card: plain energies in Japanese decks from the XY era on (the "Era Unnumbered Energies" sets), trainers printed the same in several gym decks, the 2001 Tropical Mega Battle deck (the cards of the movie deck), the 1997 World Hobby Fair sheet, and cards MyBinder spells differently (Gravity Orb / Gravity Gemstone).
+- Other stamped or foil copies of a card (Cosmos Holo, league and staff stamps) aren't separate cards here; no card list counts them as such.

@@ -11,10 +11,11 @@
 //                                                                    (every group is re-read every 3-4 weeks)
 //   POST ...?lang=en&images=1&groups=24837,1938                     just these groups (re-run ones that failed)
 //   POST ...?lang=en&extras=1                                        English cards TCGdex lists none of (ENGLISH_EXTRA_GROUPS)
+//   POST ...?lang=en&linked=1                                        prices for the added reprint sets (LINKED_PRICE_GROUPS)
 //
 // Same INGEST_TOKEN bearer auth as ingest-tcgdex.
 import {
-  ENGLISH_EXTRA_GROUPS, type Group, markReprints, parseGroupIds, parseProducts, type PriceRow, type ProductCard, processGroups, setIdFor,
+  ENGLISH_EXTRA_GROUPS, type Group, LINKED_PRICE_GROUPS, markReprints, parseGroupIds, parseProducts, type PriceRow, type ProductCard, processGroups, setIdFor,
   sendInSlices, toEnglishExtraPayload, toJapaneseSetPayload, toPricePayload, USER_AGENT,
 } from "../_shared/tcgplayer.ts";
 import { intParam, json, rejectUnauthorized, reporter, rpc } from "../_shared/server.ts";
@@ -39,6 +40,7 @@ async function writePricesOnly(group: Group, _products: ProductCard[], prices: P
 
 /** Big multi-set groups (Prize Pack Series, World Championship Decks) are matched in slices so each call stays fast. */
 const IMAGE_SLICE = 250;
+const LINKED_PRICE_SLICE = 500;
 
 async function fillImages(group: Group, products: ProductCard[], exactOnly: boolean): Promise<number> {
   const reprints = markReprints(products);
@@ -47,6 +49,12 @@ async function fillImages(group: Group, products: ProductCard[], exactOnly: bool
     ...(exactOnly ? { exactOnly: true } : {}),
     products: slice.map((p) => ({ productId: p.productId, name: p.name, number: p.number, image: p.imageBase, ...(reprints.has(p.productId) ? { reprint: true } : {}) })),
   }), IMAGE_SLICE);
+}
+
+/** Prices for cards linked to a product by provider_ids (the added sets). */
+async function writeLinkedPrices(group: Group, _products: ProductCard[], prices: PriceRow[]): Promise<number> {
+  const payload = toPricePayload("en", setIdFor(group), prices);
+  return await sendInSlices(payload.cards, (cards) => rpc("ingest_linked_prices", { ...payload, cards }), LINKED_PRICE_SLICE);
 }
 
 const writeImages = (group: Group, products: ProductCard[]) => fillImages(group, products, false);
@@ -77,7 +85,11 @@ Deno.serve(async (req: Request) => {
   if (language !== "en" && language !== "ja") return json({ error: "lang must be en or ja" }, 400);
   const images = params.get("images") === "1";
   const extras = params.get("extras") === "1";
-  if (language === "en" && !images && !extras) return json({ error: "English uses TCGdex; only images=1 or extras=1" }, 400);
+  const linked = params.get("linked") === "1";
+  if (language === "en" && !images && !extras && !linked) {
+    return json({ error: "English uses TCGdex; only images=1, extras=1 or linked=1" }, 400);
+  }
+  if (language === "ja" && linked) return json({ error: "linked=1 is for English" }, 400);
   if (language === "ja" && extras) return json({ error: "extras=1 is for English" }, 400);
   if (language === "ja" && images) return json({ error: "images=1 is for English" }, 400);
   const pricesOnly = params.get("prices") === "1";
@@ -95,6 +107,16 @@ Deno.serve(async (req: Request) => {
         fetchImpl,
         write: writeExtras,
         report: reporter("tcgplayer-extras", language),
+      }));
+    }
+    if (linked) {
+      return json(await processGroups({
+        language,
+        groupIds: LINKED_PRICE_GROUPS,
+        pricesOnly: true,
+        fetchImpl,
+        write: writeLinkedPrices,
+        report: reporter("tcgplayer-prices", language),
       }));
     }
     return json(await processGroups({
