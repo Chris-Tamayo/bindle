@@ -4,20 +4,33 @@ import SwiftUI
 struct CardFilterBar: View {
     @Bindable var model: CardSearchModel
     @State private var isPickingSet = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: BindleSpacing.xs) {
-                chip("EN", selected: model.language == .en) { model.setLanguage(.en) }
-                chip("JP", selected: model.language == .ja) { model.setLanguage(.ja) }
-                chip("All", selected: model.language == nil) { model.setLanguage(nil) }
-                setMenu
+        Group {
+            if scrolls {
+                ScrollView(.horizontal, showsIndicators: false) { chips }
+            } else {
+                chips.frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, BindleSpacing.pageMargin)
-            .padding(.vertical, BindleSpacing.xs)
         }
         .task(id: model.language) { await model.loadSets() }
     }
+
+    private var chips: some View {
+        HStack(spacing: BindleSpacing.xs) {
+            chip("EN", selected: model.language == .en) { model.setLanguage(.en) }
+            chip("JP", selected: model.language == .ja) { model.setLanguage(.ja) }
+            chip("All", selected: model.language == nil) { model.setLanguage(nil) }
+            setMenu
+        }
+        .padding(.horizontal, BindleSpacing.pageMargin)
+        .padding(.vertical, BindleSpacing.xs)
+    }
+
+    /// The chips outgrow the row only at larger text sizes. At the usual sizes
+    /// they stay put, so a long set name shortens to the space that is left.
+    private var scrolls: Bool { typeSize > .large }
 
     private var setMenu: some View {
         Button {
@@ -27,15 +40,14 @@ struct CardFilterBar: View {
                 Text(model.selectedSet.map { CardRef.shortSetName($0.name) } ?? "Set")
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    // Long set names truncate instead of running under the layout buttons.
-                    .frame(maxWidth: 140, alignment: .leading)
+                    // In the scrolling row nothing else limits a long set name.
+                    .frame(maxWidth: scrolls ? 140 : nil, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Image(systemName: "chevron.down").font(BindleIcon.disclosure)
             }
         }
         .buttonStyle(PillButtonStyle(kind: model.selectedSet == nil ? .secondary : .selected, compact: true))
-        // Full label in the scrolling row, never clipped.
-        .fixedSize()
+        .fixedSize(horizontal: scrolls, vertical: true)
         .accessibilityLabel(model.selectedSet.map { "Set filter, \($0.name)" } ?? "Set filter, all sets")
         .accessibilityIdentifier("search.setFilter")
         .sheet(isPresented: $isPickingSet) {
