@@ -86,8 +86,10 @@ enum SetTier: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 
     /// A set's cards laid out for this tier: each card once per printing, in set order.
+    /// A set of decks (Trading Card Game Classic) numbers each deck from 1, so
+    /// sorting by number would mix them: it keeps the catalog's order.
     func slots(for cards: [CardRef]) -> [CardRef] {
-        CardRef.inSetOrder(cards).flatMap { card in
+        (CardRef.shareNumbers(cards) ? cards : CardRef.inSetOrder(cards)).flatMap { card in
             printings(of: card).map { card.printing($0) }
         }
     }

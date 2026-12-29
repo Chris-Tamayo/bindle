@@ -93,6 +93,18 @@ extension CardRef {
         }
     }
 
+    /// True when different cards have the same plain number, as when a set
+    /// holds several decks. "Pikachu (Mirror Holofoil)" is still Pikachu.
+    static func shareNumbers(_ cards: [CardRef]) -> Bool {
+        var names: [Int: String] = [:]
+        return cards.contains { card in
+            guard let number = Int(card.number) else { return false }
+            let name = String(card.name.prefix { $0 != "(" }).trimmingCharacters(in: .whitespaces)
+            defer { names[number] = name }
+            return names[number].map { $0 != name } ?? false
+        }
+    }
+
     /// Cards in set order. Cards `setOrder` can't tell apart (printed without
     /// a number, as in vintage Japanese sets) keep the catalog's order, which
     /// `set_cards` gives as Pokémon, then Trainers, then Energy.

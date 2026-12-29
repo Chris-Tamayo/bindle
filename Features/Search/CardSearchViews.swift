@@ -24,7 +24,7 @@ struct CardFilterBar: View {
             isPickingSet = true
         } label: {
             HStack(spacing: BindleSpacing.xxs) {
-                Text(model.selectedSet?.name ?? "Set")
+                Text(model.selectedSet.map { CardRef.shortSetName($0.name) } ?? "Set")
                     .lineLimit(1)
                     .truncationMode(.tail)
                     // Long set names truncate instead of running under the layout buttons.
@@ -161,12 +161,15 @@ struct CardSearchResults<Row: View, Cell: View>: View {
                         .padding(.horizontal, BindleSpacing.md)
                         .padding(.vertical, BindleSpacing.sm)
                     }
+                    // Another set starts at its first card, not where the last one was scrolled to.
+                    .id(model.selectedSet?.id)
                     .accessibilityIdentifier("search.grid")
                 } else {
                     List(cards) { card in
                         row(card)
                     }
                     .listStyle(.plain)
+                    .id(model.selectedSet?.id)
                 }
             }
     }
@@ -260,7 +263,7 @@ struct CardLayoutToggle: View {
 }
 
 /// One card in the search grid: art, a check when it's owned in a binder,
-/// then name, set and number, and market price (redesign mock).
+/// then name, set, and number with the market price.
 struct CardGridCell: View {
     let card: CardRef
     let isOwned: Bool
@@ -295,18 +298,27 @@ struct CardGridCell: View {
                 .lineLimit(1)
                 // Inter runs a little wider than SF Pro; shrink slightly before truncating.
                 .minimumScaleFactor(0.85)
-            HStack(spacing: BindleSpacing.xxs) {
-                Text(card.setAndNumber)
+            // The number has its own line with the price, so a long set name can't push it out.
+            Group {
+                Text(card.shortSetName)
                     .foregroundStyle(BindleColor.secondaryInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
-                Spacer(minLength: 0)
-                if let price {
-                    Text(Money.format(price.marketPrice, currency: price.currency))
-                        .foregroundStyle(BindleColor.ink)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .fixedSize()
+                if !card.number.isEmpty || price != nil {
+                    HStack(spacing: BindleSpacing.xxs) {
+                        Text(card.number)
+                            .foregroundStyle(BindleColor.secondaryInk)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                        Spacer(minLength: 0)
+                        if let price {
+                            Text(Money.format(price.marketPrice, currency: price.currency))
+                                .foregroundStyle(BindleColor.ink)
+                                .monospacedDigit()
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
+                    }
                 }
             }
             .font(.inter(.caption2))
