@@ -239,6 +239,24 @@ final class CardSearchModelTests: XCTestCase {
         XCTAssertFalse(model.hasActiveFilters)
     }
 
+    func testPickingASetLoadsEveryCardOfIt() async {
+        struct BigSetCatalog: CardCatalog {
+            func search(_ request: CardSearchRequest) async throws -> [CardRef] { Array(cards.prefix(request.limit)) }
+            func sets(language: CardLanguage?) async throws -> [CardSetSummary] { [] }
+            func cards(inSet set: CardSetSummary) async throws -> [CardRef] { cards }
+            var cards: [CardRef] {
+                (1...102).map { CardRef(id: "c\($0)", name: "Card \($0)", setName: "Big", number: "\($0)", language: .en) }
+            }
+        }
+        let model = CardSearchModel(catalog: BigSetCatalog(), debounce: .zero)
+        model.selectedSet = CardSetSummary(id: "Big", name: "Big", language: .en)
+        await model.run(debounced: false)
+        XCTAssertEqual(model.loadedCards.count, 102)
+        model.query = "card"
+        await model.run(debounced: false)
+        XCTAssertEqual(model.loadedCards.count, 30, "a typed search still asks for one page")
+    }
+
     func testChangingLanguageDropsSetFromOtherLanguage() {
         let model = CardSearchModel(catalog: FixtureCardCatalog.shared)
         model.selectedSet = CardSetSummary(id: "Base Set", name: "Base Set", language: .en)

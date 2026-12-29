@@ -84,13 +84,13 @@ struct SetPickerRow: View {
                 HStack(spacing: BindleSpacing.xxs) {
                     if let symbol = set.symbolURL {
                         CachedImage(url: symbol) { phase in
-                            if case .success(let image) = phase {
-                                image.resizable().scaledToFit()
-                            } else {
-                                Color.clear
+                            switch phase {
+                            case .success(let image): image.resizable().scaledToFit().frame(width: 14, height: 14)
+                            // No gap where a symbol should be when it can't load.
+                            case .failure: EmptyView()
+                            default: Color.clear.frame(width: 14, height: 14)
                             }
                         }
-                        .frame(width: 14, height: 14)
                         .accessibilityHidden(true)
                     }
                     if !set.detail.isEmpty {

@@ -494,8 +494,9 @@ export interface ExtraGroup {
   /**
    * Decks in one group that each number their cards from 1, in set order: the
    * label TCGplayer puts on names the decks share, and the deck's first product id.
+   * `also` lists products filed among another deck's.
    */
-  decks?: readonly { label: string; firstProduct: number }[];
+  decks?: readonly { label: string; firstProduct: number; also?: readonly number[] }[];
 }
 
 export const ENGLISH_EXTRA_GROUPS: readonly ExtraGroup[] = [
@@ -505,7 +506,7 @@ export const ENGLISH_EXTRA_GROUPS: readonly ExtraGroup[] = [
     groupId: 23323, name: "Trading Card Game Classic",
     decks: [
       { label: "(CLV)", firstProduct: 527883 }, // Venusaur
-      { label: "(CLC)", firstProduct: 527936 }, // Charizard
+      { label: "(CLC)", firstProduct: 527936, also: [528028] }, // Charizard, with its Super Scoop Up
       { label: "(CLB)", firstProduct: 527985 }, // Blastoise
     ],
   },
@@ -541,7 +542,7 @@ export interface EnglishExtraPayload {
 /** Set order for a group of decks that share numbers: deck by deck, then by number. */
 function deckOrder(products: readonly ProductCard[], decks: NonNullable<ExtraGroup["decks"]>): Map<number, number> {
   return new Map(products.map((p) => {
-    const labeled = decks.findIndex((d) => p.name.includes(d.label));
+    const labeled = decks.findIndex((d) => p.name.includes(d.label) || d.also?.includes(p.productId));
     const deck = labeled >= 0 ? labeled : decks.filter((d) => p.productId >= d.firstProduct).length - 1;
     return [p.productId, (Math.max(deck, 0) + 1) * 100 + (parseInt(p.number, 10) || 0)];
   }));
