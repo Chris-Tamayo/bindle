@@ -491,12 +491,24 @@ export interface ExtraGroup {
   /** Sealed products in a group whose cards carry no card fields. */
   skipProducts?: readonly number[];
   acceptBare?: boolean;
+  /**
+   * Decks in one group that each number their cards from 1, in set order: the
+   * label TCGplayer puts on names the decks share, and the deck's first product id.
+   */
+  decks?: readonly { label: string; firstProduct: number }[];
 }
 
 export const ENGLISH_EXTRA_GROUPS: readonly ExtraGroup[] = [
   { groupId: 1528, name: "Jumbo Cards", target: "jumbo" },
   { groupId: 24493, name: "e-Reader Sample Cards" },
-  { groupId: 23323, name: "Trading Card Game Classic" },
+  {
+    groupId: 23323, name: "Trading Card Game Classic",
+    decks: [
+      { label: "(CLV)", firstProduct: 527883 }, // Venusaur
+      { label: "(CLC)", firstProduct: 527936 }, // Charizard
+      { label: "(CLB)", firstProduct: 527985 }, // Blastoise
+    ],
+  },
   { groupId: 23330, name: "My First Battle", target: "mfb", acceptBare: true, skipProducts: [520781, 520782] },
   { groupId: 2069, name: "SM Trainer Kit: Lycanroc & Alolan Raichu", target: "tk-sm-l", exclude: ["tk-sm-r"], skipProducts: [152815] },
 ];
@@ -526,9 +538,18 @@ export interface EnglishExtraPayload {
   cards: JapaneseSetPayload["cards"];
 }
 
+/** Set order for a group of decks that share numbers: deck by deck, then by number. */
+function deckOrder(products: readonly ProductCard[], decks: NonNullable<ExtraGroup["decks"]>): Map<number, number> {
+  return new Map(products.map((p) => {
+    const labeled = decks.findIndex((d) => p.name.includes(d.label));
+    const deck = labeled >= 0 ? labeled : decks.filter((d) => p.productId >= d.firstProduct).length - 1;
+    return [p.productId, (Math.max(deck, 0) + 1) * 100 + (parseInt(p.number, 10) || 0)];
+  }));
+}
+
 /** An extra English group as the payload `ingest_tcgplayer_extras` expects. */
 export function toEnglishExtraPayload(group: Group, extra: ExtraGroup, products: ProductCard[]): EnglishExtraPayload {
-  const order = numberlessOrder(products);
+  const order = extra.decks ? deckOrder(products, extra.decks) : numberlessOrder(products);
   return {
     language: "en",
     group: group.groupId,
