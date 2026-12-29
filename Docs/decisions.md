@@ -761,3 +761,10 @@ No friends or follows for now: they bring requests, blocking, moderation and pri
 - Every picture address in the catalog was requested once, in both sizes the app uses. 37 cards had one that doesn't load and 5 showed another card. `card_facts.dead_image` names such an address and the trigger treats it as empty, so an import can't bring it back. An import with a different address still wins.
 - What is still blank has no source MyBinder may use, or the card prints nothing: most energies and photo cards have no artist, and McDonald's cards, trainer kits and My First Battle have no rarity.
 - Pokellector isn't used: its terms don't allow it.
+
+## 2026-12-28: Reading a set in Search
+
+- A card in the grid shows its set name on one line and its number, with the price, on the next, so a long set name can't hide the number. Tournament sets use a short name there and on the set button: "Fire Box, Worlds 2019", "Prize Pack Series Two". Card detail and lists keep the full name.
+- With a set picked, the layout buttons sit beside "Start master set binder" so the set button has room for the name.
+- With a set picked and nothing typed, Search shows the whole set. It used to stop at 30 cards.
+- Trading Card Game Classic is listed deck by deck (Venusaur, Charizard, Blastoise), also in a master set.

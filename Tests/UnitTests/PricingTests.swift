@@ -288,6 +288,12 @@ final class WishlistTests: XCTestCase {
         XCTAssertNil(numberless.thumbnailURL, "no image base, so the face shows instead of a download")
     }
 
+    func testShortSetNameLeadsWithTheDeck() {
+        XCTAssertEqual(CardRef.shortSetName("2019 World Championships Deck: Fire Box"), "Fire Box, Worlds 2019")
+        XCTAssertEqual(CardRef.shortSetName("Play! Pokémon Prize Pack Series Two"), "Prize Pack Series Two")
+        XCTAssertEqual(CardRef.shortSetName("Scarlet & Violet 151"), "Scarlet & Violet 151")
+    }
+
     func testLabelsForCardsWithoutNumbers() {
         let numberless = card("1", "Bellsprout", set: "Pokemon Jungle", number: "")
         XCTAssertEqual(numberless.subtitle, "Pokemon Jungle")

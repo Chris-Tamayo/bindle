@@ -32,15 +32,15 @@ struct SearchView: View {
                 if let cardModel {
                     HStack(spacing: 0) {
                         CardFilterBar(model: cardModel)
-                        // Accessibility sizes always show the list (see effective(accessibilitySize:)).
-                        if !typeSize.isAccessibilitySize {
-                            CardLayoutToggle(layout: $cardLayout)
-                                .padding(.trailing, BindleSpacing.xs)
-                        }
+                        if cardModel.selectedSet == nil { layoutToggle }
                     }
                     if let set = cardModel.selectedSet {
-                        StartMasterSetButton(cardSet: set, source: "search")
-                            .padding(.horizontal, BindleSpacing.pageMargin)
+                        // The layout buttons move down here, so the set's name has room above.
+                        HStack(spacing: 0) {
+                            StartMasterSetButton(cardSet: set, source: "search")
+                                .padding(.horizontal, BindleSpacing.pageMargin)
+                            layoutToggle
+                        }
                     }
                     cardResults(cardModel)
                 }
@@ -61,6 +61,14 @@ struct SearchView: View {
 }
 
 extension SearchView {
+    /// Accessibility sizes always show the list (see effective(accessibilitySize:)).
+    @ViewBuilder private var layoutToggle: some View {
+        if !typeSize.isAccessibilitySize {
+            CardLayoutToggle(layout: $cardLayout)
+                .padding(.trailing, BindleSpacing.xs)
+        }
+    }
+
     private func cardResults(_ model: CardSearchModel) -> some View {
         let owned = ownedCardIDs
         let layout = cardLayout.effective(accessibilitySize: typeSize.isAccessibilitySize)

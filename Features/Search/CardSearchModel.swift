@@ -108,7 +108,13 @@ final class CardSearchModel {
     }
 
     private func results(for request: CardSearchRequest) async throws -> [CardRef] {
-        guard let scope else { return try await catalog.search(request) }
+        guard let scope else {
+            // A set with nothing typed shows every card, not the first page of a search.
+            if request.query.trimmingCharacters(in: .whitespaces).isEmpty, let selectedSet {
+                return try await catalog.cards(inSet: selectedSet)
+            }
+            return try await catalog.search(request)
+        }
         if let species = scope.species { return try await customSet(species, in: scope, matching: request.query) }
         // Nothing typed: the whole set, in its order.
         if request.query.trimmingCharacters(in: .whitespaces).isEmpty, let selectedSet {

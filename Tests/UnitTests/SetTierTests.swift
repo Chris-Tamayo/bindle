@@ -22,6 +22,16 @@ final class SetTierTests: XCTestCase {
         XCTAssertTrue(slots.allSatisfy { $0.variant == nil && $0.variants == nil })
     }
 
+    func testDecksThatShareNumbersKeepTheCatalogOrder() {
+        func classic(_ name: String, _ number: String) -> CardRef {
+            CardRef(id: name, name: name, setName: "Trading Card Game Classic", number: number, language: .en)
+        }
+        let decks = [classic("Bulbasaur", "001"), classic("Ivysaur", "002"), classic("Charmander", "001"), classic("Charmeleon", "002")]
+        XCTAssertEqual(SetTier.standard.slots(for: decks).map(\.name), ["Bulbasaur", "Ivysaur", "Charmander", "Charmeleon"])
+        let mirrors = [classic("Ivysaur", "002"), classic("Bulbasaur", "001"), classic("Bulbasaur (Mirror Holofoil)", "001")]
+        XCTAssertEqual(SetTier.standard.slots(for: mirrors).map(\.number), ["001", "001", "002"], "a mirror printing isn't another card")
+    }
+
     func testMasterIsEveryPackPrintingInSetOrder() {
         let slots = SetTier.master.slots(for: cards)
         XCTAssertEqual(slots.map { "\($0.number) \($0.variant ?? "any")" }, [

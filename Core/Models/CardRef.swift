@@ -93,6 +93,21 @@ struct CardRef: Codable, Hashable, Identifiable, Sendable {
         number.isEmpty ? setName : "\(setName) · \(number)"
     }
 
+    /// The set name for narrow places, such as a card in the search grid.
+    var shortSetName: String { Self.shortSetName(setName) }
+
+    /// Tournament sets start with the same long words, so a cut-off name would
+    /// hide which one it is: "2019 World Championships Deck: Fire Box" is
+    /// "Fire Box, Worlds 2019", and "Play! Pokémon Prize Pack Series Two" is
+    /// "Prize Pack Series Two". Every other name stays as it is.
+    static func shortSetName(_ name: String) -> String {
+        if let deck = name.wholeMatch(of: #/(\d{4}) World Championships Deck: (.+)/#) {
+            return "\(deck.2), Worlds \(deck.1)"
+        }
+        let organizer = "Play! Pokémon "
+        return name.hasPrefix(organizer) ? String(name.dropFirst(organizer.count)) : name
+    }
+
     /// "#4" for page titles, or the card's name when it has no number
     /// (vintage Japanese sets).
     var shortLabel: String {
