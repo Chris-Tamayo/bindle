@@ -307,6 +307,15 @@ test("English extras keep bare cards only where asked and never sealed product",
   ]);
   const classic = ENGLISH_EXTRA_GROUPS.find((g) => g.groupId === 23323)!;
   assert.equal(classic.target, undefined, "Classic is a set of its own");
+  // Its three decks all number their cards from 001, so they are listed deck by deck.
+  const card = (productId: number, name: string, number: string) =>
+    ({ productId, name, imageCount: 1, extendedData: [{ name: "Number", value: `${number}/034` }] });
+  const decks = toEnglishExtraPayload({ groupId: 23323, name: "Trading Card Game Classic" }, classic, parseProducts({ results: [
+    card(527985, "Squirtle", "001"), card(527936, "Charmander", "001"), card(527883, "Bulbasaur", "001"),
+    card(528225, "VS Seeker (CLV)", "031"), card(527884, "Ivysaur", "002"), card(528207, "VS Seeker (CLC)", "031"),
+  ] }));
+  assert.deepEqual(decks.cards.slice().sort((a, b) => a.sortOrder! - b.sortOrder!).map((c) => c.name),
+    ["Bulbasaur", "Ivysaur", "VS Seeker (CLV)", "Charmander", "VS Seeker (CLC)", "Squirtle"]);
   const kit = ENGLISH_EXTRA_GROUPS.find((g) => g.groupId === 2069)!;
   assert.deepEqual(kit.exclude, ["tk-sm-r"]);
   assert.equal(new Set(ENGLISH_EXTRA_GROUPS.map((g) => g.groupId)).size, ENGLISH_EXTRA_GROUPS.length);
